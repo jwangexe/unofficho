@@ -1,0 +1,254 @@
+import { DatabaseSync } from 'node:sqlite';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { handleAuth, currentUser, type AuthEnv } from '../worker/auth';
+import { hashPassword, verifyPassword } from '../worker/crypto';
+import type { Db, Stmt } from '../worker/db';
+import { crossOrigin, safeNext } from '../worker/http';
+import { handleProgress } from '../worker/progress';
+
+/** D1's interface over Node's built-in SQLite, so the real handlers run against a real database. */
+function memoryD1(): Db {
+  const sqlite = new DatabaseSync(':memory:');
+  const stmt = (sql: string, params: unknown[] = []): Stmt => {
+    const args = params.map((v) => (typeof v === 'boolean' ? Number(v) : v)) as never[];
+    return {
+      bind: (...v) => stmt(sql, v),
+      first: async <T>() => (sqlite.prepare(sql).get(...args) as T | undefined) ?? null,
+      all: async <T>() => ({ results: sqlite.prepare(sql).all(...args) as T[] }),
+      run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }),
+    };
+  };
+  return { prepare: (sql) => stmt(sql), batch: async (all) => Promise.all(all.map((s) => s.run())) };
+}
+
+const ORIGIN = 'https://unofficho.org';
+let env: AuthEnv;
+let emails: { to: string; text: string }[];
+let google: Record<string, unknown> | null;
+
+beforeEach(() => {
+  env = { DB: memoryD1(), RESEND_API_KEY: 'test', GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsecret' };
+  emails = [];
+  google = null;
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url === 'https://api.resend.com/emails') {
+      const b = JSON.parse(init.body as string);
+      emails.push({ to: b.to[0], text: b.text });
+      return new Response('{}');
+    }
+    if (url === 'https://oauth2.googleapis.com/token') {
+      const payload = Buffer.from(JSON.stringify(google)).toString('base64url');
+      return Response.json({ id_token: `h.${payload}.s` });
+    }
+    throw new Error(`unexpected fetch ${url}`);
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+/** A request through the auth routes, as the browser would send it with `sid` as its cookie. */
+async function call(method: string, path: string, data?: unknown, sid?: string, extraCookie = '') {
+  const headers: Record<string, string> = {};
+  if (data !== undefined) headers['Content-Type'] = 'application/json';
+  const cookies = [sid && `__Host-sid=${sid}`, extraCookie].filter(Boolean).join('; ');
+  if (cookies) headers.Cookie = cookies;
+  const req = new Request(`${ORIGIN}${path}`, { method, headers, body: data === undefined ? undefined : JSON.stringify(data) });
+  const res = await handleAuth(req, env, new URL(req.url).pathname);
+  const setCookies = res.headers.getSetCookie();
+  const session = setCookies.map((c) => /^__Host-sid=([^;]*)/.exec(c)?.[1]).find((v) => v !== undefined);
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null, sid: session, setCookies, location: res.headers.get('Location') };
+}
+
+const tokenFrom = (text: string) => /token=([\w-]+)/.exec(text)![1]!;
+const signup = (email = 'sam@example.com', password = 'correct horse') =>
+  call('POST', '/api/auth/signup', { email, password, name: 'Sam' });
+
+describe('passwords', () => {
+  it('hash with a fresh salt and verify only the right password', async () => {
+    const a = await hashPassword('hunter22!');
+    expect(a).toMatch(/^pbkdf2\$100000\$/);
+    expect(a).not.toBe(await hashPassword('hunter22!'));
+    expect(await verifyPassword('hunter22!', a)).toBe(true);
+    expect(await verifyPassword('hunter23!', a)).toBe(false);
+  });
+});
+
+describe('sign up, confirm the email, sign in and out', () => {
+  it('creates the account, signs in, and emails a confirmation link', async () => {
+    const r = await signup('  Sam@Example.com ');
+    expect(r.status).toBe(201);
+    expect(r.body.user).toMatchObject({ email: 'sam@example.com', name: 'Sam', emailVerified: false, hasPassword: true, google: false });
+    expect(r.setCookies[0]).toMatch(/HttpOnly; Secure; SameSite=Lax/);
+    expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.email).toBe('sam@example.com');
+
+    expect(emails).toHaveLength(1);
+    expect(emails[0]!.text).toContain(`${ORIGIN}/verify?token=`);
+    expect((await call('POST', '/api/auth/verify', { token: tokenFrom(emails[0]!.text) })).status).toBe(200);
+    expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.emailVerified).toBe(true);
+    expect((await call('POST', '/api/auth/verify', { token: tokenFrom(emails[0]!.text) })).status).toBe(400);
+  });
+
+  it('rejects bad input and a second account on the same email', async () => {
+    expect((await call('POST', '/api/auth/signup', { email: 'nope', password: 'longenough', name: 'A' })).status).toBe(400);
+    expect((await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'short', name: 'A' })).status).toBe(400);
+    expect((await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'longenough', name: '' })).status).toBe(400);
+    await signup();
+    expect((await signup('SAM@example.com')).status).toBe(409);
+  });
+
+  it('signs in with the right password only, and locks after ten wrong ones', async () => {
+    await signup();
+    expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'wrong pass' })).status).toBe(401);
+    expect((await call('POST', '/api/auth/login', { email: 'nobody@example.com', password: 'whatever1' })).status).toBe(401);
+    const ok = await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'correct horse' });
+    expect(ok.status).toBe(200);
+    expect(ok.sid).toBeTruthy();
+
+    for (let i = 0; i < 10; i++) await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'wrong pass' });
+    expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'correct horse' })).status).toBe(429);
+  });
+
+  it('signing out ends that session', async () => {
+    const { sid } = await signup();
+    expect((await call('POST', '/api/auth/logout', undefined, sid)).setCookies[0]).toMatch(/Max-Age=0/);
+    expect((await call('GET', '/api/auth/me', undefined, sid)).status).toBe(401);
+  });
+
+  it('renames, and deletes the account with its progress', async () => {
+    const { sid } = await signup();
+    expect((await call('PATCH', '/api/auth/me', { name: '  Sam W ' }, sid)).body.user.name).toBe('Sam W');
+    const me = (await call('GET', '/api/auth/me', undefined, sid)).body.user;
+    await handleProgress(put(0, sample), env.DB, me.id);
+    expect((await call('DELETE', '/api/auth/me', undefined, sid)).status).toBe(200);
+    expect((await call('GET', '/api/auth/me', undefined, sid)).status).toBe(401);
+    expect(await env.DB.prepare('SELECT * FROM progress').first()).toBeNull();
+    expect((await signup()).status).toBe(201);
+  });
+});
+
+describe('forgotten password', () => {
+  it('answers the same for unknown emails, and the link resets the password and ends other sessions', async () => {
+    const { sid } = await signup();
+    emails = [];
+    expect((await call('POST', '/api/auth/forgot', { email: 'nobody@example.com' })).body).toEqual({ ok: true });
+    expect(emails).toHaveLength(0);
+
+    // The sign-up email was under a minute ago: no second email yet.
+    expect((await call('POST', '/api/auth/forgot', { email: 'sam@example.com' })).body).toEqual({ ok: true });
+    expect(emails).toHaveLength(0);
+    await env.DB.prepare('UPDATE users SET last_email_at = 0').run();
+    await call('POST', '/api/auth/forgot', { email: 'sam@example.com' });
+    expect(emails[0]!.text).toContain('/reset?token=');
+
+    const token = tokenFrom(emails[0]!.text);
+    expect((await call('POST', '/api/auth/reset', { token, password: 'short' })).status).toBe(400);
+    const r = await call('POST', '/api/auth/reset', { token, password: 'new password!' });
+    expect(r.status).toBe(200);
+    expect(r.body.user.emailVerified).toBe(true);
+    expect((await call('GET', '/api/auth/me', undefined, sid)).status).toBe(401);
+    expect((await call('GET', '/api/auth/me', undefined, r.sid)).status).toBe(200);
+    expect((await call('POST', '/api/auth/reset', { token, password: 'again password' })).status).toBe(400);
+    expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'new password!' })).status).toBe(200);
+  });
+});
+
+describe('Google sign-in', () => {
+  const start = async () => {
+    const r = await call('GET', '/api/auth/google?next=/progress');
+    const url = new URL(r.location!);
+    expect(url.origin).toBe('https://accounts.google.com');
+    expect(url.searchParams.get('redirect_uri')).toBe(`${ORIGIN}/api/auth/google/callback`);
+    return { state: url.searchParams.get('state')!, cookie: r.setCookies[0]!.split(';')[0]! };
+  };
+  const claims = (over: Record<string, unknown> = {}) => ({
+    iss: 'https://accounts.google.com',
+    aud: 'gid',
+    exp: Date.now() / 1000 + 600,
+    sub: 'g-123',
+    email: 'sam@example.com',
+    email_verified: true,
+    given_name: 'Sam',
+    ...over,
+  });
+  const finish = (state: string, stateCookie: string) =>
+    call('GET', `/api/auth/google/callback?code=c&state=${state}`, undefined, undefined, stateCookie);
+
+  it('creates a confirmed account and returns to the page the student came from', async () => {
+    const { state, cookie } = await start();
+    google = claims();
+    const r = await finish(state, cookie);
+    expect(r.location).toBe('/progress');
+    const me = (await call('GET', '/api/auth/me', undefined, r.sid)).body.user;
+    expect(me).toMatchObject({ email: 'sam@example.com', name: 'Sam', emailVerified: true, hasPassword: false, google: true });
+    expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'anything1' })).status).toBe(400);
+  });
+
+  it('refuses a forged state, another app’s token, or an unconfirmed Google email', async () => {
+    const { state, cookie } = await start();
+    google = claims();
+    expect((await finish('forged', cookie)).location).toBe('/signin?error=google');
+    google = claims({ aud: 'someone-else' });
+    expect((await finish(state, cookie)).location).toBe('/signin?error=google');
+    google = claims({ email_verified: false });
+    expect((await finish(state, cookie)).location).toBe('/signin?error=google');
+  });
+
+  it('taking over an unconfirmed email account removes the password whoever set it', async () => {
+    const squatter = await signup('sam@example.com', 'squatter pass');
+    const { state, cookie } = await start();
+    google = claims();
+    const r = await finish(state, cookie);
+    expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user).toMatchObject({ google: true, hasPassword: false });
+    expect((await call('GET', '/api/auth/me', undefined, squatter.sid)).status).toBe(401);
+    expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'squatter pass' })).status).toBe(400);
+  });
+
+  it('links to a confirmed account and keeps its password', async () => {
+    await signup();
+    await env.DB.prepare('UPDATE users SET email_verified = 1').run();
+    const { state, cookie } = await start();
+    google = claims();
+    await finish(state, cookie);
+    expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'correct horse' })).body.user).toMatchObject({
+      google: true,
+      hasPassword: true,
+    });
+  });
+});
+
+const sample = { format: 'unofficho-progress', version: 1, exportedAt: 1, data: { srs: [], attempts: [], flags: [], settings: [] } };
+const put = (baseVersion: number, data: unknown) =>
+  new Request(`${ORIGIN}/api/progress`, { method: 'PUT', body: JSON.stringify({ baseVersion, data }) });
+
+describe('progress', () => {
+  it('saves and loads, and refuses a save based on an old version', async () => {
+    const { sid } = await signup();
+    const user = (await currentUser(new Request(ORIGIN, { headers: { Cookie: `__Host-sid=${sid}` } }), env))!;
+    const get = async () => (await handleProgress(new Request(`${ORIGIN}/api/progress`), env.DB, user.id)).json();
+    expect(await get()).toEqual({ version: 0, data: null });
+
+    expect(await (await handleProgress(put(0, sample), env.DB, user.id)).json()).toEqual({ version: 1 });
+    expect(await get()).toEqual({ version: 1, data: sample });
+    const stale = await handleProgress(put(0, sample), env.DB, user.id);
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toMatchObject({ version: 1 });
+    expect((await handleProgress(put(1, { nope: 1 }), env.DB, user.id)).status).toBe(400);
+  });
+});
+
+describe('request checks', () => {
+  it('refuses changes sent from another site', () => {
+    const from = (origin: string | null, method = 'POST') =>
+      crossOrigin(new Request(`${ORIGIN}/api/auth/logout`, { method, headers: origin ? { Origin: origin } : {} }));
+    expect(from('https://evil.example')).toBe(true);
+    expect(from(ORIGIN)).toBe(false);
+    expect(from('https://evil.example', 'GET')).toBe(false);
+  });
+
+  it('only returns to pages on this site after signing in', () => {
+    expect(safeNext('/book/vsepr')).toBe('/book/vsepr');
+    expect(safeNext('//evil.example')).toBe('/calc');
+    expect(safeNext('https://evil.example')).toBe('/calc');
+    expect(safeNext('/\\evil.example')).toBe('/calc');
+  });
+});

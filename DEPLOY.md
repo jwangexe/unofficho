@@ -113,6 +113,51 @@ The speech-bubble button at the top of every screen lets anyone send a suggestio
 
 **Trying it locally:** run `npm run build`, then `npx wrangler dev`. This serves the app and the API at <http://localhost:8787> with a local copy of D1. Put `ADMIN_TOKEN=…` in a `.dev.vars` file, which git ignores.
 
+## Accounts
+
+Practice (Calculations, Reagents, Progress, Settings) needs an account; the Book, guides, worked examples and the
+homepage stay public. Accounts, sessions and each student's progress live in the same D1 database as suggestions, in
+tables the Worker creates on first use (`worker/db.ts`). The code is in `worker/auth.ts` and `worker/progress.ts`;
+the app's side is in `src/features/account/`.
+
+Email and password works as soon as it is deployed. Two things need setting up once:
+
+**1. Sending emails (Resend).** Without this, sign-up still works but no confirmation or password-reset emails are
+sent, so a student who forgets their password is stuck.
+
+1. Create an account at resend.com and add the domain `unofficho.org` (Domains → Add domain).
+2. Resend lists three or four DNS records (SPF, DKIM, and optionally DMARC). Add each in Cloudflare under
+   **DNS → Records**, then click **Verify** in Resend. It usually takes a few minutes.
+3. Create an API key (API Keys → Create, "Sending access" only) and store it in the Worker:
+
+   ```bash
+   npx wrangler secret put RESEND_API_KEY
+   ```
+
+   Emails come from `UnoffIChO <accounts@unofficho.org>`. To change that, set a plain variable `EMAIL_FROM`
+   (dashboard → Settings → Variables and Secrets).
+
+**2. Google sign-in (optional).** The "Continue with Google" button only appears once both secrets below are set.
+
+1. In console.cloud.google.com, create a project, then **APIs & Services → OAuth consent screen**: choose
+   **External**, app name UnoffIChO, your email as support contact, and add `unofficho.org` as an authorised domain.
+   Scopes: `openid`, `email`, `profile` (no verification needed for these). Publish the app.
+2. **Credentials → Create credentials → OAuth client ID → Web application.** Add the authorised redirect URI
+   `https://unofficho.org/api/auth/google/callback` (and `http://localhost:8787/api/auth/google/callback` for local testing).
+3. Store the two values it shows:
+
+   ```bash
+   npx wrangler secret put GOOGLE_CLIENT_ID
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   ```
+
+**Looking at accounts:** D1 → unofficho-feedback → `users` (no passwords: only salted hashes) and `progress`
+(gzipped, base64). To remove someone by hand: delete their rows from `users`, `sessions`, `email_tokens` and
+`progress` (`user_id` = their `id`). Students can do this themselves from Settings → Delete account.
+
+**Trying it locally:** `npm run build`, then `npx wrangler dev`. Without `RESEND_API_KEY` in `.dev.vars`, emails are
+printed in the terminal instead, links included.
+
 ## 4. Check the live site
 
 - [ ] `https://unofficho.org` loads, and `https://www.unofficho.org/book` redirects to `https://unofficho.org/book`
@@ -146,6 +191,6 @@ New Book pages join the sitemap automatically on the next deploy. Links from oth
 
 ## Notes
 
-- **Privacy.** The site has no analytics or cookies. Progress lives in each user's browser (IndexedDB) and leaves the device only through the user's own export. The only thing stored on the server is a suggestion someone chooses to send.
+- **Privacy.** The site has no analytics or adverts. Accounts store an email, a display name, a password hash (or a Google ID) and the student's progress; the one cookie is the sign-in session. The public /privacy page says this in plain words: keep it in step with any change to what is stored.
 - **Branding.** UnoffIChO is unofficial. Keep the disclaimer in the footer and on the About screen, and don't use olympiad logos in the icon or the store listing.
 - **Other hosts.** On Netlify or classic Cloudflare Pages, add `public/_redirects` containing `/* /index.html 200` for the SPA fallback (`_headers` works as is). On Vercel or GitHub Pages, configure an SPA fallback to `index.html` and the same caching rules instead.

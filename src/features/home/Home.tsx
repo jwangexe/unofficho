@@ -106,9 +106,9 @@ export default function Home() {
           .
         </p>
         <p className="mt-2">
-          Your progress stays on this device. No accounts, no tracking.{' '}
-          <Link to="/about" className="text-accent underline underline-offset-4">
-            About UnoffIChO
+          Your account keeps your progress in step across devices. No adverts, no tracking.{' '}
+          <Link to="/privacy" className="text-accent underline underline-offset-4">
+            What we store
           </Link>
         </p>
       </section>

@@ -5,11 +5,16 @@
  *   POST /api/suggestions   anyone: store a suggestion in D1
  *   GET  /api/suggestions   owner only (Authorization: Bearer <ADMIN_TOKEN>): list them
  *   GET  /api/admin/check   owner only: 204 if the password is right (used by /review)
+ *   /api/auth/*             accounts: see auth.ts
+ *   GET/PUT /api/progress   the signed-in student's progress: see progress.ts
  *
  * Anything else is a file from dist/ if there is one (pre-rendered pages included); else the app
  * shell for a client-only route; else dist/404.html with status 404.
  */
+import { currentUser, handleAuth } from './auth';
+import { crossOrigin } from './http';
 import { page } from './pages';
+import { handleProgress } from './progress';
 import { parseSuggestion } from './suggestions';
 
 export interface Env {
@@ -17,6 +22,11 @@ export interface Env {
   ASSETS: Fetcher;
   /** Set with `npx wrangler secret put ADMIN_TOKEN`; reading suggestions is disabled without it. */
   ADMIN_TOKEN?: string;
+  /** Account emails and Google sign-in: see auth.ts, email.ts and DEPLOY.md. */
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
 const json = (body: unknown, status = 200) =>
@@ -94,6 +104,13 @@ export default {
     try {
       if (pathname === '/api/admin/check') return requireOwner(request, env) ?? new Response(null, { status: 204 });
       if (pathname === '/api/suggestions') return await suggestions(request, env);
+      const account = pathname.startsWith('/api/auth/') || pathname === '/api/progress';
+      if (account && crossOrigin(request)) return json({ error: 'Cross-site request refused.' }, 403);
+      if (pathname.startsWith('/api/auth/')) return await handleAuth(request, env, pathname);
+      if (pathname === '/api/progress') {
+        const user = await currentUser(request, env);
+        return user ? await handleProgress(request, env.DB, user.id) : json({ error: 'Not signed in.' }, 401);
+      }
       if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     } catch (e) {
       console.error(e);

@@ -1,0 +1,216 @@
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { api, OFFLINE, type User } from './api';
+import { useAccount } from './store';
+
+export const field = 'min-h-12 w-full rounded-xl border border-border bg-surface px-3 text-base';
+export const primary = 'min-h-12 w-full rounded-xl bg-accent px-4 font-semibold text-accent-ink active:opacity-80 disabled:opacity-50';
+const linkBtn = 'text-accent underline underline-offset-4';
+
+let googleReady: Promise<boolean> | null = null;
+/** Whether Google sign-in is set up on the server (asked once). */
+function useGoogle() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    googleReady ??= api<{ google: boolean }>('GET', '/api/auth/config').then((r) => !!r.data?.google);
+    void googleReady.then(setOn);
+  }, []);
+  return on;
+}
+
+export function Field({ label, children }: { label: string; children: (id: string) => ReactNode }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+        {label}
+      </label>
+      {children(id)}
+    </div>
+  );
+}
+
+type Mode = 'signin' | 'signup' | 'forgot';
+
+/** Sign in, create an account, or ask for a password reset link. `next` is where Google sign-in returns to. */
+export function SignInForm({ next, initialError }: { next: string; initialError?: string }) {
+  const google = useGoogle();
+  const signedIn = useAccount((s) => s.signedIn);
+  const [mode, setMode] = useState<Mode>('signin');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(initialError ?? null);
+  const [sent, setSent] = useState(false);
+
+  const switchTo = (m: Mode) => {
+    setMode(m);
+    setError(null);
+    setSent(false);
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    if (mode === 'forgot') {
+      const r = await api('POST', '/api/auth/forgot', { email });
+      setBusy(false);
+      if (r.status === 0) setError(OFFLINE);
+      else if (r.error) setError(r.error);
+      else setSent(true);
+      return;
+    }
+    const r = await api<{ user: User }>(
+      'POST',
+      mode === 'signup' ? '/api/auth/signup' : '/api/auth/login',
+      mode === 'signup' ? { name, email, password } : { email, password },
+    );
+    if (r.data) await signedIn(r.data.user);
+    else setError(r.status === 0 ? OFFLINE : r.error);
+    setBusy(false);
+  };
+
+  return (
+    <div className="space-y-4">
+      {mode !== 'forgot' && (
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label="Account">
+          {(['signin', 'signup'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={mode === m}
+              onClick={() => switchTo(m)}
+              className={`min-h-11 rounded-lg text-sm font-medium ${mode === m ? 'bg-surface shadow-sm' : 'text-muted'}`}
+            >
+              {m === 'signin' ? 'Sign in' : 'Create account'}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {google && mode !== 'forgot' && (
+        <>
+          <a
+            href={`/api/auth/google?next=${encodeURIComponent(next)}`}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-surface font-medium"
+          >
+            <GoogleMark />
+            Continue with Google
+          </a>
+          <p className="flex items-center gap-3 text-xs text-muted" aria-hidden>
+            <span className="h-px flex-1 bg-border" />
+            or with your email
+            <span className="h-px flex-1 bg-border" />
+          </p>
+        </>
+      )}
+
+      {sent ? (
+        <p className="rounded-xl bg-surface p-4 text-sm leading-relaxed" role="status">
+          If there is an account for {email}, a link to choose a new password is on its way. It works for an hour; check your spam folder
+          too.
+        </p>
+      ) : (
+        <form onSubmit={submit} className="space-y-3">
+          {mode === 'forgot' && <p className="text-sm text-muted">We'll email you a link to choose a new password.</p>}
+          {mode === 'signup' && (
+            <Field label="Your name">
+              {(id) => (
+                <input
+                  id={id}
+                  className={field}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="nickname"
+                  maxLength={40}
+                  required
+                />
+              )}
+            </Field>
+          )}
+          <Field label="Email">
+            {(id) => (
+              <input
+                id={id}
+                className={field}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                inputMode="email"
+                required
+              />
+            )}
+          </Field>
+          {mode !== 'forgot' && (
+            <Field label="Password">
+              {(id) => (
+                <input
+                  id={id}
+                  className={field}
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  minLength={mode === 'signup' ? 8 : undefined}
+                  required
+                />
+              )}
+            </Field>
+          )}
+          {mode === 'signup' && <p className="text-xs text-muted">At least 8 characters. Your name is only shown to you.</p>}
+          {error && (
+            <p className="text-sm text-bad" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className={primary} disabled={busy}>
+            {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Email me a link'}
+          </button>
+        </form>
+      )}
+
+      <p className="text-center text-sm">
+        {mode === 'forgot' ? (
+          <button type="button" className={linkBtn} onClick={() => switchTo('signin')}>
+            Back to sign in
+          </button>
+        ) : (
+          mode === 'signin' && (
+            <button type="button" className={linkBtn} onClick={() => switchTo('forgot')}>
+              Forgotten your password?
+            </button>
+          )
+        )}
+      </p>
+      <p className="text-center text-xs text-muted">
+        Your account keeps your progress in step across devices.{' '}
+        <Link to="/privacy" className={linkBtn}>
+          What we store
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" className="size-5">
+      <path
+        fill="#FFC107"
+        d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+      />
+      <path
+        fill="#FF3D00"
+        d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
+      />
+      <path
+        fill="#4CAF50"
+        d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"
+      />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}

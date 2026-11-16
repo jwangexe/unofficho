@@ -2,6 +2,7 @@ import { useTheme } from '@/app/theme';
 import { AllFormulasToggle, LevelSettings } from '@/features/level/LevelChip';
 import { useNavigate } from 'react-router';
 import { useOnboarding } from '@/features/calc/onboarding';
+import { AccountSettings } from '@/features/account/AccountSettings';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 
@@ -11,6 +12,12 @@ export default function Settings() {
   const navigate = useNavigate();
   return (
     <Page title="Settings">
+      <section aria-labelledby="settings-account" className="mb-6">
+        <h2 id="settings-account" className="mb-3 font-semibold">
+          Account
+        </h2>
+        <AccountSettings />
+      </section>
       <section aria-labelledby="settings-level" className="mb-6">
         <h2 id="settings-level" className="mb-1 font-semibold">
           Level

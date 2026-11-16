@@ -4,6 +4,8 @@ import { Logo } from '@/ui/Logo';
 import { GearIcon, InfoIcon, MoonIcon, SunIcon } from '@/ui/icons';
 import { LevelPicker } from '@/features/level/LevelPicker';
 import { useLevelStore } from '@/features/level/store';
+import { ACCOUNT_ROUTE, useAccount } from '@/features/account/store';
+import { startSync } from '@/features/account/sync';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
 import { TabBar } from './TabBar';
 import { useTheme } from './theme';
@@ -15,8 +17,11 @@ export function Layout() {
   const { theme, toggle } = useTheme();
   const { loaded, level, load } = useLevelStore();
   useEffect(() => void load(), [load]);
+  useEffect(startSync, []);
   const { pathname } = useLocation();
-  const picker = loaded && level === null && PICKER.test(pathname);
+  // Signing in comes first: no level picker over the sign-in form.
+  const signedOut = useAccount((s) => s.user === null);
+  const picker = loaded && level === null && PICKER.test(pathname) && !(signedOut && ACCOUNT_ROUTE.test(pathname));
   // The pages share one scroller: start each new page at its top, not where the last one was left.
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {

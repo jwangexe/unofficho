@@ -1,0 +1,35 @@
+/** Calls to the Worker's account and progress routes (worker/auth.ts, worker/progress.ts). */
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+  hasPassword: boolean;
+  google: boolean;
+}
+
+/** `status` 0: no answer from the server (offline, or a build without the Worker such as `vite preview`). */
+export interface ApiResult<T> {
+  status: number;
+  data: T | null;
+  error: string | null;
+}
+
+export async function api<T = Record<string, unknown>>(method: string, path: string, body?: unknown): Promise<ApiResult<T>> {
+  try {
+    const res = await fetch(path, {
+      method,
+      credentials: 'same-origin',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (!(res.headers.get('Content-Type') ?? '').includes('application/json')) return { status: 0, data: null, error: null };
+    const data = (await res.json()) as T & { error?: string };
+    return { status: res.status, data: res.ok ? data : null, error: res.ok ? null : (data.error ?? 'Something went wrong.') };
+  } catch {
+    return { status: 0, data: null, error: null };
+  }
+}
+
+export const OFFLINE = 'Could not reach UnoffIChO. Check your connection and try again.';

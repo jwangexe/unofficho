@@ -1,5 +1,6 @@
-import { lazy } from 'react';
+import { lazy, type ReactNode } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { RequireAccount } from '@/features/account/RequireAccount';
 import { Layout } from './Layout';
 
 const Home = lazy(() => import('@/features/home/Home'));
@@ -19,6 +20,13 @@ const Inbox = lazy(() => import('@/features/feedback/Inbox'));
 const Debug = import.meta.env.DEV ? lazy(() => import('@/features/debug/Debug')) : null;
 // Review mode: on the dev server it edits source files; on the live site it is password-protected.
 const Review = lazy(() => import('@/features/review/Review'));
+const SignInPage = lazy(() => import('@/features/account/AccountPages').then((m) => ({ default: m.SignInPage })));
+const VerifyPage = lazy(() => import('@/features/account/AccountPages').then((m) => ({ default: m.VerifyPage })));
+const ResetPage = lazy(() => import('@/features/account/AccountPages').then((m) => ({ default: m.ResetPage })));
+const Privacy = lazy(() => import('@/features/about/Privacy'));
+
+/** Practice needs an account; the public pages around it do not. */
+const signedIn = (page: ReactNode) => <RequireAccount>{page}</RequireAccount>;
 
 export function App() {
   return (
@@ -27,13 +35,17 @@ export function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="book/*" element={<BookHome />} />
-          <Route path="reagents/*" element={<ReagentsHome />} />
-          <Route path="calc/*" element={<CalcHome />} />
-          <Route path="progress" element={<ProgressHome />} />
+          <Route path="reagents/*" element={signedIn(<ReagentsHome />)} />
+          <Route path="calc/*" element={signedIn(<CalcHome />)} />
+          <Route path="progress" element={signedIn(<ProgressHome />)} />
           <Route path="about" element={<About />} />
           <Route path="changelog" element={<Changelog />} />
           <Route path="credits" element={<Credits />} />
-          <Route path="settings" element={<Settings />} />
+          <Route path="settings" element={signedIn(<Settings />)} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="signin" element={<SignInPage />} />
+          <Route path="verify" element={<VerifyPage />} />
+          <Route path="reset" element={<ResetPage />} />
           {/* Public worked examples, one per question type (search-engine landing pages). */}
           <Route path="practice/*" element={<PracticePages />} />
           <Route path="guides/*" element={<GuidePages />} />

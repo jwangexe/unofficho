@@ -44,4 +44,9 @@ Before saying a change is done, run `npm test`, `npm run typecheck`, and `npm ru
 - **New client-only route** (drawn in the browser, no pre-rendered file): add it to `APP_ROUTE` in `worker/pages.ts`,
   or the Worker answers it with a 404 when opened directly.
 - **The level picker** covers only the routes in `PICKER` in `Layout.tsx`; first-run hints and tours never show while it is open.
+- **Accounts:** Calculations, Reagents, Progress and Settings need sign-in (`ACCOUNT_ROUTE` in
+  `src/features/account/store.ts`, wrapped with `RequireAccount` in `App.tsx`); public pages must stay readable signed out.
+  Progress still lives in IndexedDB and syncs as a whole through `src/features/account/sync.ts`, which reuses the
+  export format: a new Dexie table must be added to the export, or it will not sync. Anything new stored about a
+  student must be added to the /privacy page (`src/features/about/Privacy.tsx`).
 - **Fonts** are self-hosted subsets in `src/fonts/` (see its README); a new symbol in headings or chip values may need re-subsetting.

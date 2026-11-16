@@ -5,13 +5,16 @@ const DISCLAIMER =
   'Unofficial and independent. Not affiliated with the International Chemistry Olympiad, the Royal Society of Chemistry, the University of Cambridge or any exam board.';
 
 // Rad's first-visit tours and the level picker would cover the screen; tests that want them clear these flags.
-// IChO is the level with every mode and all content.
+// IChO is the level with every mode and all content. Practice needs an account: tests start signed in, as a cached
+// student (the preview server has no API, so the app keeps the cached account, as it does offline).
+const TEST_USER = { id: 'test', email: 'test@example.com', name: 'Test', emailVerified: true, hasPassword: true, google: false };
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
+  await page.addInitScript((user) => {
+    localStorage.setItem('unofficho.account', JSON.stringify(user));
     localStorage.setItem('unofficho.level', 'icho');
     localStorage.setItem('unofficho.tutorial.calc', '1');
     localStorage.setItem('unofficho.tutorial.mechanisms', '1');
-  });
+  }, TEST_USER);
 });
 
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
@@ -81,6 +84,39 @@ test('Rad’s three Calculations hints follow the first question, hide for good,
   await expect(page.getByRole('region', { name: 'Question 1' }).getByRole('complementary', { name: 'Tip from Rad' })).toContainText(
     '1 of 3',
   );
+});
+
+test('signed out, practice asks you to sign in in place, and the public pages stay open', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('unofficho.account'));
+  await page.goto('/calc');
+  await expect(page).toHaveURL(/\/calc$/);
+  await expect(page.getByRole('heading', { name: 'Calculations', level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByLabel('Your name')).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Forgotten your password?' }).click();
+  await expect(page.getByRole('button', { name: 'Email me a link' })).toBeVisible();
+  // No server behind the preview build: the form says so instead of failing silently.
+  await page.getByLabel('Email').fill('sam@example.com');
+  await page.getByRole('button', { name: 'Email me a link' }).click();
+  await expect(page.getByRole('alert')).toContainText('Could not reach UnoffIChO');
+
+  await tab(page, 'Book').click();
+  await expect(page.getByRole('heading', { name: 'Book', level: 1 })).toBeVisible();
+  await page.goto('/privacy');
+  await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
+});
+
+test('Settings shows the account, and signing out returns practice to the sign-in form', async ({ page }) => {
+  await page.goto('/settings');
+  await expect(page.getByText('test@example.com')).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('unofficho.account'))).toBeNull();
 });
 
 test('an unknown address shows the not-found page with a way home', async ({ page }) => {
@@ -255,6 +291,7 @@ test.describe('accessibility (axe, WCAG 2.1 AA)', () => {
     ['/calc', 'dark'],
     ['/calc', 'light'],
     ['/no/such/page', 'light'],
+    ['/privacy', 'dark'],
     ['/reagents', 'dark'],
     ['/book/combining-potentials', 'dark'],
     ['/progress', 'light'],
@@ -280,6 +317,19 @@ test.describe('accessibility (axe, WCAG 2.1 AA)', () => {
     });
   }
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the sign-in form in ${theme} mode has no serious violations`, async ({ page }) => {
+    await page.addInitScript((t) => {
+      localStorage.removeItem('unofficho.account');
+      localStorage.setItem('unofficho.theme', t);
+    }, theme);
+    await page.goto('/progress');
+    await expect(page.getByLabel('Password')).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+}
 
 test('first launch: the level picker, the placement quiz, and the chip that changes level', async ({ page }) => {
   // First load only: no level chosen yet (the stored choice then wins over the preset above).

@@ -1,0 +1,62 @@
+import { Link } from 'react-router';
+import { TITLES } from '@/app/seo';
+import { Page } from '@/ui/Page';
+import { useDocumentTitle } from '@/ui/useDocumentTitle';
+
+const h2 = 'pt-3 text-lg font-semibold text-text';
+const link = 'text-accent underline underline-offset-4';
+
+/** What an account stores and why. Keep it in step with worker/auth.ts and worker/progress.ts. */
+export default function Privacy() {
+  useDocumentTitle(TITLES.privacy);
+  return (
+    <Page title="Privacy">
+      <div className="space-y-3 text-sm leading-relaxed text-muted">
+        <p>Last updated 16 November 2026.</p>
+        <p>
+          UnoffIChO needs an account for practice, so your progress follows you between your phone and your computer. This page lists
+          everything that account stores.
+        </p>
+
+        <h2 className={h2}>What is stored</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Your email address and the name you chose. The name is only shown to you.</li>
+          <li>
+            Your password, scrambled so that it cannot be read back, not even by us. If you sign in with Google, we store Google's ID for
+            your account instead.
+          </li>
+          <li>Your progress: your answers, when each question is next due, your level and your settings.</li>
+          <li>Which devices are signed in, so you stay signed in until you sign out.</li>
+        </ul>
+
+        <h2 className={h2}>What it is used for</h2>
+        <p>
+          Only to sign you in, to keep your progress in step across devices, and to email you a link to confirm your address or reset your
+          password. There are no adverts or analytics, and nothing is sold or shared. The one cookie is the one that keeps you signed in.
+        </p>
+
+        <h2 className={h2}>Who handles it</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Cloudflare runs the website and the database it is stored in.</li>
+          <li>Resend sends the account emails.</li>
+          <li>Google, only if you choose "Continue with Google".</li>
+        </ul>
+
+        <h2 className={h2}>Your choices</h2>
+        <p>
+          Signing out removes your progress from that device; it stays in your account.{' '}
+          <Link to="/settings" className={link}>
+            Settings
+          </Link>{' '}
+          → Delete account deletes your account and everything saved to it, straight away. Progress can also be exported as a file from the{' '}
+          <Link to="/progress" className={link}>
+            Progress page
+          </Link>
+          .
+        </p>
+        <p>If you are under 13, ask a parent or guardian before you create an account.</p>
+        <p>Questions about your data: send a message with the speech-bubble button at the top of any page.</p>
+      </div>
+    </Page>
+  );
+}

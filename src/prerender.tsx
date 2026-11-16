@@ -16,6 +16,7 @@ import { ALL_TEMPLATES } from '@/data/templates';
 import About from '@/features/about/About';
 import Changelog from '@/features/about/Changelog';
 import Credits from '@/features/about/Credits';
+import Privacy from '@/features/about/Privacy';
 import NotFound from '@/features/notfound/NotFound';
 import { BookPageView } from '@/features/book/BookPageView';
 import { mdxComponents } from '@/features/book/mdx';
@@ -270,6 +271,7 @@ export function renderPages(): RenderedPage[] {
     { meta: meta('/about'), html: render('/about', <About />) },
     { meta: meta('/changelog'), html: render('/changelog', <Changelog />) },
     { meta: meta('/credits'), html: render('/credits', <Credits />) },
+    { meta: meta('/privacy'), html: render('/privacy', <Privacy />) },
     { meta: meta('/book'), html: render('/book', <BookIndex />) },
     { meta: meta('/calc'), html: render('/calc', <CalcIndex />) },
     { meta: meta('/reagents'), html: render('/reagents', <ReagentIndex />) },

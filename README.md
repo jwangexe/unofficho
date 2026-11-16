@@ -22,7 +22,7 @@ Existing resources are excellent but heavy: long past papers, thick textbooks, P
 - **brings mistakes back:** spaced repetition across every section, so missed items return before they are forgotten
 - **is useful to others:** IChO participants and national camp qualifiers, not just its author
 
-It is free, has no accounts, and keeps all progress on your own device.
+It is free, with an account that keeps your progress in step across your devices, and no adverts or tracking.
 
 ---
 
@@ -171,7 +171,7 @@ See **[DEPLOY.md](DEPLOY.md)**. It covers Cloudflare (connect the GitHub repo; e
 
 ## Privacy
 
-There are no accounts, analytics or cookies. Progress stays in the user's browser and leaves only through their own export. The only thing stored on a server is a suggestion someone chooses to send: its type, the message, an optional name, and the page it was sent from.
+Practice needs an account (email and password, or Google). The server stores the email, a display name only the student sees, a salted password hash or Google ID, and the student's progress, so it follows them between devices. The only cookie is the sign-in session; there are no analytics or adverts. Students can delete their account and everything in it from Settings. Suggestions store their type, the message, an optional name and the page they were sent from. The public `/privacy` page explains this to students.
 
 ---
 

@@ -1,0 +1,128 @@
+import { useState, type FormEvent } from 'react';
+import { api, OFFLINE, type User } from './api';
+import { Field, field } from './SignInForm';
+import { useAccount } from './store';
+import { syncNow, useSync } from './sync';
+
+const btn = 'min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium active:opacity-70 disabled:opacity-50';
+const time = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+/** The Account section of Settings: name, email confirmation, sync, sign out and delete. */
+export function AccountSettings() {
+  const user = useAccount((s) => s.user)!;
+  const { update, signOut, deleteAccount } = useAccount.getState();
+  const sync = useSync();
+  const [name, setName] = useState(user.name);
+  const [note, setNote] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const rename = async (e: FormEvent) => {
+    e.preventDefault();
+    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { name });
+    if (r.data) update(r.data.user);
+    setNote(r.data ? 'Name saved.' : r.status === 0 ? OFFLINE : r.error);
+  };
+  const resend = async () => {
+    const r = await api('POST', '/api/auth/resend-verification');
+    setNote(r.status === 200 ? `Sent to ${user.email}. Check your spam folder too.` : r.status === 0 ? OFFLINE : r.error);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-2xl bg-surface px-4 py-3">
+        <p className="font-medium">{user.name}</p>
+        <p className="text-sm break-all text-muted">{user.email}</p>
+        <p className="mt-1 text-sm">
+          {user.emailVerified ? (
+            <span className="text-good">Email confirmed</span>
+          ) : (
+            <>
+              <span className="text-warn">Email not confirmed yet.</span>{' '}
+              <button type="button" onClick={resend} className="text-accent underline underline-offset-4">
+                Send the link again
+              </button>
+            </>
+          )}
+        </p>
+      </div>
+
+      <form onSubmit={rename} className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <Field label="Your name (only shown to you)">
+            {(id) => <input id={id} className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />}
+          </Field>
+        </div>
+        <button type="submit" className={`${btn} min-h-12`} disabled={name.trim() === user.name}>
+          Save
+        </button>
+      </form>
+      {note && (
+        <p className="text-sm text-muted" role="status">
+          {note}
+        </p>
+      )}
+
+      <div className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3">
+        <p className="min-w-0 flex-1 text-sm text-muted" role="status">
+          {sync.status === 'saving'
+            ? 'Saving your progress…'
+            : sync.status === 'offline'
+              ? 'Offline: your progress is kept on this device and saved when you reconnect.'
+              : sync.status === 'error'
+                ? 'Could not save your progress just now; it is kept on this device.'
+                : sync.at
+                  ? `Progress saved to your account at ${time(sync.at)}.`
+                  : 'Your progress is saved to your account as you go.'}
+        </p>
+        <button type="button" className={btn} onClick={() => void syncNow()} disabled={sync.status === 'saving'}>
+          Sync now
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={btn}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            await signOut();
+          }}
+        >
+          Sign out
+        </button>
+        {!confirming && (
+          <button type="button" className={`${btn} text-bad`} onClick={() => setConfirming(true)}>
+            Delete account
+          </button>
+        )}
+      </div>
+      {confirming && (
+        <div className="rounded-2xl border border-bad/40 p-4" role="alert">
+          <p className="text-sm leading-relaxed">
+            This deletes your account and all the progress saved to it, on every device. It cannot be undone.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              className="min-h-11 rounded-xl bg-bad px-4 text-sm font-semibold text-bg disabled:opacity-50"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                const problem = await deleteAccount();
+                setBusy(false);
+                if (problem) setNote(problem);
+              }}
+            >
+              Delete permanently
+            </button>
+            <button type="button" className={btn} onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

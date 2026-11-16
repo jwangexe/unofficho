@@ -33,9 +33,13 @@ export default function About() {
           <Link to="/changelog" className="text-accent underline underline-offset-4">
             what's new
           </Link>
-          , and the{' '}
+          , the{' '}
           <Link to="/credits" className="text-accent underline underline-offset-4">
             reviewers who check the content
+          </Link>
+          , and{' '}
+          <Link to="/privacy" className="text-accent underline underline-offset-4">
+            what your account stores
           </Link>
           .
         </p>

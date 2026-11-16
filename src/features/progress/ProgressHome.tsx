@@ -274,7 +274,7 @@ export default function ProgressHome() {
         </>
       )}
 
-      <Card title="Your data" note="Everything is stored on this device only.">
+      <Card title="Your data" note="Saved to your account, and on this device for offline use.">
         <p className="mb-3 text-sm text-muted">
           {data ? `${data.attempts.length} answers recorded · ${data.flags} flagged items` : '…'}
         </p>

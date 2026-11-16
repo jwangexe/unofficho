@@ -6,6 +6,9 @@ Disallow: /inbox
 Disallow: /debug
 Disallow: /settings
 Disallow: /progress
+Disallow: /signin
+Disallow: /verify
+Disallow: /reset
 Disallow: /api/
 
 Sitemap: https://unofficho.org/sitemap.xml

@@ -29,6 +29,7 @@ export const TITLES = {
   about: 'About',
   changelog: "What's new",
   credits: 'Credits',
+  privacy: 'Privacy',
   practice: 'Chemistry calculation question types with worked examples',
   guides: 'Chemistry olympiad guides: UKChO, C3L6, IChO and A-Level',
 } as const;
@@ -101,6 +102,11 @@ export const STATIC_PAGES: PageMeta[] = [
     path: '/credits',
     title: TITLES.credits,
     description: `The people who have checked ${APP_NAME}'s chemistry content for accuracy.`,
+  },
+  {
+    path: '/privacy',
+    title: TITLES.privacy,
+    description: `What a ${APP_NAME} account stores, what it is used for, and how to delete it.`,
   },
 ];
 
