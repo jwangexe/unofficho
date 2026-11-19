@@ -59,8 +59,17 @@ export default defineConfig({
       },
     }),
   ],
-  // `npm run dev` has no API; run `npx wrangler dev` alongside it to try suggestions locally.
-  server: { proxy: { '/api': 'http://localhost:8787' } },
+  // `npm run dev` has no API; run `npx wrangler dev` alongside it to try suggestions and accounts locally. The Worker
+  // refuses requests from another origin, so the proxy passes them on as coming from the Worker's own.
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+        configure: (proxy) => proxy.on('proxyReq', (req) => req.getHeader('origin') && req.setHeader('origin', 'http://localhost:8787')),
+      },
+    },
+  },
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],

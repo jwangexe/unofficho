@@ -6,9 +6,11 @@ const DISCLAIMER =
 
 // Rad's first-visit tours and the level picker would cover the screen; tests that want them clear these flags.
 // IChO is the level with every mode and all content. Practice needs an account: tests start signed in, as a cached
-// student (the preview server has no API, so the app keeps the cached account, as it does offline).
+// student. The API is cut off (vite preview would pass /api to a local Worker if one is running), so the app keeps
+// the cached account, as it does offline.
 const TEST_USER = { id: 'test', email: 'test@example.com', name: 'Test', emailVerified: true, hasPassword: true, google: false };
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/**', (route) => route.abort());
   await page.addInitScript((user) => {
     localStorage.setItem('unofficho.account', JSON.stringify(user));
     localStorage.setItem('unofficho.level', 'icho');
@@ -78,7 +80,8 @@ test('Rad’s three Calculations hints follow the first question, hide for good,
   await expect(page.getByRole('complementary', { name: 'Tip from Rad' })).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  await page.getByRole('link', { name: 'Settings' }).click();
+  // On a phone the account button stands in for the Settings gear.
+  await page.getByRole('link', { name: 'Signed in as Test' }).click();
   await page.getByRole('button', { name: /Replay tutorial/ }).click();
   await expect(page).toHaveURL(/\/calc$/);
   await expect(page.getByRole('region', { name: 'Question 1' }).getByRole('complementary', { name: 'Tip from Rad' })).toContainText(
@@ -106,15 +109,21 @@ test('signed out, practice asks you to sign in in place, and the public pages st
 
   await tab(page, 'Book').click();
   await expect(page.getByRole('heading', { name: 'Book', level: 1 })).toBeVisible();
+  // The header's Sign in button comes back to this page afterwards.
+  await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/signin\?next=%2Fbook$/);
+  await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
   await page.goto('/privacy');
   await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
 });
 
 test('Settings shows the account, and signing out returns practice to the sign-in form', async ({ page }) => {
-  await page.goto('/settings');
+  await page.goto('/book');
+  await page.getByRole('banner').getByRole('link', { name: 'Signed in as Test' }).click();
   await expect(page.getByText('test@example.com')).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
   await expect(page.getByLabel('Email')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('unofficho.account'))).toBeNull();
 });

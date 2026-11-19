@@ -6,6 +6,7 @@ import { LevelPicker } from '@/features/level/LevelPicker';
 import { useLevelStore } from '@/features/level/store';
 import { ACCOUNT_ROUTE, useAccount } from '@/features/account/store';
 import { startSync } from '@/features/account/sync';
+import { AccountButton } from '@/features/account/AccountButton';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
 import { TabBar } from './TabBar';
 import { useTheme } from './theme';
@@ -37,21 +38,21 @@ export function Layout() {
           Skip to content
         </a>
         <header className="flex items-center justify-between border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top)]">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Link to="/" className="py-3 text-lg">
               <Logo />
             </Link>
-            {/* A phone has room for "New" beside the four icons, not "What's new". */}
+            {/* A phone has room for "New" beside the icons and account button, not "What's new"; a 320 px one for neither. */}
             <Link
               to="/changelog"
               aria-label="What's new"
-              className="rounded-md bg-accent/15 px-2 py-1 text-xs font-medium whitespace-nowrap text-accent"
+              className="rounded-md bg-accent/15 px-2 py-1 text-xs font-medium whitespace-nowrap text-accent max-[359px]:hidden"
             >
               <span className="hidden min-[400px]:inline">What's new</span>
               <span className="min-[400px]:hidden">New</span>
             </Link>
           </div>
-          <div className="flex items-center">
+          <div className="flex min-w-0 items-center">
             <SuggestButton />
             <button
               type="button"
@@ -61,12 +62,14 @@ export function Layout() {
             >
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>
-            <Link to="/settings" aria-label="Settings" className="grid size-11 place-items-center text-muted">
+            {/* On phones the account button stands in for the gear: both open Settings. */}
+            <Link to="/settings" aria-label="Settings" className="hidden size-11 place-items-center text-muted sm:grid">
               <GearIcon />
             </Link>
             <Link to="/about" aria-label="About" className="grid size-11 place-items-center text-muted">
               <InfoIcon />
             </Link>
+            <AccountButton />
           </div>
         </header>
         <main ref={mainRef} id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
