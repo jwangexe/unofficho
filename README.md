@@ -85,6 +85,7 @@ Two-minute pages, written originally for this app, with:
 ### Also
 - **Rad**, the mascot (a free radical with one unpaired electron), gives a first-visit tour of Calculations and of Mechanisms.
 - **Suggestions:** a speech-bubble button on every screen sends feedback to a small database. The owner reads it on a password-protected `/inbox` page.
+- **Stats** (`/stats`, password-protected): totals of students, the countries they chose, active students, minutes in the app and answers. The app reports each signed-in student's daily minutes in use (`src/features/account/usage.ts`); the Worker adds them up (`worker/stats.ts`) and never sends names or emails.
 - **Review mode** (`/review`, password-protected) is for checking content accuracy:
   - **Calculations:** solve each question blind, then compare with the reference and its intermediate steps.
   - **Everything else:** work through a checklist of each claim.

@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { api, type User } from './api';
 import { clearLocalProgress, adoptLocalProgress, syncNow } from './sync';
+import { clearUsage, flushUsage } from './usage';
 
 const CACHE = 'unofficho.account';
 
@@ -44,6 +45,7 @@ export const useAccount = create<AccountState>((set, get) => ({
       // The session ended (expired, or a password reset elsewhere). Keep this device's progress: it is still marked as
       // this student's, so it merges back in when they sign in again.
       writeCache(null);
+      clearUsage();
       set({ user: null });
     } else if (r.data) {
       writeCache(r.data.user);
@@ -62,8 +64,9 @@ export const useAccount = create<AccountState>((set, get) => ({
   },
   signOut: async () => {
     // Save the last answers first: this device's copy is wiped, so the next person starts clean.
-    await syncNow();
+    await Promise.all([syncNow(), flushUsage()]);
     await api('POST', '/api/auth/logout');
+    clearUsage();
     await clearLocalProgress();
     writeCache(null);
     set({ user: null });
@@ -71,6 +74,7 @@ export const useAccount = create<AccountState>((set, get) => ({
   deleteAccount: async () => {
     const r = await api('DELETE', '/api/auth/me');
     if (r.status !== 200) return r.error ?? 'Could not reach UnoffIChO. Check your connection and try again.';
+    clearUsage();
     await clearLocalProgress();
     writeCache(null);
     set({ user: null });

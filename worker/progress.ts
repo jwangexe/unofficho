@@ -12,6 +12,34 @@ import { body, json } from './http';
 /** Uncompressed. Years of daily practice is a few MB. */
 const MAX_BYTES = 8_000_000;
 
+export interface Summary {
+  answers: number;
+  /** Answers per section: calc, reagents, book. */
+  sections: Record<string, number>;
+  /** Different questions answered. */
+  items: number;
+  level: string | null;
+  lastAnswer: number | null;
+}
+
+/** The counts the owner's stats need, so they never have to unpack everyone's progress. */
+export function summarise(data: unknown): Summary {
+  const d = (data as { data?: { attempts?: unknown; settings?: unknown } }).data ?? {};
+  const attempts = Array.isArray(d.attempts) ? (d.attempts as { itemId?: unknown; section?: unknown; ts?: unknown }[]) : [];
+  const settings = Array.isArray(d.settings) ? (d.settings as { key?: unknown; value?: unknown }[]) : [];
+  const sections: Record<string, number> = {};
+  const items = new Set<unknown>();
+  let lastAnswer: number | null = null;
+  for (const a of attempts) {
+    const section = typeof a.section === 'string' ? a.section : 'other';
+    sections[section] = (sections[section] ?? 0) + 1;
+    items.add(a.itemId);
+    if (typeof a.ts === 'number' && (lastAnswer === null || a.ts > lastAnswer)) lastAnswer = a.ts;
+  }
+  const level = settings.find((s) => s.key === 'level')?.value;
+  return { answers: attempts.length, sections, items: items.size, level: typeof level === 'string' ? level : null, lastAnswer };
+}
+
 const pipe = async (data: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) =>
   new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer());
 
@@ -40,10 +68,10 @@ export async function handleProgress(request: Request, db: Db, userId: string): 
     const res = (await db
       .prepare(
         row
-          ? 'UPDATE progress SET data = ?, version = ?, updated_at = ? WHERE user_id = ? AND version = ?'
-          : 'INSERT OR IGNORE INTO progress (data, version, updated_at, user_id) VALUES (?, ?, ?, ?)',
+          ? 'UPDATE progress SET data = ?, version = ?, updated_at = ?, summary = ? WHERE user_id = ? AND version = ?'
+          : 'INSERT OR IGNORE INTO progress (data, version, updated_at, summary, user_id) VALUES (?, ?, ?, ?, ?)',
       )
-      .bind(...[packed, version, Date.now(), userId, ...(row ? [current] : [])])
+      .bind(...[packed, version, Date.now(), JSON.stringify(summarise(b.data)), userId, ...(row ? [current] : [])])
       .run()) as { meta?: { changes?: number }; changes?: number };
     const changes = res.meta?.changes ?? res.changes;
     if (changes === 0) return json({ error: 'Saved from another device meanwhile.', version: current + 1 }, 409);

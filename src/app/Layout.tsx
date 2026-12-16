@@ -6,6 +6,7 @@ import { LevelPicker } from '@/features/level/LevelPicker';
 import { useLevelStore } from '@/features/level/store';
 import { ACCOUNT_ROUTE, useAccount } from '@/features/account/store';
 import { startSync } from '@/features/account/sync';
+import { startUsage } from '@/features/account/usage';
 import { AccountButton } from '@/features/account/AccountButton';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
 import { TabBar } from './TabBar';
@@ -19,6 +20,7 @@ export function Layout() {
   const { loaded, level, load } = useLevelStore();
   useEffect(() => void load(), [load]);
   useEffect(startSync, []);
+  useEffect(startUsage, []);
   const { pathname } = useLocation();
   // Signing in comes first: no level picker over the sign-in form.
   const signedOut = useAccount((s) => s.user === null);

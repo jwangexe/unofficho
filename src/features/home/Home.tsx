@@ -106,7 +106,7 @@ export default function Home() {
           .
         </p>
         <p className="mt-2">
-          Your account keeps your progress in step across devices. No adverts, no tracking.{' '}
+          Your account keeps your progress in step across devices. No adverts, and nothing is shared.{' '}
           <Link to="/privacy" className="text-accent underline underline-offset-4">
             What we store
           </Link>

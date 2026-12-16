@@ -3,9 +3,9 @@
  *
  *   GET    /api/auth/config               which sign-in methods are set up
  *   GET    /api/auth/me                   the signed-in student, or 401
- *   PATCH  /api/auth/me                   { name }: change the display name
- *   DELETE /api/auth/me                   delete the account and its progress
- *   POST   /api/auth/signup               { email, password, name }: create an account and sign in
+ *   PATCH  /api/auth/me                   { name?, country? }: change the display name or country
+ *   DELETE /api/auth/me                   delete the account, its progress and its usage
+ *   POST   /api/auth/signup               { email, password, name, country? }: create an account and sign in
  *   POST   /api/auth/login                { email, password }
  *   POST   /api/auth/logout
  *   POST   /api/auth/verify               { token }: from the emailed link
@@ -41,6 +41,9 @@ const cleanEmail = (v: unknown) => (typeof v === 'string' && v.length <= 254 && 
 const goodPassword = (v: unknown): v is string => typeof v === 'string' && v.length >= 8 && v.length <= 200;
 // eslint-disable-next-line no-control-regex
 const cleanName = (v: unknown) => (typeof v === 'string' && /^[^\u0000-\u001f\u007f]{1,40}$/.test(v.trim()) ? v.trim() : null);
+
+/** A two-letter ISO 3166 country code, or null for none given. */
+export const cleanCountry = (v: unknown) => (typeof v === 'string' && /^[A-Za-z]{2}$/.test(v) ? v.toUpperCase() : null);
 
 const err = (message: string, status: number) => json({ error: message }, status);
 
@@ -134,6 +137,7 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     const b = await body(request);
     const email = cleanEmail(b?.email);
     const name = cleanName(b?.name);
+    const country = cleanCountry(b?.country);
     const password = b?.password;
     if (!email) return err('Enter a valid email address.', 400);
     if (!name) return err('Choose a name of 1 to 40 characters.', 400);
@@ -148,13 +152,14 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
       password_hash: await hashPassword(password),
       google_sub: null,
       name,
+      country,
       created_at: Date.now(),
       failed_logins: 0,
       locked_until: 0,
       last_email_at: 0,
     };
-    await env.DB.prepare('INSERT INTO users (id, email, password_hash, name, created_at) VALUES (?, ?, ?, ?, ?)')
-      .bind(user.id, email, user.password_hash, name, user.created_at)
+    await env.DB.prepare('INSERT INTO users (id, email, password_hash, name, country, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(user.id, email, user.password_hash, name, country, user.created_at)
       .run();
     await emailLink(env, origin, user, 'verify');
     return signedIn(user, await startSession(env, user.id), 201);
@@ -224,15 +229,19 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
   if (route === 'GET /api/auth/me') return json({ user: publicUser(user) });
 
   if (route === 'PATCH /api/auth/me') {
-    const name = cleanName((await body(request))?.name);
+    const b = await body(request);
+    const name = b && 'name' in b ? cleanName(b.name) : user.name;
     if (!name) return err('Choose a name of 1 to 40 characters.', 400);
-    await env.DB.prepare('UPDATE users SET name = ? WHERE id = ?').bind(name, user.id).run();
-    return json({ user: publicUser({ ...user, name }) });
+    // An empty country clears it.
+    const country = b && 'country' in b ? cleanCountry(b.country) : user.country;
+    if (b && 'country' in b && b.country !== '' && b.country !== null && !country) return err('Choose a country from the list.', 400);
+    await env.DB.prepare('UPDATE users SET name = ?, country = ? WHERE id = ?').bind(name, country, user.id).run();
+    return json({ user: publicUser({ ...user, name, country }) });
   }
 
   if (route === 'DELETE /api/auth/me') {
     await env.DB.batch(
-      ['sessions', 'email_tokens', 'progress']
+      ['sessions', 'email_tokens', 'progress', 'usage']
         .map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(user.id))
         .concat(env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id)),
     );

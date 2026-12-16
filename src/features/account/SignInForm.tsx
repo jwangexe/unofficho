@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { api, OFFLINE, type User } from './api';
+import { countries } from './countries';
 import { useAccount } from './store';
 
 export const field = 'min-h-12 w-full rounded-xl border border-border bg-surface px-3 text-base';
@@ -16,6 +17,20 @@ function useGoogle() {
     void googleReady.then(setOn);
   }, []);
   return on;
+}
+
+/** The country menu: optional, so "Prefer not to say" is the empty value. */
+export function CountrySelect({ id, value, onChange }: { id: string; value: string; onChange: (code: string) => void }) {
+  return (
+    <select id={id} className={field} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="country">
+      <option value="">Prefer not to say</option>
+      {countries().map((c) => (
+        <option key={c.code} value={c.code}>
+          {c.name}
+        </option>
+      ))}
+    </select>
+  );
 }
 
 export function Field({ label, children }: { label: string; children: (id: string) => ReactNode }) {
@@ -38,6 +53,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
   const signedIn = useAccount((s) => s.signedIn);
   const [mode, setMode] = useState<Mode>('signin');
   const [name, setName] = useState('');
+  const [country, setCountry] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,7 +81,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
     const r = await api<{ user: User }>(
       'POST',
       mode === 'signup' ? '/api/auth/signup' : '/api/auth/login',
-      mode === 'signup' ? { name, email, password } : { email, password },
+      mode === 'signup' ? { name, email, password, country } : { email, password },
     );
     if (r.data) await signedIn(r.data.user);
     else setError(r.status === 0 ? OFFLINE : r.error);
@@ -160,7 +176,13 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
               )}
             </Field>
           )}
-          {mode === 'signup' && <p className="text-xs text-muted">At least 8 characters. Your name is only shown to you.</p>}
+          {mode === 'signup' && (
+            <>
+              <p className="text-xs text-muted">At least 8 characters. Your name is only shown to you.</p>
+              <Field label="Country (optional)">{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
+              <p className="text-xs text-muted">Only counted in totals, to see where UnoffIChO is used.</p>
+            </>
+          )}
           {error && (
             <p className="text-sm text-bad" role="alert">
               {error}

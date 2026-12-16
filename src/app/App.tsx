@@ -16,6 +16,7 @@ const Settings = lazy(() => import('@/features/settings/Settings'));
 const PracticePages = lazy(() => import('@/features/practice/PracticePages'));
 const GuidePages = lazy(() => import('@/features/guides/GuidePages'));
 const Inbox = lazy(() => import('@/features/feedback/Inbox'));
+const Stats = lazy(() => import('@/features/stats/Stats'));
 // Dev-only route; the ternary lets the production build drop the chunk entirely.
 const Debug = import.meta.env.DEV ? lazy(() => import('@/features/debug/Debug')) : null;
 // Review mode: on the dev server it edits source files; on the live site it is password-protected.
@@ -51,6 +52,8 @@ export function App() {
           <Route path="guides/*" element={<GuidePages />} />
           {/* Private: your suggestions inbox (password-protected by the Worker). */}
           <Route path="inbox" element={<Inbox />} />
+          {/* Private: user, country and usage totals (password-protected by the Worker). */}
+          <Route path="stats" element={<Stats />} />
           {Debug && <Route path="debug" element={<Debug />} />}
           <Route path="review" element={<Review />} />
           <Route path="*" element={<NotFound />} />

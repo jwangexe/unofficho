@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <Page title="Privacy">
       <div className="space-y-3 text-sm leading-relaxed text-muted">
-        <p>Last updated 16 November 2026.</p>
+        <p>Last updated 12 December 2026.</p>
         <p>
           UnoffIChO needs an account for practice, so your progress follows you between your phone and your computer. This page lists
           everything that account stores.
@@ -21,18 +21,25 @@ export default function Privacy() {
         <h2 className={h2}>What is stored</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Your email address and the name you chose. The name is only shown to you.</li>
+          <li>The country you chose, if you chose one. You can change or remove it in Settings.</li>
           <li>
             Your password, scrambled so that it cannot be read back, not even by us. If you sign in with Google, we store Google's ID for
             your account instead.
           </li>
           <li>Your progress: your answers, when each question is next due, your level and your settings.</li>
           <li>Which devices are signed in, so you stay signed in until you sign out.</li>
+          <li>
+            How long you use the app each day: the minutes it is open, in front and in use while you are signed in. Only the daily total is
+            sent, not which pages you opened.
+          </li>
         </ul>
 
         <h2 className={h2}>What it is used for</h2>
         <p>
-          Only to sign you in, to keep your progress in step across devices, and to email you a link to confirm your address or reset your
-          password. There are no adverts or analytics, and nothing is sold or shared. The one cookie is the one that keeps you signed in.
+          To sign you in, to keep your progress in step across devices, and to email you a link to confirm your address or reset your
+          password. Countries, daily minutes and progress are also added up into totals (how many students, from where, for how long) that
+          only the site's author sees; the totals never include names or emails. There are no adverts or third-party analytics, and nothing
+          is sold or shared. The one cookie is the one that keeps you signed in.
         </p>
 
         <h2 className={h2}>Who handles it</h2>

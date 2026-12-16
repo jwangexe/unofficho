@@ -22,6 +22,7 @@ const SCHEMA = [
     password_hash TEXT,
     google_sub TEXT UNIQUE,
     name TEXT NOT NULL,
+    country TEXT, -- ISO 3166 code the student chose, or null
     created_at INTEGER NOT NULL,
     failed_logins INTEGER NOT NULL DEFAULT 0,
     locked_until INTEGER NOT NULL DEFAULT 0,
@@ -43,19 +44,43 @@ const SCHEMA = [
     user_id TEXT PRIMARY KEY,
     data TEXT NOT NULL, -- gzip, base64
     version INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
+    updated_at INTEGER NOT NULL,
+    summary TEXT -- JSON counts for the owner's stats (worker/stats.ts)
   )`,
+  // Minutes in the app per student per day, as the app reports them (src/features/account/usage.ts).
+  `CREATE TABLE IF NOT EXISTS usage (
+    user_id TEXT NOT NULL,
+    day TEXT NOT NULL, -- YYYY-MM-DD, the student's own date
+    seconds INTEGER NOT NULL,
+    PRIMARY KEY (user_id, day)
+  )`,
+  `CREATE INDEX IF NOT EXISTS usage_day ON usage (day)`,
 ];
+
+/** Columns added after the first tables were made; each fails harmlessly once it exists. */
+const MIGRATIONS = ['ALTER TABLE users ADD COLUMN country TEXT', 'ALTER TABLE progress ADD COLUMN summary TEXT'];
 
 const ready = new WeakMap<Db, Promise<unknown>>();
 /** Create the tables on first use, so no separate migration step is needed. */
 export function ensureSchema(db: Db): Promise<unknown> {
   let p = ready.get(db);
   if (!p) {
-    p = db.batch(SCHEMA.map((sql) => db.prepare(sql))).catch((e) => {
-      ready.delete(db);
-      throw e;
-    });
+    p = db
+      .batch(SCHEMA.map((sql) => db.prepare(sql)))
+      .then(() =>
+        Promise.all(
+          MIGRATIONS.map((sql) =>
+            db
+              .prepare(sql)
+              .run()
+              .catch(() => undefined),
+          ),
+        ),
+      )
+      .catch((e) => {
+        ready.delete(db);
+        throw e;
+      });
     ready.set(db, p);
   }
   return p;
@@ -68,6 +93,7 @@ export interface UserRow {
   password_hash: string | null;
   google_sub: string | null;
   name: string;
+  country: string | null;
   created_at: number;
   failed_logins: number;
   locked_until: number;
@@ -79,6 +105,7 @@ export const publicUser = (u: UserRow) => ({
   id: u.id,
   email: u.email,
   name: u.name,
+  country: u.country ?? null,
   emailVerified: u.email_verified === 1,
   hasPassword: u.password_hash !== null,
   google: u.google_sub !== null,

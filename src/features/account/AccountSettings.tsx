@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, OFFLINE, type User } from './api';
-import { Field, field } from './SignInForm';
+import { countryName } from './countries';
+import { CountrySelect, Field, field } from './SignInForm';
 import { useAccount } from './store';
 import { syncNow, useSync } from './sync';
 
@@ -13,15 +14,16 @@ export function AccountSettings() {
   const { update, signOut, deleteAccount } = useAccount.getState();
   const sync = useSync();
   const [name, setName] = useState(user.name);
+  const [country, setCountry] = useState(user.country ?? '');
   const [note, setNote] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const rename = async (e: FormEvent) => {
     e.preventDefault();
-    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { name });
+    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { name, country });
     if (r.data) update(r.data.user);
-    setNote(r.data ? 'Name saved.' : r.status === 0 ? OFFLINE : r.error);
+    setNote(r.data ? 'Saved.' : r.status === 0 ? OFFLINE : r.error);
   };
   const resend = async () => {
     const r = await api('POST', '/api/auth/resend-verification');
@@ -33,6 +35,7 @@ export function AccountSettings() {
       <div className="rounded-2xl bg-surface px-4 py-3">
         <p className="font-medium">{user.name}</p>
         <p className="text-sm break-all text-muted">{user.email}</p>
+        {user.country && <p className="text-sm text-muted">{countryName(user.country)}</p>}
         <p className="mt-1 text-sm">
           {user.emailVerified ? (
             <span className="text-good">Email confirmed</span>
@@ -47,13 +50,14 @@ export function AccountSettings() {
         </p>
       </div>
 
-      <form onSubmit={rename} className="flex items-end gap-2">
-        <div className="min-w-0 flex-1">
-          <Field label="Your name (only shown to you)">
-            {(id) => <input id={id} className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />}
-          </Field>
-        </div>
-        <button type="submit" className={`${btn} min-h-12`} disabled={name.trim() === user.name}>
+      <form onSubmit={rename} className="space-y-3">
+        <Field label="Your name (only shown to you)">
+          {(id) => <input id={id} className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />}
+        </Field>
+        <Field label="Country (optional, only counted in totals)">
+          {(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}
+        </Field>
+        <button type="submit" className={`${btn} min-h-12`} disabled={name.trim() === user.name && country === (user.country ?? '')}>
           Save
         </button>
       </form>

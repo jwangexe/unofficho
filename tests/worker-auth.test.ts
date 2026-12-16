@@ -4,7 +4,8 @@ import { handleAuth, currentUser, type AuthEnv } from '../worker/auth';
 import { hashPassword, verifyPassword } from '../worker/crypto';
 import type { Db, Stmt } from '../worker/db';
 import { crossOrigin, safeNext } from '../worker/http';
-import { handleProgress } from '../worker/progress';
+import { handleProgress, summarise } from '../worker/progress';
+import { handleStats, handleUsage } from '../worker/stats';
 
 /** D1's interface over Node's built-in SQLite, so the real handlers run against a real database. */
 function memoryD1(): Db {
@@ -233,6 +234,87 @@ describe('progress', () => {
     expect(stale.status).toBe(409);
     expect(await stale.json()).toMatchObject({ version: 1 });
     expect((await handleProgress(put(1, { nope: 1 }), env.DB, user.id)).status).toBe(400);
+  });
+});
+
+describe("country, time in the app and the owner's stats", () => {
+  const NOW = Date.parse('2026-12-12T12:00:00Z');
+  const userOf = async (sid: string) => (await currentUser(new Request(ORIGIN, { headers: { Cookie: `__Host-sid=${sid}` } }), env))!;
+  const usage = (userId: string, days: unknown) =>
+    handleUsage(new Request(`${ORIGIN}/api/usage`, { method: 'POST', body: JSON.stringify({ days }) }), env.DB, userId, NOW);
+
+  it('keeps the country chosen at sign-up, and changes or clears it from Settings', async () => {
+    const r = await call('POST', '/api/auth/signup', { email: 'ana@example.com', password: 'correct horse', name: 'Ana', country: 'gb' });
+    expect(r.body.user.country).toBe('GB');
+    expect((await call('PATCH', '/api/auth/me', { country: 'IE' }, r.sid)).body.user).toMatchObject({ country: 'IE', name: 'Ana' });
+    expect((await call('PATCH', '/api/auth/me', { country: 'Ireland' }, r.sid)).status).toBe(400);
+    expect((await call('PATCH', '/api/auth/me', { country: '' }, r.sid)).body.user.country).toBeNull();
+    expect((await signup()).body.user.country).toBeNull();
+  });
+
+  it('adds up time per day, caps a day at 24 hours, ignores nonsense, and is deleted with the account', async () => {
+    const { sid } = await signup();
+    const me = await userOf(sid!);
+    await usage(me.id, { '2026-12-12': 120, '2026-12-11': 60 });
+    await usage(me.id, { '2026-12-12': 30, '2026-10-01': 50, '2027-01-01': 50, '2026-12-10': -5, today: 9 });
+    await usage(me.id, { '2026-12-11': 86_400 });
+    const { results } = await env.DB.prepare('SELECT day, seconds FROM usage ORDER BY day').all();
+    expect(results).toEqual([
+      { day: '2026-12-11', seconds: 86_400 },
+      { day: '2026-12-12', seconds: 150 },
+    ]);
+    expect((await usage(me.id, [1, 2])).status).toBe(400);
+    await call('DELETE', '/api/auth/me', undefined, sid);
+    expect(await env.DB.prepare('SELECT * FROM usage').first()).toBeNull();
+  });
+
+  it('summarises a progress file by section and level', () => {
+    const file = {
+      ...sample,
+      data: {
+        ...sample.data,
+        attempts: [
+          { itemId: 'calc:a', section: 'calc', ts: 5 },
+          { itemId: 'calc:a', section: 'calc', ts: 9 },
+          { itemId: 'reagent:b', section: 'reagents', ts: 7 },
+        ],
+        settings: [{ key: 'level', value: 'ukcho' }],
+      },
+    };
+    expect(summarise(file)).toEqual({ answers: 3, sections: { calc: 2, reagents: 1 }, items: 2, level: 'ukcho', lastAnswer: 9 });
+  });
+
+  it('totals users, countries, time and practice without names or emails', async () => {
+    const a = await call('POST', '/api/auth/signup', { email: 'ana@example.com', password: 'correct horse', name: 'Ana', country: 'GB' });
+    const b = await call('POST', '/api/auth/signup', { email: 'ben@example.com', password: 'correct horse', name: 'Ben', country: 'GB' });
+    await call('POST', '/api/auth/signup', { email: 'cy@example.com', password: 'correct horse', name: 'Cy' });
+    const ana = await userOf(a.sid!);
+    const ben = await userOf(b.sid!);
+    await usage(ana.id, { '2026-12-12': 600, '2026-12-01': 1200 });
+    await usage(ben.id, { '2026-12-12': 300 });
+    const file = {
+      ...sample,
+      data: { ...sample.data, attempts: [{ itemId: 'calc:a', section: 'calc', ts: NOW }], settings: [{ key: 'level', value: 'icho' }] },
+    };
+    await handleProgress(put(0, file), env.DB, ana.id);
+
+    const res = await handleStats(env.DB, NOW);
+    const text = await res.clone().text();
+    expect(text).not.toContain('example.com');
+    expect(text).not.toContain('Ana');
+    const s = await res.json();
+    expect(s.users).toMatchObject({ total: 3, confirmed: 0, password: 3, google: 0, new7: 3 });
+    expect(s.signupsByWeek).toHaveLength(12);
+    expect(s.signupsByWeek.at(-1)).toEqual({ week: '2026-12-07', n: 3 });
+    expect(s.countries).toEqual([
+      { country: 'GB', users: 2, active30: 2, minutes30: 35 },
+      { country: null, users: 1, active30: 0, minutes30: 0 },
+    ]);
+    expect(s.active).toEqual({ day1: 2, day7: 2, day30: 2 });
+    expect(s.time).toMatchObject({ totalMinutes: 35, minutes7: 15, minutes30: 35, perActiveUser30: 18 });
+    expect(s.time.daily).toHaveLength(30);
+    expect(s.time.daily.at(-1)).toEqual({ day: '2026-12-12', minutes: 15, users: 2 });
+    expect(s.practice).toEqual({ answers: 1, answered7: 1, sections: { calc: 1 }, levels: { icho: 1 } });
   });
 });
 

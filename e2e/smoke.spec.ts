@@ -8,7 +8,15 @@ const DISCLAIMER =
 // IChO is the level with every mode and all content. Practice needs an account: tests start signed in, as a cached
 // student. The API is cut off (vite preview would pass /api to a local Worker if one is running), so the app keeps
 // the cached account, as it does offline.
-const TEST_USER = { id: 'test', email: 'test@example.com', name: 'Test', emailVerified: true, hasPassword: true, google: false };
+const TEST_USER = {
+  id: 'test',
+  email: 'test@example.com',
+  name: 'Test',
+  country: null,
+  emailVerified: true,
+  hasPassword: true,
+  google: false,
+};
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/**', (route) => route.abort());
   await page.addInitScript((user) => {
@@ -335,10 +343,52 @@ for (const theme of ['light', 'dark'] as const) {
     }, theme);
     await page.goto('/progress');
     await expect(page.getByLabel('Password')).toBeVisible();
+    // Create account has the most fields, the country menu among them.
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByLabel('Country (optional)').selectOption('GB');
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   });
 }
+
+test('/stats asks for the owner password, then shows the totals', async ({ page }) => {
+  const day = (i: number) => new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10);
+  const stats = {
+    generatedAt: Date.now(),
+    users: { total: 12, confirmed: 9, google: 4, password: 8, new7: 3, new30: 7 },
+    signupsByWeek: Array.from({ length: 12 }, (_, i) => ({ week: day(i * 2), n: i })),
+    countries: [
+      { country: 'GB', users: 8, active30: 6, minutes30: 300 },
+      { country: null, users: 4, active30: 1, minutes30: 20 },
+    ],
+    active: { day1: 2, day7: 5, day30: 7 },
+    time: {
+      totalMinutes: 900,
+      minutes7: 140,
+      minutes30: 320,
+      perActiveUser30: 46,
+      daily: Array.from({ length: 30 }, (_, i) => ({ day: day(i), minutes: i * 3, users: 2 })),
+    },
+    practice: { answers: 420, answered7: 4, sections: { calc: 300, reagents: 120 }, levels: { ukcho1: 5, icho: 2 } },
+  };
+  await page.addInitScript(() => localStorage.setItem('unofficho.theme', 'dark'));
+  await page.route('**/api/admin/stats', (route) =>
+    route.request().headers().authorization === 'Bearer owner-test'
+      ? route.fulfill({ json: stats })
+      : route.fulfill({ status: 401, json: { error: 'Wrong password.' } }),
+  );
+  await page.goto('/stats');
+  await page.getByLabel(/Password/).fill('wrong');
+  await page.getByRole('button', { name: 'Show stats' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Wrong password.');
+  await page.getByLabel(/Password/).fill('owner-test');
+  await page.getByRole('button', { name: 'Show stats' }).click();
+  await expect(page.getByRole('region', { name: 'Countries' })).toContainText('United Kingdom');
+  await expect(page.getByRole('region', { name: 'Countries' })).toContainText('Not given');
+  await expect(page.getByText('Per active student')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+});
 
 test('first launch: the level picker, the placement quiz, and the chip that changes level', async ({ page }) => {
   // First load only: no level chosen yet (the stored choice then wins over the preset above).

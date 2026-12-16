@@ -7,6 +7,8 @@
  *   GET  /api/admin/check   owner only: 204 if the password is right (used by /review)
  *   /api/auth/*             accounts: see auth.ts
  *   GET/PUT /api/progress   the signed-in student's progress: see progress.ts
+ *   POST /api/usage         the signed-in student's time in the app: see stats.ts
+ *   GET  /api/admin/stats   owner only: user, country and usage totals for /stats
  *
  * Anything else is a file from dist/ if there is one (pre-rendered pages included); else the app
  * shell for a client-only route; else dist/404.html with status 404.
@@ -14,6 +16,7 @@
 import { currentUser, handleAuth } from './auth';
 import { crossOrigin } from './http';
 import { page } from './pages';
+import { handleStats, handleUsage } from './stats';
 import { handleProgress } from './progress';
 import { parseSuggestion } from './suggestions';
 
@@ -104,12 +107,17 @@ export default {
     try {
       if (pathname === '/api/admin/check') return requireOwner(request, env) ?? new Response(null, { status: 204 });
       if (pathname === '/api/suggestions') return await suggestions(request, env);
-      const account = pathname.startsWith('/api/auth/') || pathname === '/api/progress';
+      if (pathname === '/api/admin/stats') return requireOwner(request, env) ?? (await handleStats(env.DB));
+      const account = pathname.startsWith('/api/auth/') || pathname === '/api/progress' || pathname === '/api/usage';
       if (account && crossOrigin(request)) return json({ error: 'Cross-site request refused.' }, 403);
       if (pathname.startsWith('/api/auth/')) return await handleAuth(request, env, pathname);
       if (pathname === '/api/progress') {
         const user = await currentUser(request, env);
         return user ? await handleProgress(request, env.DB, user.id) : json({ error: 'Not signed in.' }, 401);
+      }
+      if (pathname === '/api/usage') {
+        const user = await currentUser(request, env);
+        return user ? await handleUsage(request, env.DB, user.id) : json({ error: 'Not signed in.' }, 401);
       }
       if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     } catch (e) {

@@ -4,6 +4,8 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  /** ISO 3166 code the student chose, or null. */
+  country: string | null;
   emailVerified: boolean;
   hasPassword: boolean;
   google: boolean;

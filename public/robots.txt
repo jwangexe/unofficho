@@ -3,6 +3,7 @@ Allow: /
 # Private or personal pages: nothing for search engines here.
 Disallow: /review
 Disallow: /inbox
+Disallow: /stats
 Disallow: /debug
 Disallow: /settings
 Disallow: /progress
