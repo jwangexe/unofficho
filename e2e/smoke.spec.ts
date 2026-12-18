@@ -215,6 +215,19 @@ test('answering in Fast mode is recorded on the Progress screen', async ({ page 
   await expect(page.getByRole('meter', { name: 'Reagents accuracy' })).toBeAttached();
 });
 
+test('Will it react: picking a product brings the explanation into view and stays on the card', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/reagents');
+  await page.getByRole('button', { name: 'Will it react?' }).click();
+  const card = page.getByRole('region', { name: 'Question 1', exact: true });
+  await card.locator('button[aria-pressed]').first().click();
+  await card.getByRole('button', { name: 'Check groups' }).click();
+  await card.getByRole('list').getByRole('button').first().click();
+  await expect(card.getByText(/Correct product|Not that one/)).toBeInViewport({ ratio: 1 });
+  await expect(card).toBeInViewport({ ratio: 1 });
+  await expect(card.getByRole('button', { name: 'Next ↓' })).toBeVisible();
+});
+
 test('a book page renders maths and structures, and its quick check responds', async ({ page }) => {
   await page.goto('/book/choosing-a-hydride');
   await expect(page.getByRole('heading', { name: 'Choosing a hydride reducing agent' })).toBeVisible();
