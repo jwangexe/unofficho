@@ -413,9 +413,9 @@ test('first launch: the level picker, the placement quiz, and the chip that chan
     await quiz.getByRole('button', { name: 'I don’t know' }).click();
     await quiz.getByRole('button', { name: i === 5 ? 'See my level' : 'Next' }).click();
   }
-  await expect(quiz.getByRole('heading', { name: 'I’d start you on A-Level (AQA)' })).toBeVisible();
-  await quiz.getByRole('button', { name: /^A-Level \(AQA\)/ }).click();
-  await quiz.getByRole('button', { name: 'Start with A-Level (AQA)' }).click();
+  await expect(quiz.getByRole('heading', { name: 'I’d start you on A-Level' })).toBeVisible();
+  await quiz.getByRole('button', { name: /^A-Level/ }).click();
+  await quiz.getByRole('button', { name: 'Start with A-Level' }).click();
   await expect(quiz).toBeHidden();
 
   // A-level has no Mechanisms or Approach mode; the choice survives a reload.

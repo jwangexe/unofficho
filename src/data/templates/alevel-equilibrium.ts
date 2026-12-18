@@ -1,7 +1,7 @@
 import type { CalcTemplate } from '@/engine/template';
 
 /**
- * A-Level (AQA) Kc and Kp, with units, as the specification uses them: Kc from equilibrium
+ * A-Level Kc and Kp, with units, as the specification uses them: Kc from equilibrium
  * concentrations, Kp from partial pressures (via mole fractions).
  */
 export const alevelEquilibriumTemplates: CalcTemplate[] = [

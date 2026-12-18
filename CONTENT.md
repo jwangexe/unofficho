@@ -24,7 +24,7 @@ Formulas and questions are TypeScript because they contain functions (residuals,
 
 ## Levels
 
-UnoffIChO serves five levels, a ladder from **A-Level (AQA)** through **C3L6**, **UKChO Round 1** and **UKChO Round 2** to **IChO**. Every item says which levels it belongs to:
+UnoffIChO serves five levels, a ladder from **A-Level** through **C3L6**, **UKChO Round 1** and **UKChO Round 2** to **IChO**. Every item says which levels it belongs to:
 
 - **`levels`** (required): e.g. `['alevel', 'c3l6', 'ukcho1']`. One item can serve several levels; never duplicate an item for another level.
 - **`difficultyByLevel`** (optional): e.g. `{ alevel: 3, icho: 1 }`, for when an item is hard at one level and easy at another. Without it, `difficulty` applies everywhere.
@@ -37,7 +37,7 @@ Each level's **scope** is in `src/data/levels/<level>.ts`. It lists:
 - the reagents in scope
 - which modes the app shows
 - the Exam-mode time per item and unit strictness
-- notation, e.g. AQA's R = 8.31 J K⁻¹ mol⁻¹
+- notation, e.g. R = 8.31 J K⁻¹ mol⁻¹ at A-Level
 
 A **reagent's** `levels` must be exactly the levels whose scope lists it, so add a reagent to a level by editing that scope file and then its `levels`.
 

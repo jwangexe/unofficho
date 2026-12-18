@@ -46,7 +46,7 @@ export const UNITS: readonly Unit[] = [
   u('bar', 'bar', '\\mathrm{bar}', D.pressure, 1e5),
   u('atm', 'atm', '\\mathrm{atm}', D.pressure, 101325),
   u('mmHg', 'mmHg', '\\mathrm{mmHg}', D.pressure, 101325 / 760),
-  // powers of pressure, for Kp with units (A-level); kPa first, as AQA questions mostly use it
+  // powers of pressure, for Kp with units (A-level); kPa first, as A-level questions mostly use it
   u('1/kPa', 'kPa⁻¹', '\\mathrm{kPa^{-1}}', powDim(D.pressure, -1), 1e-3),
   u('kPa2', 'kPa²', '\\mathrm{kPa^{2}}', powDim(D.pressure, 2), 1e6),
   u('1/kPa2', 'kPa⁻²', '\\mathrm{kPa^{-2}}', powDim(D.pressure, -2), 1e-6),

@@ -1,7 +1,7 @@
 import type { CalcTemplate } from '@/engine/template';
 
 /**
- * A-Level (AQA) energetics: calorimetry, Hess cycles, mean bond enthalpies, Born–Haber cycles,
+ * A-Level energetics: calorimetry, Hess cycles, mean bond enthalpies, Born–Haber cycles,
  * entropy and ΔG. Written in the style of A-level exam questions, within the specification.
  * Data values are typical data-book values; small ranges keep the numbers fresh.
  */
