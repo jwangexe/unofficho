@@ -3,7 +3,7 @@
  *
  *   GET    /api/auth/config               which sign-in methods are set up
  *   GET    /api/auth/me                   the signed-in student, or 401
- *   PATCH  /api/auth/me                   { name?, country? }: change the display name or country
+ *   PATCH  /api/auth/me                   { name?, country? }: change the display name or country ('' for none)
  *   DELETE /api/auth/me                   delete the account, its progress and its usage
  *   POST   /api/auth/signup               { email, password, name, country? }: create an account and sign in
  *   POST   /api/auth/login                { email, password }
@@ -153,12 +153,15 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
       google_sub: null,
       name,
       country,
+      country_asked: 1,
       created_at: Date.now(),
       failed_logins: 0,
       locked_until: 0,
       last_email_at: 0,
     };
-    await env.DB.prepare('INSERT INTO users (id, email, password_hash, name, country, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    await env.DB.prepare(
+      'INSERT INTO users (id, email, password_hash, name, country, country_asked, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)',
+    )
       .bind(user.id, email, user.password_hash, name, country, user.created_at)
       .run();
     await emailLink(env, origin, user, 'verify');
@@ -235,8 +238,12 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     // An empty country clears it.
     const country = b && 'country' in b ? cleanCountry(b.country) : user.country;
     if (b && 'country' in b && b.country !== '' && b.country !== null && !country) return err('Choose a country from the list.', 400);
-    await env.DB.prepare('UPDATE users SET name = ?, country = ? WHERE id = ?').bind(name, country, user.id).run();
-    return json({ user: publicUser({ ...user, name, country }) });
+    // Answering, even with "Prefer not to say", means the app need not ask again.
+    const asked = b && 'country' in b ? 1 : user.country_asked;
+    await env.DB.prepare('UPDATE users SET name = ?, country = ?, country_asked = ? WHERE id = ?')
+      .bind(name, country, asked, user.id)
+      .run();
+    return json({ user: publicUser({ ...user, name, country, country_asked: asked }) });
   }
 
   if (route === 'DELETE /api/auth/me') {
@@ -319,13 +326,13 @@ async function googleCallback(request: Request, env: AuthEnv): Promise<Response>
       redirect_uri: redirectUri(request),
       grant_type: 'authorization_code',
     }),
-  });
-  if (!res.ok) return fail();
+  }).catch(() => null);
+  if (!res?.ok) return fail();
   // The ID token comes straight from Google over TLS, in exchange for our secret, so its signature need not be checked
   // (OpenID Connect Core 3.1.3.7); its claims still are.
-  const { id_token } = (await res.json()) as { id_token?: string };
   let c: GoogleClaims;
   try {
+    const { id_token } = (await res.json()) as { id_token?: string };
     c = JSON.parse(new TextDecoder().decode(fromBase64(id_token!.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))));
   } catch {
     return fail();
@@ -354,6 +361,7 @@ async function googleCallback(request: Request, env: AuthEnv): Promise<Response>
       await env.DB.prepare('INSERT INTO users (id, email, email_verified, google_sub, name, created_at) VALUES (?, ?, 1, ?, ?, ?)')
         .bind(id, email, c.sub, name, Date.now())
         .run();
+      // Google gives no country: the app asks once, in a popup (CountryPrompt.tsx).
       user = await getUser(env, id);
     }
   }

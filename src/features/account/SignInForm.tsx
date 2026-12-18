@@ -9,11 +9,14 @@ export const primary = 'min-h-12 w-full rounded-xl bg-accent px-4 font-semibold 
 const linkBtn = 'text-accent underline underline-offset-4';
 
 let googleReady: Promise<boolean> | null = null;
-/** Whether Google sign-in is set up on the server (asked once). */
+/** Whether Google sign-in is set up on the server (asked once; again next time if there was no answer). */
 function useGoogle() {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    googleReady ??= api<{ google: boolean }>('GET', '/api/auth/config').then((r) => !!r.data?.google);
+    googleReady ??= api<{ google: boolean }>('GET', '/api/auth/config').then((r) => {
+      if (!r.data) googleReady = null;
+      return !!r.data?.google;
+    });
     void googleReady.then(setOn);
   }, []);
   return on;

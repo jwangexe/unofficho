@@ -141,17 +141,25 @@ sent, so a student who forgets their password is stuck.
 
 **2. Google sign-in (optional).** The "Continue with Google" button only appears once both secrets below are set.
 
-1. In console.cloud.google.com, create a project, then **APIs & Services → OAuth consent screen**: choose
-   **External**, app name UnoffIChO, your email as support contact, and add `unofficho.org` as an authorised domain.
-   Scopes: `openid`, `email`, `profile` (no verification needed for these). Publish the app.
-2. **Credentials → Create credentials → OAuth client ID → Web application.** Add the authorised redirect URI
-   `https://unofficho.org/api/auth/google/callback` (and `http://localhost:8787/api/auth/google/callback` for local testing).
-3. Store the two values it shows:
+1. In console.cloud.google.com, create a project and open **Google Auth Platform** (search for it). On first use it asks
+   for the app name (UnoffIChO), your support email and the audience: choose **External**.
+2. **Branding:** home page `https://unofficho.org`, privacy policy `https://unofficho.org/privacy`, authorised domain
+   `unofficho.org`. Deploy first, so that the privacy page is live.
+3. **Audience → Publish app.** The app only asks for `openid`, `email` and `profile`, which need no review. Until Google has
+   verified the branding, its consent screen shows the domain rather than the app's name; sign-in works either way.
+4. **Clients → Create client → Web application.** Add these authorised redirect URIs exactly (the second is for local testing):
+   - `https://unofficho.org/api/auth/google/callback`
+   - `http://localhost:8787/api/auth/google/callback`
+5. Google shows the client secret **only once**. Store both values straight away:
 
    ```bash
    npx wrangler secret put GOOGLE_CLIENT_ID
    npx wrangler secret put GOOGLE_CLIENT_SECRET
    ```
+
+   To try it locally, also add `GOOGLE_CLIENT_ID=…` and `GOOGLE_CLIENT_SECRET=…` to `.dev.vars` (never committed), and use
+   the site at `http://localhost:8787`. `redirect_uri_mismatch` means the address in step 4 differs; changes there can take
+   a few minutes or more to apply.
 
 **Looking at accounts:** D1 → unofficho-feedback → `users` (no passwords: only salted hashes) and `progress`
 (gzipped, base64). To remove someone by hand: delete their rows from `users`, `sessions`, `email_tokens` and

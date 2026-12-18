@@ -1,7 +1,7 @@
 import type { CalcTemplate } from '@/engine/template';
 
 /**
- * A-Level (AQA) amount of substance: reacting masses, percentage yield, atom economy,
+ * A-Level amount of substance: reacting masses, percentage yield, atom economy,
  * titrations, the ideal gas equation and water of crystallisation. Written in the style of
  * A-level exam questions, within the specification.
  */

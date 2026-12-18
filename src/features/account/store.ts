@@ -48,6 +48,9 @@ export const useAccount = create<AccountState>((set, get) => ({
       clearUsage();
       set({ user: null });
     } else if (r.data) {
+      // Signed in elsewhere, as after Google sign-in: this device's progress joins this account, or is cleared first if it
+      // belongs to someone else.
+      if (get().user?.id !== r.data.user.id) await adoptLocalProgress(r.data.user.id);
       writeCache(r.data.user);
       set({ user: r.data.user });
     }

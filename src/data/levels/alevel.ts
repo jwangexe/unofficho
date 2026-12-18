@@ -1,10 +1,10 @@
 import type { LevelScope } from './types';
 
-/** AQA A-level Chemistry (7405). Strictly within the specification. */
+/** A-Level Chemistry, strictly within the specification. The site names no exam board: keep it that way here too. */
 export const alevel: LevelScope = {
   id: 'alevel',
-  name: 'A-Level (AQA)',
-  who: 'Year 12–13 students on AQA A-level Chemistry',
+  name: 'A-Level',
+  who: 'Year 12–13 students on A-Level Chemistry',
   formulas: [
     'moles-mass', 'concentration', 'mole-ratio', 'dilution', 'ideal-gas', 'particles', 'percentage-yield', 'mass-concentration',
     'heat-mass', 'gibbs',
@@ -31,13 +31,13 @@ export const alevel: LevelScope = {
   notation: {
     constants: { R: 8.31, NA: 6.022e23 },
     sigFigs: 'Give answers to the same number of significant figures as the least precise data (usually 3).',
-    units: 'SI with dm³ and mol dm⁻³, as on the AQA data sheet.',
+    units: 'SI with dm³ and mol dm⁻³.',
   },
   warmUpWeight: 0.3,
   todoVerify: [
-    'arrhenius-two-point: AQA covers ln k = −Eₐ/RT + ln A; check two-point questions (k at two temperatures) are fair game.',
-    'henderson-hasselbalch: AQA buffer questions use Ka directly; the equation is equivalent but check it is acceptable as a named tool.',
-    'Reagents sodium, h2-pd-c (AQA uses Ni for hydrogenation), sncl2 (AQA uses Sn/HCl for nitrobenzene), zinc, na2s2o3 (iodine–thiosulfate titrations), febr3 (benzene halogenation): check each is on the spec.',
+    'arrhenius-two-point: ln k = −Eₐ/RT + ln A is covered; check two-point questions (k at two temperatures) are fair game.',
+    'henderson-hasselbalch: buffer questions use Ka directly; the equation is equivalent but check it is acceptable as a named tool.',
+    'Reagents sodium, h2-pd-c (Ni is the usual hydrogenation catalyst), sncl2 (Sn/HCl is usual for nitrobenzene), zinc, na2s2o3 (iodine–thiosulfate titrations), febr3 (benzene halogenation): check each is on the specification.',
     'mass-concentration (g dm⁻³): check it appears as a named quantity.',
   ],
 };

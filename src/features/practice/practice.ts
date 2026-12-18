@@ -26,7 +26,7 @@ export function workedExample(t: CalcTemplate): CalcInstance {
   throw new Error(`${t.id}: no worked example`);
 }
 
-/** "A-Level (AQA) · C3L6" */
+/** "A-Level · C3L6" */
 export const levelNames = (t: CalcTemplate) => t.levels.map((l) => LEVELS[l].name).join(' · ');
 
 /** One sentence on what the question is about. */

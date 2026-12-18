@@ -79,6 +79,8 @@ describe('sign up, confirm the email, sign in and out', () => {
     const r = await signup('  Sam@Example.com ');
     expect(r.status).toBe(201);
     expect(r.body.user).toMatchObject({ email: 'sam@example.com', name: 'Sam', emailVerified: false, hasPassword: true, google: false });
+    // The sign-up form already asked for a country, so the popup does not.
+    expect(r.body.user.countryAsked).toBe(true);
     expect(r.setCookies[0]).toMatch(/HttpOnly; Secure; SameSite=Lax/);
     expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.email).toBe('sam@example.com');
 
@@ -181,6 +183,11 @@ describe('Google sign-in', () => {
     expect(r.location).toBe('/progress');
     const me = (await call('GET', '/api/auth/me', undefined, r.sid)).body.user;
     expect(me).toMatchObject({ email: 'sam@example.com', name: 'Sam', emailVerified: true, hasPassword: false, google: true });
+    // Google gives no country, so the app will ask once; answering, even with none, stops it asking again.
+    expect(me.countryAsked).toBe(false);
+    const skipped = await call('PATCH', '/api/auth/me', { country: '' }, r.sid);
+    expect(skipped.body.user).toMatchObject({ country: null, countryAsked: true });
+    expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.countryAsked).toBe(true);
     expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'anything1' })).status).toBe(400);
   });
 
@@ -191,6 +198,16 @@ describe('Google sign-in', () => {
     google = claims({ aud: 'someone-else' });
     expect((await finish(state, cookie)).location).toBe('/signin?error=google');
     google = claims({ email_verified: false });
+    expect((await finish(state, cookie)).location).toBe('/signin?error=google');
+  });
+
+  it('goes back to the sign-in page if the student cancels or Google cannot be reached', async () => {
+    const { state, cookie } = await start();
+    const cancelled = await call('GET', `/api/auth/google/callback?error=access_denied&state=${state}`, undefined, undefined, cookie);
+    expect(cancelled.location).toBe('/signin?error=google');
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('network');
+    });
     expect((await finish(state, cookie)).location).toBe('/signin?error=google');
   });
 
@@ -209,7 +226,7 @@ describe('Google sign-in', () => {
     await env.DB.prepare('UPDATE users SET email_verified = 1').run();
     const { state, cookie } = await start();
     google = claims();
-    await finish(state, cookie);
+    expect((await finish(state, cookie)).location).toBe('/progress');
     expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'correct horse' })).body.user).toMatchObject({
       google: true,
       hasPassword: true,
@@ -239,6 +256,9 @@ describe('progress', () => {
 
 describe("country, time in the app and the owner's stats", () => {
   const NOW = Date.parse('2026-12-12T12:00:00Z');
+  // Sign-ups read the clock, so it has to agree with NOW.
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: NOW }));
+  afterEach(() => void vi.useRealTimers());
   const userOf = async (sid: string) => (await currentUser(new Request(ORIGIN, { headers: { Cookie: `__Host-sid=${sid}` } }), env))!;
   const usage = (userId: string, days: unknown) =>
     handleUsage(new Request(`${ORIGIN}/api/usage`, { method: 'POST', body: JSON.stringify({ days }) }), env.DB, userId, NOW);

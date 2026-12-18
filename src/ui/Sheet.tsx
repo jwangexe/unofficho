@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
@@ -19,6 +19,7 @@ export function Sheet({
   footer?: ReactNode;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
   // Latest onClose, so callers can pass a new function each render without re-running the
   // effect below (which would steal focus from a text field on every keystroke).
   const onCloseRef = useRef(onClose);
@@ -35,11 +36,13 @@ export function Sheet({
 
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className="animate-sheet-up relative mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-2xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-4 py-2">
-          <div className="min-w-0 font-semibold">{title}</div>
+          <div id={titleId} className="min-w-0 font-semibold">
+            {title}
+          </div>
           <button ref={closeRef} type="button" onClick={onClose} className="grid size-11 place-items-center text-muted" aria-label="Close">
             ✕
           </button>

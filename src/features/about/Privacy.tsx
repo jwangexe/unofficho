@@ -21,7 +21,7 @@ export default function Privacy() {
         <h2 className={h2}>What is stored</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Your email address and the name you chose. The name is only shown to you.</li>
-          <li>The country you chose, if you chose one. You can change or remove it in Settings.</li>
+          <li>The country you chose, if you chose one, and whether we have asked. You can change or remove it in Settings.</li>
           <li>
             Your password, scrambled so that it cannot be read back, not even by us. If you sign in with Google, we store Google's ID for
             your account instead.
