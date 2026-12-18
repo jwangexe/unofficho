@@ -10,6 +10,7 @@ import { startUsage } from '@/features/account/usage';
 import { AccountButton } from '@/features/account/AccountButton';
 import { CountryPrompt } from '@/features/account/CountryPrompt';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
+import { HEADER_BUTTON } from './headerButton';
 import { TabBar } from './TabBar';
 import { useTheme } from './theme';
 
@@ -57,20 +58,23 @@ export function Layout() {
           </div>
           <div className="flex min-w-0 items-center">
             <SuggestButton />
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="grid size-11 place-items-center text-muted"
-            >
-              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            {/* Each icon has its word under it; the word is also the button's name for screen readers. */}
+            <button type="button" onClick={toggle} className={HEADER_BUTTON}>
+              {theme === 'dark' ? <SunIcon width={20} height={20} /> : <MoonIcon width={20} height={20} />}
+              {/* "mode" would squeeze the student's name on a 320 px phone. */}
+              <span>
+                {theme === 'dark' ? 'Light' : 'Dark'}
+                <span className="max-[359px]:hidden"> mode</span>
+              </span>
             </button>
-            {/* On phones the account button stands in for the gear: both open Settings. */}
-            <Link to="/settings" aria-label="Settings" className="hidden size-11 place-items-center text-muted sm:grid">
-              <GearIcon />
+            {/* On phones the account button stands in for Settings: both open it. */}
+            <Link to="/settings" className={`${HEADER_BUTTON} max-sm:hidden`}>
+              <GearIcon width={20} height={20} />
+              Settings
             </Link>
-            <Link to="/about" aria-label="About" className="grid size-11 place-items-center text-muted">
-              <InfoIcon />
+            <Link to="/about" className={HEADER_BUTTON}>
+              <InfoIcon width={20} height={20} />
+              Info
             </Link>
             <AccountButton />
           </div>

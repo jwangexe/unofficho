@@ -40,7 +40,7 @@ test('tab bar reaches every section, and About shows the disclaimer', async ({ p
   await expect(page.getByRole('navigation', { name: 'Reagent modes' })).toBeVisible();
   await tab(page, 'Progress').click();
   await expect(page.getByRole('heading', { name: 'Progress', level: 1 })).toBeVisible();
-  await page.getByRole('link', { name: 'About' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
   await expect(page.getByText(DISCLAIMER).first()).toBeVisible();
 });
 
@@ -61,7 +61,7 @@ test('What’s new and Credits are reachable from the header and About', async (
   await page.goto('/');
   await page.getByRole('link', { name: "What's new" }).click();
   await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
-  await page.getByRole('link', { name: 'About' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
   await page.getByRole('link', { name: 'reviewers who check the content' }).click();
   await expect(page.getByText('Reviewers will be listed here.')).toBeVisible();
 });
@@ -287,7 +287,7 @@ test('the suggestion button sends the message, the page and nothing else', async
     await route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' });
   });
   await page.goto('/book');
-  await page.getByRole('button', { name: 'Send a suggestion' }).click();
+  await page.getByRole('button', { name: 'Suggest' }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('radio', { name: 'Chemistry error' }).click();
   // Typed key by key, as a person would: focus must stay in the box between keystrokes.

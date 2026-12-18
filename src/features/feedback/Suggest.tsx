@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { create } from 'zustand';
 import { LIMITS, SUGGESTION_KIND_LABEL, SUGGESTION_KINDS, type SuggestionKind } from '../../../worker/suggestions';
+import { HEADER_BUTTON } from '@/app/headerButton';
 import { SuggestIcon } from '@/ui/icons';
 import { Rad } from '@/ui/Rad';
 import { Sheet } from '@/ui/Sheet';
@@ -17,14 +18,9 @@ type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind
 /** The header button. */
 export function SuggestButton() {
   return (
-    <button
-      type="button"
-      onClick={() => useSuggest.getState().setOpen(true)}
-      aria-label="Send a suggestion"
-      title="Send a suggestion"
-      className="grid size-11 place-items-center text-muted"
-    >
-      <SuggestIcon />
+    <button type="button" onClick={() => useSuggest.getState().setOpen(true)} className={HEADER_BUTTON}>
+      <SuggestIcon width={20} height={20} />
+      Suggest
     </button>
   );
 }
@@ -149,9 +145,7 @@ export function SuggestSheet() {
             className="absolute -left-[9999px] size-px opacity-0"
             name="website"
           />
-          <p className="text-xs text-muted">
-            Sent with it: the page you are on ({pathname}). Nothing else, and no progress data.
-          </p>
+          <p className="text-xs text-muted">Sent with it: the page you are on ({pathname}). Nothing else, and no progress data.</p>
           {status.kind === 'error' && (
             <p className="text-sm text-bad" role="alert">
               {status.message}
