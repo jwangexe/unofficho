@@ -6,6 +6,8 @@ export interface User {
   name: string;
   /** ISO 3166 code the student chose, or null. */
   country: string | null;
+  /** False until the student has answered or skipped the country question; then the popup does not show again. */
+  countryAsked?: boolean;
   emailVerified: boolean;
   hasPassword: boolean;
   google: boolean;

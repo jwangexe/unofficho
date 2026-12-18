@@ -8,6 +8,7 @@ import { ACCOUNT_ROUTE, useAccount } from '@/features/account/store';
 import { startSync } from '@/features/account/sync';
 import { startUsage } from '@/features/account/usage';
 import { AccountButton } from '@/features/account/AccountButton';
+import { CountryPrompt } from '@/features/account/CountryPrompt';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
 import { TabBar } from './TabBar';
 import { useTheme } from './theme';
@@ -80,6 +81,8 @@ export function Layout() {
         </main>
         <TabBar />
         <SuggestSheet />
+        {/* Once per student, never over the level picker. */}
+        {!picker && <CountryPrompt />}
       </div>
       {picker && <LevelPicker />}
     </>

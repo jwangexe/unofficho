@@ -125,6 +125,56 @@ test('signed out, practice asks you to sign in in place, and the public pages st
   await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
 });
 
+test('Continue with Google shows only when the server has it set up, and returns to the page asked for', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('unofficho.account'));
+  const button = page.getByRole('link', { name: 'Continue with Google' });
+  await page.goto('/signin?next=%2Fbook');
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(button).toHaveCount(0);
+  await page.route('**/api/auth/config', (route) => route.fulfill({ json: { google: true } }));
+  await page.reload();
+  await expect(button).toHaveAttribute('href', '/api/auth/google?next=%2Fbook');
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test('a student not yet asked for a country gets one popup, which saves and does not come back', async ({ page }) => {
+  const user = { ...TEST_USER, name: 'Sam', google: true, hasPassword: false, countryAsked: false };
+  await page.addInitScript((u) => localStorage.setItem('unofficho.account', JSON.stringify(u)), user);
+  let saved: unknown = null;
+  await page.route('**/api/auth/me', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.abort();
+    saved = route.request().postDataJSON();
+    return route.fulfill({ json: { user: { ...user, country: 'GB', countryAsked: true } } });
+  });
+  await page.goto('/book');
+  const popup = page.getByRole('dialog');
+  await expect(popup.getByText('Where are you studying?')).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+  await popup.getByLabel('Country (optional)').selectOption('GB');
+  await popup.getByRole('button', { name: 'Save' }).click();
+  await expect(popup).toHaveCount(0);
+  expect(saved).toEqual({ country: 'GB' });
+  // The account cached on this device now says it was asked, so the popup does not come back.
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('unofficho.account')!).countryAsked)).toBe(true);
+});
+
+test('closing the country popup counts as skipping it', async ({ page }) => {
+  const user = { ...TEST_USER, countryAsked: false };
+  await page.addInitScript((u) => localStorage.setItem('unofficho.account', JSON.stringify(u)), user);
+  let saved: unknown = null;
+  await page.route('**/api/auth/me', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.abort();
+    saved = route.request().postDataJSON();
+    return route.fulfill({ json: { user: { ...user, countryAsked: true } } });
+  });
+  await page.goto('/book');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(() => saved).toEqual({ country: '' });
+});
+
 test('Settings shows the account, and signing out returns practice to the sign-in form', async ({ page }) => {
   await page.goto('/book');
   await page.getByRole('banner').getByRole('link', { name: 'Signed in as Test' }).click();

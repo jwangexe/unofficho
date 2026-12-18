@@ -23,6 +23,7 @@ const SCHEMA = [
     google_sub TEXT UNIQUE,
     name TEXT NOT NULL,
     country TEXT, -- ISO 3166 code the student chose, or null
+    country_asked INTEGER NOT NULL DEFAULT 0, -- 1 once the student has answered or skipped the country question
     created_at INTEGER NOT NULL,
     failed_logins INTEGER NOT NULL DEFAULT 0,
     locked_until INTEGER NOT NULL DEFAULT 0,
@@ -58,7 +59,11 @@ const SCHEMA = [
 ];
 
 /** Columns added after the first tables were made; each fails harmlessly once it exists. */
-const MIGRATIONS = ['ALTER TABLE users ADD COLUMN country TEXT', 'ALTER TABLE progress ADD COLUMN summary TEXT'];
+const MIGRATIONS = [
+  'ALTER TABLE users ADD COLUMN country TEXT',
+  'ALTER TABLE progress ADD COLUMN summary TEXT',
+  'ALTER TABLE users ADD COLUMN country_asked INTEGER NOT NULL DEFAULT 0',
+];
 
 const ready = new WeakMap<Db, Promise<unknown>>();
 /** Create the tables on first use, so no separate migration step is needed. */
@@ -94,6 +99,7 @@ export interface UserRow {
   google_sub: string | null;
   name: string;
   country: string | null;
+  country_asked: number;
   created_at: number;
   failed_logins: number;
   locked_until: number;
@@ -106,6 +112,8 @@ export const publicUser = (u: UserRow) => ({
   email: u.email,
   name: u.name,
   country: u.country ?? null,
+  /** Whether the app has had its one chance to ask for a country (the sign-up form, or the popup after Google sign-in). */
+  countryAsked: u.country_asked === 1 || u.country !== null,
   emailVerified: u.email_verified === 1,
   hasPassword: u.password_hash !== null,
   google: u.google_sub !== null,
