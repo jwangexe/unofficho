@@ -12,6 +12,7 @@ import { TITLES } from '@/app/seo';
 import { DerivationLink } from '../book/DerivationLink';
 import { TOPIC_TAG } from '../calc/topics';
 import { levelNames, PRACTICE, practiceBySlug, practiceLead, practicePath, practiseHref, workedExample } from './practice';
+import { MathText } from '@/ui/MathText';
 
 const topicName = (topic: string) => TOPIC_TAG[topic] ?? topic;
 const topics = () => [...new Set(PRACTICE.map((t) => t.topic))];
@@ -38,8 +39,8 @@ export function PracticeIndex() {
   return (
     <Page title="Question types">
       <p className="-mt-2 mb-5 text-muted">
-        Every kind of calculation in UnoffIChO, from A-Level to IChO. Each page has a worked example, the method and the mistakes
-        people usually make; then practise it in the app with new numbers every time.
+        Every kind of calculation in UnoffIChO, from A-Level to IChO. Each page has a worked example, the method and the mistakes people
+        usually make; then practise it in the app with new numbers every time.
       </p>
       {topics().map((topic) => (
         <section key={topic} className="mb-6" aria-labelledby={`topic-${topic}`}>
@@ -72,7 +73,9 @@ export function PracticeView({ t }: { t: CalcTemplate }) {
   return (
     <Page>
       <Link to="/practice" className="-mx-2 flex min-h-11 items-center px-2 text-sm text-muted">
-        <span aria-hidden className="mr-1.5">←</span>
+        <span aria-hidden className="mr-1.5">
+          ←
+        </span>
         All question types · {topicName(t.topic)}
       </Link>
       <h1 className="mt-1 text-2xl leading-tight font-semibold">{t.title}</h1>
@@ -80,13 +83,17 @@ export function PracticeView({ t }: { t: CalcTemplate }) {
         {levelNames(t)}
         {!t.reviewed && ' · unreviewed'}
       </p>
-      <p className="mt-4 leading-relaxed">{practiceLead(t)}</p>
+      <p className="mt-4 leading-relaxed">
+        <MathText>{practiceLead(t)}</MathText>
+      </p>
       <div className="mt-4">
         <PracticeButton t={t} />
       </div>
 
       <Section title="Worked example">
-        <p className="rounded-xl bg-surface p-4 leading-relaxed">{inst.text}</p>
+        <p className="rounded-xl bg-surface p-4 leading-relaxed">
+          <MathText>{inst.text}</MathText>
+        </p>
         <ol className="mt-3 space-y-2">
           {t.reference.map((n, i) => {
             const step = describeNode(t, n);
@@ -115,7 +122,9 @@ export function PracticeView({ t }: { t: CalcTemplate }) {
       </Section>
 
       <Section title="Method">
-        <p className="leading-relaxed">{t.explanation}</p>
+        <p className="leading-relaxed">
+          <MathText>{t.explanation}</MathText>
+        </p>
       </Section>
 
       {t.misconceptions?.length ? (

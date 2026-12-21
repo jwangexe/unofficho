@@ -11,12 +11,15 @@ export function Sheet({
   title,
   children,
   footer,
+  wide = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** On a wide screen, use the width (up to 64 rem) rather than a phone-width column. */
+  wide?: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -38,7 +41,9 @@ export function Sheet({
   return createPortal(
     <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="animate-sheet-up relative mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-2xl bg-surface shadow-2xl">
+      <div
+        className={`animate-sheet-up relative mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-2xl bg-surface shadow-2xl ${wide ? 'lg:max-w-5xl' : ''}`}
+      >
         <div className="flex items-center justify-between border-b border-border px-4 py-2">
           <div id={titleId} className="min-w-0 font-semibold">
             {title}

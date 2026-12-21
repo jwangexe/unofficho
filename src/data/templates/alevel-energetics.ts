@@ -61,12 +61,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A spirit burner containing ethanol (M = {M}) heated {mw} of water (c = {c}). The temperature of the water rose by {dT} and the mass of the burner fell by {mf}. Calculate the enthalpy of combustion of ethanol from these results.',
-      'Burning {mf} of ethanol raised the temperature of {mw} of water by {dT}. Using c = {c} and M(ethanol) = {M}, calculate an experimental value for ΔcH of ethanol.',
+      'A spirit burner containing ethanol ($M = {M}$) heated {mw} of water ($c = {c}$). The temperature of the water rose by {dT} and the mass of the burner fell by {mf}. Calculate the enthalpy of combustion of ethanol from these results.',
+      'Burning {mf} of ethanol raised the temperature of {mw} of water by {dT}. Using $c = {c}$ and $M(\\text{ethanol}) = {M}$, calculate an experimental value for $\\Delta_\\mathrm{c} H$ of ethanol.',
     ],
     approachText: 'Fuel burned under a beaker of water; temperature rise and mass of fuel used are known.',
     explanation:
-      'q = mcΔT uses the mass of water. Divide by the moles of ethanol burned (n = m/M) to get the heat released per mole, then give it a negative sign because combustion is exothermic. The value is much less negative than the data-book −1367 kJ mol⁻¹, mainly because of heat lost to the surroundings and incomplete combustion.',
+      '$q = mc\\Delta T$ uses the mass of water. Divide by the moles of ethanol burned ($n = m/M$) to get the heat released per mole, then give it a negative sign because combustion is exothermic. The value is much less negative than the data-book $-1367\\,\\mathrm{kJ\\,mol^{-1}}$, mainly because of heat lost to the surroundings and incomplete combustion.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -132,11 +132,11 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
     ],
     wordings: [
       '{V} of hydrochloric acid was mixed with {V} of sodium hydroxide solution; both had concentration {conc}. The temperature rose by {dT}. Assume the mixture has density {rho} and specific heat capacity {c}. Calculate the enthalpy change of neutralisation.',
-      'Equal volumes ({V} each) of HCl and NaOH, both {conc}, were mixed in a polystyrene cup and the temperature increased by {dT}. Taking the density of the mixture as {rho} and c = {c}, find ΔneutH.',
+      'Equal volumes ({V} each) of HCl and NaOH, both {conc}, were mixed in a polystyrene cup and the temperature increased by {dT}. Taking the density of the mixture as {rho} and $c = {c}$, find $\\Delta_\\mathrm{neut} H$.',
     ],
     approachText: 'Equal volumes of acid and alkali of the same concentration mixed; temperature rise measured.',
     explanation:
-      'The mass heated is the whole mixture: 2V × density. q = mcΔT. The moles of water formed equal the moles of HCl (= moles of NaOH), n = cV. ΔneutH = −q/n, negative because heat is released.',
+      'The mass heated is the whole mixture: $2V \\times \\text{density}$. $q = mc\\Delta T$. The moles of water formed equal the moles of HCl ($=$ moles of NaOH), $n = cV$. $\\Delta_\\mathrm{neut} H = -q/n$, negative because heat is released.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -161,7 +161,8 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       {
         reference: [{ id: 'dH', op: 'sum', inputs: ['g.cC', 'g.cH', 'g.cP'], coefs: [-3, -4, 1] }],
         answer: 'dH',
-        message: 'From combustion data, ΔfH = Σ ΔcH(reactants) − Σ ΔcH(products): the elements minus the compound, not the other way round.',
+        message:
+          'From combustion data, ΔfH = Σ ΔcH(reactants) − Σ ΔcH(products): the elements minus the compound, not the other way round.',
       },
       {
         reference: [{ id: 'dH', op: 'sum', inputs: ['g.cC', 'g.cH', 'g.cP'], coefs: [1, 1, -1] }],
@@ -170,12 +171,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Use the enthalpies of combustion ΔcH(C, graphite) = {cC}, ΔcH(H₂) = {cH} and ΔcH(C₃H₈) = {cP} to calculate the enthalpy of formation of propane, 3C(s) + 4H₂(g) → C₃H₈(g).',
-      'Calculate ΔfH for propane from these enthalpies of combustion: carbon {cC}, hydrogen {cH}, propane {cP}.',
+      'Use the enthalpies of combustion $\\Delta_\\mathrm{c} H(\\text{C, graphite}) = {cC}$, $\\Delta_\\mathrm{c} H(\\ce{H2}) = {cH}$ and $\\Delta_\\mathrm{c} H(\\ce{C3H8}) = {cP}$ to calculate the enthalpy of formation of propane, $\\ce{3C(s) + 4H2(g) -> C3H8(g)}$.',
+      'Calculate $\\Delta_\\mathrm{f} H$ for propane from these enthalpies of combustion: carbon {cC}, hydrogen {cH}, propane {cP}.',
     ],
     approachText: 'Enthalpy of formation of a hydrocarbon from the combustion enthalpies of it and its elements.',
     explanation:
-      'Both the elements and propane burn to the same products (CO₂ and H₂O), so ΔfH = 3ΔcH(C) + 4ΔcH(H₂) − ΔcH(C₃H₈). Draw the cycle with the combustion products at the bottom if in doubt.',
+      'Both the elements and propane burn to the same products ($\\ce{CO2}$ and $\\ce{H2O}$), so $\\Delta_\\mathrm{f} H = 3\\Delta_\\mathrm{c} H(\\ce{C}) + 4\\Delta_\\mathrm{c} H(\\ce{H2}) - \\Delta_\\mathrm{c} H(\\ce{C3H8})$. Draw the cycle with the combustion products at the bottom if in doubt.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -223,12 +224,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Use the mean bond enthalpies C–H {CH}, O=O {OO}, C=O {CO} and O–H {OH} to calculate the enthalpy change for CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(g).',
-      'Estimate ΔcH of methane, with all species gaseous, from these mean bond enthalpies: C–H {CH}, O=O {OO}, C=O {CO}, O–H {OH}.',
+      'Use the mean bond enthalpies $\\ce{C-H}$ {CH}, $\\ce{O=O}$ {OO}, $\\ce{C=O}$ {CO} and $\\ce{O-H}$ {OH} to calculate the enthalpy change for $\\ce{CH4(g) + 2O2(g) -> CO2(g) + 2H2O(g)}$.',
+      'Estimate $\\Delta_\\mathrm{c} H$ of methane, with all species gaseous, from these mean bond enthalpies: $\\ce{C-H}$ {CH}, $\\ce{O=O}$ {OO}, $\\ce{C=O}$ {CO}, $\\ce{O-H}$ {OH}.',
     ],
     approachText: 'Combustion of methane (all gases) with mean bond enthalpies for every bond involved.',
     explanation:
-      'Bonds broken: 4 C–H and 2 O=O. Bonds made: 2 C=O and 4 O–H. ΔH = Σ broken − Σ made. The answer differs from the data-book ΔcH (−890 kJ mol⁻¹) because mean bond enthalpies are averages over many compounds and because water is a liquid under standard conditions.',
+      'Bonds broken: 4 $\\ce{C-H}$ and 2 $\\ce{O=O}$. Bonds made: 2 $\\ce{C=O}$ and 4 $\\ce{O-H}$. $\\Delta H = \\sum \\text{broken} - \\sum \\text{made}$. The answer differs from the data-book $\\Delta_\\mathrm{c} H$ ($-890\\,\\mathrm{kJ\\,mol^{-1}}$) because mean bond enthalpies are averages over many compounds and because water is a liquid under standard conditions.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -262,11 +263,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'For H₂(g) + Cl₂(g) → 2HCl(g), ΔH = {dH}. Given the bond enthalpies H–H {HH} and Cl–Cl {ClCl}, calculate the H–Cl bond enthalpy.',
-      'Hydrogen and chlorine react: H₂(g) + Cl₂(g) → 2HCl(g), ΔrH = {dH}. Use E(H–H) = {HH} and E(Cl–Cl) = {ClCl} to find E(H–Cl).',
+      'For $\\ce{H2(g) + Cl2(g) -> 2HCl(g)}$, $\\Delta H = {dH}$. Given the bond enthalpies $\\ce{H-H}$ {HH} and $\\ce{Cl-Cl}$ {ClCl}, calculate the $\\ce{H-Cl}$ bond enthalpy.',
+      'Hydrogen and chlorine react: $\\ce{H2(g) + Cl2(g) -> 2HCl(g)}$, $\\Delta_\\mathrm{r} H = {dH}$. Use $E(\\ce{H-H}) = {HH}$ and $E(\\ce{Cl-Cl}) = {ClCl}$ to find $E(\\ce{H-Cl})$.',
     ],
     approachText: 'H₂ + Cl₂ → 2HCl with ΔH and two of the three bond enthalpies known.',
-    explanation: 'ΔH = [E(H–H) + E(Cl–Cl)] − 2E(H–Cl), so E(H–Cl) = [E(H–H) + E(Cl–Cl) − ΔH]/2.',
+    explanation:
+      '$\\Delta H = [E(\\ce{H-H}) + E(\\ce{Cl-Cl})] - 2E(\\ce{H-Cl})$, so $E(\\ce{H-Cl}) = [E(\\ce{H-H}) + E(\\ce{Cl-Cl}) - \\Delta H]/2$.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -290,7 +292,13 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       { key: 'ea', label: 'EA₁(Cl)', from: 'p.ea' },
     ],
     reference: [
-      { id: 'L', label: 'Lattice formation enthalpy', op: 'sum', inputs: ['g.fH', 'g.atNa', 'g.ie', 'g.atCl', 'g.ea'], coefs: [1, -1, -1, -1, -1] },
+      {
+        id: 'L',
+        label: 'Lattice formation enthalpy',
+        op: 'sum',
+        inputs: ['g.fH', 'g.atNa', 'g.ie', 'g.atCl', 'g.ea'],
+        coefs: [1, -1, -1, -1, -1],
+      },
     ],
     answer: { node: 'L', label: 'ΔLH (formation)', unit: 'kJ/mol' },
     misconceptions: [
@@ -301,12 +309,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Use the data to calculate the enthalpy of lattice formation of sodium chloride: ΔfH(NaCl) = {fH}, ΔatH(Na) = {atNa}, first ionisation energy of Na = {ie}, ΔatH(Cl) = {atCl}, first electron affinity of Cl = {ea}.',
-      'Construct a Born–Haber cycle for NaCl and find the lattice formation enthalpy. Data: ΔfH(NaCl) {fH}; atomisation of Na {atNa}; IE₁(Na) {ie}; atomisation of chlorine (per mole of Cl atoms) {atCl}; EA₁(Cl) {ea}.',
+      'Use the data to calculate the enthalpy of lattice formation of sodium chloride: $\\Delta_\\mathrm{f} H(\\ce{NaCl}) = {fH}$, $\\Delta_\\mathrm{at} H(\\ce{Na}) = {atNa}$, first ionisation energy of Na $= {ie}$, $\\Delta_\\mathrm{at} H(\\ce{Cl}) = {atCl}$, first electron affinity of Cl $= {ea}$.',
+      'Construct a Born–Haber cycle for NaCl and find the lattice formation enthalpy. Data: $\\Delta_\\mathrm{f} H(\\ce{NaCl})$ {fH}; atomisation of Na {atNa}; $\\mathrm{IE}_1(\\ce{Na})$ {ie}; atomisation of chlorine (per mole of Cl atoms) {atCl}; $\\mathrm{EA}_1(\\ce{Cl})$ {ea}.',
     ],
     approachText: 'Born–Haber cycle for NaCl with every step except the lattice enthalpy known.',
     explanation:
-      'Going round the cycle: ΔfH = ΔatH(Na) + IE₁ + ΔatH(Cl) + EA₁ + ΔLH(formation). Rearranging, ΔLH = ΔfH − (ΔatH(Na) + IE₁ + ΔatH(Cl) + EA₁).',
+      'Going round the cycle: $\\Delta_\\mathrm{f} H = \\Delta_\\mathrm{at} H(\\ce{Na}) + \\mathrm{IE}_1 + \\Delta_\\mathrm{at} H(\\ce{Cl}) + \\mathrm{EA}_1 + \\Delta_\\mathrm{L} H(\\text{formation})$. Rearranging, $\\Delta_\\mathrm{L} H = \\Delta_\\mathrm{f} H - (\\Delta_\\mathrm{at} H(\\ce{Na}) + \\mathrm{IE}_1 + \\Delta_\\mathrm{at} H(\\ce{Cl}) + \\mathrm{EA}_1)$.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -359,12 +367,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Calculate the enthalpy of lattice formation of magnesium chloride. ΔfH(MgCl₂) = {fH}; ΔatH(Mg) = {atMg}; first and second ionisation energies of Mg = {ie1} and {ie2}; ΔatH(Cl), per mole of Cl atoms, = {atCl}; first electron affinity of Cl = {ea}.',
-      'Use a Born–Haber cycle to find the lattice formation enthalpy of MgCl₂ from: ΔfH {fH}, atomisation of Mg {atMg}, IE₁(Mg) {ie1}, IE₂(Mg) {ie2}, atomisation of Cl (per mole of Cl atoms) {atCl}, EA₁(Cl) {ea}.',
+      'Calculate the enthalpy of lattice formation of magnesium chloride. $\\Delta_\\mathrm{f} H(\\ce{MgCl2}) = {fH}$; $\\Delta_\\mathrm{at} H(\\ce{Mg}) = {atMg}$; first and second ionisation energies of Mg $=$ {ie1} and {ie2}; $\\Delta_\\mathrm{at} H(\\ce{Cl})$, per mole of Cl atoms, $=$ {atCl}; first electron affinity of Cl $= {ea}$.',
+      'Use a Born–Haber cycle to find the lattice formation enthalpy of $\\ce{MgCl2}$ from: $\\Delta_\\mathrm{f} H$ {fH}, atomisation of Mg {atMg}, $\\mathrm{IE}_1(\\ce{Mg})$ {ie1}, $\\mathrm{IE}_2(\\ce{Mg})$ {ie2}, atomisation of Cl (per mole of Cl atoms) {atCl}, $\\mathrm{EA}_1(\\ce{Cl})$ {ea}.',
     ],
     approachText: 'Born–Haber cycle for MgCl₂: a 2+ ion and two chloride ions.',
     explanation:
-      'ΔLH = ΔfH − [ΔatH(Mg) + IE₁ + IE₂ + 2ΔatH(Cl) + 2EA₁(Cl)]. The ×2 terms are because one formula unit contains two Cl⁻ ions; ΔatH(Cl) is defined per mole of Cl atoms formed.',
+      '$\\Delta_\\mathrm{L} H = \\Delta_\\mathrm{f} H - [\\Delta_\\mathrm{at} H(\\ce{Mg}) + \\mathrm{IE}_1 + \\mathrm{IE}_2 + 2\\Delta_\\mathrm{at} H(\\ce{Cl}) + 2\\mathrm{EA}_1(\\ce{Cl})]$. The $\\times 2$ terms are because one formula unit contains two $\\ce{Cl-}$ ions; $\\Delta_\\mathrm{at} H(\\ce{Cl})$ is defined per mole of Cl atoms formed.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -399,12 +407,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Calculate the entropy change for N₂(g) + 3H₂(g) → 2NH₃(g). S values: N₂ {SN2}, H₂ {SH2}, NH₃ {SNH3}.',
-      'Use the standard entropies S(N₂) = {SN2}, S(H₂) = {SH2} and S(NH₃) = {SNH3} to find ΔS for the Haber process, N₂ + 3H₂ → 2NH₃.',
+      'Calculate the entropy change for $\\ce{N2(g) + 3H2(g) -> 2NH3(g)}$. $S$ values: $\\ce{N2}$ {SN2}, $\\ce{H2}$ {SH2}, $\\ce{NH3}$ {SNH3}.',
+      'Use the standard entropies $S(\\ce{N2}) = {SN2}$, $S(\\ce{H2}) = {SH2}$ and $S(\\ce{NH3}) = {SNH3}$ to find $\\Delta S$ for the Haber process, $\\ce{N2 + 3H2 -> 2NH3}$.',
     ],
     approachText: 'Haber process with the standard entropy of each species.',
     explanation:
-      'ΔS = ΣS(products) − ΣS(reactants) = 2S(NH₃) − S(N₂) − 3S(H₂). It is negative because four moles of gas become two.',
+      '$\\Delta S = \\sum S(\\text{products}) - \\sum S(\\text{reactants}) = 2S(\\ce{NH3}) - S(\\ce{N2}) - 3S(\\ce{H2})$. It is negative because four moles of gas become two.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -424,12 +432,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
     reference: [{ id: 'T', label: 'T where ΔG = 0', formula: 'gibbs', solveFor: 'T', inputs: { dG: '#0@kJ/mol', dH: 'g.dH', dS: 'g.dS' } }],
     answer: { node: 'T', label: 'T', unit: 'K' },
     wordings: [
-      'For the thermal decomposition CaCO₃(s) → CaO(s) + CO₂(g), ΔH = {dH} and ΔS = {dS}. Calculate the minimum temperature at which the reaction is feasible.',
-      'Calcium carbonate decomposes: CaCO₃ → CaO + CO₂, with ΔH = {dH} and ΔS = {dS}. Above what temperature is the decomposition feasible?',
+      'For the thermal decomposition $\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$, $\\Delta H = {dH}$ and $\\Delta S = {dS}$. Calculate the minimum temperature at which the reaction is feasible.',
+      'Calcium carbonate decomposes: $\\ce{CaCO3 -> CaO + CO2}$, with $\\Delta H = {dH}$ and $\\Delta S = {dS}$. Above what temperature is the decomposition feasible?',
     ],
     approachText: 'Endothermic decomposition with positive ΔS: find where ΔG changes sign.',
     explanation:
-      'A reaction is feasible when ΔG ≤ 0. Setting ΔG = ΔH − TΔS = 0 gives T = ΔH/ΔS. Convert ΔH to J mol⁻¹ first (or ΔS to kJ K⁻¹ mol⁻¹); dividing 178 by 161 directly gives a meaningless 1.1 K.',
+      'A reaction is feasible when $\\Delta G \\le 0$. Setting $\\Delta G = \\Delta H - T\\Delta S = 0$ gives $T = \\Delta H/\\Delta S$. Convert $\\Delta H$ to $\\mathrm{J\\,mol^{-1}}$ first (or $\\Delta S$ to $\\mathrm{kJ\\,K^{-1}\\,mol^{-1}}$); dividing 178 by 161 directly gives a meaningless $1.1\\,\\mathrm{K}$.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -482,12 +490,12 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'For 2SO₂(g) + O₂(g) → 2SO₃(g), use ΔfH(SO₂) = {fSO2}, ΔfH(SO₃) = {fSO3}, S(SO₂) = {SSO2}, S(O₂) = {SO2} and S(SO₃) = {SSO3} to calculate ΔG at {T}.',
-      'In the Contact process, 2SO₂ + O₂ → 2SO₃. From the data (ΔfH: SO₂ {fSO2}, SO₃ {fSO3}; S: SO₂ {SSO2}, O₂ {SO2}, SO₃ {SSO3}), find ΔG at {T} and decide whether the reaction is feasible there.',
+      'For $\\ce{2SO2(g) + O2(g) -> 2SO3(g)}$, use $\\Delta_\\mathrm{f} H(\\ce{SO2}) = {fSO2}$, $\\Delta_\\mathrm{f} H(\\ce{SO3}) = {fSO3}$, $S(\\ce{SO2}) = {SSO2}$, $S(\\ce{O2}) = {SO2}$ and $S(\\ce{SO3}) = {SSO3}$ to calculate $\\Delta G$ at {T}.',
+      'In the Contact process, $\\ce{2SO2 + O2 -> 2SO3}$. From the data ($\\Delta_\\mathrm{f} H$: $\\ce{SO2}$ {fSO2}, $\\ce{SO3}$ {fSO3}; $S$: $\\ce{SO2}$ {SSO2}, $\\ce{O2}$ {SO2}, $\\ce{SO3}$ {SSO3}), find $\\Delta G$ at {T} and decide whether the reaction is feasible there.',
     ],
     approachText: 'Contact process with ΔfH and S tabulated; find ΔG at a given temperature.',
     explanation:
-      'ΔH = 2ΔfH(SO₃) − 2ΔfH(SO₂). ΔS = 2S(SO₃) − 2S(SO₂) − S(O₂). Then ΔG = ΔH − TΔS, with ΔS converted to kJ K⁻¹ mol⁻¹. ΔS is negative, so ΔG rises with temperature and becomes positive above about 1050 K.',
+      '$\\Delta H = 2\\Delta_\\mathrm{f} H(\\ce{SO3}) - 2\\Delta_\\mathrm{f} H(\\ce{SO2})$. $\\Delta S = 2S(\\ce{SO3}) - 2S(\\ce{SO2}) - S(\\ce{O2})$. Then $\\Delta G = \\Delta H - T\\Delta S$, with $\\Delta S$ converted to $\\mathrm{kJ\\,K^{-1}\\,mol^{-1}}$. $\\Delta S$ is negative, so $\\Delta G$ rises with temperature and becomes positive above about $1050\\,\\mathrm{K}$.',
     levels: ['alevel'],
     reviewed: false,
   },

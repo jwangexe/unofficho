@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { formulaInScope, levelRank, LEVELS, type LevelId } from '@/data/levels';
 import { FORMULAS, formulaById } from '@/engine/formulas';
 import { Sheet } from '@/ui/Sheet';
@@ -10,7 +10,11 @@ import type { CalcTable } from '@/engine/table';
 import type { Chip } from './store';
 import { useLevelPrefs, useLevelStore } from '../level/store';
 
-export type SheetMode = { kind: 'pick' } | { kind: 'formula'; id: string } | { kind: 'arith'; def: ArithDef; initial?: Chip } | { kind: 'table' };
+export type SheetMode =
+  { kind: 'pick' } | { kind: 'formula'; id: string } | { kind: 'arith'; def: ArithDef; initial?: Chip } | { kind: 'table' };
+
+const TABS = ['formulas', 'maths', 'table'] as const;
+const TAB_NAMES = { formulas: 'Formulas', maths: 'Maths', table: 'Table' } as const;
 
 const TOPIC_NAMES: Record<string, string> = {
   stoich: 'Stoichiometry',
@@ -103,12 +107,82 @@ export function OperationSheet({
     );
   };
 
+  const sections: Record<(typeof TABS)[number], ReactNode> = {
+    formulas: (
+      <>
+        <h3 className="mb-2 text-xs font-semibold text-muted">{TOPIC_NAMES[PINNED]}</h3>
+        <ul className="grid grid-cols-2 gap-2" aria-label={TOPIC_NAMES[PINNED]}>
+          {pinnedFormulas.map((f) => formulaTile(f.id))}
+        </ul>
+        {topicFormulas.length > 0 && (
+          <>
+            <h3 className="mt-4 mb-2 text-xs font-semibold text-muted">{TOPIC_NAMES[topic] ?? topic}</h3>
+            <ul className="space-y-2">{topicFormulas.map((f) => formulaButton(f.id))}</ul>
+          </>
+        )}
+        <button type="button" onClick={() => setShowAll((x) => !x)} aria-expanded={showAll} className="mt-3 min-h-11 text-sm text-muted">
+          {showAll ? '▾' : '▸'} Other topics
+        </button>
+        {showAll &&
+          otherTopics.map((t) => (
+            <div key={t} className="mt-2">
+              <h3 className="mb-2 text-xs font-semibold text-muted">{TOPIC_NAMES[t] ?? t}</h3>
+              <ul className="space-y-2">{visible.filter((f) => f.topic === t).map((f) => formulaButton(f.id))}</ul>
+            </div>
+          ))}
+        {hidden > 0 && (
+          <p className="mt-4 rounded-xl border border-border p-3 text-sm text-muted">
+            {allFormulas
+              ? `Showing every formula, including ${hidden} beyond ${LEVELS[scope].name}. `
+              : `${hidden} formulas beyond ${LEVELS[scope].name} are hidden. `}
+            <button type="button" onClick={() => void setAllFormulas(!allFormulas)} className="text-accent underline underline-offset-4">
+              {allFormulas ? `Show only ${LEVELS[scope].name}` : 'Show all formulas'}
+            </button>
+          </p>
+        )}
+      </>
+    ),
+    maths: (
+      <ul className="grid grid-cols-3 gap-2">
+        {ARITH.map((d) => (
+          <li key={d.op}>
+            <button
+              type="button"
+              onClick={() => setMode({ kind: 'arith', def: d })}
+              aria-label={d.name}
+              className="flex min-h-16 w-full flex-col items-center justify-center rounded-xl bg-surface-2 px-1"
+            >
+              <span className="text-lg">{d.symbol}</span>
+              <span className="text-xs leading-tight text-muted">{d.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    ),
+    table: (
+      <div className="space-y-3">
+        <p className="text-sm leading-relaxed text-muted">
+          Work on several values at once: put the masses of each element (or each titre) in a row, then apply a formula or a step to make
+          the next row, such as mass → moles → ÷ smallest. Send any value back as a chip.
+        </p>
+        <button
+          type="button"
+          onClick={() => setMode({ kind: 'table' })}
+          className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink"
+        >
+          {table ? `Continue the table (${table.rows.length} ${table.rows.length === 1 ? 'row' : 'rows'})` : 'Start a table'}
+        </button>
+      </div>
+    ),
+  };
+
+  // On a phone, one section at a time behind tabs. On a wide screen, all three side by side, so nothing hides behind a tab.
   return (
-    <Sheet open={mode?.kind === 'pick'} onClose={onClose} title="Choose an operation">
+    <Sheet open={mode?.kind === 'pick'} onClose={onClose} title="Choose an operation" wide>
       {mode?.kind === 'pick' && (
         <>
-          <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1" role="tablist">
-            {(['formulas', 'maths', 'table'] as const).map((t) => (
+          <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1 lg:hidden" role="tablist">
+            {TABS.map((t) => (
               <button
                 key={t}
                 type="button"
@@ -121,70 +195,14 @@ export function OperationSheet({
               </button>
             ))}
           </div>
-          {tab === 'table' ? (
-            <div className="space-y-3">
-              <p className="text-sm leading-relaxed text-muted">
-                Work on several values at once: put the masses of each element (or each titre) in a row, then apply a formula or a
-                step to make the next row, such as mass → moles → ÷ smallest. Send any value back as a chip.
-              </p>
-              <button
-                type="button"
-                onClick={() => setMode({ kind: 'table' })}
-                className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink"
-              >
-                {table ? `Continue the table (${table.rows.length} ${table.rows.length === 1 ? 'row' : 'rows'})` : 'Start a table'}
-              </button>
-            </div>
-          ) : tab === 'formulas' ? (
-            <>
-              <h3 className="mb-2 text-xs font-semibold text-muted">{TOPIC_NAMES[PINNED]}</h3>
-              <ul className="grid grid-cols-2 gap-2" aria-label={TOPIC_NAMES[PINNED]}>
-                {pinnedFormulas.map((f) => formulaTile(f.id))}
-              </ul>
-              {topicFormulas.length > 0 && (
-                <>
-                  <h3 className="mt-4 mb-2 text-xs font-semibold text-muted">{TOPIC_NAMES[topic] ?? topic}</h3>
-                  <ul className="space-y-2">{topicFormulas.map((f) => formulaButton(f.id))}</ul>
-                </>
-              )}
-              <button type="button" onClick={() => setShowAll((x) => !x)} aria-expanded={showAll} className="mt-3 min-h-11 text-sm text-muted">
-                {showAll ? '▾' : '▸'} Other topics
-              </button>
-              {showAll &&
-                otherTopics.map((t) => (
-                  <div key={t} className="mt-2">
-                    <h3 className="mb-2 text-xs font-semibold text-muted">{TOPIC_NAMES[t] ?? t}</h3>
-                    <ul className="space-y-2">{visible.filter((f) => f.topic === t).map((f) => formulaButton(f.id))}</ul>
-                  </div>
-                ))}
-              {hidden > 0 && (
-                <p className="mt-4 rounded-xl border border-border p-3 text-sm text-muted">
-                  {allFormulas
-                    ? `Showing every formula, including ${hidden} beyond ${LEVELS[scope].name}. `
-                    : `${hidden} formulas beyond ${LEVELS[scope].name} are hidden. `}
-                  <button type="button" onClick={() => void setAllFormulas(!allFormulas)} className="text-accent underline underline-offset-4">
-                    {allFormulas ? `Show only ${LEVELS[scope].name}` : 'Show all formulas'}
-                  </button>
-                </p>
-              )}
-            </>
-          ) : (
-            <ul className="grid grid-cols-3 gap-2">
-              {ARITH.map((d) => (
-                <li key={d.op}>
-                  <button
-                    type="button"
-                    onClick={() => setMode({ kind: 'arith', def: d })}
-                    aria-label={d.name}
-                    className="flex min-h-16 w-full flex-col items-center justify-center rounded-xl bg-surface-2 px-1"
-                  >
-                    <span className="text-lg">{d.symbol}</span>
-                    <span className="text-xs leading-tight text-muted">{d.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <div className="lg:grid lg:grid-cols-[2fr_1fr_1fr] lg:gap-6">
+            {TABS.map((t) => (
+              <section key={t} aria-label={TAB_NAMES[t]} className={`${tab === t ? '' : 'hidden'} min-w-0 lg:block`}>
+                <h2 className="mb-2 hidden text-sm font-semibold lg:block">{TAB_NAMES[t]}</h2>
+                {sections[t]}
+              </section>
+            ))}
+          </div>
         </>
       )}
     </Sheet>
@@ -219,7 +237,12 @@ export function WorkPanel({
   return (
     <section aria-label={title} className="rounded-2xl border border-accent/40 bg-surface p-3">
       <div className="mb-2 flex items-center">
-        <button type="button" onClick={() => setMode({ kind: 'pick' })} className="mr-1 min-h-11 px-1 text-muted" aria-label="Back to operations">
+        <button
+          type="button"
+          onClick={() => setMode({ kind: 'pick' })}
+          className="mr-1 min-h-11 px-1 text-muted"
+          aria-label="Back to operations"
+        >
           ‹
         </button>
         <h2 className="min-w-0 flex-1 truncate font-semibold">{title}</h2>
@@ -231,7 +254,13 @@ export function WorkPanel({
         <FormulaPanel key={mode.id} formula={formulaById.get(mode.id)!} chips={chips} strictUnits={strictUnits} onCompute={onCompute} />
       )}
       {mode.kind === 'table' && (
-        <TablePanel table={table} onChange={onTableChange} chips={chips} formulas={visible.filter((f) => !f.species)} onCompute={onCompute} />
+        <TablePanel
+          table={table}
+          onChange={onTableChange}
+          chips={chips}
+          formulas={visible.filter((f) => !f.species)}
+          onCompute={onCompute}
+        />
       )}
       {mode.kind === 'arith' && (
         <ArithPanel

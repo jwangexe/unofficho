@@ -10,7 +10,7 @@ export const c3l6Cases: CaseStudy[] = [
     topic: 'stoich',
     title: 'Identifying a Group 1 hydrogencarbonate',
     intro:
-      'A white powder is the hydrogencarbonate of a Group 1 metal, MHCO₃. On strong heating it decomposes: 2MHCO₃(s) → M₂CO₃(s) + H₂O(g) + CO₂(g). A {m} sample lost {dm} in mass when heated to constant mass. M(H₂O) = {Mw}, M(CO₂) = {Mc}.',
+      'A white powder is the hydrogencarbonate of a Group 1 metal, $\\ce{MHCO3}$. On strong heating it decomposes: $\\ce{2MHCO3(s) -> M2CO3(s) + H2O(g) + CO2(g)}$. A {m} sample lost {dm} in mass when heated to constant mass. $M(\\ce{H2O}) = {Mw}$, $M(\\ce{CO2}) = {Mc}$.',
     params: {
       m: { unit: 'g', min: 2, max: 6, decimals: 2 },
       Ar: { unit: 'g/mol', choices: [23.0, 39.1, 85.5], decimals: 1 },
@@ -61,10 +61,10 @@ export const c3l6Cases: CaseStudy[] = [
             message: 'Both water and carbon dioxide escape, so the mass lost is H₂O + CO₂ (62.0 g per 2 mol MHCO₃), not CO₂ alone.',
           },
         ],
-        wordings: ['Calculate the amount, in mol, of MHCO₃ in the sample.', 'How many moles of the hydrogencarbonate were heated?'],
+        wordings: ['Calculate the amount, in mol, of $\\ce{MHCO3}$ in the sample.', 'How many moles of the hydrogencarbonate were heated?'],
         approachText: 'Mass lost on heating a hydrogencarbonate; find the amount that decomposed.',
         explanation:
-          'Both products that escape, H₂O and CO₂, are formed in equal amounts, so the mass lost corresponds to (18.0 + 44.0) g for every 2 mol MHCO₃. n(H₂O) = mass lost ÷ 62.0, and n(MHCO₃) = 2 × n(H₂O).',
+          'Both products that escape, $\\ce{H2O}$ and $\\ce{CO2}$, are formed in equal amounts, so the mass lost corresponds to $(18.0 + 44.0)\\,\\mathrm{g}$ for every 2 mol $\\ce{MHCO3}$. $n(\\ce{H2O}) = \\text{mass lost} \\div 62.0$, and $n(\\ce{MHCO3}) = 2 \\times n(\\ce{H2O})$.',
         reviewed: false,
       },
       {
@@ -81,9 +81,12 @@ export const c3l6Cases: CaseStudy[] = [
             message: 'Use the mass of the whole sample, not the mass lost.',
           },
         ],
-        wordings: ['Using the amount from (a), calculate the molar mass of MHCO₃.', 'What is the molar mass of the hydrogencarbonate?'],
+        wordings: [
+          'Using the amount from (a), calculate the molar mass of $\\ce{MHCO3}$.',
+          'What is the molar mass of the hydrogencarbonate?',
+        ],
         approachText: 'Mass and amount of a sample known; find its molar mass.',
-        explanation: 'M = m ÷ n, using the mass of the original sample and the amount from (a).',
+        explanation: '$M = m \\div n$, using the mass of the original sample and the amount from (a).',
         reviewed: false,
       },
       {
@@ -97,12 +100,12 @@ export const c3l6Cases: CaseStudy[] = [
         reference: [{ id: 'Ar', label: 'Ar(M)', op: 'sub', inputs: ['g.Mb', 'g.Mh'] }],
         answer: { node: 'Ar', label: 'Ar(M)', unit: 'g/mol' },
         wordings: [
-          'The HCO₃ part of the formula has M = {Mh}. Find the relative atomic mass of M, and use it to identify the metal.',
-          'Deduce the relative atomic mass of M (M(HCO₃) = {Mh}) and name the metal.',
+          'The $\\ce{HCO3}$ part of the formula has $M = {Mh}$. Find the relative atomic mass of M, and use it to identify the metal.',
+          'Deduce the relative atomic mass of M ($M(\\ce{HCO3}) = {Mh}$) and name the metal.',
         ],
         approachText: 'Molar mass of MHCO₃ known; find the metal.',
         explanation:
-          'Ar(M) = M(MHCO₃) − M(HCO₃). Compare with the Group 1 metals: Li 6.9, Na 23.0, K 39.1, Rb 85.5, Cs 132.9.',
+          '$A_\\mathrm{r}(\\mathrm{M}) = M(\\ce{MHCO3}) - M(\\ce{HCO3})$. Compare with the Group 1 metals: Li 6.9, Na 23.0, K 39.1, Rb 85.5, Cs 132.9.',
         reviewed: false,
       },
     ],
@@ -151,9 +154,12 @@ export const c3l6Cases: CaseStudy[] = [
             message: 'The integrated first-order rate law uses natural logs: ln(c₀/c) = kt.',
           },
         ],
-        wordings: ['Calculate the rate constant for removal of the drug.', 'Find the first-order rate constant, k, in h⁻¹.'],
+        wordings: [
+          'Calculate the rate constant for removal of the drug.',
+          'Find the first-order rate constant, $k$, in $\\mathrm{h^{-1}}$.',
+        ],
         approachText: 'First-order decay; two concentrations at known times.',
-        explanation: 'For a first-order process, ln(c₀/c) = kt, so k = ln(c₀/c₁) ÷ t₁.',
+        explanation: 'For a first-order process, $\\ln(c_0/c) = kt$, so $k = \\ln(c_0/c_1) \\div t_1$.',
         reviewed: false,
       },
       {
@@ -170,9 +176,10 @@ export const c3l6Cases: CaseStudy[] = [
             message: 't½ = ln 2 ÷ k for a first-order process, not 1 ÷ k.',
           },
         ],
-        wordings: ['Using k from (a), calculate the half-life of the drug in the plasma.', 'What is the half-life of the drug?'],
+        wordings: ['Using $k$ from (a), calculate the half-life of the drug in the plasma.', 'What is the half-life of the drug?'],
         approachText: 'First-order rate constant known; find the half-life.',
-        explanation: 'For first order, t½ = ln 2 ÷ k. It does not depend on the dose, which is why doses can be timed by half-lives.',
+        explanation:
+          'For first order, $t_{1/2} = \\ln 2 \\div k$. It does not depend on the dose, which is why doses can be timed by half-lives.',
         reviewed: false,
       },
       {
@@ -194,7 +201,7 @@ export const c3l6Cases: CaseStudy[] = [
           'After how many hours should the next dose be given, if it is given when the concentration reaches the minimum effective value?',
         ],
         approachText: 'First-order decay with k known; find when the concentration reaches a threshold.',
-        explanation: 't = ln(c₀/c_min) ÷ k, counting from the moment of the dose.',
+        explanation: '$t = \\ln(c_0/c_\\mathrm{min}) \\div k$, counting from the moment of the dose.',
         reviewed: false,
       },
     ],
@@ -205,7 +212,7 @@ export const c3l6Cases: CaseStudy[] = [
     topic: 'equilibrium',
     title: 'Pushing an esterification further',
     intro:
-      'Ethanoic acid and ethanol react reversibly: CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O. In experiment 1, a mixture of total volume {V} reached equilibrium containing {na} of acid, {nb} of ethanol, {ne} of ester and {nw} of water. In experiment 2, {a2} of acid and {b2} of ethanol are mixed in the same volume and left to reach equilibrium at the same temperature.',
+      'Ethanoic acid and ethanol react reversibly: $\\ce{CH3COOH + C2H5OH <=> CH3COOC2H5 + H2O}$. In experiment 1, a mixture of total volume {V} reached equilibrium containing {na} of acid, {nb} of ethanol, {ne} of ester and {nw} of water. In experiment 2, {a2} of acid and {b2} of ethanol are mixed in the same volume and left to reach equilibrium at the same temperature.',
     params: {
       V: { unit: 'cm3', min: 100, max: 250, decimals: 0 },
       a0: { unit: 'mol', min: 0.5, max: 1.5, sig: 3 },
@@ -232,7 +239,17 @@ export const c3l6Cases: CaseStudy[] = [
         id: 'xi2',
         formula: 'ice',
         solveFor: 'xi',
-        inputs: { K: 'p.K', nu1: '#-1', X01: 'n.ca2', nu2: '#-1', X02: 'n.cb2', nu3: '#1', X03: '#0@mol/dm3', nu4: '#1', X04: '#0@mol/dm3' },
+        inputs: {
+          K: 'p.K',
+          nu1: '#-1',
+          X01: 'n.ca2',
+          nu2: '#-1',
+          X02: 'n.cb2',
+          nu3: '#1',
+          X03: '#0@mol/dm3',
+          nu4: '#1',
+          X04: '#0@mol/dm3',
+        },
       },
       { id: 'ne2', formula: 'concentration', solveFor: 'n', inputs: { c: 'n.xi2', V: 'p.V' } },
     ],
@@ -269,12 +286,12 @@ export const c3l6Cases: CaseStudy[] = [
           },
         ],
         wordings: [
-          'Calculate Kc for the reaction from the results of experiment 1.',
-          'Use experiment 1 to find the equilibrium constant, Kc. Explain why you do not need the volume.',
+          'Calculate $K_\\mathrm{c}$ for the reaction from the results of experiment 1.',
+          'Use experiment 1 to find the equilibrium constant, $K_\\mathrm{c}$. Explain why you do not need the volume.',
         ],
         approachText: 'Equilibrium amounts of all four species known; find Kc.',
         explanation:
-          'Kc = [ester][water] ÷ ([acid][ethanol]). Each concentration is n ÷ V, and with two species on each side the volumes cancel, so the amounts can be used directly and Kc has no units.',
+          '$K_\\mathrm{c} = [\\text{ester}][\\text{water}] \\div ([\\text{acid}][\\text{ethanol}])$. Each concentration is $n \\div V$, and with two species on each side the volumes cancel, so the amounts can be used directly and $K_\\mathrm{c}$ has no units.',
         reviewed: false,
       },
       {
@@ -290,18 +307,28 @@ export const c3l6Cases: CaseStudy[] = [
             label: '[ester] at equilibrium',
             formula: 'ice',
             solveFor: 'xi',
-            inputs: { K: 'g.Ka', nu1: '#-1', X01: 'n.ca', nu2: '#-1', X02: 'n.cb', nu3: '#1', X03: '#0@mol/dm3', nu4: '#1', X04: '#0@mol/dm3' },
+            inputs: {
+              K: 'g.Ka',
+              nu1: '#-1',
+              X01: 'n.ca',
+              nu2: '#-1',
+              X02: 'n.cb',
+              nu3: '#1',
+              X03: '#0@mol/dm3',
+              nu4: '#1',
+              X04: '#0@mol/dm3',
+            },
           },
           { id: 'n', label: 'n(ester)', formula: 'concentration', solveFor: 'n', inputs: { c: 'n.xi', V: 'g.V' } },
         ],
         answer: { node: 'n', label: 'n(ester)', unit: 'mol' },
         wordings: [
-          'Using Kc from (a), calculate the amount of ester present at equilibrium in experiment 2.',
+          'Using $K_\\mathrm{c}$ from (a), calculate the amount of ester present at equilibrium in experiment 2.',
           'How many moles of ethyl ethanoate are there when experiment 2 reaches equilibrium?',
         ],
         approachText: 'Kc known; initial amounts of both reactants known, no products; find the equilibrium amount of product.',
         explanation:
-          'Let x mol of ester form. At equilibrium: acid a − x, ethanol b − x, ester x, water x. Then Kc = x² ÷ ((a − x)(b − x)), a quadratic in x. Take the root that leaves every amount positive.',
+          'Let $x$ mol of ester form. At equilibrium: acid $a - x$, ethanol $b - x$, ester $x$, water $x$. Then $K_\\mathrm{c} = x^2 \\div ((a - x)(b - x))$, a quadratic in $x$. Take the root that leaves every amount positive.',
         reviewed: false,
       },
       {
@@ -324,7 +351,7 @@ export const c3l6Cases: CaseStudy[] = [
         ],
         approachText: 'Amount of product and of the limiting reactant at the start known; find the percentage converted.',
         explanation:
-          'Each mole of ester uses one mole of acid, so the percentage converted is n(ester) ÷ n(acid at start) × 100. Using a large excess of ethanol pushes the equilibrium to the right (Le Chatelier), so far more of the acid is converted than in experiment 1.',
+          'Each mole of ester uses one mole of acid, so the percentage converted is $n(\\text{ester}) \\div n(\\text{acid at start}) \\times 100$. Using a large excess of ethanol pushes the equilibrium to the right (Le Chatelier), so far more of the acid is converted than in experiment 1.',
         reviewed: false,
       },
     ],
@@ -335,7 +362,7 @@ export const c3l6Cases: CaseStudy[] = [
     topic: 'other',
     title: 'Copper in brass by colorimetry',
     intro:
-      'Brass is an alloy of copper and zinc. A {mb} sample was dissolved in nitric acid, excess ammonia was added to form the deep-blue [Cu(NH₃)₄]²⁺ ion, and the solution was made up to {V}. Its absorbance at 600 nm in a cell of path length {l} was {A}. Under these conditions the complex has ε = {eps}; zinc ions do not absorb. M(Cu) = {M}.',
+      'Brass is an alloy of copper and zinc. A {mb} sample was dissolved in nitric acid, excess ammonia was added to form the deep-blue $\\ce{[Cu(NH3)4]^2+}$ ion, and the solution was made up to {V}. Its absorbance at $600\\,\\mathrm{nm}$ in a cell of path length {l} was {A}. Under these conditions the complex has $\\varepsilon = {eps}$; zinc ions do not absorb. $M(\\ce{Cu}) = {M}$.',
     params: {
       mb: { unit: 'g', min: 0.15, max: 0.35, decimals: 3 },
       frac: { unit: '1', min: 0.58, max: 0.7 },
@@ -359,17 +386,25 @@ export const c3l6Cases: CaseStudy[] = [
       { key: 'M', label: 'M(Cu)', from: 'p.M' },
     ],
     levels: ['c3l6'],
-    todoVerify: ['ε of [Cu(NH₃)₄]²⁺ near 600 nm is taken as about 52 dm³ mol⁻¹ cm⁻¹; check against a literature value (it is stated as data in the question).'],
+    todoVerify: [
+      'ε of [Cu(NH₃)₄]²⁺ near 600 nm is taken as about 52 dm³ mol⁻¹ cm⁻¹; check against a literature value (it is stated as data in the question).',
+    ],
     parts: [
       {
         id: 'case-brass-colorimetry-a',
         title: 'Concentration of the copper complex',
         difficulty: 1,
-        reference: [{ id: 'c', label: '[Cu(NH₃)₄²⁺]', formula: 'beer-lambert', solveFor: 'c', inputs: { A: 'g.A', eps: 'g.eps', l: 'g.l' } }],
+        reference: [
+          { id: 'c', label: '[Cu(NH₃)₄²⁺]', formula: 'beer-lambert', solveFor: 'c', inputs: { A: 'g.A', eps: 'g.eps', l: 'g.l' } },
+        ],
         answer: { node: 'c', label: 'c(Cu²⁺)', unit: 'mol/dm3' },
-        wordings: ['Calculate the concentration of copper in the solution.', 'Use the Beer–Lambert law to find the concentration of [Cu(NH₃)₄]²⁺.'],
+        wordings: [
+          'Calculate the concentration of copper in the solution.',
+          'Use the Beer–Lambert law to find the concentration of $\\ce{[Cu(NH3)4]^2+}$.',
+        ],
         approachText: 'Absorbance, molar absorption coefficient and path length known; find the concentration.',
-        explanation: 'A = εlc, so c = A ÷ (εl). Each complex ion contains one copper, so this is also the copper concentration.',
+        explanation:
+          '$A = \\varepsilon lc$, so $c = A \\div (\\varepsilon l)$. Each complex ion contains one copper, so this is also the copper concentration.',
         reviewed: false,
       },
       {
@@ -382,9 +417,12 @@ export const c3l6Cases: CaseStudy[] = [
           { id: 'm', label: 'm(Cu)', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.n', M: 'g.M' } },
         ],
         answer: { node: 'm', label: 'm(Cu)', unit: 'g' },
-        wordings: ['Using the concentration from (a), calculate the mass of copper in the brass sample.', 'What mass of copper did the sample contain?'],
+        wordings: [
+          'Using the concentration from (a), calculate the mass of copper in the brass sample.',
+          'What mass of copper did the sample contain?',
+        ],
         approachText: 'Concentration and total volume of a solution known; find the mass of the metal it contains.',
-        explanation: 'n(Cu) = c × V (V in dm³); all of it came from the sample. Then m = n × M.',
+        explanation: '$n(\\ce{Cu}) = c \\times V$ ($V$ in $\\mathrm{dm^3}$); all of it came from the sample. Then $m = n \\times M$.',
         reviewed: false,
       },
       {
@@ -394,9 +432,13 @@ export const c3l6Cases: CaseStudy[] = [
         given: [{ key: 'mCu', label: 'm(Cu) from (b)', from: 'n.mCu', unit: 'g', sig: 3 }],
         reference: [{ id: 'P', label: 'Copper by mass', op: 'div', inputs: ['g.mCu', 'g.mb'] }],
         answer: { node: 'P', label: 'Cu by mass', unit: '%' },
-        wordings: ['What is the percentage by mass of copper in the brass?', 'Calculate the copper content of the brass as a percentage by mass.'],
+        wordings: [
+          'What is the percentage by mass of copper in the brass?',
+          'Calculate the copper content of the brass as a percentage by mass.',
+        ],
         approachText: 'Mass of a component and of the whole sample known.',
-        explanation: '% Cu = m(Cu) ÷ m(brass) × 100. Brasses are usually 55–70% copper, which is a useful check.',
+        explanation:
+          '$\\%\\,\\ce{Cu} = m(\\ce{Cu}) \\div m(\\text{brass}) \\times 100$. Brasses are usually 55–70% copper, which is a useful check.',
         reviewed: false,
       },
     ],

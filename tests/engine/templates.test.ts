@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_TEMPLATES, PROBLEMS, calcTemplateById } from '@/data/templates';
-import { instantiate, type CalcInstance } from '@/engine/template';
+import { instantiate, PLACEHOLDER, type CalcInstance } from '@/engine/template';
 import { checkAnswer, compareRoute } from '@/engine/check';
 import { evaluateGraph } from '@/engine/graph';
 import { formulaById } from '@/engine/formulas';
@@ -26,7 +26,7 @@ describe('every template', () => {
         if (!r.ok) throw new Error(`seed ${seed}: ${r.error.message}`);
         const i = r.value;
         expect(Number.isFinite(i.expected.value)).toBe(true);
-        expect(i.text).not.toMatch(/\{\w+\}/);
+        expect(i.text).not.toMatch(new RegExp(PLACEHOLDER.source));
         texts.add(i.text);
         for (const g of i.givens) {
           // The value on screen is exactly the value used.
@@ -46,7 +46,16 @@ describe('every template', () => {
       expect(() => getUnit(t.answer.unit)).not.toThrow();
       expect(t.wordings.length).toBeGreaterThan(1);
       const keys = new Set(t.given.map((g) => g.key));
-      for (const w of t.wordings) for (const [, k] of w.matchAll(/\{(\w+)\}/g)) expect(keys.has(k!), `{${k}} in ${t.id}`).toBe(true);
+      for (const w of t.wordings) for (const [, k] of w.matchAll(PLACEHOLDER)) expect(keys.has(k!), `{${k}} in ${t.id}`).toBe(true);
+      // A given's {key} right after a letter, ^ or _ is read as LaTeX and never filled. Only a command's own argument
+      // (\mathrm{M}, \ce{SO2}) may look like a placeholder; anything else must sit after a space or sign.
+      for (const w of t.wordings)
+        for (const k of keys)
+          for (const m of w.matchAll(new RegExp(`(.{0,20})\\{${k}\\}`, 'g'))) {
+            const before = m[1]!;
+            const unfilled = /[\w^_]$/.test(before) && !/\\(mathrm|text|ce|mathit|operatorname|textrm)$/.test(before);
+            expect(unfilled, `{${k}} in ${t.id} is read as LaTeX, not filled`).toBe(false);
+          }
       expect(new Set(t.reference.map((n) => n.id)).size).toBe(t.reference.length);
       for (const n of t.reference) if ('formula' in n) expect(formulaById.has(n.formula), n.formula).toBe(true);
     });

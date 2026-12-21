@@ -205,6 +205,36 @@ test('a calculation card shows labelled chips and the keyboard moves the feed', 
   await expect(first).toHaveAttribute('inert', '');
 });
 
+test('dragging a chip onto the answer zone submits it, and a tapped chip turns the zone into Submit', async ({ page }) => {
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const chips = card.getByRole('button', { name: /=/ });
+  const zone = card.getByText('Answer: drag a chip here, or tap one');
+
+  await chips.first().click();
+  await expect(card.getByRole('button', { name: /^Submit / })).toBeVisible();
+  await card.getByRole('button', { name: 'Deselect' }).click();
+
+  const from = (await chips.first().boundingBox())!;
+  const to = (await zone.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 20, { steps: 3 });
+  await expect(card.getByText(/^Drop to submit /)).toBeVisible();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(card.getByRole('button', { name: 'Next ↓' })).toBeVisible();
+});
+
+test('on a wide screen, Formulas, Maths and Table show side by side without tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/calc');
+  await page.getByRole('region', { name: 'Question 1' }).getByRole('button', { name: '+ Operation' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  for (const name of ['Formulas', 'Maths', 'Table']) await expect(sheet.getByRole('region', { name })).toBeVisible();
+  await expect(sheet.getByRole('tablist')).toBeHidden();
+});
+
 test('answering in Fast mode is recorded on the Progress screen', async ({ page }) => {
   await page.goto('/reagents');
   await page.getByRole('button', { name: 'Fast' }).click();

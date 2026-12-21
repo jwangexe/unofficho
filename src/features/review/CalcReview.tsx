@@ -7,6 +7,7 @@ import { getUnit } from '@/engine/units';
 import { Tex } from '@/ui/Tex';
 import { ReviewActions } from './ReviewActions';
 import { compareAnswer, parseAnswer, sampleAnswers, spreadDecades, type Comparison, type QueueItem } from './reviewLogic';
+import { MathText } from '@/ui/MathText';
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 
@@ -38,7 +39,9 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
   if (!inst.ok) {
     return (
       <div className={box}>
-        <p className="text-bad">This template failed to generate an instance (seed {seed}): {inst.error.message}</p>
+        <p className="text-bad">
+          This template failed to generate an instance (seed {seed}): {inst.error.message}
+        </p>
         <ReviewActions item={item} onDone={onDone} extra={<AnotherButton onClick={another} />} />
       </div>
     );
@@ -64,8 +67,14 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
         <p className="text-xs text-muted">
           {t.id} · difficulty {t.difficulty} · seed {seed}
         </p>
-        {i.intro && <p className="mt-2 rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{i.intro}</p>}
-        <p className="mt-2 text-[17px] leading-relaxed">{i.text}</p>
+        {i.intro && (
+          <p className="mt-2 rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">
+            <MathText>{i.intro}</MathText>
+          </p>
+        )}
+        <p className="mt-2 text-[17px] leading-relaxed">
+          <MathText>{i.text}</MathText>
+        </p>
         <ul className="mt-3 flex flex-wrap gap-2" aria-label="Givens">
           {i.givens.map((g) => (
             <li key={g.key} className="rounded-md bg-surface-2 px-3 py-1 text-sm">
@@ -82,7 +91,9 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
       {!revealed && (
         <section className={box} aria-label="Your answer">
           <label className="block text-sm">
-            <span className="text-muted">Your answer (number and unit, e.g. 1.2e-3 mol dm^-3; no unit means {unitSym || 'dimensionless'})</span>
+            <span className="text-muted">
+              Your answer (number and unit, e.g. 1.2e-3 mol dm^-3; no unit means {unitSym || 'dimensionless'})
+            </span>
             <input
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
@@ -98,10 +109,19 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
             </p>
           )}
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={check} disabled={!typed.trim()} className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40">
+            <button
+              type="button"
+              onClick={check}
+              disabled={!typed.trim()}
+              className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
+            >
               Check and reveal
             </button>
-            <button type="button" onClick={() => setResult({ cmp: null, assumed: false })} className="min-h-11 rounded-xl bg-surface-2 px-3 text-sm">
+            <button
+              type="button"
+              onClick={() => setResult({ cmp: null, assumed: false })}
+              className="min-h-11 rounded-xl bg-surface-2 px-3 text-sm"
+            >
               Reveal without answering
             </button>
           </div>
@@ -130,7 +150,8 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
             )}
             {result.assumed && <p className="text-xs text-muted">No unit typed: {unitSym || 'dimensionless'} assumed.</p>}
             <p className="mt-1 text-xs text-muted">
-              Tolerance: {typeof t.tolerance === 'object' ? `±${t.tolerance.abs} absolute` : `${((t.tolerance ?? 0.01) * 100).toFixed(1)}% relative`}
+              Tolerance:{' '}
+              {typeof t.tolerance === 'object' ? `±${t.tolerance.abs} absolute` : `${((t.tolerance ?? 0.01) * 100).toFixed(1)}% relative`}
             </p>
           </section>
 
@@ -159,13 +180,17 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
 
           <section className={box} aria-label="Explanation">
             <h3 className={h}>Explanation</h3>
-            <p className="leading-relaxed">{t.explanation}</p>
+            <p className="leading-relaxed">
+              <MathText>{t.explanation}</MathText>
+            </p>
             {t.wordings.length > 1 && (
               <>
                 <h3 className={`${h} mt-3`}>All wordings</h3>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   {t.wordings.map((w) => (
-                    <li key={w}>{w}</li>
+                    <li key={w}>
+                      <MathText>{w}</MathText>
+                    </li>
                   ))}
                 </ul>
               </>
@@ -181,7 +206,11 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
                   return (
                     <li key={m.message} className="rounded-xl bg-surface-2 p-3">
                       <p>{m.message}</p>
-                      <p className="text-muted">{v ? `This route gives ${formatQuantity(v.q, 4)}` : 'Gives the same value as the reference for this instance (not shown to students).'}</p>
+                      <p className="text-muted">
+                        {v
+                          ? `This route gives ${formatQuantity(v.q, 4)}`
+                          : 'Gives the same value as the reference for this instance (not shown to students).'}
+                      </p>
                     </li>
                   );
                 })}
@@ -213,7 +242,11 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
         </p>
         <ul className="grid grid-cols-2 gap-1 text-sm sm:grid-cols-4">
           {samples.map((s) => (
-            <li key={s.seed} title={s.flags.join('; ')} className={`rounded-lg px-2 py-1 tabular-nums ${s.flags.length ? 'bg-bad/15 text-bad' : 'bg-surface-2'}`}>
+            <li
+              key={s.seed}
+              title={s.flags.join('; ')}
+              className={`rounded-lg px-2 py-1 tabular-nums ${s.flags.length ? 'bg-bad/15 text-bad' : 'bg-surface-2'}`}
+            >
               {s.value === null ? 'failed' : `${s.value.toPrecision(3)} ${unitSym}`}
               {s.flags.length > 0 && <span className="block text-xs">{s.flags.join('; ')}</span>}
             </li>
@@ -224,7 +257,13 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
       <ReviewActions
         item={item}
         onDone={onDone}
-        instance={{ seed, question: i.text, ...(typed && { myAnswer: typed }), reference, ...(result?.cmp && { agreed: result.cmp.agrees }) }}
+        instance={{
+          seed,
+          question: i.text,
+          ...(typed && { myAnswer: typed }),
+          reference,
+          ...(result?.cmp && { agreed: result.cmp.agrees }),
+        }}
         extra={<AnotherButton onClick={another} />}
       />
     </div>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CASE_PARTS, CASE_STUDIES, calcTemplateById } from '@/data/templates';
 import { instantiateCase } from '@/engine/caseStudy';
 import { checkAnswer } from '@/engine/check';
+import { PLACEHOLDER } from '@/engine/template';
 import { displayValue } from '@/engine/quantity';
 
 describe('case studies', () => {
@@ -27,12 +28,12 @@ describe('case studies', () => {
         const insts = instantiateCase(c, seed);
         expect(insts).toHaveLength(c.parts.length);
         const intro = insts[0]!.intro!;
-        expect(intro, c.id).not.toMatch(/\{\w+\}/);
+        expect(intro, c.id).not.toMatch(new RegExp(PLACEHOLDER.source));
         stems.add(intro);
         insts.forEach((inst, i) => {
           const t = c.parts[i]!;
           expect(inst.intro).toBe(intro);
-          expect(inst.text).not.toMatch(/\{\w+\}/);
+          expect(inst.text).not.toMatch(new RegExp(PLACEHOLDER.source));
           expect(Number.isFinite(displayValue(inst.expected)), t.id).toBe(true);
           const res = checkAnswer(t, inst, inst.expected, Object.values(inst.referenceValues));
           expect(res.correct, `${t.id} seed ${seed}`).toBe(true);

@@ -9,6 +9,7 @@ import { LEVELS } from '@/data/levels';
 import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
 import { focusQuery } from '../focus';
 import { itemId } from '@/storage/itemIds';
+import { mathTextToPlain } from '@/engine/texPlain';
 
 /** URL slug from the template id, which never changes: "calc-al-born-haber-nacl" → "born-haber-nacl". */
 export const practiceSlug = (t: CalcTemplate) => t.id.replace(/^(calc|ms)-/, '').replace(/^al-/, '');
@@ -34,7 +35,8 @@ export const practiceLead = (t: CalcTemplate) => (t.approachText ?? t.explanatio
 
 /** Up to ~160 characters for the meta description. */
 export function practiceDescription(t: CalcTemplate): string {
-  const lead = practiceLead(t);
+  // A description is plain text: maths in the lead becomes Unicode ("ΔG° = −RT ln K").
+  const lead = mathTextToPlain(practiceLead(t));
   const text = `${lead} Worked example, method and common mistakes.`;
   if (text.length <= 160) return text;
   return `${lead.slice(0, 155).replace(/\s+\S*$/, '')}…`;

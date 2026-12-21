@@ -26,7 +26,7 @@ export function ChipTray({ chips, onPick, hint }: { chips: Chip[]; onPick: (chip
   return (
     <div>
       {routed ? (
-        <p className="mb-1 text-xs text-muted">{hint ? `${hint}. The chips are pinned at the top.` : 'Tap a chip pinned at the top.'}</p>
+        <p className="mb-1 text-xs text-muted">{hint ? `${hint}. Tap one of the question’s chips.` : 'Tap one of the question’s chips.'}</p>
       ) : (
         <>
           {hint && <p className="mb-2 text-xs text-muted">{hint}</p>}

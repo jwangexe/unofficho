@@ -47,12 +47,13 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'The oxidation 2NO + O₂ → 2NO₂ is proposed to go by a fast pre-equilibrium 2NO ⇌ N₂O₂ (k₁ = {k1}, k₋₁ = {km1}) followed by a slow step N₂O₂ + O₂ → 2NO₂ (k₂ = {k2}). Using the pre-equilibrium approximation, find the initial rate of formation of NO₂ when [NO] = {NO} and [O₂] = {O2}.',
-      'Mechanism: 2NO ⇌ N₂O₂ (fast; k₁ = {k1}, k₋₁ = {km1}); N₂O₂ + O₂ → 2NO₂ (slow; k₂ = {k2}). Calculate d[NO₂]/dt at [NO] = {NO}, [O₂] = {O2}.',
+      'The oxidation $\\ce{2NO + O2 -> 2NO2}$ is proposed to go by a fast pre-equilibrium $\\ce{2NO <=> N2O2}$ ($k_1 = {k1}$, $k_{-1} = {km1}$) followed by a slow step $\\ce{N2O2 + O2 -> 2NO2}$ ($k_2 = {k2}$). Using the pre-equilibrium approximation, find the initial rate of formation of $\\ce{NO2}$ when $[\\ce{NO}] = {NO}$ and $[\\ce{O2}] = {O2}$.',
+      'Mechanism: $\\ce{2NO <=> N2O2}$ (fast; $k_1 = {k1}$, $k_{-1} = {km1}$); $\\ce{N2O2 + O2 -> 2NO2}$ (slow; $k_2 = {k2}$). Calculate $\\mathrm{d}[\\ce{NO2}]/\\mathrm{d}t$ at $[\\ce{NO}] = {NO}$, $[\\ce{O2}] = {O2}$.',
     ],
-    approachText: 'Fast pre-equilibrium 2NO ⇌ N₂O₂ then slow N₂O₂ + O₂ → 2NO₂; rate constants and initial concentrations known. Find d[NO₂]/dt.',
+    approachText:
+      'Fast pre-equilibrium 2NO ⇌ N₂O₂ then slow N₂O₂ + O₂ → 2NO₂; rate constants and initial concentrations known. Find d[NO₂]/dt.',
     explanation:
-      'K₁ = k₁/k₋₁ gives [N₂O₂] = K₁[NO]². The slow step has rate k₂[N₂O₂][O₂] = K₁k₂[NO]²[O₂], and it forms two NO₂, so d[NO₂]/dt = 2K₁k₂[NO]²[O₂]. Overall third order.',
+      '$K_1 = k_1/k_{-1}$ gives $[\\ce{N2O2}] = K_1[\\ce{NO}]^2$. The slow step has rate $k_2[\\ce{N2O2}][\\ce{O2}] = K_1k_2[\\ce{NO}]^2[\\ce{O2}]$, and it forms two $\\ce{NO2}$, so $\\mathrm{d}[\\ce{NO2}]/\\mathrm{d}t = 2K_1k_2[\\ce{NO}]^2[\\ce{O2}]$. Overall third order.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -98,11 +99,12 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A gas-phase isomerisation follows the Lindemann mechanism with k₁ = {k1}, k₋₁ = {km1} and k₂ = {k2}. The total pressure is {p} at {T}. Treating the gas as ideal, find the half-life of the isomerisation.',
-      'Lindemann parameters: k₁ = {k1}, k₋₁ = {km1}, k₂ = {k2}. What is the half-life of A at {T} and {p}? (Assume an ideal gas and that M is the total gas.)',
+      'A gas-phase isomerisation follows the Lindemann mechanism with $k_1 = {k1}$, $k_{-1} = {km1}$ and $k_2 = {k2}$. The total pressure is {p} at {T}. Treating the gas as ideal, find the half-life of the isomerisation.',
+      'Lindemann parameters: $k_1 = {k1}$, $k_{-1} = {km1}$, $k_2 = {k2}$. What is the half-life of A at {T} and {p}? (Assume an ideal gas and that M is the total gas.)',
     ],
     approachText: 'Lindemann mechanism with rate constants known; the gas pressure and temperature are given. Find the half-life.',
-    explanation: '[M] = p/RT. Then k_uni = k₁k₂[M]/(k₋₁[M] + k₂), which is first order in A, so t½ = ln 2/k_uni.',
+    explanation:
+      '$[\\mathrm{M}] = p/RT$. Then $k_\\mathrm{uni} = k_1k_2[\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$, which is first order in A, so $t_{1/2} = \\ln 2/k_\\mathrm{uni}$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -158,12 +160,12 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'For CO(g) + 2H₂(g) ⇌ CH₃OH(g), use ΔfH°(CO) = {fHCO}, ΔfH°(CH₃OH) = {fHM}, S°(CO) = {SCO}, S°(H₂) = {SH2} and S°(CH₃OH) = {SM}. Assuming ΔrH° and ΔrS° do not vary with temperature, calculate K at {T}.',
-      'Methanol is made by CO(g) + 2H₂(g) ⇌ CH₃OH(g). From the data (ΔfH°: CO {fHCO}, CH₃OH {fHM}; S°: CO {SCO}, H₂ {SH2}, CH₃OH {SM}), estimate the equilibrium constant at {T}.',
+      'For $\\ce{CO(g) + 2H2(g) <=> CH3OH(g)}$, use $\\Delta_\\mathrm{f} H^\\circ(\\ce{CO}) = {fHCO}$, $\\Delta_\\mathrm{f} H^\\circ(\\ce{CH3OH}) = {fHM}$, $S^\\circ(\\ce{CO}) = {SCO}$, $S^\\circ(\\ce{H2}) = {SH2}$ and $S^\\circ(\\ce{CH3OH}) = {SM}$. Assuming $\\Delta_\\mathrm{r} H^\\circ$ and $\\Delta_\\mathrm{r} S^\\circ$ do not vary with temperature, calculate $K$ at {T}.',
+      'Methanol is made by $\\ce{CO(g) + 2H2(g) <=> CH3OH(g)}$. From the data ($\\Delta_\\mathrm{f} H^\\circ$: $\\ce{CO}$ {fHCO}, $\\ce{CH3OH}$ {fHM}; $S^\\circ$: $\\ce{CO}$ {SCO}, $\\ce{H2}$ {SH2}, $\\ce{CH3OH}$ {SM}), estimate the equilibrium constant at {T}.',
     ],
     approachText: 'CO + 2H₂ ⇌ CH₃OH with standard ΔfH° and S° tabulated; find K at a given temperature.',
     explanation:
-      'ΔrH° = ΔfH°(CH₃OH) − ΔfH°(CO) (H₂ is an element, ΔfH° = 0). ΔrS° = S°(CH₃OH) − S°(CO) − 2S°(H₂). Then ΔrG° = ΔrH° − TΔrS° and K = exp(−ΔrG°/RT). K falls steeply with T because the reaction is exothermic.',
+      '$\\Delta_\\mathrm{r} H^\\circ = \\Delta_\\mathrm{f} H^\\circ(\\ce{CH3OH}) - \\Delta_\\mathrm{f} H^\\circ(\\ce{CO})$ ($\\ce{H2}$ is an element, $\\Delta_\\mathrm{f} H^\\circ = 0$). $\\Delta_\\mathrm{r} S^\\circ = S^\\circ(\\ce{CH3OH}) - S^\\circ(\\ce{CO}) - 2S^\\circ(\\ce{H2})$. Then $\\Delta_\\mathrm{r} G^\\circ = \\Delta_\\mathrm{r} H^\\circ - T\\Delta_\\mathrm{r} S^\\circ$ and $K = \\exp(-\\Delta_\\mathrm{r} G^\\circ/RT)$. $K$ falls steeply with $T$ because the reaction is exothermic.',
     levels: ['ukcho1', 'ukcho2', 'icho'],
     reviewed: false,
     todoVerify: ['Gas-phase data: ΔfH°(CO) −110.5, ΔfH°(CH₃OH,g) −201.0 kJ/mol; S° CO 197.7, H₂ 130.7, CH₃OH(g) 239.9 J/K/mol'],
@@ -218,11 +220,12 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A Daniell cell (Zn | Zn²⁺ ‖ Cu²⁺ | Cu) has E°(Cu²⁺/Cu) = {Ecu} and E°(Zn²⁺/Zn) = {Ezn}. With [Zn²⁺] = {zn} and [Cu²⁺] = {cu} at {T} (n = {n}), find ΔrG for the cell reaction.',
-      'Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s) at {T}: E°(Cu²⁺/Cu) = {Ecu}, E°(Zn²⁺/Zn) = {Ezn}, [Cu²⁺] = {cu}, [Zn²⁺] = {zn}, n = {n}. Calculate ΔrG under these conditions.',
+      'A Daniell cell ($\\ce{Zn | Zn^2+ || Cu^2+ | Cu}$) has $E^\\circ(\\ce{Cu^2+}/\\ce{Cu}) = {Ecu}$ and $E^\\circ(\\ce{Zn^2+}/\\ce{Zn}) = {Ezn}$. With $[\\ce{Zn^2+}] = {zn}$ and $[\\ce{Cu^2+}] = {cu}$ at {T} ($n = {n}$), find $\\Delta_\\mathrm{r} G$ for the cell reaction.',
+      '$\\ce{Zn(s) + Cu^2+(aq) -> Zn^2+(aq) + Cu(s)}$ at {T}: $E^\\circ(\\ce{Cu^2+}/\\ce{Cu}) = {Ecu}$, $E^\\circ(\\ce{Zn^2+}/\\ce{Zn}) = {Ezn}$, $[\\ce{Cu^2+}] = {cu}$, $[\\ce{Zn^2+}] = {zn}$, $n = {n}$. Calculate $\\Delta_\\mathrm{r} G$ under these conditions.',
     ],
     approachText: 'Daniell cell with standard potentials and non-standard ion concentrations; find ΔrG under these conditions.',
-    explanation: 'E° = 0.34 − (−0.76) = 1.10 V. Q = [Zn²⁺]/[Cu²⁺]; E = E° − (RT/2F) ln Q; then ΔrG = −2FE.',
+    explanation:
+      '$E^\\circ = 0.34 - (-0.76) = 1.10\\,\\mathrm{V}$. $Q = [\\ce{Zn^2+}]/[\\ce{Cu^2+}]$; $E = E^\\circ - (RT/2F) \\ln Q$; then $\\Delta_\\mathrm{r} G = -2FE$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -266,11 +269,13 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '{m} of benzoic acid (M = {M}, Kₐ = {Ka}) is dissolved in water to make {V} of solution. Calculate the pH without assuming the dissociation is small.',
-      'A student weighs {m} of benzoic acid (Kₐ = {Ka}, M = {M}) into a {V} volumetric flask and makes up to the mark. Find the exact pH (ignore water autoionisation).',
+      '{m} of benzoic acid ($M = {M}$, $K_\\mathrm{a} = {Ka}$) is dissolved in water to make {V} of solution. Calculate the $\\mathrm{pH}$ without assuming the dissociation is small.',
+      'A student weighs {m} of benzoic acid ($K_\\mathrm{a} = {Ka}$, $M = {M}$) into a {V} volumetric flask and makes up to the mark. Find the exact $\\mathrm{pH}$ (ignore water autoionisation).',
     ],
-    approachText: 'A weighed mass of a weak acid with known M and Kₐ is made up to a known volume; find the pH without the small-x approximation.',
-    explanation: 'n = m/M, c = n/V, then solve Kₐ = x²/(c − x) for x = [H⁺] and take pH = −log₁₀ x.',
+    approachText:
+      'A weighed mass of a weak acid with known M and Kₐ is made up to a known volume; find the pH without the small-x approximation.',
+    explanation:
+      '$n = m/M$, $c = n/V$, then solve $K_\\mathrm{a} = x^2/(c - x)$ for $x = [\\ce{H+}]$ and take $\\mathrm{pH} = -\\log_{10} x$.',
     levels: ['c3l6', 'ukcho1', 'icho'],
     reviewed: false,
     todoVerify: ['Benzoic acid Ka = 6.3e-5 (pKa 4.20) at 25 °C'],
@@ -313,11 +318,11 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A unimolecular rearrangement has ΔG‡ = {dGa} at {T1} and Eₐ = {Ea}. Taking [A]₀ = {A0}, how long does it take at {T2} for [A] to fall to {f}?',
-      'ΔG‡ for a first-order isomerisation is {dGa} at {T1}; its Arrhenius activation energy is {Ea}. At {T2}, how long until [A]/[A]₀ = {f}? (Use [A]₀ = {A0}.)',
+      'A unimolecular rearrangement has $\\Delta G^\\ddagger = {dGa}$ at {T1} and $E_\\mathrm{a} = {Ea}$. Taking $[\\mathrm{A}]_0 = {A0}$, how long does it take at {T2} for $[\\mathrm{A}]$ to fall to {f}?',
+      '$\\Delta G^\\ddagger$ for a first-order isomerisation is {dGa} at {T1}; its Arrhenius activation energy is {Ea}. At {T2}, how long until $[\\mathrm{A}]/[\\mathrm{A}]_0 = {f}$? (Use $[\\mathrm{A}]_0 = {A0}$.)',
     ],
     approachText: 'First-order reaction: ΔG‡ known at T₁ and Eₐ known; find the time to reach a given fraction remaining at T₂.',
-    explanation: 'Eyring gives k at T₁; two-point Arrhenius moves it to T₂; then t = ln([A]₀/[A])/k.',
+    explanation: 'Eyring gives $k$ at $T_1$; two-point Arrhenius moves it to $T_2$; then $t = \\ln([\\mathrm{A}]_0/[\\mathrm{A}])/k$.',
     levels: ['icho'],
     reviewed: false,
   },
@@ -369,11 +374,13 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'An enzyme follows E + S ⇌ ES → E + P with k₁ = {k1}, k₋₁ = {km1} and k₂ = {k2}. With [E]₀ = {E0} and [S] = {S} (≫ [E]₀), use the steady-state approximation to find the initial rate.',
-      'For E + S ⇌ ES (k₁ = {k1}, k₋₁ = {km1}) and ES → E + P (k₂ = {k2}), find v₀ at [E]₀ = {E0} and [S] = {S}.',
+      'An enzyme follows $\\ce{E + S <=> ES -> E + P}$ with $k_1 = {k1}$, $k_{-1} = {km1}$ and $k_2 = {k2}$. With $[\\mathrm{E}]_0 = {E0}$ and $[\\mathrm{S}] = {S}$ ($\\gg [\\mathrm{E}]_0$), use the steady-state approximation to find the initial rate.',
+      'For $\\ce{E + S <=> ES}$ ($k_1 = {k1}$, $k_{-1} = {km1}$) and $\\ce{ES -> E + P}$ ($k_2 = {k2}$), find $v_0$ at $[\\mathrm{E}]_0 = {E0}$ and $[\\mathrm{S}] = {S}$.',
     ],
-    approachText: 'Enzyme mechanism with all three elementary rate constants, [E]₀ and [S] known; steady state on ES. Find the initial rate.',
-    explanation: 'Steady state on ES gives K_M = (k₋₁ + k₂)/k₁ and V_max = k₂[E]₀; then v₀ = V_max[S]/(K_M + [S]).',
+    approachText:
+      'Enzyme mechanism with all three elementary rate constants, [E]₀ and [S] known; steady state on ES. Find the initial rate.',
+    explanation:
+      'Steady state on ES gives $K_\\mathrm{M} = (k_{-1} + k_2)/k_1$ and $V_\\mathrm{max} = k_2[\\mathrm{E}]_0$; then $v_0 = V_\\mathrm{max}[\\mathrm{S}]/(K_\\mathrm{M} + [\\mathrm{S}])$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -418,7 +425,7 @@ export const problems: CalcTemplate[] = [
             formula: 'ice',
             solveFor: 'xi',
             // H₂ + I₂ ⇌ 2HI: ν = −1, −1, +2; no HI at the start.
-        inputs: { K: 'g.K', nu1: '#-1', X01: 'n.cH2', nu2: '#-1', X02: 'n.cI2', nu3: '#2', X03: '#0@mol/dm3' },
+            inputs: { K: 'g.K', nu1: '#-1', X01: 'n.cH2', nu2: '#-1', X02: 'n.cI2', nu3: '#2', X03: '#0@mol/dm3' },
           },
           { id: 'nHI', op: 'mul', inputs: ['n.xi', 'g.V'] },
         ],
@@ -427,12 +434,13 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'H₂(g) + I₂(g) ⇌ 2HI(g) has Kc = {K} at the temperature of the experiment. {nH2} of H₂ and {nI2} of I₂ are sealed in a {V} flask. How many moles of HI are present at equilibrium?',
-      '{nH2} H₂ and {nI2} I₂ are heated in a sealed {V} vessel until equilibrium is reached (Kc = {K}). Find the amount of HI formed.',
+      '$\\ce{H2(g) + I2(g) <=> 2HI(g)}$ has $K_\\mathrm{c} = {K}$ at the temperature of the experiment. {nH2} of $\\ce{H2}$ and {nI2} of $\\ce{I2}$ are sealed in a {V} flask. How many moles of HI are present at equilibrium?',
+      '{nH2} $\\ce{H2}$ and {nI2} $\\ce{I2}$ are heated in a sealed {V} vessel until equilibrium is reached ($K_\\mathrm{c} = {K}$). Find the amount of HI formed.',
     ],
-    approachText: 'H₂ + I₂ ⇌ 2HI in a sealed flask with Kc and initial amounts known; find the equilibrium amount of HI using the ICE helper.',
+    approachText:
+      'H₂ + I₂ ⇌ 2HI in a sealed flask with Kc and initial amounts known; find the equilibrium amount of HI using the ICE helper.',
     explanation:
-      'Convert to concentrations, solve Kc = (2ξ)²/(([H₂]₀ − ξ)([I₂]₀ − ξ)) for ξ with every concentration positive, then n(HI) = 2ξV. (Δn_gas = 0, so the volume actually cancels.)',
+      'Convert to concentrations, solve $K_\\mathrm{c} = (2\\xi)^2/(([\\ce{H2}]_0 - \\xi)([\\ce{I2}]_0 - \\xi))$ for $\\xi$ with every concentration positive, then $n(\\ce{HI}) = 2\\xi V$. ($\\Delta n_\\mathrm{gas} = 0$, so the volume actually cancels.)',
     levels: ['c3l6', 'ukcho1', 'icho'],
     reviewed: false,
   },

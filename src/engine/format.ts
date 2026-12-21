@@ -15,3 +15,11 @@ export function formatNumber(v: number, sig = 3): string {
   const mant = rounded / 10 ** exp;
   return `${sign}${mant.toFixed(sig - 1)} × 10${superscript(String(exp))}`;
 }
+
+/** The same number as formatNumber, as LaTeX: "-1.80 \times 10^{-5}". */
+export function formatNumberTex(v: number, sig = 3): string {
+  const digit = (c: string) => (c === '⁻' ? '-' : String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)));
+  return formatNumber(v, sig)
+    .replace(MINUS, '-')
+    .replace(/ × 10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)$/, (_, e: string) => ` \\times 10^{${[...e].map(digit).join('')}}`);
+}

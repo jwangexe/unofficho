@@ -6,7 +6,7 @@
  */
 import { evaluateGraph, type GraphNode, type Ref } from './graph';
 import { convert, displayValue, fromSI, qty, type QKind, type Quantity } from './quantity';
-import { formatQuantity } from './quantity';
+import { formatQuantityTex } from './quantity';
 import { fail, ok, type Result } from './result';
 import { getUnit } from './units';
 import type { LevelId } from '@/data/levels/types';
@@ -128,8 +128,7 @@ export const roundSig = (x: number, sig: number) => (x === 0 ? 0 : Number(x.toPr
 export const roundDecimals = (x: number, d: number) => Number(x.toFixed(d));
 
 /** Significant figures needed to show `x` with `d` decimals (at least 1). */
-export const sigForDecimals = (x: number, d: number) =>
-  Math.max(1, (x === 0 ? 1 : Math.floor(Math.log10(Math.abs(x))) + 1) + d);
+export const sigForDecimals = (x: number, d: number) => Math.max(1, (x === 0 ? 1 : Math.floor(Math.log10(Math.abs(x))) + 1) + d);
 
 /** Round a quantity in a display unit, returning the rounded quantity and its s.f. */
 function roundIn(q: Quantity, unit: string, sig?: number, decimals?: number): { q: Quantity; sig: number } {
@@ -156,11 +155,29 @@ function drawParam(r: () => number, p: ParamSpec): { q: Quantity; sig: number } 
   return roundIn(base, unit, p.sig, p.decimals);
 }
 
-function fillText(text: string, givens: GivenChip[]): string {
-  return text.replace(/\{(\w+)\}/g, (m, key: string) => {
-    const g = givens.find((x) => x.key === key);
-    return g ? formatQuantity(g.q, g.sig) : m;
-  });
+/**
+ * A {key} placeholder. Braces right after a letter, "\", "^" or "_" belong to LaTeX
+ * (\mathrm{K}, 10^{3}, \ce{H2O}) and are never placeholders.
+ */
+export const PLACEHOLDER = /(?<![\w\\^_])\{(\w+)\}/g;
+
+/**
+ * Fill a wording's placeholders with the givens. Wordings put their maths in $…$; a value
+ * inside $…$ goes in as LaTeX, and one in the prose becomes its own $…$, so every number
+ * and unit is set by KaTeX (see MathText).
+ */
+export function fillText(text: string, givens: GivenChip[]): string {
+  return text
+    .split('$')
+    .map((part, i) =>
+      part.replace(PLACEHOLDER, (m, key: string) => {
+        const g = givens.find((x) => x.key === key);
+        if (!g) return m;
+        const tex = formatQuantityTex(g.q, g.sig);
+        return i % 2 ? tex : `$${tex}$`;
+      }),
+    )
+    .join('$');
 }
 
 export function relClose(a: number, b: number, rel: number) {

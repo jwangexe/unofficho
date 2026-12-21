@@ -1,7 +1,7 @@
 import { D, type Dim, eqDim } from './dims';
 import { fail, ok, type Result } from './result';
 import { getUnit } from './units';
-import { formatNumber } from './format';
+import { formatNumber, formatNumberTex } from './format';
 
 /** Temperatures need a kind: absolute (T) and differences (ΔT) convert differently from °C. */
 export type QKind = 'abs-temp' | 'delta-temp';
@@ -43,7 +43,10 @@ export const displayValue = (q: Quantity): number => fromSI(q.value, q.unit, q.k
 export function convert(q: Quantity, unitId: string): Result<Quantity> {
   const unit = getUnit(unitId);
   if (!eqDim(unit.dim, q.dim)) {
-    return fail('dimension', `Cannot express ${getUnit(q.unit).symbol || 'a dimensionless number'} in ${unit.symbol || 'dimensionless form'}`);
+    return fail(
+      'dimension',
+      `Cannot express ${getUnit(q.unit).symbol || 'a dimensionless number'} in ${unit.symbol || 'dimensionless form'}`,
+    );
   }
   return ok({ ...q, unit: unitId });
 }
@@ -52,4 +55,11 @@ export function formatQuantity(q: Quantity, sig = 3): string {
   const sym = getUnit(q.unit).symbol;
   const num = formatNumber(displayValue(q), sig);
   return sym ? `${num} ${sym}` : num;
+}
+
+/** The same as formatQuantity, as LaTeX for KaTeX: "-92.4\,\mathrm{kJ\,mol^{-1}}". */
+export function formatQuantityTex(q: Quantity, sig = 3): string {
+  const { latex } = getUnit(q.unit);
+  const num = formatNumberTex(displayValue(q), sig);
+  return latex ? `${num}\\,${latex}` : num;
 }
