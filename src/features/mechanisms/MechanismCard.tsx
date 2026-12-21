@@ -2,12 +2,15 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { challengeOptions, describeChoice, symbolTex, type Mechanism } from '@/engine/mechanism';
 import { rng } from '@/engine/template';
+import { useCalcView } from '@/features/calc/view';
 import { CardTop } from '@/features/reagents/ReagentHeader';
 import { itemId } from '@/storage/progress';
 import { Tex } from '@/ui/Tex';
 import { texToSpeech } from '@/ui/texSpeech';
 import { answer } from '../answer';
 import { RichText } from '../book/QuickChecks';
+import { MechanismCanvas } from './canvas/MechanismCanvas';
+import { canvasSupported } from './canvas/model';
 import { MechanismDerive } from './MechanismDerive';
 import { MechanismExplorer } from './MechanismExplorer';
 import { MechanismScheme } from './MechanismScheme';
@@ -61,6 +64,9 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
   const picked = usePicks((s) => s.picks[key]);
   const derived = usePicks((s) => !!s.derived[key]);
   const style = usePicks((s) => s.style);
+  const blocks = useCalcView((s) => s.view) === 'blocks';
+  const setView = useCalcView((s) => s.setView);
+  const onCanvas = blocks && canvasSupported(mech, choice);
   const done = picked !== undefined || derived;
   const right = picked !== undefined && options[picked]!.correct;
   const tex = symbolTex(mech);
@@ -100,6 +106,16 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
         itemId={itemId.mech(mech.id)}
         context={`challenge ${item.challenge}`}
         section="calc"
+        extra={
+          <button
+            type="button"
+            aria-pressed={blocks}
+            onClick={() => setView(blocks ? 'chips' : 'blocks')}
+            className={`min-h-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
+          >
+            Blocks
+          </button>
+        }
       />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
         <div>
@@ -135,9 +151,20 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             </>
           )}
         </p>
-        {style === 'derive' && picked === undefined && (
-          <MechanismDerive cardKey={key} mech={mech} choice={choice} seed={item.seed} onFinish={finishDerive} />
-        )}
+        {style === 'derive' &&
+          picked === undefined &&
+          (onCanvas ? (
+            <MechanismCanvas cardKey={key} mech={mech} choice={choice} seed={item.seed} onFinish={finishDerive} />
+          ) : (
+            <>
+              {blocks && (
+                <p className="text-sm text-muted">
+                  This one is derived step by step: its two equations each contain the other intermediate.
+                </p>
+              )}
+              <MechanismDerive cardKey={key} mech={mech} choice={choice} seed={item.seed} onFinish={finishDerive} />
+            </>
+          ))}
         {style === 'pick' && (
           <div className="grid gap-2" role="group" aria-label="Rate laws">
             {options.map((o, i) => {

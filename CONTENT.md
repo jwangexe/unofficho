@@ -360,6 +360,8 @@ Rates follow mass action, so every step must be elementary. The solver handles:
 
 Choices it cannot solve in closed form say so instead of giving a wrong answer. The tests check each mechanism against its textbook rate law and integrate one numerically.
 
+In the Blocks view a challenge is derived on a canvas, one intermediate solved at a time. A challenge whose intermediates must be solved together (each equation contains the other intermediate, as in competitive inhibition with both in steady state) falls back to the stacked card; `canvasSupported` in `src/features/mechanisms/canvas/model.ts` decides.
+
 ```ts
 {
   id: 'mech-lindemann',

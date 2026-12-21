@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Reagent } from '@/data/schemas';
 import type { Section } from '@/storage/db';
 import { FlagButton } from '@/ui/FlagButton';
@@ -16,12 +17,15 @@ export function CardTop({
   itemId,
   context,
   section = 'reagents',
+  extra,
 }: {
   topic: string;
   reviewed: boolean;
   itemId: string;
   context?: string;
   section?: Section;
+  /** Shown just before the flag button, e.g. the Blocks toggle on a mechanism card. */
+  extra?: ReactNode;
 }) {
   return (
     <header className="flex items-center gap-2 px-4 pt-2">
@@ -32,6 +36,7 @@ export function CardTop({
         </span>
       )}
       <span className="flex-1" />
+      {extra}
       <FlagButton itemId={itemId} section={section} context={context} />
     </header>
   );

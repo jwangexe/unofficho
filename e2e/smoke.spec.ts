@@ -402,6 +402,227 @@ test('derive it yourself: equations, then solving by substitution', async ({ pag
   await expect(rate.getByText('✓ Derived')).toBeVisible();
 });
 
+/** A mechanism card in the Blocks view, with Math.random() = 0 dealing challenge 0. */
+async function openMechanismBlocks(page: Page, id: string) {
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    Math.random = () => 0;
+  });
+  await page.goto(`/calc?ids=mech%3A${id}`);
+  const card = page.getByRole('region', { name: 'Mechanism 1' });
+  await card.getByRole('button', { name: 'Derive it' }).click();
+  await expect(card.getByRole('button', { name: 'Blocks' })).toHaveAttribute('aria-pressed', 'true');
+  return card;
+}
+
+test('a mechanism canvas: a wrong arrow costs a slip, then solve and pick', async ({ page }) => {
+  const card = await openMechanismBlocks(page, 'mech-consecutive');
+  const nodes = card.locator('.react-flow__node');
+  const block = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  // Tap a block's out dot, then a gap of another.
+  const join = async (from: string, gap: string, to: string) => {
+    await block(from).locator('.react-flow__handle.source').click();
+    await block(to).locator(`.react-flow__handle[data-handleid="${gap}"]`).click();
+  };
+
+  await card.getByRole('button', { name: 'Steady state', exact: true }).click();
+  const ss = block('Steady state');
+  await ss.getByRole('combobox', { name: 'Species' }).selectOption('I');
+  await join('step 1 forward', 'formed', 'Steady state');
+  await join('step 1 backward', 'formed', 'Steady state'); // wrong: it uses I up
+  await join('step 2', 'used', 'Steady state');
+  await expect(card.locator('.react-flow__edge')).toHaveCount(3);
+  // No judgement before Check. An arrow's coefficient label takes taps: ×1 → ×2 → ×1.
+  await expect(card.getByText(/slip/)).toHaveCount(0);
+  await card.getByRole('button', { name: 'Coefficient ×1, change' }).last().click();
+  await expect(card.getByRole('button', { name: 'Coefficient ×2, change' })).toHaveCount(1);
+  await card.getByRole('button', { name: 'Coefficient ×2, change' }).click();
+  await expect(card.getByRole('button', { name: 'Coefficient ×1, change' })).toHaveCount(3);
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(card.getByText('1 slip', { exact: true })).toBeVisible();
+  await expect(card.getByText(/uses up/).first()).toBeVisible();
+
+  // Delete the wrong arrow (select it from the keyboard), wire it into "Used up by" and check again.
+  const wrong = card.locator('.react-flow__edge').nth(1);
+  await wrong.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Delete');
+  await expect(card.locator('.react-flow__edge')).toHaveCount(2);
+  await join('step 1 backward', 'used', 'Steady state');
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(ss.getByRole('img', { name: 'Checked' })).toBeVisible();
+  await expect(card.getByText('1 slip', { exact: true })).toBeVisible();
+
+  // Solve it: [I] = k₁[A] / (k₋₁ + k₂).
+  await card.getByRole('button', { name: 'Solve', exact: true }).click();
+  await join('Steady state', 'eq', 'Solve');
+  const solve = block('Solve');
+  const chip = (term: string) => solve.getByRole('button', { name: new RegExp(`^${term.replace(/[[\]]/g, '\\$&')}:`) });
+  await chip('k 1 [A]').click(); // → numerator
+  await chip('k minus 1').click();
+  await chip('k minus 1').click(); // → denominator
+  await chip('k 2').click();
+  await chip('k 2').click();
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(solve.getByRole('img', { name: 'Checked' })).toBeVisible();
+
+  // Substitute into the rate, check, and pick.
+  await join('Solve', 'sub:[I]', 'Rate');
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(card.getByText('1 slip', { exact: true })).toBeVisible();
+  await block('Rate').getByRole('button', { name: 'd[P] over dt equals k 1 k 2 [A] over k minus 1 plus k 2' }).click();
+  await expect(card.getByRole('button', { name: 'Next ↓' })).toBeEnabled();
+  // Finished: the canvas is read-only.
+  await expect(card.getByRole('button', { name: 'Solve', exact: true })).toBeDisabled();
+  await expect(card.getByRole('button', { name: /^Delete / })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Check', exact: true })).toBeDisabled();
+});
+
+/** Blocks on a mechanism canvas by their name, and a tap-tap arrow from one block's out dot to a gap of another. */
+function canvasKit(page: Page, card: Locator) {
+  const nodes = card.locator('.react-flow__node');
+  const block = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  const join = async (from: string, gap: string, to: string) => {
+    await block(from).locator('.react-flow__handle.source').click();
+    await block(to).locator(`.react-flow__handle[data-handleid="${gap}"]`).click();
+  };
+  return { block, join };
+}
+
+/** Is this element's centre the top thing on the page there (nothing covers it)? */
+const onTop = (l: Locator) =>
+  l.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !!hit && (hit === el || el.contains(hit));
+  });
+
+test('at 375 px the mechanism canvas keeps every dot, coefficient and message clear', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const card = await openMechanismBlocks(page, 'mech-consecutive');
+  const pane = card.locator('[data-mech-pane]');
+  const { block, join } = canvasKit(page, card);
+
+  // A new block, once widened by its dropdown, is brought wholly into view: its out dot too.
+  await card.getByRole('button', { name: 'Steady state', exact: true }).click();
+  const ss = block('Steady state');
+  await ss.getByRole('combobox', { name: 'Species' }).selectOption('I');
+  const inPane = async (l: Locator) => {
+    const [a, b] = await Promise.all([pane.boundingBox(), l.boundingBox()]);
+    return !!a && !!b && b.x >= a.x && b.y >= a.y && b.x + b.width <= a.x + a.width && b.y + b.height <= a.y + a.height;
+  };
+  await expect.poll(() => inPane(ss.locator('.react-flow__handle.source'))).toBe(true);
+  await expect.poll(() => inPane(ss)).toBe(true);
+
+  // Two arrows into one gap, one into the other gap; one of them wrong.
+  await join('step 1 forward', 'formed', 'Steady state');
+  await join('step 1 backward', 'formed', 'Steady state');
+  await join('step 2', 'used', 'Steady state');
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(card.getByText('1 slip', { exact: true })).toBeVisible();
+
+  // The arrow's message is listed under Check, saying which arrow it is about, not drawn over the canvas.
+  await expect(card.getByRole('status').getByRole('listitem').first()).toHaveText(
+    /^Steady state on .+: Step 1 backward uses up .+, so its term is negative\.$/,
+  );
+  await expect(pane.getByText(/uses up/)).toHaveCount(0);
+  // The wrong arrow is red, arrowhead too.
+  const red = await card.locator('.react-flow__edge').evaluateAll((edges) =>
+    edges.map((e) => {
+      const path = e.querySelector('.react-flow__edge-path')!;
+      const marker = document
+        .getElementById(path.getAttribute('marker-end')!.slice(4, -1).replace(/['"#]/g, ''))
+        ?.querySelector('polyline');
+      return [path.getAttribute('style') ?? '', marker?.getAttribute('style') ?? ''].map((x) => x.includes('var(--bad)'));
+    }),
+  );
+  expect(red.filter(([stroke, head]) => stroke && head)).toHaveLength(1);
+  expect(red.filter(([stroke, head]) => stroke || head)).toHaveLength(1);
+
+  // The gap dots are not covered.
+  for (const gap of ['formed', 'used']) expect(await onTop(ss.locator(`.react-flow__handle[data-handleid="${gap}"]`))).toBe(true);
+  // Every coefficient button is apart from the others and takes a tap.
+  const coefs = card.getByRole('button', { name: /^Coefficient ×/ });
+  await expect(coefs).toHaveCount(3);
+  const boxes = (await Promise.all((await coefs.all()).map((c) => c.boundingBox()))).map((b) => b!);
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1))
+      expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
+  for (const [i, c] of (await coefs.all()).entries()) expect(await onTop(c), `coefficient ${i}`).toBe(true);
+  for (let i = 0; i < 3; i++) {
+    await coefs.nth(i).click();
+    await expect(card.getByRole('button', { name: 'Coefficient ×2, change' })).toHaveCount(1);
+    await coefs.nth(i).click();
+    await expect(card.getByRole('button', { name: 'Coefficient ×1, change' })).toHaveCount(3);
+  }
+});
+
+test('mechanism canvas: a checked equation’s substitution gap takes an arrow, which can be deleted (Michaelis–Menten)', async ({
+  page,
+}) => {
+  const card = await openMechanismBlocks(page, 'mech-michaelis-menten');
+  const { block, join } = canvasKit(page, card);
+  const check = () => card.getByRole('button', { name: 'Check', exact: true }).click();
+  await card.getByRole('button', { name: 'Steady state', exact: true }).click();
+  await block('Steady state').getByRole('combobox', { name: 'Species' }).selectOption('ES');
+  await join('step 1 forward', 'formed', 'Steady state');
+  await join('step 1 backward', 'used', 'Steady state');
+  await join('step 2', 'used', 'Steady state');
+  await card.getByRole('button', { name: 'Mass balance', exact: true }).click();
+  const mb = block('Mass balance');
+  await mb
+    .getByRole('group', { name: /^Coefficient of/ })
+    .first()
+    .getByRole('button', { name: '+' })
+    .click();
+  await mb
+    .getByRole('group', { name: /^Coefficient of/ })
+    .last()
+    .getByRole('button', { name: '−' })
+    .click();
+  await check();
+  await expect(block('Steady state').getByRole('img', { name: 'Checked' })).toBeVisible();
+  await expect(mb.getByRole('img', { name: 'Checked' })).toBeVisible();
+  // The checked equation grows an [E] ← gap, which takes the mass balance's arrow.
+  await join('Mass balance', 'sub:[E]', 'Steady state');
+  await expect(card.locator('.react-flow__edge')).toHaveCount(4);
+  await card.getByRole('button', { name: 'Solve', exact: true }).click();
+  await join('Steady state', 'eq', 'Solve');
+  await expect(block('Solve').getByRole('button', { name: /:/ }).first()).toBeVisible();
+  await expect(card.getByText(/slip/)).toHaveCount(0);
+  // The substitution arrow into the checked equation can still be deleted; the Solve waits again.
+  await card.locator('.react-flow__edge').nth(3).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Delete');
+  await expect(card.locator('.react-flow__edge')).toHaveCount(4); // three term arrows, and equation → Solve
+  await expect(block('Solve').getByText('Connect a checked equation')).toBeVisible();
+});
+
+test('competitive inhibition stays stacked in the Blocks view', async ({ page }) => {
+  const card = await openMechanismBlocks(page, 'mech-competitive-inhibition');
+  await expect(card.getByText(/derived step by step/)).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Check equations' })).toBeVisible();
+  await expect(card.locator('[data-mech-pane]')).toHaveCount(0);
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the mechanism canvas in ${theme} mode has no serious axe violations`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('unofficho.theme', t), theme);
+    const card = await openMechanismBlocks(page, 'mech-consecutive');
+    const { block, join } = canvasKit(page, card);
+    await card.getByRole('button', { name: 'Steady state', exact: true }).click();
+    await block('Steady state').getByRole('combobox', { name: 'Species' }).selectOption('I');
+    // One right arrow and one wrong one, so the coefficient labels and the Check's messages are scanned too.
+    await join('step 1 forward', 'formed', 'Steady state');
+    await join('step 1 backward', 'formed', 'Steady state');
+    await card.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(card.getByRole('status')).toContainText('uses up');
+    await expect(card.getByRole('button', { name: 'Coefficient ×1, change' })).toHaveCount(2);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+}
+
 test('the suggestion button sends the message, the page and nothing else', async ({ page }) => {
   let sent: unknown = null;
   await page.route('**/api/suggestions', async (route) => {

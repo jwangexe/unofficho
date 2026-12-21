@@ -54,6 +54,7 @@ There are 10 classic mechanisms, including Lindemann, Michaelis–Menten, compet
   - **Write the equations** from term chips, with feedback on each term ("step 2 uses up A*, so its term is negative").
   - **Solve by substitution,** one intermediate at a time.
   - **Choose the simplified rate law.**
+- In the Blocks view, derivations are built on a canvas: wire rate terms into equations, solve, substitute, then press Check.
 
 ### Reagents
 - **Classify:** tap every role a reagent can play. Partial credit is given, and defensible extra roles are neither rewarded nor penalised.
