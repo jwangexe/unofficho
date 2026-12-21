@@ -8,7 +8,7 @@ export const icho: LevelScope = {
   formulas: 'all',
   topics: 'all',
   reagents: 'all',
-  modes: { calc: ['feed', 'approach', 'multi', 'exam', 'mechanisms'], reagents: ['classify', 'fast', 'react'] },
+  modes: { calc: ['feed', 'single', 'multi', 'mechanisms'], reagents: ['classify', 'fast', 'react'] },
   exam: { secondsPerItem: 300, strictUnits: true },
   notation: {
     constants: {},

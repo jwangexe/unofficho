@@ -263,16 +263,17 @@ export function FormulaPanel({
                 <button
                   type="button"
                   onClick={() => setActive(v.sym)}
-                  aria-label={`${v.name} slot${chip ? `, filled with ${chip.label}` : ', empty'}`}
                   aria-pressed={isActive}
                   className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 text-left ${
                     isActive ? 'border-accent bg-accent/10' : errors[v.sym] ? 'border-bad' : 'border-border'
                   }`}
                 >
-                  <span className="w-14 shrink-0 text-right">
+                  {/* Named by its own text ("Mass: Tap a chip", "Mass: m = 2.00 g"), so what is read matches what is shown. */}
+                  <span aria-hidden className="w-14 shrink-0 text-right">
                     <Tex>{v.latex}</Tex>
                   </span>
                   <span className="min-w-0 flex-1">
+                    {(chip || isActive) && <span className="sr-only">{v.name}: </span>}
                     {chip ? (
                       <ChipButton chip={chip} />
                     ) : (

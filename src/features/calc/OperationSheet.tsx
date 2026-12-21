@@ -16,7 +16,7 @@ export type SheetMode =
 const TABS = ['formulas', 'maths', 'table'] as const;
 const TAB_NAMES = { formulas: 'Formulas', maths: 'Maths', table: 'Table' } as const;
 
-const TOPIC_NAMES: Record<string, string> = {
+export const TOPIC_NAMES: Record<string, string> = {
   stoich: 'Stoichiometry',
   thermo: 'Thermodynamics',
   kinetics: 'Kinetics',
@@ -32,7 +32,7 @@ function sheetLevel(level: LevelId, itemLevels: readonly LevelId[]): LevelId {
 }
 
 /** The formulas to offer for a question: those within the level, or all of them when the setting is on. */
-function useVisibleFormulas(levels: readonly LevelId[]) {
+export function useVisibleFormulas(levels: readonly LevelId[]) {
   const scope = sheetLevel(useLevelPrefs().level, levels);
   const allFormulas = useLevelStore((s) => s.allFormulas);
   const setAllFormulas = useLevelStore((s) => s.setAllFormulas);

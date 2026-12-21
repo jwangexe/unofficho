@@ -8,7 +8,7 @@ export const ukcho2: LevelScope = {
   formulas: 'all',
   topics: 'all',
   reagents: 'all',
-  modes: { calc: ['feed', 'approach', 'multi', 'exam', 'mechanisms'], reagents: ['classify', 'fast', 'react'] },
+  modes: { calc: ['feed', 'single', 'multi', 'mechanisms'], reagents: ['classify', 'fast', 'react'] },
   exam: { secondsPerItem: 300, strictUnits: true },
   notation: {
     constants: { R: 8.314, NA: 6.022e23, F: 96485 },

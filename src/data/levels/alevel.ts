@@ -26,7 +26,7 @@ export const alevel: LevelScope = {
     'bromine', 'chlorine', 'iodine', 'feso4', 'agno3', 'nahco3', 'hexane',
     'sodium', 'h2-pd-c', 'sncl2', 'zinc', 'na2s2o3', 'febr3',
   ],
-  modes: { calc: ['feed', 'exam'], reagents: ['classify', 'fast'] },
+  modes: { calc: ['feed', 'single'], reagents: ['classify', 'fast'] },
   exam: { secondsPerItem: 180, strictUnits: true },
   notation: {
     constants: { R: 8.31, NA: 6.022e23 },

@@ -34,12 +34,9 @@ Every given value is a **chip** carrying its unit. You build the answer by apply
 - **Units are handled for you:** kJ vs J and °C vs K are converted automatically, and wrong dimensions are rejected with an explanation.
 - **Numbers are fresh every time:** questions are templates with randomised, chemically realistic parameters, so answers can't be memorised.
 - **Feedback looks at your route:** your answer is compared with the reference solution step by step, and recognises **known misconceptions** ("that's the pre-equilibrium result, but k₋₁ is not ≫ k₂ here").
-- **Modes:**
-  - **Feed:** quick questions
-  - **Approach:** plan the steps without numbers
-  - **Multi-step:** olympiad-length problems
-  - **Exam:** timed, with strict units and no automatic conversion
-  - **Mechanisms** (below)
+- **One feed, with a filter:** All, Single questions, Multi-step (olympiad-length problems), Case studies (C3L6) and
+  **Mechanisms** (below); each level offers the ones it covers.
+- **Exam switch:** timed, with strict units and no automatic conversion, and only the harder questions.
 - **Stoichiometry basics are always one tap away:** n = m/M, c = n/V, mole ratio, dilution, pV = nRT, N = nN_A, percentage yield, mass concentration.
 - **A general ICE formula,** K = Π([X]₀ + νξ)^ν, for any reaction: set the stoichiometric coefficients with steppers.
 

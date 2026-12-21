@@ -260,14 +260,14 @@ A template draws random but realistic parameters and shows them as **givens**, r
 | `tolerance` | relative (default 0.01) or `{ abs: 0.02 }`, e.g. for pH |
 | `misconceptions` | wrong-route graphs with a message, shown when the student's answer matches one |
 | `wordings` | question text variants, with maths in `$…$` (see below); `{key}` is replaced by the formatted given |
-| `approachText` | number-free summary for Approach mode |
+| `approachText` | number-free summary, used as the lead on practice pages |
 | `constraint` | optional `(v) => boolean` on SI values to reject unrealistic instances |
-| `difficulty` | 1–3; Exam mode uses 2 and 3 |
+| `difficulty` | 1–3; the Exam switch uses 2 and 3 |
 | `explanation` | shown after answering, with maths in `$…$` |
 
 **Maths in question text.** Wordings, explanations and case-study stems put every non-word part in `$…$` LaTeX: symbols (`$\Delta H$`, `$K_\mathrm{c}$`, `$t_{1/2}$`), equations and expressions, and chemical formulas and equations with mhchem (`$\ce{H2 + I2 <=> 2HI}$`). A `{key}` in the prose becomes its own maths; inside `$…$` it goes in as LaTeX, as in `$\Delta H = {dH}$`. Never put a `{key}` inside `\ce{…}`. In a TS string each backslash is doubled: `'$\\Delta H = {dH}$'`. `tests/engine/wording-tex.test.ts` fails on maths left in the prose (Δ, subscripts, `=`, `→` and so on) or LaTeX that KaTeX cannot render.
 
-Graph steps reference values by prefix: `g.` a given, `p.` a param (setup only), `n.` an earlier node, `c.` a constant (`c.R`, `c.F`, …), `#` a literal number (`'#2'`), optionally with a unit (`'#0@mol/dm3'`, e.g. a product absent at the start). For example, H₂ + I₂ ⇌ 2HI with no HI initially is `{ formula: 'ice', solveFor: 'xi', inputs: { K: 'g.K', nu1: '#-1', X01: 'n.cH2', nu2: '#-1', X02: 'n.cI2', nu3: '#2', X03: '#0@mol/dm3' } }`. A step is either a formula, `{ id, formula, solveFor, inputs: { var: ref } }`, or an operation, `{ id, op, inputs }`. The operations are `add`, `sub`, `mul`, `div`, `ln`, `log10`, `exp`, `pow10`, `pow` (with `exponent`), `scale` (with `coef`), `sum` (with `coefs`) and `convert` (with `unit`). An optional `label` names the step's result in Approach mode.
+Graph steps reference values by prefix: `g.` a given, `p.` a param (setup only), `n.` an earlier node, `c.` a constant (`c.R`, `c.F`, …), `#` a literal number (`'#2'`), optionally with a unit (`'#0@mol/dm3'`, e.g. a product absent at the start). For example, H₂ + I₂ ⇌ 2HI with no HI initially is `{ formula: 'ice', solveFor: 'xi', inputs: { K: 'g.K', nu1: '#-1', X01: 'n.cH2', nu2: '#-1', X02: 'n.cI2', nu3: '#2', X03: '#0@mol/dm3' } }`. A step is either a formula, `{ id, formula, solveFor, inputs: { var: ref } }`, or an operation, `{ id, op, inputs }`. The operations are `add`, `sub`, `mul`, `div`, `ln`, `log10`, `exp`, `pow10`, `pow` (with `exponent`), `scale` (with `coef`), `sum` (with `coefs`) and `convert` (with `unit`). An optional `label` names the step's result in worked routes (practice pages and Review).
 
 ```ts
 {
