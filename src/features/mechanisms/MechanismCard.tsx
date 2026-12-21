@@ -82,12 +82,25 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
 
   const finishDerive = (score: number, meta: Record<string, unknown>) => {
     usePicks.getState().finishDerive(key);
-    void answer({ itemId: itemId.mech(mech.id), section: 'calc', topic: mech.topic, score, mode: 'mechanisms-derive', meta: { challenge: item.challenge, ...meta } });
+    void answer({
+      itemId: itemId.mech(mech.id),
+      section: 'calc',
+      topic: mech.topic,
+      score,
+      mode: 'mechanisms-derive',
+      meta: { challenge: item.challenge, ...meta },
+    });
   };
 
   return (
-    <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={`Mechanism: ${mech.title}`}>
-      <CardTop topic="kinetics/mechanisms" reviewed={mech.reviewed} itemId={itemId.mech(mech.id)} context={`challenge ${item.challenge}`} section="calc" />
+    <article className="mx-auto flex h-full max-w-(--w-app) flex-col" aria-label={`Mechanism: ${mech.title}`}>
+      <CardTop
+        topic="kinetics/mechanisms"
+        reviewed={mech.reviewed}
+        itemId={itemId.mech(mech.id)}
+        context={`challenge ${item.challenge}`}
+        section="calc"
+      />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
         <div>
           <h2 className="text-lg leading-snug font-semibold">{mech.title}</h2>
@@ -122,27 +135,39 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             </>
           )}
         </p>
-        {style === 'derive' && picked === undefined && <MechanismDerive cardKey={key} mech={mech} choice={choice} seed={item.seed} onFinish={finishDerive} />}
+        {style === 'derive' && picked === undefined && (
+          <MechanismDerive cardKey={key} mech={mech} choice={choice} seed={item.seed} onFinish={finishDerive} />
+        )}
         {style === 'pick' && (
-        <div className="grid gap-2" role="group" aria-label="Rate laws">
-          {options.map((o, i) => {
-            const tone = !done ? 'border-border bg-surface-2' : o.correct ? 'border-good bg-good/10' : picked === i ? 'border-bad bg-bad/10' : 'border-border bg-surface-2 text-muted';
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => choose(i)}
-                aria-disabled={done}
-                aria-label={`${texToSpeech(`${lhs} = ${o.tex}`)}${done && o.correct ? ' (correct)' : done && picked === i ? ' (your answer, incorrect)' : ''}`}
-                className={`min-h-14 overflow-x-auto rounded-xl border px-3 py-2 text-left ${tone}`}>
-                <Tex>{`${lhs} = ${o.tex.replace(/\\dfrac/g, '\\frac')}`}</Tex>
-              </button>
-            );
-          })}
-        </div>
+          <div className="grid gap-2" role="group" aria-label="Rate laws">
+            {options.map((o, i) => {
+              const tone = !done
+                ? 'border-border bg-surface-2'
+                : o.correct
+                  ? 'border-good bg-good/10'
+                  : picked === i
+                    ? 'border-bad bg-bad/10'
+                    : 'border-border bg-surface-2 text-muted';
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => choose(i)}
+                  aria-disabled={done}
+                  aria-label={`${texToSpeech(`${lhs} = ${o.tex}`)}${done && o.correct ? ' (correct)' : done && picked === i ? ' (your answer, incorrect)' : ''}`}
+                  className={`min-h-14 overflow-x-auto rounded-xl border px-3 py-2 text-left ${tone}`}
+                >
+                  <Tex>{`${lhs} = ${o.tex.replace(/\\dfrac/g, '\\frac')}`}</Tex>
+                </button>
+              );
+            })}
+          </div>
         )}
         {picked !== undefined && (
-          <section role="status" className={`animate-pop space-y-2 rounded-2xl border p-4 text-sm leading-relaxed ${right ? 'border-good/50' : 'border-bad/50'}`}>
+          <section
+            role="status"
+            className={`animate-pop space-y-2 rounded-2xl border p-4 text-sm leading-relaxed ${right ? 'border-good/50' : 'border-bad/50'}`}
+          >
             <p className={`font-semibold ${right ? 'text-good' : 'text-bad'}`}>{right ? '✓ Correct' : '✗ Not quite'}</p>
             {!right && options[picked]!.why && (
               <p>
@@ -163,7 +188,12 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
         )}
       </div>
       <div className="border-t border-border bg-bg px-4 py-2">
-        <button type="button" disabled={!done} onClick={onNext} className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40">
+        <button
+          type="button"
+          disabled={!done}
+          onClick={onNext}
+          className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
+        >
           {done ? 'Next ↓' : style === 'derive' ? 'Derive the rate law' : 'Pick a rate law'}
         </button>
       </div>

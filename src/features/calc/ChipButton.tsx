@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react';
 import { formatQuantity } from '@/engine/quantity';
 import type { Chip } from './store';
 
@@ -27,18 +28,24 @@ export function ChipButton({
   onClick,
   selected = false,
   disabled = false,
+  dragProps,
+  lifted = false,
 }: {
   chip: Chip;
   onClick?: () => void;
   selected?: boolean;
   disabled?: boolean;
+  /** Pointer handlers that let the chip be dragged to the answer zone (useChipDrag). */
+  dragProps?: { onPointerDown: (e: PointerEvent<HTMLButtonElement>) => void };
+  /** This chip is being dragged: the original stays behind, faded. */
+  lifted?: boolean;
 }) {
   const text = formatQuantity(chip.q, chip.sig);
   const note = chip.source === 'step' ? ' (your result)' : chip.source === 'const' ? ' (constant)' : '';
   // Exactly 44 px tall (two lines plus padding), which the pinned strip's height assumes.
   const className = `inline-flex h-11 max-w-full flex-col items-start justify-center rounded-md border px-2.5 text-left leading-tight transition-colors disabled:opacity-40 ${styles[chip.source]} ${
     selected ? 'ring-2 ring-accent' : ''
-  }`;
+  } ${dragProps ? 'select-none [-webkit-touch-callout:none]' : ''} ${lifted ? 'opacity-40' : ''}`;
   const content = (
     <>
       <span className="max-w-full truncate text-sm font-bold">{chip.label}</span>
@@ -52,14 +59,10 @@ export function ChipButton({
   );
   // Display-only chips (e.g. inside a filled slot, which is itself a button) must not be buttons.
   if (!onClick) {
-    return (
-      <span className={className}>
-        {content}
-      </span>
-    );
+    return <span className={className}>{content}</span>;
   }
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={selected} className={className}>
+    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={selected} className={className} {...dragProps}>
       {content}
     </button>
   );

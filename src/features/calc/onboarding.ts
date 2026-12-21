@@ -66,5 +66,8 @@ export const HINT_TEXT: Record<HintStage, { title: string; text: string }> = {
     title: '2 of 3: apply an operation',
     text: 'Tap + Operation and pick a formula or some maths, then fill it with chips. (Tap ✕ first if a chip is selected.)',
   },
-  submit: { title: '3 of 3: submit', text: 'Your result is a new chip. Tap the one with the answer and press Submit.' },
+  submit: {
+    title: '3 of 3: submit',
+    text: 'Your result is a new chip. Drag the one with the answer into the answer box, or tap it and then Submit.',
+  },
 };

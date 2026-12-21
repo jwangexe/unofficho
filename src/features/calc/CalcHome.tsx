@@ -59,13 +59,21 @@ function dealMechanisms(pool: readonly Mechanism[]): MechanismItem[] {
   return pool
     .map((mech) => ({ mech, r: Math.random() }))
     .sort((a, b) => a.r - b.r)
-    .map(({ mech }) => ({ key: `${mech.id}#${mechCounter++}`, mech, challenge: Math.floor(Math.random() * mech.challenges.length), seed: randomSeed() }));
+    .map(({ mech }) => ({
+      key: `${mech.id}#${mechCounter++}`,
+      mech,
+      challenge: Math.floor(Math.random() * mech.challenges.length),
+      seed: randomSeed(),
+    }));
 }
 
 function MechanismFeed({ pool }: { pool: readonly Mechanism[] }) {
   const [items, setItems] = useState<MechanismItem[]>(() => dealMechanisms(pool));
   const feed = useRef<FeedHandle>(null);
-  const onIndexChange = useCallback((i: number) => setItems((cur) => (i >= cur.length - 3 ? [...cur, ...dealMechanisms(pool)] : cur)), [pool]);
+  const onIndexChange = useCallback(
+    (i: number) => setItems((cur) => (i >= cur.length - 3 ? [...cur, ...dealMechanisms(pool)] : cur)),
+    [pool],
+  );
   return (
     <Feed
       ref={feed}
@@ -139,7 +147,9 @@ function CaseFeed({ pool }: { pool: readonly Weighted<CaseStudy>[] }) {
   const feed = useRef<FeedHandle>(null);
   const onIndexChange = useCallback(
     (i: number) =>
-      setItems((cur) => (i >= cur.length - 3 ? [...cur, ...dealCase(pool, calcTemplateById.get(cur.at(-1)!.templateId)?.caseStudy?.id)] : cur)),
+      setItems((cur) =>
+        i >= cur.length - 3 ? [...cur, ...dealCase(pool, calcTemplateById.get(cur.at(-1)!.templateId)?.caseStudy?.id)] : cur,
+      ),
     [pool],
   );
   return (
@@ -191,7 +201,16 @@ function ModeFeed({ mode, pool, examSeconds }: { mode: Mode; pool: readonly Weig
           return mode === 'approach' ? (
             <ApproachCard inst={inst} template={t} onNext={next} />
           ) : (
-            <QuestionCard inst={inst} template={t} mode={mode} exam={mode === 'exam'} examSeconds={examSeconds} active={active} onNext={next} onSheetChange={setLocked} />
+            <QuestionCard
+              inst={inst}
+              template={t}
+              mode={mode}
+              exam={mode === 'exam'}
+              examSeconds={examSeconds}
+              active={active}
+              onNext={next}
+              onSheetChange={setLocked}
+            />
           );
         }}
       />
@@ -201,7 +220,11 @@ function ModeFeed({ mode, pool, examSeconds }: { mode: Mode; pool: readonly Weig
 
 export default function CalcHome() {
   useDocumentTitle(TITLES.calc);
-  const [chosen, pick] = useSavedMode<Mode>(MODE_KEY, MODES.map((m) => m.id), 'feed');
+  const [chosen, pick] = useSavedMode<Mode>(
+    MODE_KEY,
+    MODES.map((m) => m.id),
+    'feed',
+  );
   const prefs = useLevelPrefs();
   const scope = LEVELS[prefs.level];
   const modes = MODES.filter((m) => scope.modes.calc.includes(m.id));
@@ -219,7 +242,10 @@ export default function CalcHome() {
         ? 'feed'
         : levelMode;
   const waiting = !!focus?.due && !due;
-  const mechPool = useMemo(() => (mode === 'mechanisms' && !waiting ? focusMechanisms(focus, due, prefs) : []), [mode, focus, due, waiting, prefs]);
+  const mechPool = useMemo(
+    () => (mode === 'mechanisms' && !waiting ? focusMechanisms(focus, due, prefs) : []),
+    [mode, focus, due, waiting, prefs],
+  );
   const casePool = useMemo(() => (mode === 'case' ? weightedPool(CASE_STUDIES, prefs) : []), [mode, prefs]);
   const pool = useMemo(
     () =>
@@ -250,20 +276,20 @@ export default function CalcHome() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="mx-auto flex w-full max-w-xl items-center gap-1 px-4 pt-2" data-tour="modes">
-      <nav ref={nav} aria-label="Calculation modes" className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
-        {modes.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => pick(m.id)}
-            aria-current={m.id === mode ? 'page' : undefined}
-            className={`min-h-9 shrink-0 rounded-md px-3 text-sm ${m.id === mode ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
-          >
-            {m.label}
-          </button>
-        ))}
-      </nav>
+      <div className="mx-auto flex w-full max-w-(--w-app) items-center gap-1 px-4 pt-2" data-tour="modes">
+        <nav ref={nav} aria-label="Calculation modes" className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
+          {modes.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => pick(m.id)}
+              aria-current={m.id === mode ? 'page' : undefined}
+              className={`min-h-9 shrink-0 rounded-md px-3 text-sm ${m.id === mode ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </nav>
         <LevelChip />
         <button
           type="button"
@@ -284,11 +310,15 @@ export default function CalcHome() {
           }}
         />
       )}
-      {focus && ready && <FocusBanner focus={focus} count={count} onClear={clearFocus} />}
+      {focus && ready && <FocusBanner focus={focus} count={count} onClear={clearFocus} wide />}
       <div className="min-h-0 flex-1">
         {!ready ? null : count === 0 ? (
           <EmptyFocus
-            message={focus?.due ? 'Nothing is due for review in Calculations today.' : 'No questions in this mode match the focus. Try another mode.'}
+            message={
+              focus?.due
+                ? 'Nothing is due for review in Calculations today.'
+                : 'No questions in this mode match the focus. Try another mode.'
+            }
             onClear={clearFocus}
           />
         ) : mode === 'mechanisms' ? (

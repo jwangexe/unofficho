@@ -27,7 +27,8 @@ function Contents() {
   const prefs = useLevelPrefs();
   // Pages at this level (and easier ones, if on); sections and chapters outside the level's syllabus are hidden.
   const pages = bookPages.filter((p) => inLevel(p.levels, prefs));
-  const sectionShown = (c: Chapter, s: string) => topicInScope(prefs.level, `${c}/${s}`) || pages.some((p) => p.chapter === c && p.section === s);
+  const sectionShown = (c: Chapter, s: string) =>
+    topicInScope(prefs.level, `${c}/${s}`) || pages.some((p) => p.chapter === c && p.section === s);
   const chapters = CHAPTERS.filter((c) => BOOK_OUTLINE[c].sections.some((s) => sectionShown(c, s.id)));
   const [saved, setChapter] = useState<Chapter>(readChapter);
   const chapter = chapters.includes(saved) ? saved : (chapters[0] ?? saved);
@@ -42,7 +43,7 @@ function Contents() {
   const written = pages.filter((p) => !p.stub).length;
 
   return (
-    <Page title="Book">
+    <Page title="Book" wide>
       <div className="-mt-2 mb-4 flex items-center gap-2">
         <p className="min-w-0 flex-1 text-sm text-muted">
           {written} pages written · {pages.length - written} outlined
@@ -62,31 +63,41 @@ function Contents() {
           </button>
         ))}
       </nav>
-      {BOOK_OUTLINE[chapter].sections.filter((s) => sectionShown(chapter, s.id)).map((s) => {
-        const here = pages.filter((p) => p.chapter === chapter && p.section === s.id);
-        return (
-          <section key={s.id} className="mb-5" aria-labelledby={`sec-${s.id}`}>
-            <h2 id={`sec-${s.id}`} className="mb-1.5 text-xs font-semibold text-muted">
-              {s.title}
-            </h2>
-            {here.length === 0 ? (
-              <p className="text-sm text-muted">No pages yet.</p>
-            ) : (
-              <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface">
-                {here.map((p) => (
-                  <li key={p.id}>
-                    <Link to={p.id} className="flex min-h-12 items-center gap-3 px-4 py-2.5">
-                      <span className={`min-w-0 flex-1 ${p.stub ? 'text-muted' : ''}`}>{p.title}</span>
-                      <span className="shrink-0 text-xs text-muted">{p.stub ? 'outline' : `${p.minutes} min`}</span>
-                      {!p.reviewed && <span className="size-1.5 shrink-0 rounded-full bg-muted/50" title="Not yet reviewed" aria-label="not yet reviewed" />}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        );
-      })}
+      <div className="lg:columns-2 lg:gap-6">
+        {BOOK_OUTLINE[chapter].sections
+          .filter((s) => sectionShown(chapter, s.id))
+          .map((s) => {
+            const here = pages.filter((p) => p.chapter === chapter && p.section === s.id);
+            return (
+              <section key={s.id} className="mb-5 break-inside-avoid" aria-labelledby={`sec-${s.id}`}>
+                <h2 id={`sec-${s.id}`} className="mb-1.5 text-xs font-semibold text-muted">
+                  {s.title}
+                </h2>
+                {here.length === 0 ? (
+                  <p className="text-sm text-muted">No pages yet.</p>
+                ) : (
+                  <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface">
+                    {here.map((p) => (
+                      <li key={p.id}>
+                        <Link to={p.id} className="flex min-h-12 items-center gap-3 px-4 py-2.5">
+                          <span className={`min-w-0 flex-1 ${p.stub ? 'text-muted' : ''}`}>{p.title}</span>
+                          <span className="shrink-0 text-xs text-muted">{p.stub ? 'outline' : `${p.minutes} min`}</span>
+                          {!p.reviewed && (
+                            <span
+                              className="size-1.5 shrink-0 rounded-full bg-muted/50"
+                              title="Not yet reviewed"
+                              aria-label="not yet reviewed"
+                            />
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+      </div>
     </Page>
   );
 }

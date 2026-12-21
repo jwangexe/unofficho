@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { checkAnswer } from '@/engine/check';
 import { getUnit } from '@/engine/units';
 import type { CalcInstance, CalcTemplate } from '@/engine/template';
@@ -23,6 +24,8 @@ import { Rad } from '@/ui/Rad';
 import { tableQuantities } from '@/engine/table';
 
 import { TOPIC_TAG } from './topics';
+import { useChipDrag } from './useChipDrag';
+import { MathText } from '@/ui/MathText';
 
 const mmss = (ms: number) => {
   const s = Math.floor(ms / 1000);
@@ -125,6 +128,18 @@ export function QuestionCard({
     [],
   );
 
+  // A chip dragged onto the answer zone is submitted, as if tapped and then Submit pressed.
+  const articleRef = useRef<HTMLElement>(null);
+  const zoneRef = useRef<HTMLDivElement>(null);
+  const dropRef = useRef<(chip: Chip) => void>(() => {});
+  const { drag, bind } = useChipDrag({
+    zoneRef,
+    scopeRef: articleRef,
+    onDrop: (chip) => dropRef.current(chip),
+    // While a panel waits for a chip, chips fill its slots: no answering mid-operation.
+    enabled: !!card && !card.result && !picking,
+  });
+
   if (!card) return null;
 
   const setSheet = (m: SheetMode | null) => {
@@ -153,9 +168,9 @@ export function QuestionCard({
     setSelected(null);
   };
 
-  const submit = () => {
-    if (!selectedChip) return;
-    const result = checkAnswer(t, inst, selectedChip.q, [...computed.map((c) => c.q), ...tableQuantities(card.table)]);
+  const submit = (answerChip: Chip | undefined = selectedChip) => {
+    if (!answerChip) return;
+    const result = checkAnswer(t, inst, answerChip.q, [...computed.map((c) => c.q), ...tableQuantities(card.table)]);
     setResult(inst.key, result);
     setSelected(null);
     if (onboarding.hints) onboarding.finishHints();
@@ -178,6 +193,7 @@ export function QuestionCard({
       });
     }
   };
+  dropRef.current = submit;
 
   // Givens, then your results after a divider: shown in the question and in the pinned strip.
   const chipButtons = (
@@ -185,19 +201,34 @@ export function QuestionCard({
       {card.chips
         .filter((c) => c.source === 'given')
         .map((c) => (
-          <ChipButton key={c.id} chip={c} selected={selected === c.id} onClick={() => tapChip(c)} />
+          <ChipButton
+            key={c.id}
+            chip={c}
+            selected={selected === c.id}
+            onClick={() => tapChip(c)}
+            dragProps={bind(c)}
+            lifted={drag?.chip.id === c.id}
+          />
         ))}
       {computed.length > 0 && <span aria-hidden className="w-px self-stretch bg-border" />}
       {computed.map((c) => (
-        <ChipButton key={c.id} chip={c} selected={selected === c.id} onClick={() => tapChip(c)} />
+        <ChipButton
+          key={c.id}
+          chip={c}
+          selected={selected === c.id}
+          onClick={() => tapChip(c)}
+          dragProps={bind(c)}
+          lifted={drag?.chip.id === c.id}
+        />
       ))}
     </>
   );
 
   const convertDef = ARITH.find((d) => d.op === 'convert')!;
+  const twoColumns = working || !!card.result || card.revealed;
 
   return (
-    <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={t.title}>
+    <article ref={articleRef} className="mx-auto flex h-full w-full max-w-(--w-app) flex-col" aria-label={t.title}>
       <header className="flex items-center gap-2 px-4 pt-2">
         <span className="rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{TOPIC_TAG[t.topic] ?? t.topic}</span>
         {!t.reviewed && (
@@ -239,93 +270,111 @@ export function QuestionCard({
             {chipButtons}
           </div>
         )}
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
-          {inst.intro && t.caseStudy && (
-            // The stem: open on the first part, folded away (but a tap from re-reading) on later ones.
-            <details open={t.caseStudy.part === 1} className="group rounded-xl border border-border bg-surface p-3">
-              <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-accent [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0 flex-1">
-                  Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
-                </span>
-                <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
-                  ›
-                </span>
-              </summary>
-              <p className="mt-2 text-[15px] leading-relaxed">{inst.intro}</p>
-            </details>
-          )}
-          <p className="text-[17px] leading-relaxed" data-tour="question">
-            {inst.text}
-          </p>
-          <p className="text-sm text-muted">
-            Find <span className="font-semibold text-text">{t.answer.label}</span>
-            {getUnit(t.answer.unit).symbol && <> ({getUnit(t.answer.unit).symbol})</>}.{' '}
-            {picking
-              ? 'Tap a chip to put it in the slot below.'
-              : exam
-                ? 'Exam mode: units are not converted for you.'
-                : onboarding.firstOpDone
-                  ? ''
-                  : 'Tap a chip to select it, or start an operation.'}
-          </p>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+          {/* On a laptop the question and chips sit on the left, and the working, result and explanation on the right. */}
+          <div className={`space-y-4 lg:grid lg:items-start lg:gap-6 lg:space-y-0 ${twoColumns ? 'lg:grid-cols-2' : ''}`}>
+            <div className="min-w-0 space-y-4">
+              {inst.intro && t.caseStudy && (
+                // The stem: open on the first part, folded away (but a tap from re-reading) on later ones.
+                <details open={t.caseStudy.part === 1} className="group rounded-xl border border-border bg-surface p-3">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-accent [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0 flex-1">
+                      Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
+                    </span>
+                    <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
+                      ›
+                    </span>
+                  </summary>
+                  <p className="mt-2 text-[15px] leading-relaxed">
+                    <MathText>{inst.intro}</MathText>
+                  </p>
+                </details>
+              )}
+              <p className="max-w-prose text-[17px] leading-relaxed" data-tour="question">
+                <MathText>{inst.text}</MathText>
+              </p>
+              <p className="text-sm text-muted">
+                Find <span className="font-semibold text-text">{t.answer.label}</span>
+                {getUnit(t.answer.unit).symbol && <> ({getUnit(t.answer.unit).symbol})</>}.{' '}
+                {picking
+                  ? 'Tap a chip to put it in the empty slot.'
+                  : exam
+                    ? 'Exam mode: units are not converted for you.'
+                    : onboarding.firstOpDone
+                      ? ''
+                      : 'Tap a chip to select it, or start an operation.'}
+              </p>
 
-          <div ref={chipsRef} className="flex flex-wrap gap-2" aria-label="Givens and results" data-tour="givens">
-            {chipButtons}
-          </div>
+              <div ref={chipsRef} className="flex flex-wrap gap-2" aria-label="Givens and results" data-tour="givens">
+                {chipButtons}
+              </div>
 
-          {card.steps.length > 0 && (
-            <ol className="space-y-2" aria-label="Your steps">
-              {card.steps.map((s) => {
-                const chip = card.chips.find((c) => c.id === s.output)!;
-                return (
-                  <li key={s.id} className="rounded-xl border border-border p-3">
-                    <p className="text-xs text-muted">{s.title}</p>
-                    {s.latex && (
-                      <div className="my-1 overflow-x-auto overflow-y-hidden text-sm">
-                        <Tex>{s.latex}</Tex>
-                      </div>
-                    )}
-                    <ChipButton chip={chip} selected={selected === chip.id} onClick={() => tapChip(chip)} />
-                    {s.warnings.map((w) => (
-                      <p key={w} className="mt-1 text-xs text-warn">
-                        {w}
-                      </p>
-                    ))}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-
-          {working && (
-            <div ref={panelRef} className="scroll-mt-16">
-              <PickContext.Provider value={router}>
-                <WorkPanel
-                  mode={sheet}
-                  setMode={setSheet}
-                  onClose={() => setSheet(null)}
-                  chips={card.chips}
-                  levels={t.levels}
-                  strictUnits={exam}
-                  table={card.table}
-                  onTableChange={(table) => setTable(inst.key, table)}
-                  onCompute={onCompute}
-                />
-              </PickContext.Provider>
+              {card.steps.length > 0 && (
+                <ol className="space-y-2" aria-label="Your steps">
+                  {card.steps.map((s) => {
+                    const chip = card.chips.find((c) => c.id === s.output)!;
+                    return (
+                      <li key={s.id} className="rounded-xl border border-border p-3">
+                        <p className="text-xs text-muted">{s.title}</p>
+                        {s.latex && (
+                          <div className="my-1 overflow-x-auto overflow-y-hidden text-sm">
+                            <Tex>{s.latex}</Tex>
+                          </div>
+                        )}
+                        <ChipButton
+                          chip={chip}
+                          selected={selected === chip.id}
+                          onClick={() => tapChip(chip)}
+                          dragProps={bind(chip)}
+                          lifted={drag?.chip.id === chip.id}
+                        />
+                        {s.warnings.map((w) => (
+                          <p key={w} className="mt-1 text-xs text-warn">
+                            {w}
+                          </p>
+                        ))}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
             </div>
-          )}
+            {twoColumns && (
+              <div className="min-w-0 space-y-4">
+                {working && (
+                  <div ref={panelRef} className="scroll-mt-16">
+                    <PickContext.Provider value={router}>
+                      <WorkPanel
+                        mode={sheet}
+                        setMode={setSheet}
+                        onClose={() => setSheet(null)}
+                        chips={card.chips}
+                        levels={t.levels}
+                        strictUnits={exam}
+                        table={card.table}
+                        onTableChange={(table) => setTable(inst.key, table)}
+                        onCompute={onCompute}
+                      />
+                    </PickContext.Provider>
+                  </div>
+                )}
 
-          {card.result && <ResultPanel result={card.result} template={t} inst={inst} />}
+                {card.result && <ResultPanel result={card.result} template={t} inst={inst} />}
 
-          {card.revealed && !card.result && (
-            <section className="rounded-2xl bg-surface p-4" aria-label="Explanation">
-              <p className="mb-3 text-sm leading-relaxed">{t.explanation}</p>
-              <RouteList template={t} inst={inst} />
-            </section>
-          )}
+                {card.revealed && !card.result && (
+                  <section className="rounded-2xl bg-surface p-4" aria-label="Explanation">
+                    <p className="mb-3 text-sm leading-relaxed">
+                      <MathText>{t.explanation}</MathText>
+                    </p>
+                    <RouteList template={t} inst={inst} />
+                  </section>
+                )}
 
-          {/* After answering (or asking for the explanation): where the formulas used come from. */}
-          {(card.result || card.revealed) && <DerivationLinks formulas={templateFormulas(t)} />}
+                {/* After answering (or asking for the explanation): where the formulas used come from. */}
+                {(card.result || card.revealed) && <DerivationLinks formulas={templateFormulas(t)} />}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -336,12 +385,47 @@ export function QuestionCard({
             <span className="block text-xs font-semibold text-accent">{HINT_TEXT[onboarding.stage].title}</span>
             {HINT_TEXT[onboarding.stage].text}
           </p>
-          <button type="button" onClick={onboarding.finishHints} aria-label="Hide tips" className="grid size-11 shrink-0 place-items-center text-muted">
+          <button
+            type="button"
+            onClick={onboarding.finishHints}
+            aria-label="Hide tips"
+            className="grid size-11 shrink-0 place-items-center text-muted"
+          >
             ✕
           </button>
         </aside>
       )}
-      <div className="flex gap-2 border-t border-border bg-bg px-4 py-2" data-tour="actions">
+      {!card.result && (
+        <div className="border-t border-border bg-bg px-4 pt-2">
+          <div
+            ref={zoneRef}
+            data-tour="answer"
+            className={`flex min-h-12 items-center justify-center rounded-xl border-2 border-dashed transition-colors ${
+              drag?.over ? 'border-accent bg-accent/15' : drag ? 'border-accent' : selectedChip ? 'border-transparent' : 'border-border'
+            }`}
+          >
+            {selectedChip && !drag ? (
+              // 44 px inside the zone's 2 px borders keeps the zone 48 px, so selecting a chip does not move the bar.
+              <button
+                type="button"
+                className="min-h-11 w-full rounded-xl bg-accent px-4 font-medium text-accent-ink active:opacity-70"
+                onClick={() => submit()}
+              >
+                Submit {selectedChip.label}
+              </button>
+            ) : (
+              <p className="px-3 text-center text-sm text-muted">
+                {drag
+                  ? `Drop to submit ${drag.chip.label}`
+                  : picking
+                    ? 'Finish the operation first, then answer here'
+                    : 'Answer: drag a chip here, or tap one'}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+      <div className={`flex gap-2 bg-bg px-4 py-2 ${card.result ? 'border-t border-border' : ''}`} data-tour="actions">
         {card.result ? (
           <>
             {!card.result.correct && (
@@ -355,12 +439,9 @@ export function QuestionCard({
           </>
         ) : selectedChip ? (
           <>
-            <button type="button" className={`${barBtn} flex-1 bg-accent text-accent-ink`} onClick={submit}>
-              Submit {selectedChip.label}
-            </button>
             <button
               type="button"
-              className={`${barBtn} bg-surface-2`}
+              className={`${barBtn} flex-1 bg-surface-2`}
               onClick={() =>
                 setSheet({
                   kind: 'arith',
@@ -389,6 +470,18 @@ export function QuestionCard({
           </>
         )}
       </div>
+
+      {drag &&
+        createPortal(
+          <div
+            aria-hidden
+            className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[120%] drop-shadow-lg"
+            style={{ left: drag.x, top: drag.y }}
+          >
+            <ChipButton chip={drag.chip} selected />
+          </div>,
+          document.body,
+        )}
 
       <OperationSheet mode={sheet} setMode={setSheet} onClose={() => setSheet(null)} topic={t.topic} levels={t.levels} table={card.table} />
     </article>

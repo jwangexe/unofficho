@@ -166,3 +166,16 @@ h2 {
 .book-prose .katex {
   font-size: 1.05em;
 }
+
+/*
+ * App width: Calculations, the Book contents, Progress and the tab bar widen from 1024 px so a laptop
+ * uses the screen. Reading pages and reagent cards keep the narrow column (max-w-xl) on purpose.
+ */
+:root {
+  --w-app: 36rem;
+}
+@media (width >= 64rem) {
+  :root {
+    --w-app: 64rem;
+  }
+}

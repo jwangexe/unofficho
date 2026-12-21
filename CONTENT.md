@@ -259,11 +259,13 @@ A template draws random but realistic parameters and shows them as **givens**, r
 | `answer` | `{ node, label, unit }` |
 | `tolerance` | relative (default 0.01) or `{ abs: 0.02 }`, e.g. for pH |
 | `misconceptions` | wrong-route graphs with a message, shown when the student's answer matches one |
-| `wordings` | question text variants; `{key}` is replaced by the formatted given |
+| `wordings` | question text variants, with maths in `$…$` (see below); `{key}` is replaced by the formatted given |
 | `approachText` | number-free summary for Approach mode |
 | `constraint` | optional `(v) => boolean` on SI values to reject unrealistic instances |
 | `difficulty` | 1–3; Exam mode uses 2 and 3 |
-| `explanation` | shown after answering |
+| `explanation` | shown after answering, with maths in `$…$` |
+
+**Maths in question text.** Wordings, explanations and case-study stems put every non-word part in `$…$` LaTeX: symbols (`$\Delta H$`, `$K_\mathrm{c}$`, `$t_{1/2}$`), equations and expressions, and chemical formulas and equations with mhchem (`$\ce{H2 + I2 <=> 2HI}$`). A `{key}` in the prose becomes its own maths; inside `$…$` it goes in as LaTeX, as in `$\Delta H = {dH}$`. Never put a `{key}` inside `\ce{…}`. In a TS string each backslash is doubled: `'$\\Delta H = {dH}$'`. `tests/engine/wording-tex.test.ts` fails on maths left in the prose (Δ, subscripts, `=`, `→` and so on) or LaTeX that KaTeX cannot render.
 
 Graph steps reference values by prefix: `g.` a given, `p.` a param (setup only), `n.` an earlier node, `c.` a constant (`c.R`, `c.F`, …), `#` a literal number (`'#2'`), optionally with a unit (`'#0@mol/dm3'`, e.g. a product absent at the start). For example, H₂ + I₂ ⇌ 2HI with no HI initially is `{ formula: 'ice', solveFor: 'xi', inputs: { K: 'g.K', nu1: '#-1', X01: 'n.cH2', nu2: '#-1', X02: 'n.cI2', nu3: '#2', X03: '#0@mol/dm3' } }`. A step is either a formula, `{ id, formula, solveFor, inputs: { var: ref } }`, or an operation, `{ id, op, inputs }`. The operations are `add`, `sub`, `mul`, `div`, `ln`, `log10`, `exp`, `pow10`, `pow` (with `exponent`), `scale` (with `coef`), `sum` (with `coefs`) and `convert` (with `unit`). An optional `label` names the step's result in Approach mode.
 
@@ -293,8 +295,8 @@ Graph steps reference values by prefix: `g.` a given, `p.` a param (setup only),
       message: 'ln 2 belongs to the first-order half-life. For second order, t½ = 1/(k[A]₀).',
     },
   ],
-  wordings: ['A second-order reaction (rate = k[A]²) has k = {k}. What is the first half-life when [A]₀ = {A0}?'],
-  explanation: 't½ = 1/(k[A]₀). Unlike first order, it depends on the starting concentration.',
+  wordings: ['A second-order reaction ($\\text{rate} = k[\\mathrm{A}]^2$) has $k = {k}$. What is the first half-life when $[\\mathrm{A}]_0 = {A0}$?'],
+  explanation: '$t_{1/2} = 1/(k[\\mathrm{A}]_0)$. Unlike first order, it depends on the starting concentration.',
   reviewed: false,
 },
 ```
@@ -330,7 +332,7 @@ A multi-step problem is the same type, a question template, written by hand at o
     { id: 'thalf', formula: 'half-life-first', solveFor: 'thalf', inputs: { k: 'n.kuni' } },
   ],
   answer: { node: 'thalf', label: 't½', unit: 's' },
-  wordings: ['A gas-phase isomerisation follows the Lindemann mechanism with k₁ = {k1}, k₋₁ = {km1} and k₂ = {k2}. The total pressure is {p} at {T}. Treating the gas as ideal, find the half-life.'],
+  wordings: ['A gas-phase isomerisation follows the Lindemann mechanism with $k_1 = {k1}$, $k_{-1} = {km1}$ and $k_2 = {k2}$. The total pressure is {p} at {T}. Treating the gas as ideal, find the half-life.'],
   approachText: 'Lindemann mechanism with rate constants known; the gas pressure and temperature are given. Find the half-life.',
   explanation: '[M] = p/RT. Then k_uni = k₁k₂[M]/(k₋₁[M] + k₂), which is first order in A, so t½ = ln 2/k_uni.',
   reviewed: false,

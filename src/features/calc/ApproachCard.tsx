@@ -9,6 +9,7 @@ import { Tex } from '@/ui/Tex';
 import { TOPIC_TAG } from './topics';
 import { DerivationLinks } from '../book/DerivationLink';
 import { templateFormulas } from '@/data/templates';
+import { MathText } from '@/ui/MathText';
 
 interface ApproachState {
   done: string[];
@@ -40,10 +41,7 @@ export function ApproachCard({ inst, template: t, onNext }: { inst: CalcInstance
   const done = useMemo(() => new Set(state.done), [state.done]);
   const total = t.reference.length;
   const finished = state.done.length === total;
-  const options = useMemo(
-    () => (finished ? [] : buildOptions(t, done, rng(inst.seed + 977 * done.size))),
-    [t, done, finished, inst.seed],
-  );
+  const options = useMemo(() => (finished ? [] : buildOptions(t, done, rng(inst.seed + 977 * done.size))), [t, done, finished, inst.seed]);
 
   const choose = (o: ApproachOption) => {
     const verdict = judgeChoice(t, done, o);
@@ -77,7 +75,7 @@ export function ApproachCard({ inst, template: t, onNext }: { inst: CalcInstance
   const doneNodes = state.done.map((id) => t.reference.find((n) => n.id === id)!);
 
   return (
-    <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={`Approach: ${t.title}`}>
+    <article className="mx-auto flex h-full max-w-(--w-app) flex-col" aria-label={`Approach: ${t.title}`}>
       <header className="flex items-center gap-2 px-4 pt-2">
         <span className="rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{TOPIC_TAG[t.topic] ?? t.topic}</span>
         <span className="text-xs text-muted">
@@ -88,7 +86,9 @@ export function ApproachCard({ inst, template: t, onNext }: { inst: CalcInstance
       </header>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
-        <p className="text-[17px] leading-relaxed">{t.approachText ?? t.title}</p>
+        <p className="text-[17px] leading-relaxed">
+          <MathText>{t.approachText ?? t.title}</MathText>
+        </p>
         <div className="text-sm">
           <p className="mb-1 text-muted">You know</p>
           <div className="flex flex-wrap gap-1.5">
@@ -156,7 +156,9 @@ export function ApproachCard({ inst, template: t, onNext }: { inst: CalcInstance
             <p className="mb-3 text-sm">
               {state.firstTry} of {total} steps right first time.
             </p>
-            <p className="text-sm leading-relaxed text-muted">{t.explanation}</p>
+            <p className="text-sm leading-relaxed text-muted">
+              <MathText>{t.explanation}</MathText>
+            </p>
             <div className="mt-3">
               <DerivationLinks formulas={templateFormulas(t)} />
             </div>

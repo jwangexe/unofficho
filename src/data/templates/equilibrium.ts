@@ -38,10 +38,11 @@ export const equilibriumTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Calculate the pH of a {c} solution of a weak acid HA (Kₐ = {Ka}).',
-      'A weak monoprotic acid has Kₐ = {Ka}. What is the pH of a {c} solution?',
+      'Calculate the $\\mathrm{pH}$ of a {c} solution of a weak acid HA ($K_\\mathrm{a} = {Ka}$).',
+      'A weak monoprotic acid has $K_\\mathrm{a} = {Ka}$. What is the $\\mathrm{pH}$ of a {c} solution?',
     ],
-    explanation: '[H⁺] ≈ √(Kₐc) when dissociation is small (check: [H⁺]/c < 5 %), then pH = −log₁₀[H⁺].',
+    explanation:
+      '$[\\ce{H+}] \\approx \\sqrt{K_\\mathrm{a} c}$ when dissociation is small (check: $[\\ce{H+}]/c < 5\\,\\%$), then $\\mathrm{pH} = -\\log_{10}[\\ce{H+}]$.',
     levels: ['alevel', 'c3l6', 'ukcho1', 'icho'],
     reviewed: false,
   },
@@ -61,25 +62,22 @@ export const equilibriumTemplates: CalcTemplate[] = [
       { key: 'nHA', label: 'n(HA)', from: 'p.nHA' },
     ],
     constraint: (v) => v.nA! / v.nHA! > 0.1 && v.nA! / v.nHA! < 10 && Math.abs(Math.log10(v.nA! / v.nHA!)) > 0.05,
-    reference: [
-      { id: 'pH', formula: 'henderson-hasselbalch', solveFor: 'pH', inputs: { pKa: 'g.pKa', Am: 'g.nA', HA: 'g.nHA' } },
-    ],
+    reference: [{ id: 'pH', formula: 'henderson-hasselbalch', solveFor: 'pH', inputs: { pKa: 'g.pKa', Am: 'g.nA', HA: 'g.nHA' } }],
     answer: { node: 'pH', label: 'pH', unit: '1' },
     tolerance: { abs: 0.02 },
     misconceptions: [
       {
-        reference: [
-          { id: 'pH', formula: 'henderson-hasselbalch', solveFor: 'pH', inputs: { pKa: 'g.pKa', Am: 'g.nHA', HA: 'g.nA' } },
-        ],
+        reference: [{ id: 'pH', formula: 'henderson-hasselbalch', solveFor: 'pH', inputs: { pKa: 'g.pKa', Am: 'g.nHA', HA: 'g.nA' } }],
         answer: 'pH',
         message: 'The ratio is upside down: pH = pKₐ + log₁₀([A⁻]/[HA]).',
       },
     ],
     wordings: [
-      'A buffer contains {nA} of NaA and {nHA} of HA (pKₐ = {pKa}) in the same solution. What is its pH?',
-      'Find the pH of a solution made from {nHA} of a weak acid (pKₐ = {pKa}) and {nA} of its sodium salt.',
+      'A buffer contains {nA} of NaA and {nHA} of HA ($\\mathrm{p}K_\\mathrm{a} = {pKa}$) in the same solution. What is its $\\mathrm{pH}$?',
+      'Find the $\\mathrm{pH}$ of a solution made from {nHA} of a weak acid ($\\mathrm{p}K_\\mathrm{a} = {pKa}$) and {nA} of its sodium salt.',
     ],
-    explanation: 'Both species share one volume, so the mole ratio equals the concentration ratio: pH = pKₐ + log₁₀(n(A⁻)/n(HA)).',
+    explanation:
+      'Both species share one volume, so the mole ratio equals the concentration ratio: $\\mathrm{pH} = \\mathrm{p}K_\\mathrm{a} + \\log_{10}(n(\\ce{A-})/n(\\ce{HA}))$.',
     levels: ['alevel', 'c3l6', 'ukcho1', 'icho'],
     reviewed: true,
   },
@@ -104,7 +102,8 @@ export const equilibriumTemplates: CalcTemplate[] = [
       'How many moles of an ideal gas occupy {V} at {p} and {T}?',
       'A sample of gas fills {V} at {T} and {p}. Calculate the amount in moles.',
     ],
-    explanation: 'n = pV/RT in SI units: Pa × m³ (or kPa × dm³, which also gives J) and T in kelvin.',
+    explanation:
+      '$n = pV/RT$ in SI units: $\\mathrm{Pa} \\times \\mathrm{m^3}$ (or $\\mathrm{kPa} \\times \\mathrm{dm^3}$, which also gives $\\mathrm{J}$) and $T$ in kelvin.',
     levels: ['alevel', 'c3l6', 'ukcho1', 'icho'],
     reviewed: false,
   },

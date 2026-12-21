@@ -30,12 +30,12 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Sodium chloride has the rock-salt structure with a cubic unit cell of edge {a}; each cell contains {Z} formula units. Calculate the density of NaCl (M = {M}).',
-      'The cubic unit cell of NaCl has a = {a} and contains Z = {Z} formula units. Find the density in g cm⁻³ (M = {M}).',
+      'Sodium chloride has the rock-salt structure with a cubic unit cell of edge {a}; each cell contains {Z} formula units. Calculate the density of NaCl ($M = {M}$).',
+      'The cubic unit cell of NaCl has $a = {a}$ and contains $Z = {Z}$ formula units. Find the density in $\\mathrm{g\\,cm^{-3}}$ ($M = {M}$).',
     ],
     approachText: 'Cubic cell edge, formula units per cell and molar mass known; find the density.',
     explanation:
-      'Mass of one cell = ZM/N_A; its volume is a³. Convert a to cm (1 pm = 10⁻¹⁰ cm) before cubing. ρ = ZM/(N_A a³).',
+      'Mass of one cell $= ZM/N_\\mathrm{A}$; its volume is $a^3$. Convert $a$ to cm ($1\\,\\mathrm{pm} = 10^{-10}\\,\\mathrm{cm}$) before cubing. $\\rho = ZM/(N_\\mathrm{A} a^3)$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -78,12 +78,12 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Copper crystallises in a face-centred cubic lattice ({Z} atoms per cell) and has density {rho}. Calculate the atomic radius of copper (M = {M}).',
-      'Find the metallic radius of Cu from its density, {rho}, given that it is face-centred cubic (Z = {Z}) with M = {M}.',
+      'Copper crystallises in a face-centred cubic lattice ({Z} atoms per cell) and has density {rho}. Calculate the atomic radius of copper ($M = {M}$).',
+      'Find the metallic radius of Cu from its density, {rho}, given that it is face-centred cubic ($Z = {Z}$) with $M = {M}$.',
     ],
     approachText: 'Density of an fcc metal known; find the cell edge, then the atomic radius.',
     explanation:
-      'Rearrange ρ = ZM/(N_A a³) for a. In fcc, atoms touch along the face diagonal, which is four radii long: 4r = a√2, so r = a√2/4.',
+      'Rearrange $\\rho = ZM/(N_\\mathrm{A} a^3)$ for $a$. In fcc, atoms touch along the face diagonal, which is four radii long: $4r = a\\sqrt{2}$, so $r = a\\sqrt{2}/4$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -126,11 +126,12 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'α-Iron is body-centred cubic ({Z} atoms per cell) with density {rho}. Calculate the atomic radius of iron (M = {M}).',
-      'Given that iron is bcc (Z = {Z}) with ρ = {rho} and M = {M}, find its metallic radius.',
+      '$\\alpha$-Iron is body-centred cubic ({Z} atoms per cell) with density {rho}. Calculate the atomic radius of iron ($M = {M}$).',
+      'Given that iron is bcc ($Z = {Z}$) with $\\rho = {rho}$ and $M = {M}$, find its metallic radius.',
     ],
     approachText: 'Density of a bcc metal known; find the cell edge, then the atomic radius.',
-    explanation: 'Rearrange ρ = ZM/(N_A a³) for a, with Z = 2. In bcc the atoms touch along the body diagonal: 4r = a√3.',
+    explanation:
+      'Rearrange $\\rho = ZM/(N_\\mathrm{A} a^3)$ for $a$, with $Z = 2$. In bcc the atoms touch along the body diagonal: $4r = a\\sqrt{3}$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -154,11 +155,11 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
     tolerance: { abs: 0.3 },
     wordings: [
       'A transition-metal complex has an effective magnetic moment of {mu} Bohr magnetons. Assuming a spin-only moment, how many unpaired electrons does it have?',
-      'The measured magnetic moment of a complex is {mu} μB. Estimate its number of unpaired electrons using the spin-only formula.',
+      'The measured magnetic moment of a complex is {mu} $\\mu_\\mathrm{B}$. Estimate its number of unpaired electrons using the spin-only formula.',
     ],
     approachText: 'Measured magnetic moment; find the number of unpaired electrons.',
     explanation:
-      'μ = √(n(n+2)) gives n = √(1 + μ²) − 1; round to the nearest whole number. Spin-only values are 1.73, 2.83, 3.87, 4.90 and 5.92 μB for 1–5 unpaired electrons; real complexes differ slightly because of orbital contributions.',
+      '$\\mu = \\sqrt{n(n+2)}$ gives $n = \\sqrt{1 + \\mu^2} - 1$; round to the nearest whole number. Spin-only values are 1.73, 2.83, 3.87, 4.90 and $5.92\\,\\mu_\\mathrm{B}$ for 1–5 unpaired electrons; real complexes differ slightly because of orbital contributions.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -192,12 +193,12 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '[Ti(H₂O)₆]³⁺ (a d¹ ion) absorbs most strongly at {lambda}, due to its single d–d transition. Calculate the crystal field stabilisation energy in kJ mol⁻¹.',
-      'The violet colour of [Ti(H₂O)₆]³⁺ comes from one absorption band with λmax = {lambda}. Find Δo in kJ mol⁻¹ and hence the CFSE of this d¹ complex.',
+      '$\\ce{[Ti(H2O)6]^3+}$ (a $\\mathrm{d}^1$ ion) absorbs most strongly at {lambda}, due to its single d–d transition. Calculate the crystal field stabilisation energy in $\\mathrm{kJ\\,mol^{-1}}$.',
+      'The violet colour of $\\ce{[Ti(H2O)6]^3+}$ comes from one absorption band with $\\lambda_\\mathrm{max} = {lambda}$. Find $\\Delta_\\mathrm{o}$ in $\\mathrm{kJ\\,mol^{-1}}$ and hence the CFSE of this $\\mathrm{d}^1$ complex.',
     ],
     approachText: 'd¹ octahedral complex with one absorption band; find Δo, then the CFSE.',
     explanation:
-      'For d¹ the absorption is the t₂g → e_g transition, so Δo = N_A hc/λ. The electron sits in t₂g, 0.4Δo below the average d-orbital energy: CFSE = −0.4Δo.',
+      'For $\\mathrm{d}^1$ the absorption is the $\\mathrm{t_{2g}} \\to \\mathrm{e_g}$ transition, so $\\Delta_\\mathrm{o} = N_\\mathrm{A} hc/\\lambda$. The electron sits in $\\mathrm{t_{2g}}$, $0.4\\Delta_\\mathrm{o}$ below the average d-orbital energy: $\\mathrm{CFSE} = -0.4\\Delta_\\mathrm{o}$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -238,12 +239,12 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Part of the Latimer diagram for manganese in basic solution reads MnO₄⁻ —({E1})→ MnO₄²⁻ —({E2})→ MnO₂, with one and two electrons transferred in the two steps. Calculate E° for MnO₄⁻ → MnO₂.',
-      'Given E°(MnO₄⁻/MnO₄²⁻) = {E1} (1e⁻) and E°(MnO₄²⁻/MnO₂) = {E2} (2e⁻), find the standard potential of the three-electron couple MnO₄⁻/MnO₂.',
+      'Part of the Latimer diagram for manganese in basic solution reads $\\ce{MnO4-} \\xrightarrow{({E1})} \\ce{MnO4^2-} \\xrightarrow{({E2})} \\ce{MnO2}$, with one and two electrons transferred in the two steps. Calculate $E^\\circ$ for $\\ce{MnO4- -> MnO2}$.',
+      'Given $E^\\circ(\\ce{MnO4-}/\\ce{MnO4^2-}) = {E1}$ ($1\\ce{e-}$) and $E^\\circ(\\ce{MnO4^2-}/\\ce{MnO2}) = {E2}$ ($2\\ce{e-}$), find the standard potential of the three-electron couple $\\ce{MnO4-}/\\ce{MnO2}$.',
     ],
     approachText: 'Two consecutive steps of a Latimer diagram with their electron counts; find the potential that skips the middle state.',
     explanation:
-      'Convert each step to ΔG° = −nFE°, add the Gibbs energies, and convert back using the total number of electrons: E° = (n₁E°₁ + n₂E°₂)/(n₁ + n₂). Because the right-hand potential is higher, MnO₄²⁻ is unstable to disproportionation here.',
+      'Convert each step to $\\Delta G^\\circ = -nFE^\\circ$, add the Gibbs energies, and convert back using the total number of electrons: $E^\\circ = (n_1E^\\circ_1 + n_2E^\\circ_2)/(n_1 + n_2)$. Because the right-hand potential is higher, $\\ce{MnO4^2-}$ is unstable to disproportionation here.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -263,7 +264,13 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       { key: 'T', label: 'T', from: 'p.T' },
     ],
     reference: [
-      { id: 'E', label: 'E°cell = E°(Cu⁺/Cu) − E°(Cu²⁺/Cu⁺)', formula: 'ecell', solveFor: 'Ecell', inputs: { Ecat: 'g.E10', Ean: 'g.E21' } },
+      {
+        id: 'E',
+        label: 'E°cell = E°(Cu⁺/Cu) − E°(Cu²⁺/Cu⁺)',
+        formula: 'ecell',
+        solveFor: 'Ecell',
+        inputs: { Ecat: 'g.E10', Ean: 'g.E21' },
+      },
       { id: 'g', label: 'ΔG°', formula: 'gibbs-emf', solveFor: 'dG0', inputs: { n: '#1', E0: 'n.E' } },
       { id: 'K', label: 'K', formula: 'gibbs-k', solveFor: 'K', inputs: { dG0: 'n.g', T: 'g.T' } },
     ],
@@ -280,12 +287,12 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'The Latimer diagram for copper in acid is Cu²⁺ —({E21})→ Cu⁺ —({E10})→ Cu. Calculate the equilibrium constant at {T} for 2Cu⁺(aq) ⇌ Cu²⁺(aq) + Cu(s).',
-      'Using E°(Cu²⁺/Cu⁺) = {E21} and E°(Cu⁺/Cu) = {E10}, find K at {T} for the disproportionation of aqueous copper(I).',
+      'The Latimer diagram for copper in acid is $\\ce{Cu^2+} \\xrightarrow{({E21})} \\ce{Cu+} \\xrightarrow{({E10})} \\ce{Cu}$. Calculate the equilibrium constant at {T} for $\\ce{2Cu+(aq) <=> Cu^2+(aq) + Cu(s)}$.',
+      'Using $E^\\circ(\\ce{Cu^2+}/\\ce{Cu+}) = {E21}$ and $E^\\circ(\\ce{Cu+}/\\ce{Cu}) = {E10}$, find $K$ at {T} for the disproportionation of aqueous copper(I).',
     ],
     approachText: 'Two potentials either side of a middle oxidation state; find K for its disproportionation.',
     explanation:
-      'Cu⁺ is both reduced (to Cu) and oxidised (to Cu²⁺). E°cell = E°(Cu⁺/Cu) − E°(Cu²⁺/Cu⁺); one electron is transferred. K = exp(nFE°/RT) is about 10⁶, which is why Cu⁺ does not survive in water unless stabilised by complexation or precipitation.',
+      '$\\ce{Cu+}$ is both reduced (to Cu) and oxidised (to $\\ce{Cu^2+}$). $E^\\circ_\\mathrm{cell} = E^\\circ(\\ce{Cu+}/\\ce{Cu}) - E^\\circ(\\ce{Cu^2+}/\\ce{Cu+})$; one electron is transferred. $K = \\exp(nFE^\\circ/RT)$ is about $10^6$, which is why $\\ce{Cu+}$ does not survive in water unless stabilised by complexation or precipitation.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -319,12 +326,12 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
     ],
     answer: { node: 'rho', label: 'Hardness (as CaCO₃)', unit: 'g/dm3' },
     wordings: [
-      'A {Vw} sample of tap water, buffered at pH 10 with Eriochrome Black T indicator, needed {V} of {c} EDTA to titrate its Ca²⁺ and Mg²⁺. Express the total hardness as grams of CaCO₃ per dm³ (M = {M}).',
-      'Titrating {Vw} of hard water with {c} Na₂H₂EDTA took {V}. EDTA binds each M²⁺ ion 1 : 1. What is the hardness in g dm⁻³ expressed as CaCO₃ (M = {M})?',
+      'A {Vw} sample of tap water, buffered at $\\mathrm{pH}$ 10 with Eriochrome Black T indicator, needed {V} of {c} EDTA to titrate its $\\ce{Ca^2+}$ and $\\ce{Mg^2+}$. Express the total hardness as grams of $\\ce{CaCO3}$ per $\\mathrm{dm^3}$ ($M = {M}$).',
+      'Titrating {Vw} of hard water with {c} $\\ce{Na2H2EDTA}$ took {V}. EDTA binds each $\\ce{M^2+}$ ion 1 : 1. What is the hardness in $\\mathrm{g\\,dm^{-3}}$ expressed as $\\ce{CaCO3}$ ($M = {M}$)?',
     ],
     approachText: 'Direct EDTA titration of the Ca²⁺ and Mg²⁺ in a water sample; express as CaCO₃.',
     explanation:
-      'EDTA forms 1 : 1 complexes with every M²⁺, whatever its charge-balancing ions. n(M²⁺) = n(EDTA) = cV; divide by the sample volume, then express the concentration as if it were all CaCO₃ by multiplying by 100.09 g mol⁻¹. (×1000 gives mg dm⁻³, often quoted as ppm.)',
+      'EDTA forms 1 : 1 complexes with every $\\ce{M^2+}$, whatever its charge-balancing ions. $n(\\ce{M^2+}) = n(\\text{EDTA}) = cV$; divide by the sample volume, then express the concentration as if it were all $\\ce{CaCO3}$ by multiplying by $100.09\\,\\mathrm{g\\,mol^{-1}}$. ($\\times 1000$ gives $\\mathrm{mg\\,dm^{-3}}$, often quoted as ppm.)',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -372,12 +379,12 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '{VE} of {cE} EDTA (an excess) was added to {VNi} of a nickel(II) solution. The unreacted EDTA was then titrated with {cZn} Zn²⁺ solution, needing {VZn}. Calculate the concentration of Ni²⁺.',
-      'Ni²⁺ reacts too slowly with EDTA for a direct titration, so {VNi} of the nickel solution was treated with {VE} of {cE} EDTA, and the excess was back-titrated with {cZn} zinc sulfate ({VZn} needed). Find [Ni²⁺].',
+      '{VE} of {cE} EDTA (an excess) was added to {VNi} of a nickel(II) solution. The unreacted EDTA was then titrated with {cZn} $\\ce{Zn^2+}$ solution, needing {VZn}. Calculate the concentration of $\\ce{Ni^2+}$.',
+      '$\\ce{Ni^2+}$ reacts too slowly with EDTA for a direct titration, so {VNi} of the nickel solution was treated with {VE} of {cE} EDTA, and the excess was back-titrated with {cZn} zinc sulfate ({VZn} needed). Find $[\\ce{Ni^2+}]$.',
     ],
     approachText: 'Excess EDTA added to a metal ion, the leftover EDTA titrated with a second metal ion.',
     explanation:
-      'All complexes are 1 : 1. n(EDTA) added = cV; the Zn²⁺ titre gives the EDTA left over; the difference was bound by Ni²⁺. A back titration is used because [Ni(EDTA)]²⁻ forms slowly, so the end point of a direct titration would drift.',
+      'All complexes are 1 : 1. $n(\\text{EDTA})$ added $= cV$; the $\\ce{Zn^2+}$ titre gives the EDTA left over; the difference was bound by $\\ce{Ni^2+}$. A back titration is used because $\\ce{[Ni(EDTA)]^2-}$ forms slowly, so the end point of a direct titration would drift.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -402,23 +409,32 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
     ],
     reference: [
       { id: 'Ea', label: 'Eₐ(apparent) = ΔH°₁ + Eₐ₂', op: 'add', inputs: ['g.dH1', 'g.Ea2'] },
-      { id: 'k2', label: 'k_obs at T₂', formula: 'arrhenius-two-point', solveFor: 'k2', inputs: { k1: 'g.k1', T1: 'g.T1', T2: 'g.T2', Ea: 'n.Ea' } },
+      {
+        id: 'k2',
+        label: 'k_obs at T₂',
+        formula: 'arrhenius-two-point',
+        solveFor: 'k2',
+        inputs: { k1: 'g.k1', T1: 'g.T1', T2: 'g.T2', Ea: 'n.Ea' },
+      },
     ],
     answer: { node: 'k2', label: 'k_obs at T₂', unit: 'dm3/(mol s)' },
     misconceptions: [
       {
-        reference: [{ id: 'k2', formula: 'arrhenius-two-point', solveFor: 'k2', inputs: { k1: 'g.k1', T1: 'g.T1', T2: 'g.T2', Ea: 'g.Ea2' } }],
+        reference: [
+          { id: 'k2', formula: 'arrhenius-two-point', solveFor: 'k2', inputs: { k1: 'g.k1', T1: 'g.T1', T2: 'g.T2', Ea: 'g.Ea2' } },
+        ],
         answer: 'k2',
         message: 'k_obs = K₁k₂, so its temperature dependence includes the pre-equilibrium: Eₐ(apparent) = ΔH°₁ + Eₐ₂.',
       },
     ],
     wordings: [
-      'A reaction A + B → P goes by a fast pre-equilibrium A + B ⇌ I (ΔH° = {dH1}) followed by a slow step I → P (Eₐ = {Ea2}), so rate = K₁k₂[A][B]. The observed rate constant is {k1} at {T1}. Estimate it at {T2}.',
-      'For the mechanism A + B ⇌ I (fast, ΔH° = {dH1}), I → P (slow, Eₐ = {Ea2}), k_obs = K₁k₂ = {k1} at {T1}. Find k_obs at {T2}, assuming ΔH° and Eₐ do not vary with temperature.',
+      'A reaction $\\ce{A + B -> P}$ goes by a fast pre-equilibrium $\\ce{A + B <=> I}$ ($\\Delta H^\\circ = {dH1}$) followed by a slow step $\\ce{I -> P}$ ($E_\\mathrm{a} = {Ea2}$), so $\\text{rate} = K_1k_2[\\mathrm{A}][\\mathrm{B}]$. The observed rate constant is {k1} at {T1}. Estimate it at {T2}.',
+      'For the mechanism $\\ce{A + B <=> I}$ (fast, $\\Delta H^\\circ = {dH1}$), $\\ce{I -> P}$ (slow, $E_\\mathrm{a} = {Ea2}$), $k_\\mathrm{obs} = K_1k_2 = {k1}$ at {T1}. Find $k_\\mathrm{obs}$ at {T2}, assuming $\\Delta H^\\circ$ and $E_\\mathrm{a}$ do not vary with temperature.',
     ],
-    approachText: 'Pre-equilibrium followed by a slow step; combine the enthalpy and activation energy, then use the two-point Arrhenius equation.',
+    approachText:
+      'Pre-equilibrium followed by a slow step; combine the enthalpy and activation energy, then use the two-point Arrhenius equation.',
     explanation:
-      'k_obs = K₁k₂. Using van ’t Hoff for K₁ and Arrhenius for k₂, ln k_obs falls with 1/T with slope −(ΔH°₁ + Eₐ₂)/R, so the apparent activation energy is ΔH°₁ + Eₐ₂. If the pre-equilibrium is exothermic enough, this is negative and the reaction slows on heating, as for 2NO + O₂.',
+      '$k_\\mathrm{obs} = K_1k_2$. Using van ’t Hoff for $K_1$ and Arrhenius for $k_2$, $\\ln k_\\mathrm{obs}$ falls with $1/T$ with slope $-(\\Delta H^\\circ_1 + E_{\\mathrm{a}2})/R$, so the apparent activation energy is $\\Delta H^\\circ_1 + E_{\\mathrm{a}2}$. If the pre-equilibrium is exothermic enough, this is negative and the reaction slows on heating, as for $\\ce{2NO + O2}$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },

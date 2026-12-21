@@ -32,7 +32,8 @@ export const kineticsTemplates2: CalcTemplate[] = [
           { id: 'kobs', op: 'div', inputs: ['n.k12', 'g.km1'] },
         ],
         answer: 'kobs',
-        message: 'That is the pre-equilibrium result k₁k₂/k₋₁, which needs k₋₁ ≫ k₂. Here they are comparable: use the steady-state expression.',
+        message:
+          'That is the pre-equilibrium result k₁k₂/k₋₁, which needs k₋₁ ≫ k₂. Here they are comparable: use the steady-state expression.',
       },
       {
         reference: [{ id: 'k', op: 'scale', inputs: ['g.k1'], coef: 1 }],
@@ -41,11 +42,12 @@ export const kineticsTemplates2: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'For A ⇌ I → P, k₁ = {k1}, k₋₁ = {km1} and k₂ = {k2}. Using the steady-state approximation for I, find the effective first-order rate constant for loss of A.',
-      'A reacts through an intermediate: A ⇌ I (k₁ = {k1}, k₋₁ = {km1}), then I → P (k₂ = {k2}). Apply the steady-state approximation to I and find k_eff.',
+      'For $\\ce{A <=> I -> P}$, $k_1 = {k1}$, $k_{-1} = {km1}$ and $k_2 = {k2}$. Using the steady-state approximation for I, find the effective first-order rate constant for loss of A.',
+      'A reacts through an intermediate: $\\ce{A <=> I}$ ($k_1 = {k1}$, $k_{-1} = {km1}$), then $\\ce{I -> P}$ ($k_2 = {k2}$). Apply the steady-state approximation to I and find $k_\\mathrm{eff}$.',
     ],
     approachText: 'A ⇌ I → P with all three rate constants known; steady state on I.',
-    explanation: 'd[I]/dt = k₁[A] − k₋₁[I] − k₂[I] = 0 gives [I] = k₁[A]/(k₋₁ + k₂), so rate = k₂[I] = k₁k₂[A]/(k₋₁ + k₂): k_eff = k₁k₂/(k₋₁ + k₂).',
+    explanation:
+      '$\\mathrm{d}[\\mathrm{I}]/\\mathrm{d}t = k_1[\\mathrm{A}] - k_{-1}[\\mathrm{I}] - k_2[\\mathrm{I}] = 0$ gives $[\\mathrm{I}] = k_1[\\mathrm{A}]/(k_{-1} + k_2)$, so $\\text{rate} = k_2[\\mathrm{I}] = k_1k_2[\\mathrm{A}]/(k_{-1} + k_2)$: $k_\\mathrm{eff} = k_1k_2/(k_{-1} + k_2)$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -79,11 +81,12 @@ export const kineticsTemplates2: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'In the mechanism A ⇌ I (fast; k₁ = {k1}, k₋₁ = {km1}) followed by I → P (slow; k₂ = {k2}), use the pre-equilibrium approximation to find the half-life of A.',
-      'A rapidly equilibrates with I (k₁ = {k1}, k₋₁ = {km1}); I slowly gives P with k₂ = {k2}. What is the half-life of A?',
+      'In the mechanism $\\ce{A <=> I}$ (fast; $k_1 = {k1}$, $k_{-1} = {km1}$) followed by $\\ce{I -> P}$ (slow; $k_2 = {k2}$), use the pre-equilibrium approximation to find the half-life of A.',
+      'A rapidly equilibrates with I ($k_1 = {k1}$, $k_{-1} = {km1}$); I slowly gives P with $k_2 = {k2}$. What is the half-life of A?',
     ],
     approachText: 'A ⇌ I fast pre-equilibrium, then slow I → P; all rate constants known. Find the half-life of A.',
-    explanation: 'Pre-equilibrium: k₁[A] = k₋₁[I], so [I] = K₁[A] with K₁ = k₁/k₋₁. Then rate = k₂[I] = K₁k₂[A], first order with k_obs = k₁k₂/k₋₁, and t½ = ln 2/k_obs.',
+    explanation:
+      'Pre-equilibrium: $k_1[\\mathrm{A}] = k_{-1}[\\mathrm{I}]$, so $[\\mathrm{I}] = K_1[\\mathrm{A}]$ with $K_1 = k_1/k_{-1}$. Then $\\text{rate} = k_2[\\mathrm{I}] = K_1k_2[\\mathrm{A}]$, first order with $k_\\mathrm{obs} = k_1k_2/k_{-1}$, and $t_{1/2} = \\ln 2/k_\\mathrm{obs}$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -131,11 +134,12 @@ export const kineticsTemplates2: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A unimolecular reaction follows the Lindemann mechanism with k₁ = {k1}, k₋₁ = {km1}, k₂ = {k2}. Find k_uni when [M] = {M}.',
-      'For A + M ⇌ A* + M (k₁ = {k1}, k₋₁ = {km1}), A* → P (k₂ = {k2}), calculate the effective first-order rate constant at [M] = {M}.',
+      'A unimolecular reaction follows the Lindemann mechanism with $k_1 = {k1}$, $k_{-1} = {km1}$, $k_2 = {k2}$. Find $k_\\mathrm{uni}$ when $[\\mathrm{M}] = {M}$.',
+      'For $\\ce{A + M <=> A^{*} + M}$ ($k_1 = {k1}$, $k_{-1} = {km1}$), $\\ce{A^{*} -> P}$ ($k_2 = {k2}$), calculate the effective first-order rate constant at $[\\mathrm{M}] = {M}$.',
     ],
     approachText: 'Lindemann mechanism with k₁, k₋₁, k₂ and [M] known; find the effective unimolecular rate constant.',
-    explanation: 'd[A*]/dt = k₁[A][M] − k₋₁[A*][M] − k₂[A*] = 0, so [A*] = k₁[A][M]/(k₋₁[M] + k₂) and rate = k₂[A*]: k_uni = k₁k₂[M]/(k₋₁[M] + k₂). It tends to k₁k₂/k₋₁ at high [M] and k₁[M] at low [M].',
+    explanation:
+      '$\\mathrm{d}[\\mathrm{A^*}]/\\mathrm{d}t = k_1[\\mathrm{A}][\\mathrm{M}] - k_{-1}[\\mathrm{A^*}][\\mathrm{M}] - k_2[\\mathrm{A^*}] = 0$, so $[\\mathrm{A^*}] = k_1[\\mathrm{A}][\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$ and $\\text{rate} = k_2[\\mathrm{A^*}]$: $k_\\mathrm{uni} = k_1k_2[\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$. It tends to $k_1k_2/k_{-1}$ at high $[\\mathrm{M}]$ and $k_1[\\mathrm{M}]$ at low $[\\mathrm{M}]$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -173,10 +177,11 @@ export const kineticsTemplates2: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'An enzyme has V_max = {Vmax} and K_M = {Km}. What is the initial rate at [S] = {S}?',
-      'Find the initial rate of an enzyme-catalysed reaction at [S] = {S}, given K_M = {Km} and V_max = {Vmax}.',
+      'An enzyme has $V_\\mathrm{max} = {Vmax}$ and $K_\\mathrm{M} = {Km}$. What is the initial rate at $[\\mathrm{S}] = {S}$?',
+      'Find the initial rate of an enzyme-catalysed reaction at $[\\mathrm{S}] = {S}$, given $K_\\mathrm{M} = {Km}$ and $V_\\mathrm{max} = {Vmax}$.',
     ],
-    explanation: 'Steady state on ES, with [E] = [E]₀ − [ES], gives v = k₂[E]₀[S]/(K_M + [S]) = V_max[S]/(K_M + [S]). At [S] = K_M the rate is exactly half of V_max.',
+    explanation:
+      'Steady state on ES, with $[\\mathrm{E}] = [\\mathrm{E}]_0 - [\\mathrm{ES}]$, gives $v = k_2[\\mathrm{E}]_0[\\mathrm{S}]/(K_\\mathrm{M} + [\\mathrm{S}]) = V_\\mathrm{max}[\\mathrm{S}]/(K_\\mathrm{M} + [\\mathrm{S}])$. At $[\\mathrm{S}] = K_\\mathrm{M}$ the rate is exactly half of $V_\\mathrm{max}$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
@@ -199,10 +204,10 @@ export const kineticsTemplates2: CalcTemplate[] = [
     reference: [{ id: 't', formula: 'radioactive-decay', solveFor: 't', inputs: { N: 'g.N', N0: 'g.N0', thalf: 'g.thalf' } }],
     answer: { node: 't', label: 't', unit: 'yr' },
     wordings: [
-      'A sample initially contains {N0} of a radioisotope with t½ = {thalf}. How long until only {N} remains?',
+      'A sample initially contains {N0} of a radioisotope with $t_{1/2} = {thalf}$. How long until only {N} remains?',
       'A radioisotope (half-life {thalf}) decays from {N0} to {N}. How much time has passed?',
     ],
-    explanation: 't = t½ · ln(N₀/N) / ln 2.',
+    explanation: '$t = t_{1/2} \\cdot \\ln(N_0/N) / \\ln 2$.',
     levels: ['c3l6', 'ukcho1', 'icho'],
     reviewed: false,
   },
@@ -222,10 +227,11 @@ export const kineticsTemplates2: CalcTemplate[] = [
     reference: [{ id: 'dGa', formula: 'eyring', solveFor: 'dGa', inputs: { k: 'g.k', T: 'g.T' } }],
     answer: { node: 'dGa', label: 'ΔG‡', unit: 'kJ/mol' },
     wordings: [
-      'A unimolecular reaction has k = {k} at {T}. Use the Eyring equation to find ΔG‡.',
-      'What is the Gibbs energy of activation for a first-order process with k = {k} at {T}?',
+      'A unimolecular reaction has $k = {k}$ at {T}. Use the Eyring equation to find $\\Delta G^\\ddagger$.',
+      'What is the Gibbs energy of activation for a first-order process with $k = {k}$ at {T}?',
     ],
-    explanation: 'ΔG‡ = RT ln(k_BT / hk). At 298 K, k_BT/h ≈ 6.2 × 10¹² s⁻¹.',
+    explanation:
+      '$\\Delta G^\\ddagger = RT \\ln(k_\\mathrm{B}T / hk)$. At $298\\,\\mathrm{K}$, $k_\\mathrm{B}T/h \\approx 6.2 \\times 10^{12}\\,\\mathrm{s^{-1}}$.',
     levels: ['icho'],
     reviewed: false,
   },

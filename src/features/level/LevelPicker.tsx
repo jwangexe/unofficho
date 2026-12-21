@@ -4,6 +4,7 @@ import { LEVEL_BLURBS } from '@/content/copy';
 import { Rad, type RadPose } from '@/ui/Rad';
 import { buildPlacement, recommend } from './placement';
 import { DEFAULT_LEVEL, useLevelStore } from './store';
+import { MathText } from '@/ui/MathText';
 
 /** Five steps, filled up to the level: how hard it is relative to the others. */
 export function LevelLadder({ level, className = '' }: { level: LevelId; className?: string }) {
@@ -57,7 +58,15 @@ function Placement({ onDone, onCancel }: { onDone: (l: LevelId) => void; onCance
 
   if (i >= questions.length) {
     const rec = recommend(results);
-    return <PlacementResult recommended={rec} score={results.filter((r) => r.correct).length} total={questions.length} onAccept={onDone} onCancel={onCancel} />;
+    return (
+      <PlacementResult
+        recommended={rec}
+        score={results.filter((r) => r.correct).length}
+        total={questions.length}
+        onAccept={onDone}
+        onCancel={onCancel}
+      />
+    );
   }
   const q = questions[i]!;
   const answered = picked !== null;
@@ -81,7 +90,9 @@ function Placement({ onDone, onCancel }: { onDone: (l: LevelId) => void; onCance
           </h2>
         </div>
       </div>
-      <p className="leading-relaxed">{q.inst.text}</p>
+      <p className="leading-relaxed">
+        <MathText>{q.inst.text}</MathText>
+      </p>
       <p className="text-sm text-muted">Find {q.template.answer.label}. A rough estimate is fine.</p>
       <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2" aria-label="Options">
         {q.options.map((o, k) => {
@@ -149,13 +160,19 @@ function PlacementResult({
           </h2>
         </div>
       </div>
-      <p className="text-sm text-muted">That is the hardest level you answered correctly. Keep it, or pick another; you can change it any time in Settings.</p>
+      <p className="text-sm text-muted">
+        That is the hardest level you answered correctly. Keep it, or pick another; you can change it any time in Settings.
+      </p>
       <LevelCards selected={choice} onSelect={setChoice} />
       <div className="flex gap-2">
         <button type="button" onClick={onCancel} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium">
           Back
         </button>
-        <button type="button" onClick={() => onAccept(choice)} className="min-h-11 flex-1 rounded-xl bg-accent px-4 font-semibold text-accent-ink">
+        <button
+          type="button"
+          onClick={() => onAccept(choice)}
+          className="min-h-11 flex-1 rounded-xl bg-accent px-4 font-semibold text-accent-ink"
+        >
           Start with {LEVELS[choice].name}
         </button>
       </div>
@@ -206,7 +223,11 @@ export function LevelPicker() {
             <button type="button" onClick={() => setQuiz(true)} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium">
               Not sure? Take a 5-question placement quiz
             </button>
-            <button type="button" onClick={() => void setLevel(DEFAULT_LEVEL)} className="mx-auto min-h-11 px-3 text-sm text-muted underline underline-offset-4">
+            <button
+              type="button"
+              onClick={() => void setLevel(DEFAULT_LEVEL)}
+              className="mx-auto min-h-11 px-3 text-sm text-muted underline underline-offset-4"
+            >
               Skip for now ({LEVELS[DEFAULT_LEVEL].name})
             </button>
           </>
