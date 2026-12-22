@@ -684,7 +684,7 @@ const papers: PaperProblem[] = [
     title: 'Characterisation of a block-copolymer',
     topic: 'stoich',
     intro:
-      'Block-copolymers, obtained by linking different polymers (blocks), have unique properties, such as the ability to self-assemble. In this problem, the synthesis and characterisation of such macromolecules are studied. The first block is the water-soluble homopolymer 1, $\\ce{H2N-CH2-CH2-(O-CH2-CH2)_n-OCH3}$. The second block is added by the reaction of 1 with 2, an $N$-carboxyanhydride of lysine whose side chain carries a benzyloxycarbonyl group. This yields the block-copolymer 3, $\\ce{H-[NH-CH(R)-CO]_m-NH-CH2-CH2-(O-CH2-CH2)_n-OCH3}$, where R is $\\ce{(CH2)4-NH-CO-O-CH2-C6H5}$.',
+      'Block-copolymers, obtained by linking different polymers (blocks), have unique properties, such as the ability to self-assemble. In this problem, the synthesis and characterisation of such macromolecules are studied. The first block is the water-soluble homopolymer 1, $\\ce{H2N-(CH2)2-(O-CH2-CH2)_n-OCH3}$. The second block is added by the reaction of 1 with 2, an $N$-carboxyanhydride of lysine whose side chain carries a benzyloxycarbonyl group. This yields the block-copolymer 3, $\\ce{H-[NH-CH(R)-CO]_m\\bond{-}}$ $\\ce{NH-(CH2)2-(O-CH2-CH2)_n-OCH3}$, where R is $\\ce{(CH2)4-NH-CO-O-CH2-C6H5}$.',
     tasks: [
       {
         id: 'icho-2019-6-2',

@@ -6,6 +6,7 @@ import { ukcho1Batch1Templates } from './ukcho1-batch1';
 import { ukcho2Batch1Templates } from './ukcho2-batch1';
 import icho2019 from './papers/icho-2019';
 import icho2020 from './papers/icho-2020';
+import icho2021 from './papers/icho-2021';
 import icho2022 from './papers/icho-2022';
 import icho2023 from './papers/icho-2023';
 import type { PaperProblem } from '@/engine/paper';
@@ -48,7 +49,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = c3l6Cases;
 export const CASE_PARTS: readonly CalcTemplate[] = CASE_STUDIES.flatMap((c) => c.parts);
 
 /** Past IChO papers, newest first and in the paper's order, for the Past papers mode. */
-export const PAPERS: readonly PaperProblem[] = [...icho2023, ...icho2022, ...icho2020, ...icho2019];
+export const PAPERS: readonly PaperProblem[] = [...icho2023, ...icho2022, ...icho2021, ...icho2020, ...icho2019];
 /** Every past-paper task: like case parts, questions in their own right, kept out of the feed. */
 export const PAPER_TASKS: readonly CalcTemplate[] = PAPERS.flatMap((p) => p.tasks);
 

@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+import { breakEquation } from './breakEquation';
 import { Tex } from './Tex';
 
 /**
@@ -5,5 +7,14 @@ import { Tex } from './Tex';
  * questions, case-study stems and explanations are written this way (see CONTENT.md).
  */
 export function MathText({ children }: { children: string }) {
-  return children.split('$').map((part, i) => (i % 2 ? <Tex key={i}>{part}</Tex> : part));
+  return children.split('$').map((part, i) =>
+    i % 2
+      ? breakEquation(part).map((piece, j) => (
+          <Fragment key={`${i}.${j}`}>
+            {j > 0 && ' '}
+            <Tex>{piece}</Tex>
+          </Fragment>
+        ))
+      : part,
+  );
 }
