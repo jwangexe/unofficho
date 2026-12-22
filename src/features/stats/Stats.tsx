@@ -1,6 +1,7 @@
 /**
  * The owner's stats (/stats, not linked anywhere): how many students, where from, how long they use the app, and what they
  * practise. Totals only: the Worker never sends names or emails (worker/stats.ts). Behind the same ADMIN_TOKEN as /inbox.
+ * The last totals are kept on the device, so the page opens at once and updates itself.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { LEVELS } from '@/data/levels';
@@ -41,33 +42,53 @@ const readToken = () => {
   }
 };
 
-type State = { kind: 'loading' } | { kind: 'locked'; error: string } | { kind: 'ready'; stats: Stats };
+/** The last totals seen here. Change the key if `Stats` changes shape, so that old ones are not shown. */
+const LAST_KEY = 'unofficho.stats.1';
+const readLast = (): Stats | null => {
+  try {
+    return JSON.parse(localStorage.getItem(LAST_KEY) ?? 'null') as Stats | null;
+  } catch {
+    return null;
+  }
+};
+
+type State = { kind: 'loading' } | { kind: 'locked'; error: string } | { kind: 'ready'; stats: Stats; updating: boolean; error: string };
 
 export default function StatsPage() {
   useDocumentTitle('Stats');
-  const [state, setState] = useState<State>({ kind: 'loading' });
+  const [state, setState] = useState<State>(() => {
+    const last = readToken() ? readLast() : null;
+    return last ? { kind: 'ready', stats: last, updating: true, error: '' } : { kind: 'loading' };
+  });
 
   const load = useCallback(async (token: string) => {
     if (!token) return setState({ kind: 'locked', error: '' });
+    setState((s) => (s.kind === 'ready' ? { ...s, updating: true, error: '' } : s));
+    // Totals already on screen stay there if the server cannot be reached.
+    const failed = (error: string) => setState((s) => (s.kind === 'ready' ? { ...s, updating: false, error } : { kind: 'locked', error }));
     try {
       const res = await fetch('/api/admin/stats', { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) {
+        const stats = (await res.json()) as Stats;
         try {
           localStorage.setItem(TOKEN_KEY, token);
+          localStorage.setItem(LAST_KEY, JSON.stringify(stats));
         } catch {
           // Kept for this visit only.
         }
-        return setState({ kind: 'ready', stats: (await res.json()) as Stats });
+        return setState({ kind: 'ready', stats, updating: false, error: '' });
       }
-      const error =
-        res.status === 503
-          ? 'Set the ADMIN_TOKEN secret on Cloudflare first.'
-          : res.status === 401
-            ? 'Wrong password.'
-            : 'The server could not count just now.';
-      setState({ kind: 'locked', error });
+      if (res.status === 401) {
+        try {
+          localStorage.removeItem(LAST_KEY);
+        } catch {
+          // Nothing was kept.
+        }
+        return setState({ kind: 'locked', error: 'Wrong password.' });
+      }
+      failed(res.status === 503 ? 'Set the ADMIN_TOKEN secret on Cloudflare first.' : 'The server could not count just now.');
     } catch {
-      setState({ kind: 'locked', error: 'Could not reach the server.' });
+      failed('Could not reach the server.');
     }
   }, []);
 
@@ -79,7 +100,9 @@ export default function StatsPage() {
     <Page title="Stats">
       {state.kind === 'loading' && <p className="text-muted">Counting…</p>}
       {state.kind === 'locked' && <Gate error={state.error} onSubmit={load} />}
-      {state.kind === 'ready' && <Report stats={state.stats} onRefresh={() => void load(readToken())} />}
+      {state.kind === 'ready' && (
+        <Report stats={state.stats} updating={state.updating} error={state.error} onRefresh={() => void load(readToken())} />
+      )}
     </Page>
   );
 }
@@ -193,15 +216,25 @@ function Bars({
   );
 }
 
-function Report({ stats: s, onRefresh }: { stats: Stats; onRefresh: () => void }) {
-  const updated = new Date(s.generatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+function Report({ stats: s, updating, error, onRefresh }: { stats: Stats; updating: boolean; error: string; onRefresh: () => void }) {
+  const at = new Date(s.generatedAt);
+  const time = at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const counted = at.toDateString() === new Date().toDateString() ? time : `${time}, ${shortDate(at.toLocaleDateString('en-CA'))}`;
   const levels = Object.entries(s.practice.levels).sort((a, b) => b[1] - a[1]);
   const sections = Object.entries(s.practice.sections).sort((a, b) => b[1] - a[1]);
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-sm text-muted">Totals only, no names or emails. Counted at {updated}.</p>
-        <button type="button" onClick={onRefresh} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium active:opacity-70">
+        <p className="min-w-0 flex-1 text-sm text-muted" role="status">
+          Totals only, no names or emails. Counted at {counted}.{updating && ' Updating…'}
+          {error && <span className="text-bad"> {error}</span>}
+        </p>
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={updating}
+          className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium active:opacity-70 disabled:opacity-40"
+        >
           Refresh
         </button>
       </div>

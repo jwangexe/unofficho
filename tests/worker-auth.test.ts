@@ -19,7 +19,7 @@ function memoryD1(): Db {
       run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }),
     };
   };
-  return { prepare: (sql) => stmt(sql), batch: async (all) => Promise.all(all.map((s) => s.run())) };
+  return { prepare: (sql) => stmt(sql), batch: async (all) => Promise.all(all.map((s) => s.all())) };
 }
 
 const ORIGIN = 'https://unofficho.org';
@@ -304,6 +304,12 @@ describe("country, time in the app and the owner's stats", () => {
     expect(summarise(file)).toEqual({ answers: 3, sections: { calc: 2, reagents: 1 }, items: 2, level: 'ukcho', lastAnswer: 9 });
   });
 
+  it('makes the tables if there are none yet, and counts nothing', async () => {
+    const res = await handleStats(memoryD1(), NOW);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ users: { total: 0 }, active: { day1: 0, day7: 0, day30: 0 }, time: { totalMinutes: 0 } });
+  });
+
   it('totals users, countries, time and practice without names or emails', async () => {
     const a = await call('POST', '/api/auth/signup', { email: 'ana@example.com', password: 'correct horse', name: 'Ana', country: 'GB' });
     const b = await call('POST', '/api/auth/signup', { email: 'ben@example.com', password: 'correct horse', name: 'Ben', country: 'GB' });
@@ -318,7 +324,11 @@ describe("country, time in the app and the owner's stats", () => {
     };
     await handleProgress(put(0, file), env.DB, ana.id);
 
-    const res = await handleStats(env.DB, NOW);
+    // One trip to the database, however many counts: it can be a long way from the Worker.
+    let trips = 0;
+    const counted: Db = { prepare: (sql) => env.DB.prepare(sql), batch: (all) => (trips++, env.DB.batch(all)) };
+    const res = await handleStats(counted, NOW);
+    expect(trips).toBe(1);
     const text = await res.clone().text();
     expect(text).not.toContain('example.com');
     expect(text).not.toContain('Ana');

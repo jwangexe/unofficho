@@ -54,48 +54,72 @@ const weekOf = (ms: number) => {
   return isoDay(ms - ((d.getUTCDay() + 6) % 7) * DAY);
 };
 
+type Row = Record<string, unknown>;
+
+/**
+ * Every query in one batch, so one trip to the database. The database is in London and the Worker runs near whoever is
+ * asking, so each separate query would add a trip across the world, while the counting itself takes about a millisecond.
+ * The tables are only checked if one is missing (a new database), as that would be more trips.
+ */
+async function readAll(db: Db, queries: [sql: string, ...params: unknown[]][]): Promise<Row[][]> {
+  const read = async () =>
+    ((await db.batch(queries.map(([sql, ...params]) => db.prepare(sql).bind(...params)))) as { results: Row[] }[]).map((r) => r.results);
+  try {
+    return await read();
+  } catch (e) {
+    if (!/no such (table|column)/i.test(String(e))) throw e;
+    await ensureSchema(db);
+    return read();
+  }
+}
+
 export async function handleStats(db: Db, now = Date.now()): Promise<Response> {
-  await ensureSchema(db);
   const since = (days: number) => isoDay(now - (days - 1) * DAY);
-  const count = async (sql: string, ...params: unknown[]) =>
-    (
-      await db
-        .prepare(sql)
-        .bind(...params)
-        .first<{ n: number | null }>()
-    )?.n ?? 0;
-
-  const users = (await db
-    .prepare(
-      `SELECT COUNT(*) AS total, SUM(email_verified) AS confirmed, SUM(google_sub IS NOT NULL) AS google,
-        SUM(password_hash IS NOT NULL) AS password, SUM(created_at >= ?) AS new7, SUM(created_at >= ?) AS new30 FROM users`,
-    )
-    .bind(now - 7 * DAY, now - 30 * DAY)
-    .first<Record<string, number | null>>())!;
-
   const weeks = 12;
   const firstWeek = weekOf(now - (weeks - 1) * 7 * DAY);
+
+  const rows = await readAll(db, [
+    [
+      `SELECT COUNT(*) AS total, SUM(email_verified) AS confirmed, SUM(google_sub IS NOT NULL) AS google,
+        SUM(password_hash IS NOT NULL) AS password, SUM(created_at >= ?) AS new7, SUM(created_at >= ?) AS new30 FROM users`,
+      now - 7 * DAY,
+      now - 30 * DAY,
+    ],
+    ['SELECT created_at FROM users WHERE created_at >= ?', Date.parse(firstWeek)],
+    ['SELECT country, COUNT(*) AS n FROM users GROUP BY country'],
+    [
+      `SELECT u.country, COUNT(DISTINCT g.user_id) AS active, SUM(g.seconds) AS seconds
+       FROM usage g JOIN users u ON u.id = g.user_id WHERE g.day >= ? GROUP BY u.country`,
+      since(30),
+    ],
+    // Each active student once, by the last day they were in the app.
+    [
+      `SELECT SUM(last >= ?) AS day1, SUM(last >= ?) AS day7, COUNT(*) AS day30
+       FROM (SELECT MAX(day) AS last FROM usage WHERE day >= ? GROUP BY user_id)`,
+      since(1),
+      since(7),
+      since(30),
+    ],
+    ['SELECT day, SUM(seconds) AS seconds, COUNT(*) AS users FROM usage WHERE day >= ? GROUP BY day', since(30)],
+    ['SELECT SUM(seconds) AS n FROM usage'],
+    ['SELECT summary FROM progress WHERE summary IS NOT NULL'],
+  ]);
+  const users = rows[0]![0] as Record<string, number | null>;
+  const created = rows[1] as { created_at: number }[];
+  const byCountry = rows[2] as { country: string | null; n: number }[];
+  const activeByCountry = rows[3] as { country: string | null; active: number; seconds: number }[];
+  const lastDays = rows[4]![0] as Record<'day1' | 'day7' | 'day30', number | null>;
+  const daily = rows[5] as { day: string; seconds: number; users: number }[];
+  const total = rows[6]![0] as { n: number | null };
+  const summaries = rows[7] as { summary: string }[];
+
   const signups = new Map<string, number>();
   for (let i = 0; i < weeks; i++) signups.set(isoDay(Date.parse(firstWeek) + i * 7 * DAY), 0);
-  const { results: created } = await db
-    .prepare('SELECT created_at FROM users WHERE created_at >= ?')
-    .bind(Date.parse(firstWeek))
-    .all<{ created_at: number }>();
   for (const { created_at } of created) {
     const w = weekOf(created_at);
     signups.set(w, (signups.get(w) ?? 0) + 1);
   }
 
-  const { results: byCountry } = await db
-    .prepare('SELECT country, COUNT(*) AS n FROM users GROUP BY country')
-    .all<{ country: string | null; n: number }>();
-  const { results: activeByCountry } = await db
-    .prepare(
-      `SELECT u.country, COUNT(DISTINCT g.user_id) AS active, SUM(g.seconds) AS seconds
-       FROM usage g JOIN users u ON u.id = g.user_id WHERE g.day >= ? GROUP BY u.country`,
-    )
-    .bind(since(30))
-    .all<{ country: string | null; active: number; seconds: number }>();
   const countries = byCountry
     .map(({ country, n }) => {
       const a = activeByCountry.find((r) => r.country === country);
@@ -103,31 +127,23 @@ export async function handleStats(db: Db, now = Date.now()): Promise<Response> {
     })
     .sort((x, y) => y.users - x.users || y.minutes30 - x.minutes30);
 
-  const active = {
-    day1: await count('SELECT COUNT(DISTINCT user_id) AS n FROM usage WHERE day >= ?', since(1)),
-    day7: await count('SELECT COUNT(DISTINCT user_id) AS n FROM usage WHERE day >= ?', since(7)),
-    day30: await count('SELECT COUNT(DISTINCT user_id) AS n FROM usage WHERE day >= ?', since(30)),
-  };
+  const active = { day1: lastDays.day1 ?? 0, day7: lastDays.day7 ?? 0, day30: lastDays.day30 ?? 0 };
 
-  const { results: daily } = await db
-    .prepare('SELECT day, SUM(seconds) AS seconds, COUNT(*) AS users FROM usage WHERE day >= ? GROUP BY day')
-    .bind(since(30))
-    .all<{ day: string; seconds: number; users: number }>();
   const days = Array.from({ length: 30 }, (_, i) => {
     const day = isoDay(now - (29 - i) * DAY);
     const r = daily.find((d) => d.day === day);
     return { day, minutes: minutes(r?.seconds), users: r?.users ?? 0 };
   });
-  const seconds30 = daily.reduce((t, d) => t + d.seconds, 0);
+  const secondsSince = (day: string) => daily.reduce((t, d) => (d.day >= day ? t + d.seconds : t), 0);
+  const seconds30 = secondsSince(since(30));
   const time = {
-    totalMinutes: minutes(await count('SELECT SUM(seconds) AS n FROM usage')),
-    minutes7: minutes(await count('SELECT SUM(seconds) AS n FROM usage WHERE day >= ?', since(7))),
+    totalMinutes: minutes(total.n),
+    minutes7: minutes(secondsSince(since(7))),
     minutes30: minutes(seconds30),
     perActiveUser30: active.day30 ? minutes(seconds30 / active.day30) : 0,
     daily: days,
   };
 
-  const { results: summaries } = await db.prepare('SELECT summary FROM progress WHERE summary IS NOT NULL').all<{ summary: string }>();
   const sections: Record<string, number> = {};
   const levels: Record<string, number> = {};
   let answers = 0;

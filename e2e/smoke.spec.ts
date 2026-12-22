@@ -1204,6 +1204,21 @@ test('/stats asks for the owner password, then shows the totals', async ({ page 
   await expect(page.getByRole('region', { name: 'Countries' })).toContainText('United Kingdom');
   await expect(page.getByRole('region', { name: 'Countries' })).toContainText('Not given');
   await expect(page.getByText('Per active student')).toBeVisible();
+
+  // The next visit shows the last totals at once, and swaps in the new ones when they arrive.
+  let answer = () => {};
+  const asked = new Promise<void>((resolve) => (answer = resolve));
+  await page.unroute('**/api/admin/stats');
+  await page.route('**/api/admin/stats', async (route) => {
+    await asked;
+    await route.fulfill({ json: { ...stats, practice: { ...stats.practice, answers: 555 } } });
+  });
+  await page.reload();
+  await expect(page.getByText('420', { exact: true })).toBeVisible();
+  await expect(page.getByText('Updating…')).toBeVisible();
+  answer();
+  await expect(page.getByText('555', { exact: true })).toBeVisible();
+  await expect(page.getByText('Updating…')).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
 });
