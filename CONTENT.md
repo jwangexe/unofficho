@@ -11,13 +11,14 @@ All content is data, kept apart from the UI. You can add a page, reagent, formul
 | Formulas | `src/engine/formulas/*.ts` | TS | add to a topic file's array; a new file must also be listed in `formulas/index.ts` |
 | Questions (feed) | `src/data/templates/*.ts` | TS | add to a topic file's array; a new file must also be spread into `CALC_TEMPLATES` in `templates/index.ts` |
 | Multi-step problems | `src/data/templates/problems.ts` | TS | automatically (exported list) |
+| Past IChO papers | `src/data/templates/papers/icho-<year>.ts` | TS | add a new year's file to `PAPERS` in `templates/index.ts` |
 | Mechanisms (steady-state derivations) | `src/data/mechanisms.ts` | TS | automatically (exported list) |
 
 Formulas and questions are TypeScript because they contain functions (residuals, constraints). Everything else is plain data.
 
 ## Rules for every item
 
-- **Original writing only.** Explain in your own words. Do not copy or closely paraphrase a textbook.
+- **Original writing only.** Explain in your own words. Do not copy or closely paraphrase a textbook. The one exception is [past IChO papers](#past-icho-papers).
 - **`reviewed: false` on everything new.** The app shows "unreviewed" quietly beside such items. Mark items reviewed from the `/review` page (see below).
 - **Unsure? Say so.** In data files, add a note to `todoVerify` (a list of strings). In TS, you can also leave a `// TODO(verify): …` comment. Accuracy matters more than volume, so never guess a value.
 - **Ids are lowercase kebab-case** (`dibal-h`, `calc-arrhenius-ea`) and must never change once published. Progress and flags are stored against them.
@@ -344,6 +345,17 @@ A multi-step problem is the same type, a question template, written by hand at o
   reviewed: false,
 },
 ```
+
+## Past IChO papers
+
+The Past papers mode (IChO level) holds the calculation tasks of the 2019 to 2023 theoretical papers. Their text is adapted from Volume 5 of *The Competition Problems from the International Chemistry Olympiads* (IChO International Information Center, Bratislava, 2026), which allows copying and adapting for teaching if it is credited. The volume is marked "Not for sale", so these problems must stay free to use.
+
+- Take the text and numbers from Volume 5 only, never from an organiser's own PDF. **Other years are not covered:** do not add them without permission.
+- The app shows the credit (`PAPER_CREDIT` in `src/engine/paper.ts`) with every task. Keep it there.
+- Each problem is a `definePaperProblem({ year, number, title, topic, intro, tasks })` in that year's file. `intro` is the stem. Each task's `text` must make sense with the stem alone, so give any earlier answer it needs in `data`.
+- Tasks have the paper's own numbers in `data`, not random ones. Leave out tasks that need a drawing, a choice or a reading from a graph.
+- `official` is the answer in the official solution. `tests/papers.test.ts` checks that the app's own route agrees to within 2%. If it does not, find out why; set a wider `within` only with a `note` that gives the reason.
+- `PAPER=2022 npx vitest run tests/papers.test.ts` checks one year.
 
 ## Mechanism
 

@@ -4,6 +4,8 @@ import { alevelAmountTemplates } from './alevel-amount';
 import { c3l6Cases } from './c3l6-cases';
 import { ukcho1Batch1Templates } from './ukcho1-batch1';
 import { ukcho2Batch1Templates } from './ukcho2-batch1';
+import icho2022 from './papers/icho-2022';
+import type { PaperProblem } from '@/engine/paper';
 import type { CaseStudy } from '@/engine/caseStudy';
 import { alevelEnergeticsTemplates } from './alevel-energetics';
 import { alevelEquilibriumTemplates } from './alevel-equilibrium';
@@ -42,7 +44,12 @@ export const CASE_STUDIES: readonly CaseStudy[] = c3l6Cases;
 /** Every case-study part: questions in their own right (progress, review), but only dealt as a case. */
 export const CASE_PARTS: readonly CalcTemplate[] = CASE_STUDIES.flatMap((c) => c.parts);
 
-export const calcTemplateById = new Map([...ALL_TEMPLATES, ...CASE_PARTS].map((t) => [t.id, t]));
+/** Past IChO papers, newest first and in the paper's order, for the Past papers mode. */
+export const PAPERS: readonly PaperProblem[] = [...icho2022];
+/** Every past-paper task: like case parts, questions in their own right, kept out of the feed. */
+export const PAPER_TASKS: readonly CalcTemplate[] = PAPERS.flatMap((p) => p.tasks);
+
+export const calcTemplateById = new Map([...ALL_TEMPLATES, ...CASE_PARTS, ...PAPER_TASKS].map((t) => [t.id, t]));
 
 /** Formula ids used by a template's reference solution. */
 export const templateFormulas = (t: CalcTemplate) => [...new Set(t.reference.filter(isFormulaNode).map((n) => n.formula))];

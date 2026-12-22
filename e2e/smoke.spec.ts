@@ -1782,3 +1782,19 @@ test('the Calculations header fits 320 px and has no serious axe violations', as
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
 });
+
+test('Past papers: pick a problem, its tasks follow in order, and each shows the credit', async ({ page }) => {
+  await page.goto('/calc?mode=papers');
+  await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('papers');
+  const problem = page.getByRole('combobox', { name: 'Problem', exact: true });
+  await problem.selectOption({ label: '2022 Problem 5: Interconversion among nitrogen oxides' });
+  const first = page.getByRole('region', { name: 'Question 1' });
+  await expect(first.getByText(/IChO 2022, Problem 5: .* task 5\.3/)).toBeVisible();
+  await expect(first.getByText(/The Competition Problems from the International Chemistry Olympiads/)).toBeVisible();
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(results.violations).toEqual([]);
+  await page.locator('body').press('ArrowDown');
+  await expect(page.getByRole('region', { name: 'Question 2' }).getByText(/task 5\.4/)).toBeVisible();
+  await page.reload();
+  await expect(problem.locator('option:checked')).toHaveText(/2022 Problem 5/);
+});

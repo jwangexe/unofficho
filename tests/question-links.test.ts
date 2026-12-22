@@ -1,12 +1,12 @@
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 import { describe, expect, it } from 'vitest';
-import { ALL_TEMPLATES, CASE_PARTS } from '@/data/templates';
+import { ALL_TEMPLATES, CASE_PARTS, PAPER_TASKS } from '@/data/templates';
 import { instantiate } from '@/engine/template';
 
 /** The Blocks view draws an arrow from each given's number in the question to its block: every given needs a number there. */
 describe('the numbers in each question are tagged with their givens', () => {
-  it.each([...ALL_TEMPLATES, ...CASE_PARTS].map((t) => [t.id, t] as const))('%s', (_, t) => {
+  it.each([...ALL_TEMPLATES, ...CASE_PARTS, ...PAPER_TASKS].map((t) => [t.id, t] as const))('%s', (_, t) => {
     for (let seed = 1; seed <= 4; seed++) {
       const r = instantiate(t, seed);
       if (!r.ok) throw new Error(r.error.message);

@@ -18,7 +18,7 @@ import { RouteList } from './RouteList';
 import { ResultPanel } from './ResultPanel';
 import { DerivationLinks } from '../book/DerivationLink';
 import { templateFormulas } from '@/data/templates';
-import { partLetter } from '@/engine/caseStudy';
+import { PAPER_CREDIT, stemHeading } from '@/engine/paper';
 import { elementChip, useCalcStore, type Chip } from './store';
 import { HINT_TEXT, useOnboarding } from './onboarding';
 import { useLevelStore } from '../level/store';
@@ -289,9 +289,7 @@ export function QuestionCard({
         // The stem: open on the first part, folded away (but a tap from re-reading) on later ones.
         <details open={t.caseStudy.part === 1} className="group rounded-xl border border-border bg-surface p-3">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-accent [&::-webkit-details-marker]:hidden">
-            <span className="min-w-0 flex-1">
-              Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
-            </span>
+            <span className="min-w-0 flex-1">{stemHeading(t)}</span>
             <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
               ›
             </span>
@@ -304,6 +302,7 @@ export function QuestionCard({
       <p className={`max-w-prose text-[17px] ${blocks ? 'leading-snug lg:leading-relaxed' : 'leading-relaxed'}`} data-tour="question">
         <MathText>{inst.text}</MathText>
       </p>
+      {t.paper && <p className="text-xs text-muted">{PAPER_CREDIT}</p>}
       <p className="text-sm text-muted">
         {ask}{' '}
         {picking
@@ -436,9 +435,7 @@ export function QuestionCard({
                 <div className="space-y-2 px-3 py-2">
                   {inst.tagged.intro && t.caseStudy && (
                     <div data-problem-stem className="text-[13px] leading-loose">
-                      <p className="text-xs font-semibold text-accent">
-                        Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
-                      </p>
+                      <p className="text-xs font-semibold text-accent">{stemHeading(t)}</p>
                       <p>
                         <MathText>{inst.tagged.intro}</MathText>
                       </p>
@@ -452,6 +449,7 @@ export function QuestionCard({
                       <MathText>{line}</MathText>
                     </p>
                   ))}
+                  {t.paper && <p className="text-xs text-muted">{PAPER_CREDIT}</p>}
                   <p className="text-sm text-muted">
                     {ask}
                     {exam && !card.result && ' Exam mode: units are not converted for you.'}

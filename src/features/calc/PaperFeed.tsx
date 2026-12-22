@@ -1,0 +1,134 @@
+import { useCallback, useRef, useState } from 'react';
+import { calcTemplateById, PAPERS } from '@/data/templates';
+import { instantiate, type CalcInstance } from '@/engine/template';
+import { Feed, type FeedHandle } from '@/ui/Feed';
+import { QuestionCard } from './QuestionCard';
+import { useCalcStore } from './store';
+
+const PROBLEM_KEY = 'unofficho.paperProblem';
+
+const savedProblem = () => {
+  let id: string | null = null;
+  try {
+    id = localStorage.getItem(PROBLEM_KEY);
+  } catch {
+    // Not persisted in private mode; fine.
+  }
+  return Math.max(
+    0,
+    PAPERS.findIndex((p) => p.id === id),
+  );
+};
+
+let dealt = 0;
+/** Every task of a problem, in the paper's order. The numbers are the paper's own, so the seed does not matter. */
+function dealProblem(index: number): CalcInstance[] {
+  dealt++;
+  return PAPERS[index]!.tasks.flatMap((t) => {
+    const r = instantiate(t, 1);
+    if (!r.ok) return [];
+    const inst = { ...r.value, key: `${r.value.key}~paper${dealt}` };
+    useCalcStore.getState().ensure(inst);
+    return [inst];
+  });
+}
+
+const problemOf = (i: CalcInstance) => PAPERS.findIndex((p) => p.id === calcTemplateById.get(i.templateId)?.caseStudy?.id);
+const after = (index: number) => (index + 1) % PAPERS.length;
+
+const YEARS = [...new Set(PAPERS.map((p) => p.year))];
+
+/** Past papers: a list of problems to pick from, and a feed that runs on from the one picked. */
+export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeconds: number; full: boolean }) {
+  // `at` is the problem on screen; `start` restarts the feed when one is picked.
+  const [at, setAt] = useState(savedProblem);
+  const [start, setStart] = useState(0);
+
+  const show = useCallback((index: number) => {
+    setAt(index);
+    try {
+      localStorage.setItem(PROBLEM_KEY, PAPERS[index]!.id);
+    } catch {
+      // Not persisted in private mode; fine.
+    }
+  }, []);
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className={`mx-auto w-full max-w-(--w-app) px-4 pt-2 ${full ? 'hidden' : ''}`}>
+        <label>
+          <span className="sr-only">Problem</span>
+          <select
+            value={at}
+            onChange={(e) => {
+              const index = Number(e.target.value);
+              show(index);
+              setStart((n) => n + 1);
+            }}
+            className="min-h-11 w-full max-w-xl truncate rounded-md border border-border bg-surface-2 px-2 text-base"
+          >
+            {YEARS.map((year) => (
+              <optgroup key={year} label={`IChO ${year}`}>
+                {PAPERS.map((p, i) => ({ p, i }))
+                  .filter(({ p }) => p.year === year)
+                  .map(({ p, i }) => (
+                    <option key={p.id} value={i}>
+                      {p.year} Problem {p.number}: {p.title}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="min-h-0 flex-1">
+        <ProblemFeed key={`${start}|${exam}`} first={at} exam={exam} examSeconds={examSeconds} onProblem={show} />
+      </div>
+    </div>
+  );
+}
+
+function ProblemFeed({
+  first,
+  exam,
+  examSeconds,
+  onProblem,
+}: {
+  first: number;
+  exam: boolean;
+  examSeconds: number;
+  onProblem: (index: number) => void;
+}) {
+  const [items, setItems] = useState<CalcInstance[]>(() => [...dealProblem(first), ...dealProblem(after(first))]);
+  const [locked, setLocked] = useState(false);
+  const feed = useRef<FeedHandle>(null);
+  const onIndexChange = useCallback(
+    (i: number) => {
+      onProblem(problemOf(items[i]!));
+      if (i >= items.length - 3) setItems([...items, ...dealProblem(after(problemOf(items.at(-1)!)))]);
+    },
+    [items, onProblem],
+  );
+  return (
+    <Feed
+      ref={feed}
+      items={items}
+      getKey={(i) => i.key}
+      locked={locked}
+      itemLabel="Question"
+      onIndexChange={onIndexChange}
+      render={(inst, i, active) => (
+        <QuestionCard
+          inst={inst}
+          template={calcTemplateById.get(inst.templateId)!}
+          mode={exam ? 'exam' : 'papers'}
+          exam={exam}
+          examSeconds={examSeconds}
+          active={active}
+          onNext={() => feed.current?.scrollTo(i + 1)}
+          onSheetChange={setLocked}
+        />
+      )}
+    />
+  );
+}

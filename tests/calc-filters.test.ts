@@ -32,6 +32,6 @@ describe('Calculations filters', () => {
   });
 
   it('filter labels are in order', () => {
-    expect(FILTERS.map((f) => f.label)).toEqual(['All', 'Single questions', 'Multi-step', 'Case studies', 'Mechanisms']);
+    expect(FILTERS.map((f) => f.label)).toEqual(['All', 'Single questions', 'Multi-step', 'Case studies', 'Past papers', 'Mechanisms']);
   });
 });
