@@ -14,8 +14,8 @@ const TOKEN_KEY = 'unofficho.inboxToken';
 
 interface Stats {
   generatedAt: number;
-  users: { total: number; confirmed: number; google: number; password: number; new7: number; new30: number };
-  signupsByWeek: { week: string; n: number }[];
+  users: { total: number; confirmed: number; google: number; password: number; new1: number; new30: number };
+  signupsByDay: { day: string; n: number }[];
   countries: { country: string | null; users: number; active30: number; minutes30: number }[];
   active: { day1: number; day7: number; day30: number };
   time: {
@@ -43,7 +43,7 @@ const readToken = () => {
 };
 
 /** The last totals seen here. Change the key if `Stats` changes shape, so that old ones are not shown. */
-const LAST_KEY = 'unofficho.stats.1';
+const LAST_KEY = 'unofficho.stats.2';
 const readLast = (): Stats | null => {
   try {
     return JSON.parse(localStorage.getItem(LAST_KEY) ?? 'null') as Stats | null;
@@ -162,7 +162,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Thin columns, one per day or week, with the busiest labelled; the same figures are in the table underneath. */
+/** Thin columns, one per day, with the busiest labelled; the same figures are in the table underneath. */
 function Bars({
   rows,
   label,
@@ -240,7 +240,7 @@ function Report({ stats: s, updating, error, onRefresh }: { stats: Stats; updati
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <Tile label="Students" value={n(s.users.total)} note={`${n(s.users.new7)} new this week, ${n(s.users.new30)} this month`} />
+        <Tile label="Students" value={n(s.users.total)} note={`${n(s.users.new1)} new today, ${n(s.users.new30)} this month`} />
         <Tile label="Active today" value={n(s.active.day1)} note={`${n(s.active.day7)} this week, ${n(s.active.day30)} this month`} />
         <Tile label="Time this week" value={hours(s.time.minutes7)} note={`${hours(s.time.minutes30)} this month`} />
         <Tile label="Per active student" value={`${n(s.time.perActiveUser30)} min`} note="Average over 30 days" />
@@ -288,11 +288,11 @@ function Report({ stats: s, updating, error, onRefresh }: { stats: Stats; updati
         </div>
       </Section>
 
-      <Section title="Sign-ups per week">
+      <Section title="New students per day, last 30 days">
         <Bars
-          label="Week starting"
+          label="Day"
           unit={(v) => `${n(v)} ${v === 1 ? 'student' : 'students'}`}
-          rows={s.signupsByWeek.map((w) => ({ key: w.week, label: shortDate(w.week), value: w.n }))}
+          rows={s.signupsByDay.map((d) => ({ key: d.day, label: shortDate(d.day), value: d.n }))}
         />
       </Section>
 
