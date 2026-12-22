@@ -14,7 +14,8 @@ export function Sheet({
   wide = false,
 }: {
   open: boolean;
-  onClose: () => void;
+  /** Leave out for a question that has to be answered: the sheet then has no close button, and Escape does nothing. */
+  onClose?: () => void;
   title: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
@@ -22,17 +23,18 @@ export function Sheet({
   wide?: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   // Latest onClose, so callers can pass a new function each render without re-running the
   // effect below (which would steal focus from a text field on every keystroke).
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  // Only when the sheet opens: focus the close button and listen for Escape.
+  // Only when the sheet opens: focus the close button (or the sheet, if it has none) and listen for Escape.
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current();
+    (closeRef.current ?? panelRef.current)?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current?.();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
@@ -40,17 +42,31 @@ export function Sheet({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 bg-black/50" onClick={onClose} />
+      {onClose ? (
+        <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 bg-black/50" onClick={onClose} />
+      ) : (
+        <div className="absolute inset-0 bg-black/50" />
+      )}
       <div
-        className={`animate-sheet-up relative mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-2xl bg-surface shadow-2xl ${wide ? 'lg:max-w-5xl' : ''}`}
+        ref={panelRef}
+        tabIndex={-1}
+        className={`animate-sheet-up relative mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-2xl bg-surface shadow-2xl outline-none ${wide ? 'lg:max-w-5xl' : ''}`}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-2">
+        <div className="flex min-h-15 items-center justify-between border-b border-border px-4 py-2">
           <div id={titleId} className="min-w-0 font-semibold">
             {title}
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} className="grid size-11 place-items-center text-muted" aria-label="Close">
-            ✕
-          </button>
+          {onClose && (
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              className="grid size-11 place-items-center text-muted"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+          )}
         </div>
         <div className="min-h-0 flex-auto overflow-y-auto overscroll-contain px-4 py-3">{children}</div>
         {footer && <div className="border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}

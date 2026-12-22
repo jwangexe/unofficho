@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <Page title="Privacy">
       <div className="space-y-3 text-sm leading-relaxed text-muted">
-        <p>Last updated 12 December 2026.</p>
+        <p>Last updated 22 December 2026.</p>
         <p>
           UnoffIChO needs an account for practice, so your progress follows you between your phone and your computer. This page lists
           everything that account stores.
@@ -21,7 +21,7 @@ export default function Privacy() {
         <h2 className={h2}>What is stored</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Your email address and the name you chose. The name is only shown to you.</li>
-          <li>The country you chose, if you chose one, and whether we have asked. You can change or remove it in Settings.</li>
+          <li>The country you chose, and whether we have asked. You can change it in Settings.</li>
           <li>
             Your password, scrambled so that it cannot be read back, not even by us. If you sign in with Google, we store Google's ID for
             your account instead.

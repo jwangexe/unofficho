@@ -62,7 +62,7 @@ async function call(method: string, path: string, data?: unknown, sid?: string, 
 
 const tokenFrom = (text: string) => /token=([\w-]+)/.exec(text)![1]!;
 const signup = (email = 'sam@example.com', password = 'correct horse') =>
-  call('POST', '/api/auth/signup', { email, password, name: 'Sam' });
+  call('POST', '/api/auth/signup', { email, password, name: 'Sam', country: 'GB' });
 
 describe('passwords', () => {
   it('hash with a fresh salt and verify only the right password', async () => {
@@ -92,9 +92,13 @@ describe('sign up, confirm the email, sign in and out', () => {
   });
 
   it('rejects bad input and a second account on the same email', async () => {
-    expect((await call('POST', '/api/auth/signup', { email: 'nope', password: 'longenough', name: 'A' })).status).toBe(400);
-    expect((await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'short', name: 'A' })).status).toBe(400);
-    expect((await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'longenough', name: '' })).status).toBe(400);
+    expect((await call('POST', '/api/auth/signup', { email: 'nope', password: 'longenough', name: 'A', country: 'GB' })).status).toBe(400);
+    expect((await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'short', name: 'A', country: 'GB' })).status).toBe(400);
+    expect((await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'longenough', name: '', country: 'GB' })).status).toBe(400);
+    for (const country of [undefined, '', 'Ireland']) {
+      const r = await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'longenough', name: 'A', country });
+      expect(r).toMatchObject({ status: 400, body: { error: 'Choose a country from the list.' } });
+    }
     await signup();
     expect((await signup('SAM@example.com')).status).toBe(409);
   });
@@ -183,10 +187,12 @@ describe('Google sign-in', () => {
     expect(r.location).toBe('/progress');
     const me = (await call('GET', '/api/auth/me', undefined, r.sid)).body.user;
     expect(me).toMatchObject({ email: 'sam@example.com', name: 'Sam', emailVerified: true, hasPassword: false, google: true });
-    // Google gives no country, so the app will ask once; answering, even with none, stops it asking again.
+    // Google gives no country, so the app asks until there is one. An older copy of the app can still send a skip.
     expect(me.countryAsked).toBe(false);
     const skipped = await call('PATCH', '/api/auth/me', { country: '' }, r.sid);
-    expect(skipped.body.user).toMatchObject({ country: null, countryAsked: true });
+    expect(skipped.body.user).toMatchObject({ country: null, countryAsked: false });
+    const answered = await call('PATCH', '/api/auth/me', { country: 'IE' }, r.sid);
+    expect(answered.body.user).toMatchObject({ country: 'IE', countryAsked: true });
     expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.countryAsked).toBe(true);
     expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'anything1' })).status).toBe(400);
   });
@@ -263,13 +269,20 @@ describe("country, time in the app and the owner's stats", () => {
   const usage = (userId: string, days: unknown) =>
     handleUsage(new Request(`${ORIGIN}/api/usage`, { method: 'POST', body: JSON.stringify({ days }) }), env.DB, userId, NOW);
 
-  it('keeps the country chosen at sign-up, and changes or clears it from Settings', async () => {
+  it('keeps the country chosen at sign-up, and changes it but does not clear it from Settings', async () => {
     const r = await call('POST', '/api/auth/signup', { email: 'ana@example.com', password: 'correct horse', name: 'Ana', country: 'gb' });
     expect(r.body.user.country).toBe('GB');
     expect((await call('PATCH', '/api/auth/me', { country: 'IE' }, r.sid)).body.user).toMatchObject({ country: 'IE', name: 'Ana' });
     expect((await call('PATCH', '/api/auth/me', { country: 'Ireland' }, r.sid)).status).toBe(400);
-    expect((await call('PATCH', '/api/auth/me', { country: '' }, r.sid)).body.user.country).toBeNull();
-    expect((await signup()).body.user.country).toBeNull();
+    expect((await call('PATCH', '/api/auth/me', { country: '' }, r.sid)).status).toBe(400);
+    expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.country).toBe('IE');
+  });
+
+  it('leaves alone an account that skipped the question when it was optional', async () => {
+    const { sid } = await signup();
+    await env.DB.prepare('UPDATE users SET country = NULL').bind().run();
+    const r = await call('PATCH', '/api/auth/me', { name: 'Samuel', country: '' }, sid);
+    expect(r.body.user).toMatchObject({ name: 'Samuel', country: null, countryAsked: true });
   });
 
   it('adds up time per day, caps a day at 24 hours, ignores nonsense, and is deleted with the account', async () => {
@@ -313,7 +326,9 @@ describe("country, time in the app and the owner's stats", () => {
   it('totals users, countries, time and practice without names or emails', async () => {
     const a = await call('POST', '/api/auth/signup', { email: 'ana@example.com', password: 'correct horse', name: 'Ana', country: 'GB' });
     const b = await call('POST', '/api/auth/signup', { email: 'ben@example.com', password: 'correct horse', name: 'Ben', country: 'GB' });
-    await call('POST', '/api/auth/signup', { email: 'cy@example.com', password: 'correct horse', name: 'Cy' });
+    await call('POST', '/api/auth/signup', { email: 'cy@example.com', password: 'correct horse', name: 'Cy', country: 'GB' });
+    // An account from when the country was optional.
+    await env.DB.prepare('UPDATE users SET country = NULL WHERE email = ?').bind('cy@example.com').run();
     const ana = await userOf(a.sid!);
     const ben = await userOf(b.sid!);
     await usage(ana.id, { '2026-12-12': 600, '2026-12-01': 1200 });
@@ -351,7 +366,7 @@ describe("country, time in the app and the owner's stats", () => {
   it('puts each student on the UTC day they joined, and leaves out older ones', async () => {
     const times = ['2026-12-12T00:00:00Z', '2026-12-11T23:59:59Z', '2026-11-13T00:00:00Z', '2026-11-12T23:59:59Z'];
     for (const [i, t] of times.entries()) {
-      await call('POST', '/api/auth/signup', { email: `s${i}@example.com`, password: 'correct horse', name: 'S' });
+      await call('POST', '/api/auth/signup', { email: `s${i}@example.com`, password: 'correct horse', name: 'S', country: 'GB' });
       await env.DB.prepare('UPDATE users SET created_at = ? WHERE email = ?').bind(Date.parse(t), `s${i}@example.com`).run();
     }
     const s = await (await handleStats(env.DB, NOW)).json();

@@ -23,7 +23,7 @@ const SCHEMA = [
     google_sub TEXT UNIQUE,
     name TEXT NOT NULL,
     country TEXT, -- ISO 3166 code the student chose, or null
-    country_asked INTEGER NOT NULL DEFAULT 0, -- 1 once the student has answered or skipped the country question
+    country_asked INTEGER NOT NULL DEFAULT 0, -- 1 once the student has answered the country question, or skipped it when it was optional
     created_at INTEGER NOT NULL,
     failed_logins INTEGER NOT NULL DEFAULT 0,
     locked_until INTEGER NOT NULL DEFAULT 0,
@@ -112,7 +112,7 @@ export const publicUser = (u: UserRow) => ({
   email: u.email,
   name: u.name,
   country: u.country ?? null,
-  /** Whether the app has had its one chance to ask for a country (the sign-up form, or the popup after Google sign-in). */
+  /** False while the app still has to ask for a country (in the popup after a first Google sign-in). */
   countryAsked: u.country_asked === 1 || u.country !== null,
   emailVerified: u.email_verified === 1,
   hasPassword: u.password_hash !== null,

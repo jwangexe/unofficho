@@ -3,9 +3,9 @@
  *
  *   GET    /api/auth/config               which sign-in methods are set up
  *   GET    /api/auth/me                   the signed-in student, or 401
- *   PATCH  /api/auth/me                   { name?, country? }: change the display name or country ('' for none)
+ *   PATCH  /api/auth/me                   { name?, country? }: change the display name or country
  *   DELETE /api/auth/me                   delete the account, its progress and its usage
- *   POST   /api/auth/signup               { email, password, name, country? }: create an account and sign in
+ *   POST   /api/auth/signup               { email, password, name, country }: create an account and sign in
  *   POST   /api/auth/login                { email, password }
  *   POST   /api/auth/logout
  *   POST   /api/auth/verify               { token }: from the emailed link
@@ -142,6 +142,7 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     if (!email) return err('Enter a valid email address.', 400);
     if (!name) return err('Choose a name of 1 to 40 characters.', 400);
     if (!goodPassword(password)) return err('Use a password of at least 8 characters.', 400);
+    if (!country) return err('Choose a country from the list.', 400);
     if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first()) {
       return err('There is already an account with this email. Sign in, or reset your password.', 409);
     }
@@ -235,11 +236,11 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     const b = await body(request);
     const name = b && 'name' in b ? cleanName(b.name) : user.name;
     if (!name) return err('Choose a name of 1 to 40 characters.', 400);
-    // An empty country clears it.
+    // A country can be changed but not cleared. An account without one can still save its name with the country empty.
     const country = b && 'country' in b ? cleanCountry(b.country) : user.country;
-    if (b && 'country' in b && b.country !== '' && b.country !== null && !country) return err('Choose a country from the list.', 400);
-    // Answering, even with "Prefer not to say", means the app need not ask again.
-    const asked = b && 'country' in b ? 1 : user.country_asked;
+    const empty = b?.country === '' || b?.country === null;
+    if (b && 'country' in b && !country && (!empty || user.country)) return err('Choose a country from the list.', 400);
+    const asked = country ? 1 : user.country_asked;
     await env.DB.prepare('UPDATE users SET name = ?, country = ?, country_asked = ? WHERE id = ?')
       .bind(name, country, asked, user.id)
       .run();
@@ -361,7 +362,7 @@ async function googleCallback(request: Request, env: AuthEnv): Promise<Response>
       await env.DB.prepare('INSERT INTO users (id, email, email_verified, google_sub, name, created_at) VALUES (?, ?, 1, ?, ?, ?)')
         .bind(id, email, c.sub, name, Date.now())
         .run();
-      // Google gives no country: the app asks once, in a popup (CountryPrompt.tsx).
+      // Google gives no country: the app asks for it, in a popup (CountryPrompt.tsx).
       user = await getUser(env, id);
     }
   }
