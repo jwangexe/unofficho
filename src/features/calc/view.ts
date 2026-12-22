@@ -5,15 +5,15 @@ export type CalcView = 'chips' | 'blocks';
 
 const KEY = 'unofficho.calcView';
 
-/** The saved choice; otherwise blocks on a laptop-sized screen and chips on a phone. */
+/** The saved choice; otherwise blocks, on every screen. */
 const readView = (): CalcView => {
   try {
     const saved = localStorage.getItem(KEY);
     if (saved === 'chips' || saved === 'blocks') return saved;
-    return window.matchMedia?.('(width >= 64rem)').matches ? 'blocks' : 'chips';
   } catch {
-    return 'chips';
+    // Not readable in private mode; fine.
   }
+  return 'blocks';
 };
 
 export const useCalcView = create<{ view: CalcView; setView: (v: CalcView) => void }>((set) => ({

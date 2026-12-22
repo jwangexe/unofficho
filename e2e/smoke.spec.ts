@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('unofficho.level', 'icho');
     localStorage.setItem('unofficho.tutorial.calc', '1');
     localStorage.setItem('unofficho.tutorial.mechanisms', '1');
-    // Calculations opens in blocks on a wide screen; tests use the chips view unless they say otherwise.
+    // Calculations opens in blocks; tests use the chips view unless they say otherwise.
     if (!localStorage.getItem('unofficho.calcView')) localStorage.setItem('unofficho.calcView', 'chips');
   }, TEST_USER);
 });
@@ -280,6 +280,31 @@ async function wire(page: Page, from: Locator, gap: string, to: Locator) {
 
 /** The arrows the student draws, not the question's fixed ones. */
 const ARROWS = '.react-flow__edge:not(.flow-link)';
+
+test('Calculations opens in Blocks on a phone, in every mode, until Chips is chosen', async ({ page }) => {
+  // Undo the setting the other tests start with, on the first visit only.
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('visited')) localStorage.removeItem('unofficho.calcView');
+    sessionStorage.setItem('visited', '1');
+  });
+  await page.goto('/calc');
+  const blocks = page.getByRole('region', { name: /^(Question|Mechanism) 1$/ }).getByRole('button', { name: 'Blocks', exact: true });
+  const questions = page.getByRole('combobox', { name: 'Questions' });
+  await expect(questions).toBeVisible();
+  const modes = await questions.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  expect(modes).toContain('mechanisms');
+  for (const mode of modes) {
+    await questions.selectOption(mode);
+    await expect(blocks.first(), mode).toHaveAttribute('aria-pressed', 'true');
+    // A few mechanisms have no canvas (see CONTENT.md).
+    if (mode !== 'mechanisms') await expect(page.locator('.flow-canvas').first(), mode).toBeVisible();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/default-${mode}.png` });
+  }
+  await questions.selectOption('feed');
+  await blocks.click();
+  await page.reload();
+  await expect(blocks).toHaveAttribute('aria-pressed', 'false');
+});
 
 test('blocks view: the question is a block, with a fixed arrow from each number to its given', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
