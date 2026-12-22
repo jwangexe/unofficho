@@ -1,0 +1,27 @@
+/* A solved canvas, drawn as a flowchart: arrows run from edge to edge, so the dots go, and nothing is cut short. */
+.flow-tidy .react-flow .flow-handle {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  opacity: 0;
+}
+/* Not the question, whose text keeps its lines. */
+.flow-tidy .react-flow__node > div:not(.flow-problem) {
+  width: max-content;
+  max-width: none;
+}
+.flow-tidy .react-flow__node :is(.overflow-x-auto, .truncate) {
+  max-width: none;
+  overflow: visible;
+}
+.flow-tidy .flow-label {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Rad holds still for the picture. */
+.flow-sheet .rad * {
+  animation: none !important;
+}

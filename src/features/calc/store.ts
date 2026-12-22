@@ -3,6 +3,7 @@ import type { CheckResult } from '@/engine/check';
 import type { Quantity } from '@/engine/quantity';
 import type { CalcTable } from '@/engine/table';
 import type { CalcInstance } from '@/engine/template';
+import type { BlockData } from './flow/model';
 
 export interface Chip {
   id: string;
@@ -31,6 +32,15 @@ export interface CardState {
   revealed: boolean;
   /** The working table, if one has been started. Kept apart from the steps; Undo does not touch it. */
   table?: CalcTable;
+  /** The Blocks view's canvas: blocks and the wires between them. Separate from the Chips view's steps. */
+  flow?: FlowState;
+  /** The result came from that canvas, so a right one is its solution. */
+  flowAnswered?: boolean;
+}
+
+export interface FlowState {
+  nodes: { id: string; position: { x: number; y: number }; data: BlockData }[];
+  edges: { id: string; source: string; target: string; targetHandle: string }[];
 }
 
 interface Store {
@@ -38,10 +48,11 @@ interface Store {
   ensure: (inst: CalcInstance) => void;
   addStep: (key: string, step: Omit<Step, 'id' | 'output'>, chip: Omit<Chip, 'id' | 'source'>) => void;
   undo: (key: string) => void;
-  setResult: (key: string, result: CheckResult | undefined) => void;
+  setResult: (key: string, result: CheckResult | undefined, flowAnswered?: boolean) => void;
   markRecorded: (key: string) => void;
   reveal: (key: string) => void;
   setTable: (key: string, table: CalcTable | undefined) => void;
+  setFlow: (key: string, flow: FlowState) => void;
 }
 
 const fresh = (inst: CalcInstance): CardState => ({
@@ -53,8 +64,7 @@ const fresh = (inst: CalcInstance): CardState => ({
 
 export const useCalcStore = create<Store>((set) => ({
   cards: {},
-  ensure: (inst) =>
-    set((s) => (s.cards[inst.key] ? s : { cards: { ...s.cards, [inst.key]: fresh(inst) } })),
+  ensure: (inst) => set((s) => (s.cards[inst.key] ? s : { cards: { ...s.cards, [inst.key]: fresh(inst) } })),
   addStep: (key, step, chip) =>
     set((s) => {
       const card = s.cards[key]!;
@@ -83,8 +93,10 @@ export const useCalcStore = create<Store>((set) => ({
         },
       };
     }),
-  setResult: (key, result) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, result } } })),
+  setResult: (key, result, flowAnswered = false) =>
+    set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, result, flowAnswered } } })),
   markRecorded: (key) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, recorded: true } } })),
   reveal: (key) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, revealed: true } } })),
   setTable: (key, table) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, table } } })),
+  setFlow: (key, flow) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, flow } } })),
 }));

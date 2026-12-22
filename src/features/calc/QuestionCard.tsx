@@ -21,11 +21,22 @@ import { useCalcStore, type Chip } from './store';
 import { HINT_TEXT, useOnboarding } from './onboarding';
 import { useLevelStore } from '../level/store';
 import { Rad } from '@/ui/Rad';
+import { reactionIn, speciesIn, type QuestionSpecies } from '@/engine/species';
+import { standardOf } from '@/engine/standardK';
 import { tableQuantities } from '@/engine/table';
 
 import { TOPIC_TAG } from './topics';
-import { useChipDrag } from './useChipDrag';
+import { useDrag } from './useDrag';
 import { MathText } from '@/ui/MathText';
+import { BlockPalette, paletteKey, paletteName, type PaletteItem } from './BlockPalette';
+import { FlowWorkspace, type FlowApi } from './flow/FlowWorkspace';
+import type { Quantity } from '@/engine/quantity';
+import { Workspace } from './flow/Workspace';
+import { useCalcView } from './view';
+
+/** What can be dragged: a chip (to the answer zone) or a block from the palette (onto the Blocks canvas). */
+type DragItem = { kind: 'chip'; chip: Chip } | { kind: 'block'; item: PaletteItem };
+type DropTarget = { kind: 'answer' } | { kind: 'canvas'; x: number; y: number };
 
 const mmss = (ms: number) => {
   const s = Math.floor(ms / 1000);
@@ -72,12 +83,27 @@ export function QuestionCard({
   onSheetChange: (open: boolean) => void;
 }) {
   const card = useCalcStore((s) => s.cards[inst.key]);
-  const { addStep, undo, setResult, markRecorded, reveal, setTable } = useCalcStore.getState();
+  // The question's reaction and unknown, so that K is written with its own species.
+  const species = useMemo((): QuestionSpecies => {
+    const reaction = reactionIn(inst.text);
+    const answer = speciesIn(t.answer.label);
+    const standard = standardOf(t);
+    return {
+      reaction: reaction.length ? reaction : reactionIn(inst.intro ?? ''),
+      ...(answer && { answer }),
+      ...(standard && { standard }),
+    };
+  }, [inst, t]);
+  const { addStep, undo, setResult, markRecorded, reveal, setTable, setFlow } = useCalcStore.getState();
   const [selected, setSelected] = useState<string | null>(null);
   const onboarding = useOnboarding();
   // Rad's hints: on the card in view, never while the level picker is up.
   const levelChosen = useLevelStore((s) => s.level !== null);
-  const showHints = onboarding.hints && active && levelChosen && !exam;
+  const view = useCalcView((s) => s.view);
+  const setView = useCalcView((s) => s.setView);
+  const blocks = view === 'blocks';
+  // Rad's hints describe the chips view.
+  const showHints = onboarding.hints && active && levelChosen && !exam && !blocks;
   const [sheet, setSheetState] = useState<SheetMode | null>(null);
   const elapsed = useCardTimer(exam && active, !!card?.result);
   const elapsedAtSubmit = useRef<number | null>(null);
@@ -104,7 +130,7 @@ export function QuestionCard({
     });
     io.observe(block);
     return () => io.disconnect();
-  }, [card === undefined]);
+  }, [card === undefined, blocks]);
   // A new result goes at the end of the strip: slide it along to show it.
   const stripRef = useRef<HTMLDivElement>(null);
   const results = card?.chips.filter((c) => c.source === 'step').length ?? 0;
@@ -128,17 +154,26 @@ export function QuestionCard({
     [],
   );
 
-  // A chip dragged onto the answer zone is submitted, as if tapped and then Submit pressed.
+  // A chip dragged onto the answer zone is submitted, as if tapped and then Submit pressed. In the Blocks view, a block
+  // dragged from the palette onto the canvas is added where it is dropped.
   const articleRef = useRef<HTMLElement>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
-  const dropRef = useRef<(chip: Chip) => void>(() => {});
-  const { drag, bind } = useChipDrag({
-    zoneRef,
-    scopeRef: articleRef,
-    onDrop: (chip) => dropRef.current(chip),
+  const flowApi = useRef<FlowApi>(null);
+  const dropRef = useRef<(item: DragItem, target: DropTarget) => void>(() => {});
+  const resolve = (x: number, y: number, item: DragItem): DropTarget | null => {
+    if (item.kind === 'block') return document.elementFromPoint(x, y)?.closest('[data-flow-pane]') ? { kind: 'canvas', x, y } : null;
     // While a panel waits for a chip, chips fill its slots: no answering mid-operation.
-    enabled: !!card && !card.result && !picking,
+    if (picking) return null;
+    const r = zoneRef.current?.getBoundingClientRect();
+    return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? { kind: 'answer' } : null;
+  };
+  const { drag, bind } = useDrag<DragItem, DropTarget>({
+    resolve,
+    scopeRef: articleRef,
+    onDrop: (item, target) => dropRef.current(item, target),
+    enabled: !!card && !card.result,
   });
+  const liftedChip = drag?.item.kind === 'chip' ? drag.item.chip.id : null;
 
   if (!card) return null;
 
@@ -168,11 +203,13 @@ export function QuestionCard({
     setSelected(null);
   };
 
-  const submit = (answerChip: Chip | undefined = selectedChip) => {
+  /** `flowComputed`: from the Blocks view, every value on the canvas, in place of the Chips view's results. */
+  const submit = (answerChip: Chip | undefined = selectedChip, flowComputed?: Quantity[]) => {
     if (!answerChip) return;
-    const result = checkAnswer(t, inst, answerChip.q, [...computed.map((c) => c.q), ...tableQuantities(card.table)]);
-    setResult(inst.key, result);
+    const result = checkAnswer(t, inst, answerChip.q, flowComputed ?? [...computed.map((c) => c.q), ...tableQuantities(card.table)]);
+    setResult(inst.key, result, !!flowComputed);
     setSelected(null);
+    setSheet(null);
     if (onboarding.hints) onboarding.finishHints();
     elapsedAtSubmit.current ??= elapsed;
     if (!card.recorded) {
@@ -185,7 +222,7 @@ export function QuestionCard({
         mode,
         meta: {
           seed: inst.seed,
-          steps: card.steps.length,
+          steps: flowComputed ? flowComputed.length : card.steps.length,
           revealed: card.revealed,
           diagnoses: result.diagnoses,
           ...(exam && { timeMs: elapsed }),
@@ -193,53 +230,147 @@ export function QuestionCard({
       });
     }
   };
-  dropRef.current = submit;
+  dropRef.current = (item, target) => {
+    if (item.kind === 'block') {
+      if (target.kind === 'canvas') flowApi.current?.add(item.item, { x: target.x, y: target.y });
+    } else if (target.kind === 'answer') submit(item.chip);
+  };
+
+  /** A chip that can be tapped and dragged to the answer zone. */
+  const chipButton = (c: Chip) => (
+    <ChipButton
+      key={c.id}
+      chip={c}
+      selected={selected === c.id}
+      onClick={() => tapChip(c)}
+      dragProps={bind({ kind: 'chip', chip: c })}
+      lifted={liftedChip === c.id}
+    />
+  );
 
   // Givens, then your results after a divider: shown in the question and in the pinned strip.
+  const givens = card.chips.filter((c) => c.source === 'given');
   const chipButtons = (
     <>
-      {card.chips
-        .filter((c) => c.source === 'given')
-        .map((c) => (
-          <ChipButton
-            key={c.id}
-            chip={c}
-            selected={selected === c.id}
-            onClick={() => tapChip(c)}
-            dragProps={bind(c)}
-            lifted={drag?.chip.id === c.id}
-          />
-        ))}
+      {givens.map(chipButton)}
       {computed.length > 0 && <span aria-hidden className="w-px self-stretch bg-border" />}
-      {computed.map((c) => (
-        <ChipButton
-          key={c.id}
-          chip={c}
-          selected={selected === c.id}
-          onClick={() => tapChip(c)}
-          dragProps={bind(c)}
-          lifted={drag?.chip.id === c.id}
-        />
-      ))}
+      {computed.map(chipButton)}
     </>
   );
 
   const convertDef = ARITH.find((d) => d.op === 'convert')!;
   const twoColumns = working || !!card.result || card.revealed;
 
+  const ask = (
+    <>
+      Find <span className="font-semibold text-text">{t.answer.label}</span>
+      {getUnit(t.answer.unit).symbol && <> ({getUnit(t.answer.unit).symbol})</>}.
+    </>
+  );
+  const question = (
+    <>
+      {inst.intro && t.caseStudy && (
+        // The stem: open on the first part, folded away (but a tap from re-reading) on later ones.
+        <details open={t.caseStudy.part === 1} className="group rounded-xl border border-border bg-surface p-3">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-accent [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1">
+              Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
+            </span>
+            <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
+              ›
+            </span>
+          </summary>
+          <p className="mt-2 text-[15px] leading-relaxed">
+            <MathText>{inst.intro}</MathText>
+          </p>
+        </details>
+      )}
+      <p className={`max-w-prose text-[17px] ${blocks ? 'leading-snug lg:leading-relaxed' : 'leading-relaxed'}`} data-tour="question">
+        <MathText>{inst.text}</MathText>
+      </p>
+      <p className="text-sm text-muted">
+        {ask}{' '}
+        {picking
+          ? 'Tap a chip to put it in the empty slot.'
+          : exam
+            ? 'Exam mode: units are not converted for you.'
+            : blocks
+              ? card.result
+                ? ''
+                : 'Drag from a block’s dot to a gap to connect them.'
+              : onboarding.firstOpDone
+                ? ''
+                : 'Tap a chip to select it, or start an operation.'}
+      </p>
+    </>
+  );
+
+  const workPanel = working && (
+    <PickContext.Provider value={router}>
+      <WorkPanel
+        mode={sheet}
+        setMode={setSheet}
+        onClose={() => setSheet(null)}
+        chips={card.chips}
+        levels={t.levels}
+        strictUnits={exam}
+        species={species}
+        table={card.table}
+        onTableChange={(table) => setTable(inst.key, table)}
+        onCompute={onCompute}
+      />
+    </PickContext.Provider>
+  );
+
+  const after = (
+    <>
+      {card.result && <ResultPanel result={card.result} template={t} inst={inst} />}
+
+      {card.revealed && !card.result && (
+        <section className="rounded-2xl bg-surface p-4" aria-label="Explanation">
+          <p className="mb-3 text-sm leading-relaxed">
+            <MathText>{t.explanation}</MathText>
+          </p>
+          <RouteList template={t} inst={inst} />
+        </section>
+      )}
+
+      {/* After answering (or asking for the explanation): where the formulas used come from. */}
+      {(card.result || card.revealed) && <DerivationLinks formulas={templateFormulas(t)} />}
+    </>
+  );
+
+  const palette = (
+    <BlockPalette
+      topic={t.topic}
+      levels={t.levels}
+      bind={(item) => bind({ kind: 'block', item })}
+      onAdd={(item) => flowApi.current?.add(item)}
+      lifted={drag?.item.kind === 'block' ? paletteKey(drag.item.item) : undefined}
+    />
+  );
+
   return (
     <article ref={articleRef} className="mx-auto flex h-full w-full max-w-(--w-app) flex-col" aria-label={t.title}>
-      <header className="flex items-center gap-2 px-4 pt-2">
-        <span className="rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{TOPIC_TAG[t.topic] ?? t.topic}</span>
+      <header className="flex items-center gap-1 px-4 pt-2 sm:gap-2">
+        <span className="min-w-0 truncate rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{TOPIC_TAG[t.topic] ?? t.topic}</span>
         {!t.reviewed && (
           <span className="text-xs text-muted" title="Not yet checked for accuracy">
             unreviewed
           </span>
         )}
         <span className="flex-1" />
+        <button
+          type="button"
+          aria-pressed={blocks}
+          onClick={() => setView(blocks ? 'chips' : 'blocks')}
+          className={`min-h-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
+        >
+          Blocks
+        </button>
         {exam ? (
           <span
-            className={`tabular-nums text-sm ${examSeconds && elapsed > examSeconds * 1000 && !card.result ? 'text-warn' : 'text-muted'}`}
+            className={`shrink-0 whitespace-nowrap tabular-nums text-sm ${examSeconds && elapsed > examSeconds * 1000 && !card.result ? 'text-warn' : 'text-muted'}`}
             aria-label={examSeconds ? `Time on this question, target ${mmss(examSeconds * 1000)}` : 'Time on this question'}
             role="timer"
           >
@@ -252,131 +383,126 @@ export function QuestionCard({
             onClick={() => reveal(inst.key)}
             disabled={card.revealed}
             data-tour="explain"
-            className="min-h-11 px-2 text-sm text-muted disabled:opacity-50"
+            className="min-h-11 px-1 text-sm text-muted disabled:opacity-50 sm:px-2"
           >
             Explain
           </button>
         )}
         <FlagButton itemId={itemId.calc(t.id)} section="calc" context={`seed ${inst.seed}: ${inst.text}`} />
+        {blocks && !card.result && (
+          <button type="button" className="min-h-11 min-w-11 rounded-xl bg-surface-2" onClick={onNext} aria-label="Skip to next question">
+            ↓
+          </button>
+        )}
       </header>
 
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        {pinned && (
-          <div
-            ref={stripRef}
-            className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto border-b border-border bg-bg px-4 py-2 [scrollbar-width:none] [&>*]:shrink-0"
-            aria-label="Pinned chips"
-          >
-            {chipButtons}
-          </div>
-        )}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-          {/* On a laptop the question and chips sit on the left, and the working, result and explanation on the right. */}
-          <div className={`space-y-4 lg:grid lg:items-start lg:gap-6 lg:space-y-0 ${twoColumns ? 'lg:grid-cols-2' : ''}`}>
-            <div className="min-w-0 space-y-4">
-              {inst.intro && t.caseStudy && (
-                // The stem: open on the first part, folded away (but a tap from re-reading) on later ones.
-                <details open={t.caseStudy.part === 1} className="group rounded-xl border border-border bg-surface p-3">
-                  <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-accent [&::-webkit-details-marker]:hidden">
-                    <span className="min-w-0 flex-1">
-                      Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
-                    </span>
-                    <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
-                      ›
-                    </span>
-                  </summary>
-                  <p className="mt-2 text-[15px] leading-relaxed">
-                    <MathText>{inst.intro}</MathText>
+      {blocks ? (
+        <Workspace
+          question={question}
+          ask={ask}
+          onCanvas
+          tools={!card.result && palette}
+          canvas={
+            <FlowWorkspace
+              chips={card.chips}
+              initial={card.flow}
+              onChange={(flow) => setFlow(inst.key, flow)}
+              strictUnits={exam}
+              species={species}
+              locked={!!card.result}
+              solved={!!card.result?.correct && !!card.flowAnswered}
+              title={t.title}
+              problem={
+                <div className="space-y-2 px-3 py-2">
+                  {inst.tagged.intro && t.caseStudy && (
+                    <div data-problem-stem className="text-[13px] leading-loose">
+                      <p className="text-xs font-semibold text-accent">
+                        Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
+                      </p>
+                      <p>
+                        <MathText>{inst.tagged.intro}</MathText>
+                      </p>
+                    </div>
+                  )}
+                  <p data-problem-text className="text-[15px] leading-loose">
+                    <MathText>{inst.tagged.text}</MathText>
                   </p>
-                </details>
-              )}
-              <p className="max-w-prose text-[17px] leading-relaxed" data-tour="question">
-                <MathText>{inst.text}</MathText>
-              </p>
-              <p className="text-sm text-muted">
-                Find <span className="font-semibold text-text">{t.answer.label}</span>
-                {getUnit(t.answer.unit).symbol && <> ({getUnit(t.answer.unit).symbol})</>}.{' '}
-                {picking
-                  ? 'Tap a chip to put it in the empty slot.'
-                  : exam
-                    ? 'Exam mode: units are not converted for you.'
-                    : onboarding.firstOpDone
-                      ? ''
-                      : 'Tap a chip to select it, or start an operation.'}
-              </p>
+                  {inst.tagged.untold.map((line) => (
+                    <p key={line} data-problem-text className="text-[13px] leading-loose">
+                      <MathText>{line}</MathText>
+                    </p>
+                  ))}
+                  <p className="text-sm text-muted">
+                    {ask}
+                    {exam && !card.result && ' Exam mode: units are not converted for you.'}
+                  </p>
+                </div>
+              }
+              answer={{ label: t.answer.label, unit: t.answer.unit }}
+              onSubmit={(q, label, computed) => submit({ id: 'flow', label, q, sig: 4, source: 'step' }, computed)}
+              apiRef={flowApi}
+            />
+          }
+          rest={(card.result || card.revealed) && after}
+        />
+      ) : (
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          {pinned && (
+            <div
+              ref={stripRef}
+              className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto border-b border-border bg-bg px-4 py-2 [scrollbar-width:none] [&>*]:shrink-0"
+              aria-label="Pinned chips"
+            >
+              {chipButtons}
+            </div>
+          )}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+            {/* On a laptop the question and chips sit on the left, and the working, result and explanation on the right. */}
+            <div className={`space-y-4 lg:grid lg:items-start lg:gap-6 lg:space-y-0 ${twoColumns ? 'lg:grid-cols-2' : ''}`}>
+              <div className="min-w-0 space-y-4">
+                {question}
+                <div ref={chipsRef} className="flex flex-wrap gap-2" aria-label="Givens and results" data-tour="givens">
+                  {chipButtons}
+                </div>
 
-              <div ref={chipsRef} className="flex flex-wrap gap-2" aria-label="Givens and results" data-tour="givens">
-                {chipButtons}
+                {card.steps.length > 0 && (
+                  <ol className="space-y-2" aria-label="Your steps">
+                    {card.steps.map((s) => {
+                      const chip = card.chips.find((c) => c.id === s.output)!;
+                      return (
+                        <li key={s.id} className="rounded-xl border border-border p-3">
+                          <p className="text-xs text-muted">{s.title}</p>
+                          {s.latex && (
+                            <div className="my-1 overflow-x-auto overflow-y-hidden text-sm">
+                              <Tex>{s.latex}</Tex>
+                            </div>
+                          )}
+                          {chipButton(chip)}
+                          {s.warnings.map((w) => (
+                            <p key={w} className="mt-1 text-xs text-warn">
+                              {w}
+                            </p>
+                          ))}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
               </div>
-
-              {card.steps.length > 0 && (
-                <ol className="space-y-2" aria-label="Your steps">
-                  {card.steps.map((s) => {
-                    const chip = card.chips.find((c) => c.id === s.output)!;
-                    return (
-                      <li key={s.id} className="rounded-xl border border-border p-3">
-                        <p className="text-xs text-muted">{s.title}</p>
-                        {s.latex && (
-                          <div className="my-1 overflow-x-auto overflow-y-hidden text-sm">
-                            <Tex>{s.latex}</Tex>
-                          </div>
-                        )}
-                        <ChipButton
-                          chip={chip}
-                          selected={selected === chip.id}
-                          onClick={() => tapChip(chip)}
-                          dragProps={bind(chip)}
-                          lifted={drag?.chip.id === chip.id}
-                        />
-                        {s.warnings.map((w) => (
-                          <p key={w} className="mt-1 text-xs text-warn">
-                            {w}
-                          </p>
-                        ))}
-                      </li>
-                    );
-                  })}
-                </ol>
+              {twoColumns && (
+                <div className="min-w-0 space-y-4">
+                  {working && (
+                    <div ref={panelRef} className="scroll-mt-16">
+                      {workPanel}
+                    </div>
+                  )}
+                  {after}
+                </div>
               )}
             </div>
-            {twoColumns && (
-              <div className="min-w-0 space-y-4">
-                {working && (
-                  <div ref={panelRef} className="scroll-mt-16">
-                    <PickContext.Provider value={router}>
-                      <WorkPanel
-                        mode={sheet}
-                        setMode={setSheet}
-                        onClose={() => setSheet(null)}
-                        chips={card.chips}
-                        levels={t.levels}
-                        strictUnits={exam}
-                        table={card.table}
-                        onTableChange={(table) => setTable(inst.key, table)}
-                        onCompute={onCompute}
-                      />
-                    </PickContext.Provider>
-                  </div>
-                )}
-
-                {card.result && <ResultPanel result={card.result} template={t} inst={inst} />}
-
-                {card.revealed && !card.result && (
-                  <section className="rounded-2xl bg-surface p-4" aria-label="Explanation">
-                    <p className="mb-3 text-sm leading-relaxed">
-                      <MathText>{t.explanation}</MathText>
-                    </p>
-                    <RouteList template={t} inst={inst} />
-                  </section>
-                )}
-
-                {/* After answering (or asking for the explanation): where the formulas used come from. */}
-                {(card.result || card.revealed) && <DerivationLinks formulas={templateFormulas(t)} />}
-              </div>
-            )}
           </div>
         </div>
-      </div>
+      )}
 
       {showHints && !card.result && (
         <aside aria-label="Tip from Rad" aria-live="polite" className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2">
@@ -395,16 +521,23 @@ export function QuestionCard({
           </button>
         </aside>
       )}
-      {!card.result && (
+      {/* In the Blocks view the answer is the canvas's Answer block. */}
+      {!card.result && !blocks && (
         <div className="border-t border-border bg-bg px-4 pt-2">
           <div
             ref={zoneRef}
             data-tour="answer"
             className={`flex min-h-12 items-center justify-center rounded-xl border-2 border-dashed transition-colors ${
-              drag?.over ? 'border-accent bg-accent/15' : drag ? 'border-accent' : selectedChip ? 'border-transparent' : 'border-border'
+              drag?.target?.kind === 'answer'
+                ? 'border-accent bg-accent/15'
+                : drag?.item.kind === 'chip'
+                  ? 'border-accent'
+                  : selectedChip
+                    ? 'border-transparent'
+                    : 'border-border'
             }`}
           >
-            {selectedChip && !drag ? (
+            {selectedChip && drag?.item.kind !== 'chip' ? (
               // 44 px inside the zone's 2 px borders keeps the zone 48 px, so selecting a chip does not move the bar.
               <button
                 type="button"
@@ -415,8 +548,8 @@ export function QuestionCard({
               </button>
             ) : (
               <p className="px-3 text-center text-sm text-muted">
-                {drag
-                  ? `Drop to submit ${drag.chip.label}`
+                {drag?.item.kind === 'chip'
+                  ? `Drop to submit ${drag.item.chip.label}`
                   : picking
                     ? 'Finish the operation first, then answer here'
                     : 'Answer: drag a chip here, or tap one'}
@@ -425,7 +558,8 @@ export function QuestionCard({
           </div>
         </div>
       )}
-      <div className={`flex gap-2 bg-bg px-4 py-2 ${card.result ? 'border-t border-border' : ''}`} data-tour="actions">
+      {/* In the Blocks view there is nothing to press here until it is answered: the canvas has the room. */}
+      <div className={`flex gap-2 bg-bg px-4 py-2 ${card.result ? 'border-t border-border' : blocks ? 'hidden' : ''}`} data-tour="actions">
         {card.result ? (
           <>
             {!card.result.correct && (
@@ -433,7 +567,11 @@ export function QuestionCard({
                 Try again
               </button>
             )}
-            <button type="button" className={`${barBtn} flex-1 bg-accent text-accent-ink`} onClick={onNext}>
+            <button
+              type="button"
+              className={`${barBtn} flex-1 bg-accent text-accent-ink ${blocks ? 'lg:max-w-[22rem]' : ''}`}
+              onClick={onNext}
+            >
               Next ↓
             </button>
           </>
@@ -478,7 +616,13 @@ export function QuestionCard({
             className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[120%] drop-shadow-lg"
             style={{ left: drag.x, top: drag.y }}
           >
-            <ChipButton chip={drag.chip} selected />
+            {drag.item.kind === 'chip' ? (
+              <ChipButton chip={drag.item.chip} selected />
+            ) : (
+              <span className="block rounded-xl border-l-4 border-l-accent bg-surface-2 px-3 py-2 text-sm font-medium">
+                {paletteName(drag.item.item)}
+              </span>
+            )}
           </div>,
           document.body,
         )}

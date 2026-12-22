@@ -18,7 +18,7 @@ export const ukcho1: LevelScope = {
     ...(c3l6.reagents as string[]),
     'pcc', 'jones', 'memgbr', 'kotbu', 'ozone', 'oso4', 'mcpba', 'nai-acetone', 'tsoh', 'pyridine', 'net3', 'dcm', 'toluene', 'nbs', 'pph3', 'can',
   ],
-  modes: { calc: ['feed', 'approach', 'multi', 'exam'], reagents: ['classify', 'fast', 'react'] },
+  modes: { calc: ['feed', 'single', 'multi'], reagents: ['classify', 'fast', 'react'] },
   exam: { secondsPerItem: 240, strictUnits: true },
   notation: {
     constants: { R: 8.314, NA: 6.022e23, F: 96485 },

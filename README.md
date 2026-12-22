@@ -34,12 +34,9 @@ Every given value is a **chip** carrying its unit. You build the answer by apply
 - **Units are handled for you:** kJ vs J and °C vs K are converted automatically, and wrong dimensions are rejected with an explanation.
 - **Numbers are fresh every time:** questions are templates with randomised, chemically realistic parameters, so answers can't be memorised.
 - **Feedback looks at your route:** your answer is compared with the reference solution step by step, and recognises **known misconceptions** ("that's the pre-equilibrium result, but k₋₁ is not ≫ k₂ here").
-- **Modes:**
-  - **Feed:** quick questions
-  - **Approach:** plan the steps without numbers
-  - **Multi-step:** olympiad-length problems
-  - **Exam:** timed, with strict units and no automatic conversion
-  - **Mechanisms** (below)
+- **One feed, with a filter:** All, Single questions, Multi-step (olympiad-length problems), Case studies (C3L6) and
+  **Mechanisms** (below); each level offers the ones it covers.
+- **Exam switch:** timed, with strict units and no automatic conversion, and only the harder questions.
 - **Stoichiometry basics are always one tap away:** n = m/M, c = n/V, mole ratio, dilution, pV = nRT, N = nN_A, percentage yield, mass concentration.
 - **A general ICE formula,** K = Π([X]₀ + νξ)^ν, for any reaction: set the stoichiometric coefficients with steppers.
 
@@ -57,6 +54,10 @@ There are 10 classic mechanisms, including Lindemann, Michaelis–Menten, compet
   - **Write the equations** from term chips, with feedback on each term ("step 2 uses up A*, so its term is negative").
   - **Solve by substitution,** one intermediate at a time.
   - **Choose the simplified rate law.**
+- In the Blocks view, derivations are built on a canvas: wire rate terms into equations, solve, substitute, then press Check.
+- A calculation's question is a block on the canvas (`ProblemBlock.tsx`), with a fixed dotted arrow from each of its numbers to that number's block. The numbers are tagged when the text is filled in (`fillText` in `src/engine/template.ts`).
+- Both canvases have undo and redo (`flow/useHistory.tsx`): Ctrl+Z, Ctrl+Y or the buttons beside the zoom. A Check on a mechanism starts the history again.
+- A canvas answered correctly is tidied into a flowchart (`src/features/flowchart/`), which can be saved as an image, with the student's name and the time.
 
 ### Reagents
 - **Classify:** tap every role a reagent can play. Partial credit is given, and defensible extra roles are neither rewarded nor penalised.

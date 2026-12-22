@@ -23,10 +23,9 @@ export const GUIDES: Record<LevelId, Guide> = {
     level: 'alevel',
     slug: 'a-level-chemistry',
     title: 'A-Level Chemistry calculations',
-    description:
-      'A-Level Chemistry practice: moles, energetics, Kc and Kp, rates, pH and electrochemical cells.',
+    description: 'A-Level Chemistry practice: moles, energetics, Kc and Kp, rates, pH and electrochemical cells.',
     about: [
-      'A-Level Chemistry is the two-year course taken in Years 12 and 13 in England, Wales and Northern Ireland. The A-Level questions roughly follow major exam boards.'
+      'A-Level Chemistry is the two-year course taken in Years 12 and 13 in England, Wales and Northern Ireland. The A-Level questions roughly follow major exam boards.',
     ],
     tips: [
       'Kc and Kp have units at A-Level, but the K introduced later on is dimensionless.',
@@ -37,8 +36,7 @@ export const GUIDES: Record<LevelId, Guide> = {
     level: 'c3l6',
     slug: 'cambridge-chemistry-challenge-c3l6',
     title: 'Cambridge Chemistry Challenge (C3L6)',
-    description:
-      'Practice for the Cambridge Chemistry Challenge Lower Sixth (C3L6): multi-part calculations, from beyond AS-Level.',
+    description: 'Practice for the Cambridge Chemistry Challenge Lower Sixth (C3L6): multi-part calculations, from beyond AS-Level.',
     about: [
       'C3L6 is for Year 12 students and is sat at school in the summer. It starts from AS-Level chemistry and explains unfamiliar ideas in the question itself.',
       'Questions are long and often built around one context, with later parts dependent on earlier ones.',
@@ -60,9 +58,9 @@ export const GUIDES: Record<LevelId, Guide> = {
       'It expects A-Level chemistry and goes beyond it: entropy and Gibbs energy, rate laws and half-lives, the Nernst equation, and organic chemistry with reagents you probably have not have met. The 30 best scorers are invited to Round 2.',
     ],
     tips: [
-      'Approach mode asks you to plan a route before any numbers, which is most of the work in a Round 1 calculation.',
+      'Plan a route before any numbers: that is most of the work in a Round 1 calculation.',
       'Drill reagents with Classify so the organic questions are about thinking, not recall.',
-      'Exam mode times each question; Round 1 rewards working quickly and accurately.',
+      'Turn on Exam to time each question; Round 1 rewards working quickly and accurately.',
     ],
   },
   ukcho2: {
@@ -92,7 +90,7 @@ export const GUIDES: Record<LevelId, Guide> = {
       'The host nation must publish preparatory problems in advance, which set out the advanced topics that may come up beyond the common syllabus.',
     ],
     tips: [
-      'Plan your attack in Approach mode, and derive rate laws in Mechanisms; any of the library formulas could come up.',
+      'Plan your attack before the numbers, and derive rate laws in Mechanisms; any of the library formulas could come up.',
       'Reviewing what Progress marks as due each day.',
       'At university level, K is unitless: see the Book page on Kc, Kp and activities for why. Functionally, just use bar for Kp and M for Kc.',
     ],
@@ -102,4 +100,3 @@ export const GUIDES: Record<LevelId, Guide> = {
 export const GUIDE_LIST: readonly Guide[] = LEVEL_IDS.map((l) => GUIDES[l]);
 export const guidePath = (g: Guide) => `/guides/${g.slug}`;
 export const guideBySlug = new Map(GUIDE_LIST.map((g) => [g.slug, g]));
-

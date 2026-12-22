@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { prefersReducedMotion } from '@/ui/Feed';
-import type { Chip } from './store';
 
 /** How far a mouse moves before a press becomes a drag. */
 const MOUSE_SLOP = 6;
@@ -8,16 +7,16 @@ const MOUSE_SLOP = 6;
 const HOLD_MS = 250;
 const TOUCH_SLOP = 8;
 
-export interface ChipDrag {
-  chip: Chip;
+export interface Drag<P, T> {
+  item: P;
   x: number;
   y: number;
-  /** The pointer is over the drop zone. */
-  over: boolean;
+  /** What the pointer is over that would take the item, if anything. */
+  target: T | null;
 }
 
-interface Press {
-  chip: Chip;
+interface Press<P> {
+  item: P;
   pointerId: number;
   x: number;
   y: number;
@@ -28,28 +27,31 @@ interface Press {
 }
 
 /**
- * Dragging a chip onto a drop zone. A mouse drags at once; on a touch screen the chip is held
- * briefly first, so swipes still scroll the card. Dropping on the zone calls onDrop; a press
- * that never moved the chip stays an ordinary click. Only the finger that picked the chip up
- * moves it.
+ * Dragging something (a chip, a block) onto a drop target. A mouse drags at once; on a touch
+ * screen the item is held briefly first, so swipes still scroll the card. `resolve` says what
+ * the pointer is over; dropping on a target calls onDrop, and a press that never moved stays an
+ * ordinary click. Only the finger that picked the item up moves it.
  */
-export function useChipDrag({
-  zoneRef,
+export function useDrag<P, T>({
+  resolve,
   scopeRef,
   onDrop,
   enabled,
 }: {
-  zoneRef: RefObject<HTMLElement | null>;
-  /** The element the chips are in: while a chip is held, touches here must not scroll. */
+  /** The drop target under a point, for this item, or null. */
+  resolve: (x: number, y: number, item: P) => T | null;
+  /** The element the items are in: while one is held, touches here must not scroll. */
   scopeRef: RefObject<HTMLElement | null>;
-  onDrop: (chip: Chip) => void;
+  onDrop: (item: P, target: T) => void;
   enabled: boolean;
 }) {
-  const [drag, setDrag] = useState<ChipDrag | null>(null);
-  const press = useRef<Press | null>(null);
+  const [drag, setDrag] = useState<Drag<P, T> | null>(null);
+  const press = useRef<Press<P> | null>(null);
   const dragging = useRef(false);
   const onDropRef = useRef(onDrop);
   onDropRef.current = onDrop;
+  const resolveRef = useRef(resolve);
+  resolveRef.current = resolve;
 
   // Touch scrolling can only be stopped by a touchmove listener that is not passive and is in place before the finger lands.
   useEffect(() => {
@@ -67,16 +69,14 @@ export function useChipDrag({
 
   useEffect(() => {
     if (!enabled) return;
-    const overZone = (x: number, y: number) => {
-      const r = zoneRef.current?.getBoundingClientRect();
-      return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-    };
+    const at = (p: Press<P>, x: number, y: number) => resolveRef.current(x, y, p.item);
     const end = () => {
       const p = press.current;
       clearTimeout(p?.timer);
       press.current = null;
       if (!dragging.current) return;
       dragging.current = false;
+      document.documentElement.style.userSelect = '';
       setDrag(null);
       if (!p?.moved) return;
       // The click that follows a real drag belongs to the drag, not to whatever is under the pointer.
@@ -94,20 +94,23 @@ export function useChipDrag({
       const dist = Math.hypot(e.clientX - p.x, e.clientY - p.y);
       if (dragging.current) {
         if (dist > TOUCH_SLOP) p.moved = true;
-        setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY, over: overZone(e.clientX, e.clientY) });
+        setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY, target: at(p, e.clientX, e.clientY) });
       } else if (p.touch && dist > TOUCH_SLOP) end();
       else if (!p.touch && dist > MOUSE_SLOP) {
         p.moved = true;
         dragging.current = true;
-        setDrag({ chip: p.chip, x: e.clientX, y: e.clientY, over: overZone(e.clientX, e.clientY) });
+        // A mouse drag would otherwise select the text it passes over.
+        document.documentElement.style.userSelect = 'none';
+        window.getSelection()?.removeAllRanges();
+        setDrag({ item: p.item, x: e.clientX, y: e.clientY, target: at(p, e.clientX, e.clientY) });
       }
     };
     const up = (e: PointerEvent) => {
       if (!mine(e)) return;
-      const chip = press.current!.chip;
-      const dropped = dragging.current && press.current!.moved && overZone(e.clientX, e.clientY);
+      const p = press.current!;
+      const target = dragging.current && p.moved ? at(p, e.clientX, e.clientY) : null;
       end();
-      if (dropped) onDropRef.current(chip);
+      if (target !== null) onDropRef.current(p.item, target);
     };
     const cancel = (e: PointerEvent) => mine(e) && end();
     window.addEventListener('pointermove', move);
@@ -119,15 +122,15 @@ export function useChipDrag({
       window.removeEventListener('pointercancel', cancel);
       end();
     };
-  }, [enabled, zoneRef]);
+  }, [enabled]);
 
-  /** Props for a chip that can be dragged. */
-  const bind = (chip: Chip) => ({
+  /** Props for an item that can be dragged. */
+  const bind = (item: P) => ({
     onPointerDown: (e: ReactPointerEvent) => {
-      // One chip at a time: a second finger does not take over.
+      // One item at a time: a second finger does not take over.
       if (!enabled || e.button !== 0 || (press.current?.touch && press.current.pointerId !== e.pointerId)) return;
       const touch = e.pointerType !== 'mouse';
-      const p: Press = { chip, pointerId: e.pointerId, x: e.clientX, y: e.clientY, touch, moved: false };
+      const p: Press<P> = { item, pointerId: e.pointerId, x: e.clientX, y: e.clientY, touch, moved: false };
       press.current = p;
       if (!touch) return;
       p.timer = setTimeout(() => {
@@ -140,7 +143,7 @@ export function useChipDrag({
           }
         }
         dragging.current = true;
-        setDrag({ chip, x: p.x, y: p.y, over: false });
+        setDrag({ item, x: p.x, y: p.y, target: null });
       }, HOLD_MS);
     },
   });

@@ -1,6 +1,7 @@
+import type { Standard } from '@/engine/ops';
 import { useState } from 'react';
 import { runOp, type ArithOp } from '@/engine/graph';
-import { unitsForDim } from '@/engine/units';
+import { unitChoices } from '@/engine/units';
 import { ChipButton } from './ChipButton';
 import { ChipTray } from './ChipTray';
 import type { ComputeOutput } from './FormulaPanel';
@@ -30,21 +31,33 @@ export const ARITH: ArithDef[] = [
 
 const short = (s: string) => (s.length > 14 ? `${s.slice(0, 13)}…` : s);
 
-function resultLabel(op: ArithOp, labels: string[], param: string): string {
+export function resultLabel(op: ArithOp, labels: string[], param: string): string {
   const [a = '?', b = '?'] = labels;
   switch (op) {
-    case 'add': return short(`${a}+${b}`);
-    case 'sub': return short(`${a}−${b}`);
-    case 'mul': return short(`${a}·${b}`);
-    case 'div': return short(`${a}/${b}`);
-    case 'ln': return short(`ln ${a}`);
-    case 'log10': return short(`log ${a}`);
-    case 'exp': return short(`e^${a}`);
-    case 'pow10': return short(`10^${a}`);
-    case 'pow': return short(`${a}^${param}`);
-    case 'scale': return short(`${param}·${a}`);
-    case 'sum': return 'Σ';
-    case 'convert': return a;
+    case 'add':
+      return short(`${a}+${b}`);
+    case 'sub':
+      return short(`${a}−${b}`);
+    case 'mul':
+      return short(`${a}·${b}`);
+    case 'div':
+      return short(`${a}/${b}`);
+    case 'ln':
+      return short(`ln ${a}`);
+    case 'log10':
+      return short(`log ${a}`);
+    case 'exp':
+      return short(`e^${a}`);
+    case 'pow10':
+      return short(`10^${a}`);
+    case 'pow':
+      return short(`${a}^${param}`);
+    case 'scale':
+      return short(`${param}·${a}`);
+    case 'sum':
+      return 'Σ';
+    case 'convert':
+      return a;
   }
 }
 
@@ -56,6 +69,7 @@ export function ArithPanel({
   chips,
   initial,
   strictUnits = false,
+  standard,
   onCompute,
 }: {
   def: ArithDef;
@@ -63,6 +77,8 @@ export function ArithPanel({
   initial?: Chip;
   /** Exam mode: adding quantities in different units is your job to fix first. */
   strictUnits?: boolean;
+  /** What K is relative to in this question, where it has no units. */
+  standard?: Standard;
   onCompute: (out: ComputeOutput) => void;
 }) {
   const initialCount = def.arity === 'n' ? 3 : def.arity;
@@ -88,8 +104,7 @@ export function ArithPanel({
   };
 
   const filled = slots.filter((s): s is Chip => !!s);
-  const ready =
-    def.arity === 'n' ? filled.length >= 1 : filled.length === slots.length && (def.op !== 'convert' || !!unit);
+  const ready = def.arity === 'n' ? filled.length >= 1 : filled.length === slots.length && (def.op !== 'convert' || !!unit);
 
   const compute = () => {
     const used = def.arity === 'n' ? slots.map((s, i) => [s, i] as const).filter(([s]) => s) : slots.map((s, i) => [s, i] as const);
@@ -104,6 +119,7 @@ export function ArithPanel({
       coef: p,
       coefs: used.map(([, i]) => (Number.isFinite(num(coefs[i]!)) ? num(coefs[i]!) : 1)),
       ...(unit && { unit }),
+      ...(standard && { standard }),
     });
     if (!res.ok) {
       setError(res.error.message);
@@ -134,9 +150,10 @@ export function ArithPanel({
               type="button"
               onClick={() => setActive(i)}
               aria-pressed={active === i}
-              aria-label={`Input ${i + 1}${s ? `, ${s.label}` : ', empty'}`}
               className={`flex min-h-12 min-w-0 flex-1 items-center rounded-xl border px-3 text-left ${active === i ? 'border-accent bg-accent/10' : 'border-border'}`}
             >
+              {/* Named by its own text ("Input 1: Tap a chip", "Input 1: V = 2.50 dm³"), so what is read matches what is shown. */}
+              {(s || active === i) && <span className="sr-only">Input {i + 1}: </span>}
               {s ? <ChipButton chip={s} /> : <span className="text-sm text-muted">{active === i ? 'Tap a chip' : `Input ${i + 1}`}</span>}
             </button>
             {def.arity === 2 && i === 0 && <span className="w-6 text-center text-lg">{def.symbol}</span>}
@@ -169,7 +186,7 @@ export function ArithPanel({
         <div>
           <p className="mb-1 text-xs text-muted">Convert to</p>
           <div className="flex flex-wrap gap-2">
-            {unitsForDim(slots[0].q.dim)
+            {unitChoices(slots[0].q.dim)
               .filter((u) => u.symbol)
               .map((u) => (
                 <button

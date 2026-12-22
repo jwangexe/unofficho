@@ -2,7 +2,8 @@ import type { CalcTemplate } from '@/engine/template';
 
 /**
  * A-Level Kc and Kp, with units, as the specification uses them: Kc from equilibrium
- * concentrations, Kp from partial pressures (via mole fractions).
+ * concentrations, Kp from partial pressures (via mole fractions). `standardK` is each one's version for UKChO Round 2
+ * and IChO, where K has no units.
  */
 export const alevelEquilibriumTemplates: CalcTemplate[] = [
   {
@@ -53,6 +54,17 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
     approachText: 'Equilibrium concentrations of every species known; write Kc and work out its units.',
     explanation:
       '$K_\\mathrm{c} = [\\ce{NH3}]^2 \\div ([\\ce{N2}][\\ce{H2}]^3)$. Units: $(\\mathrm{mol\\,dm^{-3}})^2 \\div (\\mathrm{mol\\,dm^{-3}})^4 = (\\mathrm{mol\\,dm^{-3}})^{-2} = \\mathrm{mol^{-2}\\,dm^6}$. In general the units are $(\\mathrm{mol\\,dm^{-3}})^{\\Delta n}$, with $\\Delta n = $ moles of gas on the right $-$ on the left.',
+    standardK: {
+      relativeTo: 'c°',
+      title: 'Kc for the Haber process',
+      wordings: [
+        'For $\\ce{N2(g) + 3H2(g) <=> 2NH3(g)}$, an equilibrium mixture contains $[\\ce{N2}] = {cN}$, $[\\ce{H2}] = {cH}$ and $[\\ce{NH3}] = {cA}$. Calculate $K_\\mathrm{c}$, taking $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$.',
+        'Find $K_\\mathrm{c}$ (relative to $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$) for the Haber process, $\\ce{N2 + 3H2 <=> 2NH3}$, given equilibrium concentrations $[\\ce{N2}]$ {cN}, $[\\ce{H2}]$ {cH}, $[\\ce{NH3}]$ {cA}.',
+      ],
+      approachText: 'Equilibrium concentrations of every species known; write Kc.',
+      explanation:
+        '$K_\\mathrm{c} = [\\ce{NH3}]^2 \\div ([\\ce{N2}][\\ce{H2}]^3)$, with each concentration divided by $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$. So the numbers in $\\mathrm{mol\\,dm^{-3}}$ go straight in, and $K_\\mathrm{c}$ has no units.',
+    },
     levels: ['alevel'],
     reviewed: false,
   },
@@ -104,6 +116,15 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
     approachText: 'Equilibrium amounts in moles and the vessel volume; Δn is not zero.',
     explanation:
       'Convert each amount to a concentration with $c = n/V$, then $K_\\mathrm{c} = [\\ce{PCl3}][\\ce{Cl2}] \\div [\\ce{PCl5}]$. Units: $(\\mathrm{mol\\,dm^{-3}})^2/(\\mathrm{mol\\,dm^{-3}}) = \\mathrm{mol\\,dm^{-3}}$. The volume only cancels when the moles of gas are the same on both sides.',
+    standardK: {
+      relativeTo: 'c°',
+      wordings: [
+        'Phosphorus(V) chloride dissociates: $\\ce{PCl5(g) <=> PCl3(g) + Cl2(g)}$. At equilibrium a {V} vessel contains {n5} of $\\ce{PCl5}$, {n3} of $\\ce{PCl3}$ and {nC} of $\\ce{Cl2}$. Calculate $K_\\mathrm{c}$, taking $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$.',
+        'A {V} flask holds an equilibrium mixture of {n5} $\\ce{PCl5}$, {n3} $\\ce{PCl3}$ and {nC} $\\ce{Cl2}$ ($\\ce{PCl5 <=> PCl3 + Cl2}$). Find $K_\\mathrm{c}$, relative to $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$.',
+      ],
+      explanation:
+        'Convert each amount to a concentration with $c = n/V$, then $K_\\mathrm{c} = [\\ce{PCl3}][\\ce{Cl2}] \\div [\\ce{PCl5}]$, each concentration relative to $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$. The volume only cancels when the moles of gas are the same on both sides.',
+    },
     levels: ['alevel'],
     reviewed: false,
   },
@@ -167,6 +188,15 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
     approachText: 'Initial amounts of reactants and the equilibrium amount of the product; build the equilibrium amounts first.',
     explanation:
       'Making $x$ mol HI uses $x/2$ mol each of $\\ce{H2}$ and $\\ce{I2}$. Equilibrium amounts: $\\ce{H2} = a - x/2$, $\\ce{I2} = b - x/2$, $\\ce{HI} = x$. $K_\\mathrm{c} = [\\ce{HI}]^2 \\div ([\\ce{H2}][\\ce{I2}])$; with two moles of gas on each side the units (and the volume) cancel.',
+    standardK: {
+      relativeTo: 'c°',
+      wordings: [
+        '{a} of hydrogen and {b} of iodine were sealed in a {V} vessel and heated: $\\ce{H2(g) + I2(g) <=> 2HI(g)}$. At equilibrium the mixture contained {x} of HI. Calculate $K_\\mathrm{c}$.',
+        'A mixture of {a} $\\ce{H2}$ and {b} $\\ce{I2}$ in {V} reaches equilibrium, $\\ce{H2 + I2 <=> 2HI}$, with {x} of HI present. Find $K_\\mathrm{c}$ and explain why it does not depend on the volume.',
+      ],
+      explanation:
+        'Making $x$ mol HI uses $x/2$ mol each of $\\ce{H2}$ and $\\ce{I2}$. Equilibrium amounts: $\\ce{H2} = a - x/2$, $\\ce{I2} = b - x/2$, $\\ce{HI} = x$. $K_\\mathrm{c} = [\\ce{HI}]^2 \\div ([\\ce{H2}][\\ce{I2}])$; with two moles of gas on each side the volume cancels.',
+    },
     levels: ['alevel'],
     reviewed: false,
   },
@@ -211,6 +241,16 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
     approachText: 'Kc and all but one equilibrium concentration known; find the missing one.',
     explanation:
       'Rearrange $K_\\mathrm{c} = [\\ce{SO3}]^2 \\div ([\\ce{SO2}]^2[\\ce{O2}])$ to $[\\ce{SO3}] = \\sqrt{K_\\mathrm{c} \\times [\\ce{SO2}]^2 \\times [\\ce{O2}]}$. Check: $K_\\mathrm{c}$ here has units of $\\mathrm{dm^3\\,mol^{-1}}$.',
+    standardK: {
+      relativeTo: 'c°',
+      K: 'K',
+      wordings: [
+        'For $\\ce{2SO2(g) + O2(g) <=> 2SO3(g)}$, $K_\\mathrm{c} = {K}$ at a certain temperature (relative to $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$). An equilibrium mixture contains $[\\ce{SO2}] = {cS}$ and $[\\ce{O2}] = {cO}$. Calculate $[\\ce{SO3}]$.',
+        'In the Contact process, $\\ce{2SO2 + O2 <=> 2SO3}$ with $K_\\mathrm{c} = {K}$, relative to $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$. If $[\\ce{SO2}] = {cS}$ and $[\\ce{O2}] = {cO}$ at equilibrium, what is the concentration of $\\ce{SO3}$?',
+      ],
+      explanation:
+        'Rearrange $K_\\mathrm{c} = [\\ce{SO3}]^2 \\div ([\\ce{SO2}]^2[\\ce{O2}])$ to $[\\ce{SO3}] = \\sqrt{K_\\mathrm{c} \\times [\\ce{SO2}]^2 \\times [\\ce{O2}]}$. Each concentration is relative to $c^\\circ = 1\\,\\mathrm{mol\\,dm^{-3}}$, so the root is $[\\ce{SO3}]$ in $\\mathrm{mol\\,dm^{-3}}$.',
+    },
     levels: ['alevel'],
     reviewed: false,
   },
@@ -259,6 +299,15 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
     approachText: 'Equilibrium amounts and total pressure; mole fractions, then partial pressures, then Kp.',
     explanation:
       'Mole fraction $x = n \\div n(\\text{total})$; partial pressure $p = x \\times p(\\text{total})$. Then $K_\\mathrm{p} = p(\\ce{NO2})^2 \\div p(\\ce{N2O4})$, with units $\\mathrm{kPa^2/kPa} = \\mathrm{kPa}$.',
+    standardK: {
+      relativeTo: 'p°',
+      wordings: [
+        'Dinitrogen tetroxide dissociates: $\\ce{N2O4(g) <=> 2NO2(g)}$. An equilibrium mixture contains {n1} of $\\ce{N2O4}$ and {n2} of $\\ce{NO2}$ at a total pressure of {p}. Calculate $K_\\mathrm{p}$, taking $p^\\circ = 1\\,\\mathrm{bar}$.',
+        'At equilibrium, $\\ce{N2O4 <=> 2NO2}$ has {n1} $\\ce{N2O4}$ and {n2} $\\ce{NO2}$, with total pressure {p}. Find the mole fractions, the partial pressures and hence $K_\\mathrm{p}$, relative to $p^\\circ = 1\\,\\mathrm{bar}$.',
+      ],
+      explanation:
+        'Mole fraction $x = n \\div n(\\text{total})$; partial pressure $p = x \\times p(\\text{total})$. Then $K_\\mathrm{p} = (p(\\ce{NO2})/p^\\circ)^2 \\div (p(\\ce{N2O4})/p^\\circ)$ with $p^\\circ = 1\\,\\mathrm{bar} = 100\\,\\mathrm{kPa}$, so $K_\\mathrm{p}$ has no units.',
+    },
     levels: ['alevel'],
     reviewed: false,
   },
@@ -303,6 +352,17 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
     approachText: 'Equilibrium partial pressures of every gas known; write Kp and work out its units.',
     explanation:
       '$K_\\mathrm{p} = p(\\ce{NH3})^2 \\div (p(\\ce{N2})\\, p(\\ce{H2})^3)$. Units: $\\mathrm{kPa^2} \\div \\mathrm{kPa^4} = \\mathrm{kPa^{-2}}$. The number depends on the pressure unit: in Pa it would be $10^6$ times smaller.',
+    standardK: {
+      relativeTo: 'p°',
+      title: 'Kp for the Haber process',
+      wordings: [
+        'In an ammonia plant, the equilibrium partial pressures are $p(\\ce{N2}) = {pN}$, $p(\\ce{H2}) = {pH}$ and $p(\\ce{NH3}) = {pA}$. Calculate $K_\\mathrm{p}$ for $\\ce{N2(g) + 3H2(g) <=> 2NH3(g)}$, taking $p^\\circ = 1\\,\\mathrm{bar}$.',
+        'Find $K_\\mathrm{p}$, relative to $p^\\circ = 1\\,\\mathrm{bar}$, for $\\ce{N2 + 3H2 <=> 2NH3}$ when the equilibrium partial pressures are $\\ce{N2}$ {pN}, $\\ce{H2}$ {pH} and $\\ce{NH3}$ {pA}.',
+      ],
+      approachText: 'Equilibrium partial pressures of every gas known; write Kp relative to p°.',
+      explanation:
+        'Divide each partial pressure by $p^\\circ = 1\\,\\mathrm{bar} = 100\\,\\mathrm{kPa}$, then $K_\\mathrm{p} = p(\\ce{NH3})^2 \\div (p(\\ce{N2})\\, p(\\ce{H2})^3)$. $K_\\mathrm{p}$ has no units, and it does not depend on the unit the pressures were given in.',
+    },
     levels: ['alevel'],
     reviewed: false,
   },

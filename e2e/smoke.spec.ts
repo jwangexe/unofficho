@@ -1,5 +1,6 @@
+import { writeFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const DISCLAIMER =
   'Unofficial and independent. Not affiliated with the International Chemistry Olympiad, the Royal Society of Chemistry, the University of Cambridge or any exam board.';
@@ -24,6 +25,8 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('unofficho.level', 'icho');
     localStorage.setItem('unofficho.tutorial.calc', '1');
     localStorage.setItem('unofficho.tutorial.mechanisms', '1');
+    // Calculations opens in blocks on a wide screen; tests use the chips view unless they say otherwise.
+    if (!localStorage.getItem('unofficho.calcView')) localStorage.setItem('unofficho.calcView', 'chips');
   }, TEST_USER);
 });
 
@@ -51,10 +54,7 @@ test('homepage button and sections open the right feature and mode', async ({ pa
   await page.getByRole('link', { name: 'UnoffIChO', exact: true }).click();
   await page.getByRole('region', { name: 'Sections' }).getByRole('link', { name: 'Mechanisms' }).click();
   await expect(page).toHaveURL(/\/calc$/);
-  await expect(page.getByRole('navigation', { name: 'Calculation modes' }).getByRole('button', { name: 'Mechanisms' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('mechanisms');
 });
 
 test('What’s new and Credits are reachable from the header and About', async ({ page }) => {
@@ -157,7 +157,7 @@ test('a student not yet asked for a country gets one popup, which saves and does
   await expect(popup).toHaveCount(0);
   expect(saved).toEqual({ country: 'GB' });
   // The account cached on this device now says it was asked, so the popup does not come back.
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('unofficho.account')!).countryAsked)).toBe(true);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('unofficho.account')!).countryAsked)).toBe(true);
 });
 
 test('closing the country popup counts as skipping it', async ({ page }) => {
@@ -234,6 +234,488 @@ test('on a wide screen, Formulas, Maths and Table show side by side without tabs
   for (const name of ['Formulas', 'Maths', 'Table']) await expect(sheet.getByRole('region', { name })).toBeVisible();
   await expect(sheet.getByRole('tablist')).toBeHidden();
 });
+
+/** Press on one element, move, and release over another, as a mouse drag. */
+async function dragTo(page: Page, from: Locator, to: Locator) {
+  const a = (await from.boundingBox())!;
+  const b = (await to.boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 + 10, { steps: 3 });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+  await page.mouse.up();
+}
+
+/** Drag an arrow from one block's output dot to a gap of another. */
+async function wire(page: Page, from: Locator, gap: string, to: Locator) {
+  await dragTo(page, from.locator('.react-flow__handle.source'), to.locator(`.react-flow__handle[data-handleid="${gap}"]`));
+}
+
+/** The arrows the student draws, not the question's fixed ones. */
+const ARROWS = '.react-flow__edge:not(.flow-link)';
+
+test('blocks view: the question is a block, with a fixed arrow from each number to its given', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const question = card.getByRole('group', { name: 'Question', exact: true });
+  await expect(question).toContainText('Find K');
+  // Told once: there is no other copy of it beside the canvas.
+  await expect(card.locator('[data-given="T"]')).toHaveCount(1);
+  const links = card.locator('.flow-link');
+  await expect(links).toHaveCount(6);
+
+  // Each arrow starts level with its number and ends at the left of the block showing that number.
+  const ends = () =>
+    card.evaluate((el) =>
+      [...el.querySelectorAll('.flow-link')].map((g) => {
+        const key = g.getAttribute('data-id')!.replace('link-', '');
+        const path = g.querySelector<SVGPathElement>('.react-flow__edge-path')!;
+        const m = path.getScreenCTM()!;
+        const [a, b] = [0, path.getTotalLength()].map((l) => path.getPointAtLength(l).matrixTransform(m));
+        const n = el.querySelector(`[data-given="${key}"]`)!.getBoundingClientRect();
+        const t = el.querySelector(`.react-flow__node[data-id="g.${key}"]`)!.getBoundingClientRect();
+        return Math.abs(a!.y - n.bottom) < 10 && Math.abs(b!.x - t.left) < 4 && b!.y > t.top && b!.y < t.bottom;
+      }),
+    );
+  await expect.poll(ends).toEqual(Array(6).fill(true));
+  const given = card.locator('.react-flow__node[data-id="g.T"]');
+  const kelvin = (await question.locator('[data-given="T"]').innerText()).replace(/[^0-9]/g, '');
+  await expect(given).toContainText(`${kelvin} K`);
+
+  // They cannot be picked or cut, nor can the question be deleted.
+  const start = (await question.boundingBox())!;
+  await page.mouse.click(start.x + start.width + 6, start.y + start.height / 2);
+  await page.keyboard.press('Delete');
+  await question.click({ position: { x: 20, y: 10 } });
+  await page.keyboard.press('Delete');
+  await expect(links).toHaveCount(6);
+  await expect(question).toBeVisible();
+
+  // The arrow follows its block when that is moved.
+  const t = (await given.boundingBox())!;
+  await page.mouse.move(t.x + 50, t.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(t.x + 150, t.y + 32, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await given.boundingBox())!.x).toBeGreaterThan(t.x + 50);
+  await expect.poll(ends).toEqual(Array(6).fill(true));
+});
+
+test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping, and the answer submitted', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await expect(card.getByRole('button', { name: 'Blocks' })).toHaveAttribute('aria-pressed', 'true');
+  // The answer is the canvas's Answer block: no answer zone under the card.
+  await expect(card.getByText('Answer: drag a chip here, or tap one')).toHaveCount(0);
+
+  await card.getByRole('button', { name: 'Divide' }).click();
+  const nodes = card.locator('.react-flow__node');
+  const divide = nodes.filter({ has: page.getByRole('group', { name: 'Divide', exact: true }) });
+  // All of it is brought into view, wherever there was room for it.
+  await onScreen(divide);
+  const givens = nodes.filter({ has: page.locator('[data-handleid="out"]') }).filter({ hasNot: page.locator('[data-handleid="a"]') });
+  const answer = nodes.filter({ has: page.getByRole('group', { name: 'Answer', exact: true }) });
+
+  // An arrow by dragging, and one by tapping the dot and then the gap.
+  await wire(page, givens.first(), 'a', divide);
+  // Some questions give one value: then it goes into both gaps.
+  const second = (await givens.count()) > 1 ? givens.nth(1) : givens.first();
+  await second.locator('.react-flow__handle.source').click();
+  await divide.locator('[data-handleid="b"]').click();
+  await expect(card.locator(ARROWS)).toHaveCount(2);
+  await expect(divide).toContainText(' = ');
+  await expect(answer.getByRole('button', { name: 'Submit' })).toBeDisabled();
+
+  // The block widens once it has a value, so its dot has settled by now.
+  await divide.locator('.react-flow__handle.source').click();
+  await answer.locator('[data-handleid="in"]').click();
+  await expect(answer).toContainText(/=\s*[-−\d]/);
+  await answer.getByRole('button', { name: 'Submit' }).click();
+  await expect(card.getByRole('button', { name: 'Next ↓' })).toBeVisible();
+  // Answered: the palette goes, and the canvas stays to look at.
+  await expect(card.getByRole('region', { name: 'Blocks' })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Delete block' })).toHaveCount(0);
+});
+
+test('blocks view: a constant block takes a typed number and feeds it on from its one dot', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await expect(card.getByRole('button', { name: 'Multiply by a coefficient' })).toHaveCount(0);
+
+  await card.getByRole('button', { name: 'Constant', exact: true }).click();
+  const constant = card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name: 'Constant', exact: true }) });
+  await expect(constant.locator('.react-flow__handle')).toHaveCount(1);
+  const box = constant.getByRole('textbox', { name: 'Constant' });
+  // Home and End do not move the caret on a Mac, so it is placed directly.
+  const caretAt = (n: number) =>
+    box.evaluate((el: HTMLInputElement, n) => {
+      el.focus();
+      el.setSelectionRange(n, n);
+    }, n);
+  await box.fill('100');
+
+  await card.getByRole('button', { name: 'Log base 10' }).click();
+  const log = card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name: 'Log base 10', exact: true }) });
+  await constant.locator('.react-flow__handle.source').click();
+  await log.locator('[data-handleid="a"]').click();
+  await expect(log).toContainText('log 100 = 2');
+  // Changing the number changes what it feeds; Backspace edits the text and leaves the block.
+  await caretAt(3);
+  await box.press('Backspace');
+  await expect(log).toContainText('log 10 = 1');
+  // Typing at the front keeps the caret there.
+  await caretAt(0);
+  await box.pressSequentially('25');
+  await expect(box).toHaveValue('2510');
+  await box.fill('abc');
+  await expect(constant.getByText('Type a number')).toBeVisible();
+});
+
+test('blocks view: undo and redo, by keys and by buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  const arrows = card.locator(ARROWS);
+  const undo = card.getByRole('button', { name: 'Undo' });
+  const redo = card.getByRole('button', { name: 'Redo' });
+  await expect(nodes).toHaveCount(8);
+  // Laying out the question is not a step.
+  await expect(undo).toBeDisabled();
+  await expect(redo).toBeDisabled();
+
+  await card.getByRole('button', { name: 'Multiply', exact: true }).click();
+  const block = nodes.filter({ has: page.getByRole('group', { name: 'Multiply', exact: true }) });
+  await onScreen(block);
+  await wire(page, nodes.filter({ has: page.getByRole('group', { name: 'T', exact: true }) }), 'a', block);
+  await expect(arrows).toHaveCount(1);
+  await card.getByRole('button', { name: 'Constant', exact: true }).click();
+  const number = card.getByRole('textbox', { name: 'Constant' });
+  await number.pressSequentially('12.5');
+
+  // The number goes in one step, from inside its box, and comes back.
+  await page.keyboard.press('Control+z');
+  await expect(number).toHaveValue('');
+  await page.keyboard.press('Control+Shift+z');
+  await expect(number).toHaveValue('12.5');
+
+  // Deleting a block takes its arrow with it: one undo brings back both.
+  await block.getByRole('button', { name: 'Delete block' }).click();
+  await expect(arrows).toHaveCount(0);
+  await page.keyboard.press('Meta+z');
+  await expect(block).toHaveCount(1);
+  await expect(arrows).toHaveCount(1);
+  await expect(block).toContainText(' K');
+
+  // A drag is one step.
+  const at = async () => (await block.boundingBox())!;
+  const before = await at();
+  await page.mouse.move(before.x + 60, before.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 90, before.y + 120, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => (await at()).y).toBeGreaterThan(before.y + 60);
+  await undo.click();
+  await expect.poll(async () => Math.abs((await at()).y - before.y)).toBeLessThan(2);
+
+  // All the way back to the question, and forward again.
+  for (let i = 0; i < 4; i++) await undo.click();
+  await expect(nodes).toHaveCount(8);
+  await expect(arrows).toHaveCount(0);
+  await expect(undo).toBeDisabled();
+  await page.keyboard.press('Control+y');
+  await page.keyboard.press('Control+y');
+  await expect(nodes).toHaveCount(9);
+  await expect(arrows).toHaveCount(1);
+});
+
+test('blocks view: at IChO, K has no units and is written with the question’s species as they are connected', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    localStorage.setItem('unofficho.level', 'icho');
+  });
+  await page.goto('/calc?ids=calc%3Acalc-al-kc-find-concentration');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  const block = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  await expect(block('Kc')).not.toContainText('mol');
+  await expect(card.getByRole('button', { name: 'Kc from equilibrium concentrations' })).toHaveCount(0);
+  const name = 'Kc from concentrations relative to c° (no units)';
+  await card.getByRole('button', { name }).click();
+  const kc = nodes.filter({ has: page.getByRole('group', { name }) });
+  await kc.getByRole('button', { name: '+ Add species' }).click();
+  // The block never ends behind the zoom buttons, however much it grows.
+  const zoom = card.getByRole('button', { name: 'Undo' });
+  const clear = () =>
+    expect
+      .poll(async () => {
+        const [a, b] = [(await kc.boundingBox())!, (await zoom.boundingBox())!];
+        return a.y + a.height - b.y;
+      })
+      .toBeLessThan(0);
+  await clear();
+  await expect(kc).not.toContainText('X₁');
+  await wire(page, block('[SO₂]'), 'X1', kc);
+  await expect(kc.getByRole('group', { name: 'SO₂', exact: true })).toBeVisible();
+  await kc.getByRole('button', { name: 'Decrease coefficient of SO₂' }).click();
+  await wire(page, block('[O₂]'), 'X2', kc);
+  await kc.getByRole('button', { name: 'Decrease coefficient of O₂' }).click();
+  await kc.getByRole('combobox').selectOption({ label: 'Species 3' });
+  // The unknown is the one the question asks for.
+  await kc.getByRole('button', { name: 'Increase coefficient of SO₃' }).click();
+  await wire(page, block('Kc'), 'K', kc);
+  await expect(kc).toContainText('[SO₃] =');
+  await clear();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/kc-named.png` });
+  await wire(page, kc, 'in', block('Answer'));
+  await card.getByRole('button', { name: 'Submit' }).click();
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/kc-solved.png` });
+});
+
+test('mechanism canvas: undo and redo go back as far as the last Check', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc?ids=mech%3Amech-consecutive');
+  const card = page.getByRole('region', { name: 'Mechanism 1' });
+  const nodes = card.locator('.react-flow__node');
+  const undo = card.getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeDisabled();
+  const start = await nodes.count();
+  await card.getByRole('button', { name: 'Steady state' }).click();
+  await expect(nodes).toHaveCount(start + 1);
+  await page.keyboard.press('Control+z');
+  await expect(nodes).toHaveCount(start);
+  await page.keyboard.press('Control+y');
+  await expect(nodes).toHaveCount(start + 1);
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(undo).toBeDisabled();
+});
+
+test('blocks view: blocks added by tapping never cover one another, even when a phone canvas is full', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  await expect(nodes.first()).toBeVisible();
+  const before = await nodes.count();
+  for (const name of ['Constant', 'Divide', 'Multiply', 'Constant']) await card.getByRole('button', { name, exact: true }).click();
+  await expect(nodes).toHaveCount(before + 4);
+  const boxes = await nodes.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+});
+
+/** Every block apart from every other, on screen. */
+async function expectApart(nodes: Locator) {
+  const boxes = await nodes.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+}
+
+/** Tap "Save as image" and return the PNG's bytes and name. */
+async function saveFlowchart(page: Page, card: Locator) {
+  const saved = page.waitForEvent('download');
+  await card.getByRole('button', { name: 'Save as image' }).click();
+  const file = await saved;
+  const chunks: Buffer[] = [];
+  for await (const c of await file.createReadStream()) chunks.push(c as Buffer);
+  const png = Buffer.concat(chunks);
+  if (process.env.SHOTS) await writeFile(`${process.env.SHOTS}/${file.suggestedFilename()}`, png);
+  // Width and height are at fixed places in a PNG's header.
+  return { name: file.suggestedFilename(), png, width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
+
+test('a right answer tidies the blocks into a flowchart, which saves as an image under the problem', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    // Downloads rather than a phone's share sheet, which a test cannot open.
+    Object.defineProperty(navigator, 'canShare', { value: undefined });
+  });
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  await expect(nodes.first()).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Save as image' })).toHaveCount(0);
+  const named = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  const add = async (name: string) => {
+    const before = await nodes.count();
+    await card.getByRole('region', { name: 'Blocks' }).first().getByRole('button', { name, exact: true }).click();
+    await expect(nodes).toHaveCount(before + 1);
+    const id = await nodes.last().getAttribute('data-id');
+    return card.locator(`.react-flow__node[data-id="${id}"]`);
+  };
+  let arrows = 0;
+  const join = async (from: Locator, to: Locator, gap: string) => {
+    // Dispatched, as the canvas zooms while blocks are added and a dot may sit under the edge of the view.
+    await from.locator('.react-flow__handle.source').dispatchEvent('click');
+    await to.locator(`.react-flow__handle[data-handleid="${gap}"]`).dispatchEvent('click');
+    await expect(card.locator(ARROWS)).toHaveCount(++arrows);
+  };
+  const dH = await add('Subtract');
+  await join(named('ΔfH°(CH₃OH)'), dH, 'a');
+  await join(named('ΔfH°(CO)'), dH, 'b');
+  const two = await add('Constant');
+  await two.getByRole('textbox', { name: 'Constant' }).fill('2');
+  const twoS = await add('Multiply');
+  await join(two, twoS, 'a');
+  await join(named('S°(H₂)'), twoS, 'b');
+  const part = await add('Subtract');
+  await join(named('S°(CH₃OH)'), part, 'a');
+  await join(named('S°(CO)'), part, 'b');
+  const dS = await add('Subtract');
+  await join(part, dS, 'a');
+  await join(twoS, dS, 'b');
+  const dG = await add('Gibbs energy from ΔH and ΔS');
+  await join(dH, dG, 'dH');
+  await join(dS, dG, 'dS');
+  await join(named('T'), dG, 'T');
+  const K = await add('Standard Gibbs energy and K');
+  await K.getByRole('combobox').selectOption('K');
+  await join(dG, K, 'dG0');
+  await join(named('T'), K, 'T');
+  // A block that leads nowhere.
+  await add('Divide');
+  await join(K, named('Answer'), 'in');
+  await named('Answer').getByRole('button', { name: 'Submit' }).dispatchEvent('click');
+  await expect(card.getByText('✓ Correct').first()).toBeVisible();
+
+  // Tidied: only the blocks that lead to the answer (the question, six givens, seven more and the answer), apart, with no controls.
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeVisible();
+  await expect(nodes).toHaveCount(15);
+  await expectApart(nodes);
+  await expect(nodes.getByRole('button')).toHaveCount(0);
+  await expect(nodes.getByRole('combobox')).toHaveCount(0);
+  await expect(card.locator(ARROWS)).toHaveCount(arrows);
+  // The question keeps its lines of text, and its own arrows, one to each given.
+  expect(await named('Question').evaluate((el) => (el as HTMLElement).offsetWidth)).toBeLessThan(400);
+  await expect(card.locator('.flow-link')).toHaveCount(6);
+  // The whole flowchart, its Save button and the way on are on the screen together.
+  for (const [width, height] of [
+    [1280, 800],
+    [375, 812],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(400);
+    await onScreen(card.locator('.flow-canvas'));
+    await onScreen(card.getByRole('button', { name: 'Save as image' }));
+    await onScreen(card.getByRole('button', { name: 'Next ↓' }));
+    for (const n of await nodes.all()) await onScreen(n);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/solved-${width}.png` });
+  }
+
+  // The sheet exists only while the picture is made, so note its header as it appears.
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      const top = document.querySelector('.flow-sheet > div');
+      if (top) document.body.dataset.sheetTop = `${(top as HTMLElement).innerText} ${!!top.querySelector('.rad')}`;
+    }).observe(document.body, { childList: true });
+  });
+  const { name, width, height } = await saveFlowchart(page, card);
+  const top = (await page.locator('body').getAttribute('data-sheet-top'))!.replace(/\s+/g, ' ');
+  expect(top).toMatch(/^UnoffIChO Test \d{1,2} [A-Z][a-z]+ \d{4}, \d{2}:\d{2} true$/);
+  expect(name).toBe('methanol-synthesis-k-from-tabulated-data.png');
+  expect(width).toBeGreaterThan(1000);
+  expect(height).toBeGreaterThan(600);
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeEnabled();
+});
+
+test('blocks view on a wide screen: the palette sits on the left, and a block dragged onto the canvas lands there', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const palette = card.getByRole('region', { name: 'Blocks' }).first();
+  await expect(palette).toBeVisible();
+  await expect(card.getByRole('button', { name: '+ Operation' })).toHaveCount(0);
+  const pane = card.locator('[data-flow-pane]');
+  await pane.scrollIntoViewIfNeeded();
+  const box = (await pane.boundingBox())!;
+  const bottom = Math.min(box.y + box.height, page.viewportSize()!.height - 120);
+  const tile = palette.getByRole('button', { name: 'Multiply', exact: true });
+  const t = (await tile.boundingBox())!;
+  await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(t.x + t.width / 2 + 10, t.y + t.height / 2 + 10, { steps: 3 });
+  await page.mouse.move(box.x + box.width / 2, bottom - 40, { steps: 8 });
+  await page.mouse.up();
+  await expect(card.getByRole('group', { name: 'Multiply', exact: true })).toBeVisible();
+  // Delete it again with its ✕.
+  await card.getByRole('group', { name: 'Multiply', exact: true }).getByRole('button', { name: 'Delete block' }).click();
+  await expect(card.getByRole('group', { name: 'Multiply', exact: true })).toHaveCount(0);
+  // Back to chips: the sheet of operations.
+  await card.getByRole('button', { name: 'Blocks' }).click();
+  await expect(card.getByRole('button', { name: '+ Operation' })).toBeVisible();
+});
+
+/** Is the whole of this element on the screen? */
+function onScreen(l: Locator) {
+  return expect(l).toBeInViewport({ ratio: 0.99 });
+}
+
+for (const [width, height] of [
+  [1280, 800],
+  [375, 812],
+  [375, 667],
+] as const) {
+  test(`blocks at ${width}×${height}: the question and the canvas share the screen, with nothing to scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => {
+      localStorage.setItem('unofficho.calcView', 'blocks');
+      Math.random = () => 0;
+    });
+    for (const [id, region, question] of [
+      ['calc%3Ams-methanol-k', 'Question 1', /^(Methanol is made by|For )/],
+      ['mech%3Amech-consecutive', 'Mechanism 1', /in steady state/],
+    ] as const) {
+      await page.goto(`/calc?ids=${id}`);
+      const card = page.getByRole('region', { name: region });
+      const pane = card.locator('.flow-canvas');
+      await onScreen(card.getByText(question).first());
+      await onScreen(pane);
+      const before = (await pane.boundingBox())!;
+      // The canvas is most of a laptop's screen, and a workable part of a phone's.
+      expect(before.width * before.height).toBeGreaterThan(width * height * (width > 1000 ? 0.4 : 0.2));
+      // The wheel over the canvas moves neither the card nor the feed.
+      await page.mouse.move(before.x + before.width / 2, before.y + 30);
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(300);
+      expect((await pane.boundingBox())!.y).toBe(before.y);
+      const overflow = await pane.evaluate((el) => {
+        const box = el.parentElement!.parentElement!;
+        return box.scrollHeight - box.clientHeight;
+      });
+      expect(overflow).toBeLessThanOrEqual(1);
+      // A question folded on a phone opens over the canvas, which stays where it is, and closes with a tap elsewhere.
+      const read = card.getByRole('button', { name: /^Read the (whole )?question/ });
+      expect(await read.count()).toBe(width === 1280 ? 0 : 1);
+      if (width !== 1280) {
+        await read.click();
+        await onScreen(card.getByRole('button', { name: /^Close/ }));
+        expect(await pane.boundingBox()).toEqual(before);
+        await page.mouse.click(before.x + before.width - 20, before.y + before.height - 70);
+        await expect(read).toBeVisible();
+      }
+
+      // Full screen hides the app's bars for a bigger canvas; Escape brings them back, on the same card.
+      await card.getByRole('button', { name: 'Full screen', exact: true }).click();
+      await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+      await expect.poll(async () => (await pane.boundingBox())!.height).toBeGreaterThan(before.height + 100);
+      await onScreen(card.getByText(question).first());
+      await onScreen(pane);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+      await onScreen(pane);
+    }
+  });
+}
 
 test('answering in Fast mode is recorded on the Progress screen', async ({ page }) => {
   await page.goto('/reagents');
@@ -322,6 +804,234 @@ test('derive it yourself: equations, then solving by substitution', async ({ pag
   await rate.getByRole('button', { name: 'd[P] over dt equals k 1 k 2 [A][M] over k 2 plus k minus 1 [M]' }).click();
   await expect(rate.getByText('✓ Derived')).toBeVisible();
 });
+
+/** A mechanism card in the Blocks view, with Math.random() = 0 dealing challenge 0. */
+async function openMechanismBlocks(page: Page, id: string) {
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    Math.random = () => 0;
+  });
+  await page.goto(`/calc?ids=mech%3A${id}`);
+  const card = page.getByRole('region', { name: 'Mechanism 1' });
+  await expect(card.getByRole('button', { name: 'Blocks' })).toHaveAttribute('aria-pressed', 'true');
+  return card;
+}
+
+test('a mechanism canvas: a wrong arrow costs a slip, then solve and pick', async ({ page }) => {
+  const card = await openMechanismBlocks(page, 'mech-consecutive');
+  const nodes = card.locator('.react-flow__node');
+  const block = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  // Tap a block's out dot, then a gap of another.
+  const join = async (from: string, gap: string, to: string) => {
+    await block(from).locator('.react-flow__handle.source').click();
+    await block(to).locator(`.react-flow__handle[data-handleid="${gap}"]`).click();
+  };
+
+  await card.getByRole('button', { name: 'Steady state', exact: true }).click();
+  const ss = block('Steady state');
+  await ss.getByRole('combobox', { name: 'Species' }).selectOption('I');
+  await join('step 1 forward', 'formed', 'Steady state');
+  await join('step 1 backward', 'formed', 'Steady state'); // wrong: it uses I up
+  await join('step 2', 'used', 'Steady state');
+  await expect(card.locator('.react-flow__edge')).toHaveCount(3);
+  // No judgement before Check. An arrow's coefficient label takes taps: ×1 → ×2 → ×1.
+  await expect(card.getByText(/slip/)).toHaveCount(0);
+  await card.getByRole('button', { name: 'Coefficient ×1, change' }).last().click();
+  await expect(card.getByRole('button', { name: 'Coefficient ×2, change' })).toHaveCount(1);
+  await card.getByRole('button', { name: 'Coefficient ×2, change' }).click();
+  await expect(card.getByRole('button', { name: 'Coefficient ×1, change' })).toHaveCount(3);
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(card.getByText('1 slip', { exact: true })).toBeVisible();
+  await expect(card.getByText(/uses up/).first()).toBeVisible();
+
+  // Delete the wrong arrow (select it from the keyboard), wire it into "Used up by" and check again.
+  const wrong = card.locator('.react-flow__edge').nth(1);
+  await wrong.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Delete');
+  await expect(card.locator('.react-flow__edge')).toHaveCount(2);
+  await join('step 1 backward', 'used', 'Steady state');
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(ss.getByRole('img', { name: 'Checked' })).toBeVisible();
+  await expect(card.getByText('1 slip', { exact: true })).toBeVisible();
+
+  // Solve it: [I] = k₁[A] / (k₋₁ + k₂).
+  await card.getByRole('button', { name: 'Solve', exact: true }).click();
+  await join('Steady state', 'eq', 'Solve');
+  const solve = block('Solve');
+  const chip = (term: string) => solve.getByRole('button', { name: new RegExp(`^${term.replace(/[[\]]/g, '\\$&')}:`) });
+  await chip('k 1 [A]').click(); // → numerator
+  await chip('k minus 1').click();
+  await chip('k minus 1').click(); // → denominator
+  await chip('k 2').click();
+  await chip('k 2').click();
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(solve.getByRole('img', { name: 'Checked' })).toBeVisible();
+
+  // Substitute into the rate, check, and pick.
+  await join('Solve', 'sub:[I]', 'Rate');
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(card.getByText('1 slip', { exact: true })).toBeVisible();
+  await block('Rate').getByRole('button', { name: 'd[P] over dt equals k 1 k 2 [A] over k minus 1 plus k 2' }).click();
+  await expect(card.getByRole('button', { name: 'Next ↓' })).toBeEnabled();
+  // Finished: the canvas is read-only.
+  await expect(card.getByRole('button', { name: 'Solve', exact: true })).toBeDisabled();
+  await expect(card.getByRole('button', { name: /^Delete / })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Check', exact: true })).toBeDisabled();
+  // And tidied into a flowchart that can be saved.
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeVisible();
+  await expect(nodes.getByRole('button')).toHaveCount(0);
+  await expectApart(nodes);
+  await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
+  const { name, width } = await saveFlowchart(page, card);
+  expect(name).toMatch(/\.png$/);
+  expect(width).toBeGreaterThan(1000);
+});
+
+/** Blocks on a mechanism canvas by their name, and a tap-tap arrow from one block's out dot to a gap of another. */
+function canvasKit(page: Page, card: Locator) {
+  const nodes = card.locator('.react-flow__node');
+  const block = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  const join = async (from: string, gap: string, to: string) => {
+    await block(from).locator('.react-flow__handle.source').click();
+    await block(to).locator(`.react-flow__handle[data-handleid="${gap}"]`).click();
+  };
+  return { block, join };
+}
+
+/** Is this element's centre the top thing on the page there (nothing covers it)? */
+const onTop = (l: Locator) =>
+  l.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !!hit && (hit === el || el.contains(hit));
+  });
+
+test('at 375 px the mechanism canvas keeps every dot, coefficient and message clear', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const card = await openMechanismBlocks(page, 'mech-consecutive');
+  const pane = card.locator('[data-mech-pane]');
+  const { block, join } = canvasKit(page, card);
+
+  // A new block, once widened by its dropdown, is brought wholly into view: its out dot too.
+  await card.getByRole('button', { name: 'Steady state', exact: true }).click();
+  const ss = block('Steady state');
+  await ss.getByRole('combobox', { name: 'Species' }).selectOption('I');
+  const inPane = async (l: Locator) => {
+    const [a, b] = await Promise.all([pane.boundingBox(), l.boundingBox()]);
+    return !!a && !!b && b.x >= a.x && b.y >= a.y && b.x + b.width <= a.x + a.width && b.y + b.height <= a.y + a.height;
+  };
+  await expect.poll(() => inPane(ss.locator('.react-flow__handle.source'))).toBe(true);
+  await expect.poll(() => inPane(ss)).toBe(true);
+
+  // Two arrows into one gap, one into the other gap; one of them wrong.
+  await join('step 1 forward', 'formed', 'Steady state');
+  await join('step 1 backward', 'formed', 'Steady state');
+  await join('step 2', 'used', 'Steady state');
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(card.getByText('1 slip', { exact: true })).toBeVisible();
+
+  // The arrow's message is listed under Check, saying which arrow it is about, not drawn over the canvas.
+  await expect(card.getByRole('status').getByRole('listitem').first()).toHaveText(
+    /^Steady state on .+: Step 1 backward uses up .+, so its term is negative\.$/,
+  );
+  await expect(pane.getByText(/uses up/)).toHaveCount(0);
+  // The wrong arrow is red, arrowhead too.
+  const red = await card.locator('.react-flow__edge').evaluateAll((edges) =>
+    edges.map((e) => {
+      const path = e.querySelector('.react-flow__edge-path')!;
+      const marker = document
+        .getElementById(path.getAttribute('marker-end')!.slice(4, -1).replace(/['"#]/g, ''))
+        ?.querySelector('polyline');
+      return [path.getAttribute('style') ?? '', marker?.getAttribute('style') ?? ''].map((x) => x.includes('var(--bad)'));
+    }),
+  );
+  expect(red.filter(([stroke, head]) => stroke && head)).toHaveLength(1);
+  expect(red.filter(([stroke, head]) => stroke || head)).toHaveLength(1);
+
+  // The gap dots are not covered.
+  for (const gap of ['formed', 'used']) expect(await onTop(ss.locator(`.react-flow__handle[data-handleid="${gap}"]`))).toBe(true);
+  // Every coefficient button is apart from the others and takes a tap.
+  const coefs = card.getByRole('button', { name: /^Coefficient ×/ });
+  await expect(coefs).toHaveCount(3);
+  const boxes = (await Promise.all((await coefs.all()).map((c) => c.boundingBox()))).map((b) => b!);
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1))
+      expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
+  for (const [i, c] of (await coefs.all()).entries()) expect(await onTop(c), `coefficient ${i}`).toBe(true);
+  for (let i = 0; i < 3; i++) {
+    await coefs.nth(i).click();
+    await expect(card.getByRole('button', { name: 'Coefficient ×2, change' })).toHaveCount(1);
+    await coefs.nth(i).click();
+    await expect(card.getByRole('button', { name: 'Coefficient ×1, change' })).toHaveCount(3);
+  }
+});
+
+test('mechanism canvas: a checked equation’s substitution gap takes an arrow, which can be deleted (Michaelis–Menten)', async ({
+  page,
+}) => {
+  const card = await openMechanismBlocks(page, 'mech-michaelis-menten');
+  const { block, join } = canvasKit(page, card);
+  const check = () => card.getByRole('button', { name: 'Check', exact: true }).click();
+  await card.getByRole('button', { name: 'Steady state', exact: true }).click();
+  await block('Steady state').getByRole('combobox', { name: 'Species' }).selectOption('ES');
+  await join('step 1 forward', 'formed', 'Steady state');
+  await join('step 1 backward', 'used', 'Steady state');
+  await join('step 2', 'used', 'Steady state');
+  await card.getByRole('button', { name: 'Mass balance', exact: true }).click();
+  const mb = block('Mass balance');
+  await mb
+    .getByRole('group', { name: /^Coefficient of/ })
+    .first()
+    .getByRole('button', { name: '+' })
+    .click();
+  await mb
+    .getByRole('group', { name: /^Coefficient of/ })
+    .last()
+    .getByRole('button', { name: '−' })
+    .click();
+  await check();
+  await expect(block('Steady state').getByRole('img', { name: 'Checked' })).toBeVisible();
+  await expect(mb.getByRole('img', { name: 'Checked' })).toBeVisible();
+  // The checked equation grows an [E] ← gap, which takes the mass balance's arrow.
+  await join('Mass balance', 'sub:[E]', 'Steady state');
+  await expect(card.locator('.react-flow__edge')).toHaveCount(4);
+  await card.getByRole('button', { name: 'Solve', exact: true }).click();
+  await join('Steady state', 'eq', 'Solve');
+  await expect(block('Solve').getByRole('button', { name: /:/ }).first()).toBeVisible();
+  await expect(card.getByText(/slip/)).toHaveCount(0);
+  // The substitution arrow into the checked equation can still be deleted; the Solve waits again.
+  await card.locator('.react-flow__edge').nth(3).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Delete');
+  await expect(card.locator('.react-flow__edge')).toHaveCount(4); // three term arrows, and equation → Solve
+  await expect(block('Solve').getByText('Connect a checked equation')).toBeVisible();
+});
+
+test('competitive inhibition stays stacked in the Blocks view', async ({ page }) => {
+  const card = await openMechanismBlocks(page, 'mech-competitive-inhibition');
+  await expect(card.getByText(/derived step by step/)).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Check equations' })).toBeVisible();
+  await expect(card.locator('[data-mech-pane]')).toHaveCount(0);
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the mechanism canvas in ${theme} mode has no serious axe violations`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('unofficho.theme', t), theme);
+    const card = await openMechanismBlocks(page, 'mech-consecutive');
+    const { block, join } = canvasKit(page, card);
+    await card.getByRole('button', { name: 'Steady state', exact: true }).click();
+    await block('Steady state').getByRole('combobox', { name: 'Species' }).selectOption('I');
+    // One right arrow and one wrong one, so the coefficient labels and the Check's messages are scanned too.
+    await join('step 1 forward', 'formed', 'Steady state');
+    await join('step 1 backward', 'formed', 'Steady state');
+    await card.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(card.getByRole('status')).toContainText('uses up');
+    await expect(card.getByRole('button', { name: 'Coefficient ×1, change' })).toHaveCount(2);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+}
 
 test('the suggestion button sends the message, the page and nothing else', async ({ page }) => {
   let sent: unknown = null;
@@ -429,6 +1139,21 @@ test.describe('accessibility (axe, WCAG 2.1 AA)', () => {
 });
 
 for (const theme of ['light', 'dark'] as const) {
+  test(`the blocks view with a block on the canvas in ${theme} mode has no serious violations`, async ({ page }) => {
+    await page.addInitScript((t) => {
+      localStorage.setItem('unofficho.calcView', 'blocks');
+      localStorage.setItem('unofficho.theme', t);
+    }, theme);
+    await page.goto('/calc');
+    const card = page.getByRole('region', { name: 'Question 1' });
+    await card.getByRole('button', { name: 'Divide' }).click();
+    await expect(card.getByRole('group', { name: 'Divide', exact: true })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
   test(`the sign-in form in ${theme} mode has no serious violations`, async ({ page }) => {
     await page.addInitScript((t) => {
       localStorage.removeItem('unofficho.account');
@@ -479,6 +1204,21 @@ test('/stats asks for the owner password, then shows the totals', async ({ page 
   await expect(page.getByRole('region', { name: 'Countries' })).toContainText('United Kingdom');
   await expect(page.getByRole('region', { name: 'Countries' })).toContainText('Not given');
   await expect(page.getByText('Per active student')).toBeVisible();
+
+  // The next visit shows the last totals at once, and swaps in the new ones when they arrive.
+  let answer = () => {};
+  const asked = new Promise<void>((resolve) => (answer = resolve));
+  await page.unroute('**/api/admin/stats');
+  await page.route('**/api/admin/stats', async (route) => {
+    await asked;
+    await route.fulfill({ json: { ...stats, practice: { ...stats.practice, answers: 555 } } });
+  });
+  await page.reload();
+  await expect(page.getByText('420', { exact: true })).toBeVisible();
+  await expect(page.getByText('Updating…')).toBeVisible();
+  answer();
+  await expect(page.getByText('555', { exact: true })).toBeVisible();
+  await expect(page.getByText('Updating…')).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
 });
@@ -511,15 +1251,22 @@ test('first launch: the level picker, the placement quiz, and the chip that chan
   await quiz.getByRole('button', { name: 'Start with A-Level' }).click();
   await expect(quiz).toBeHidden();
 
-  // A-level has no Mechanisms or Approach mode; the choice survives a reload.
+  // A-level offers only All and Single questions; the level choice survives a reload.
   await page.getByRole('link', { name: 'Start practising' }).click();
-  const modes = page.getByRole('navigation', { name: 'Calculation modes' });
-  await expect(modes.getByRole('button', { name: 'Feed' })).toBeVisible();
-  await expect(modes.getByRole('button', { name: 'Mechanisms' })).toHaveCount(0);
-  await page.getByRole('button', { name: /^Level: A-Level\b/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /^IChO/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click();
-  await expect(modes.getByRole('button', { name: 'Mechanisms' })).toBeVisible();
+  const questions = page.getByRole('combobox', { name: 'Questions' });
+  await expect(questions.locator('option')).toHaveText(['All', 'Single questions']);
+  const switchLevel = async (from: RegExp, to: RegExp) => {
+    await page.getByRole('button', { name: from }).click();
+    await page.getByRole('dialog').getByRole('button', { name: to }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click();
+  };
+  await switchLevel(/^Level: A-Level\b/, /^IChO/);
+  await expect(questions.locator('option', { hasText: 'Mechanisms' })).toHaveCount(1);
+  // A filter the new level does not have falls back to All.
+  await questions.selectOption('multi');
+  await switchLevel(/^Level: IChO\b/, /^A-Level/);
+  await expect(questions).toHaveValue('feed');
+  await switchLevel(/^Level: A-Level\b/, /^IChO/);
   await page.reload();
   await expect(page.getByRole('button', { name: /^Level: IChO/ })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'What are you preparing for?' })).toBeHidden();
@@ -557,8 +1304,7 @@ test('a practice page shows a worked example and opens that question in the app'
 test('C3L6 case studies: the stem shows above part (a), and part (b) folds it away', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('unofficho.level', 'c3l6'));
   await page.goto('/calc?mode=case');
-  const modes = page.getByRole('navigation', { name: 'Calculation modes' });
-  await expect(modes.getByRole('button', { name: 'Case studies' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('case');
   const first = page.getByRole('region', { name: 'Question 1' });
   await expect(first.getByText(/Case study: .* part \(a\) of 3/)).toBeVisible();
   await expect(first.locator('details')).toHaveAttribute('open', '');
@@ -566,4 +1312,56 @@ test('C3L6 case studies: the stem shows above part (a), and part (b) folds it aw
   const second = page.getByRole('region', { name: 'Question 2' });
   await expect(second.getByText(/part \(b\) of 3/)).toBeVisible();
   await expect(second.locator('details')).not.toHaveAttribute('open', '');
+});
+
+test('C3L6 case studies time their parts with Exam on', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'c3l6'));
+  await page.goto('/calc?mode=case');
+  await page.getByRole('button', { name: 'Exam', exact: true }).click();
+  const first = page.getByRole('region', { name: 'Question 1' });
+  await expect(first.getByText(/Case study: .* part \(a\) of 3/)).toBeVisible();
+  await expect(first.getByLabel(/^Time on this question, target/)).toBeVisible();
+});
+
+test('the Exam switch times questions, survives a reload, and hides for Mechanisms', async ({ page }) => {
+  await page.goto('/calc');
+  const exam = page.getByRole('button', { name: 'Exam', exact: true });
+  await exam.click();
+  await expect(exam).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: 'Question 1' }).getByLabel(/^Time on this question, target/)).toBeVisible();
+  await page.reload();
+  await expect(exam).toHaveAttribute('aria-pressed', 'true');
+  const questions = page.getByRole('combobox', { name: 'Questions' });
+  await questions.selectOption('mechanisms');
+  await expect(exam).toHaveCount(0);
+  await questions.selectOption('feed');
+  await expect(exam).toHaveAttribute('aria-pressed', 'true');
+});
+
+for (const old of ['approach', 'exam']) {
+  test(`an old saved ${old} mode opens All`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('unofficho.calcMode', m), old);
+    await page.goto('/calc');
+    await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('feed');
+    await expect(page.getByRole('region', { name: 'Question 1' })).toBeVisible();
+    // Former Exam-tab users keep Exam on, as the switch.
+    await expect(page.getByRole('button', { name: 'Exam', exact: true })).toHaveAttribute('aria-pressed', String(old === 'exam'));
+  });
+}
+
+test('the Calculations header fits 320 px and has no serious axe violations', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/calc');
+  await expect(page.getByRole('combobox', { name: 'Questions' })).toBeVisible();
+  // The page scrolls inside <main>, so check the header row itself: nothing cut off or scrolling sideways.
+  const header = page.locator('[data-tour="modes"]');
+  expect(await header.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  const help = (await page.getByRole('button', { name: 'How Calculations works' }).boundingBox())!;
+  expect(help.x + help.width).toBeLessThanOrEqual(320);
+  // 16 px or more, so iPhones do not zoom in when the filter is tapped.
+  expect(
+    await page.getByRole('combobox', { name: 'Questions' }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  ).toBeGreaterThanOrEqual(16);
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
 });

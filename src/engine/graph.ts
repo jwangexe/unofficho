@@ -50,6 +50,8 @@ export function constantQuantity(id: string): Quantity {
 
 /** Parameters of an arithmetic step (beyond its input quantities). */
 export interface OpParams {
+  /** K is relative to c° or p° (see ops.pow). */
+  standard?: ops.Standard;
   exponent?: number;
   coef?: number;
   coefs?: number[];
@@ -73,7 +75,7 @@ export function runOp(op: ArithOp, inputs: Quantity[], p: OpParams = {}): Result
     case 'pow10':
       return ops[op](a);
     case 'pow':
-      return ops.pow(a, p.exponent ?? 2);
+      return ops.pow(a, p.exponent ?? 2, p.standard);
     case 'scale':
       return ops.scale(a, p.coef ?? 1);
     case 'sum':

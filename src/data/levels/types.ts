@@ -3,7 +3,7 @@
 export const LEVEL_IDS = ['alevel', 'c3l6', 'ukcho1', 'ukcho2', 'icho'] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
-export type CalcModeId = 'feed' | 'approach' | 'multi' | 'case' | 'exam' | 'mechanisms';
+export type CalcModeId = 'feed' | 'single' | 'multi' | 'case' | 'mechanisms';
 export type ReagentModeId = 'classify' | 'fast' | 'react';
 
 /** A level's scope: what its students are expected to know, and how the app presents it. */
@@ -33,6 +33,8 @@ export interface LevelScope {
     sigFigs: string;
     units: string;
   };
+  /** K is relative to c° or p° and has no units (see src/engine/standardK.ts). Below UKChO Round 2, Kc and Kp carry units. */
+  standardK?: boolean;
   /** Weight of this level's items when shown to higher levels as warm-ups (0–1). */
   warmUpWeight: number;
   todoVerify?: string[];

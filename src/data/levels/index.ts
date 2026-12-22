@@ -15,7 +15,12 @@ export const levelRank = (id: LevelId) => LEVEL_IDS.indexOf(id);
 
 const allows = (list: readonly string[] | 'all', id: string) => list === 'all' || list.includes(id);
 
-export const formulaInScope = (level: LevelId, formula: string) => allows(LEVELS[level].formulas, formula);
+/** Kc and Kp with units, and the versions without them: a level uses one kind or the other. */
+const K_WITH_UNITS = ['kc', 'kp'];
+const K_STANDARD = ['kc-std', 'kp-std'];
+export const wrongKForLevel = (level: LevelId, formula: string) => (LEVELS[level].standardK ? K_WITH_UNITS : K_STANDARD).includes(formula);
+export const formulaInScope = (level: LevelId, formula: string) =>
+  allows(LEVELS[level].formulas, formula) && !wrongKForLevel(level, formula);
 export const reagentInScope = (level: LevelId, reagent: string) => allows(LEVELS[level].reagents, reagent);
 export function topicInScope(level: LevelId, topic: string) {
   const t = LEVELS[level].topics;

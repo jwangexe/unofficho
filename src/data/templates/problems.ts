@@ -99,12 +99,12 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A gas-phase isomerisation follows the Lindemann mechanism with $k_1 = {k1}$, $k_{-1} = {km1}$ and $k_2 = {k2}$. The total pressure is {p} at {T}. Treating the gas as ideal, find the half-life of the isomerisation.',
-      'Lindemann parameters: $k_1 = {k1}$, $k_{-1} = {km1}$, $k_2 = {k2}$. What is the half-life of A at {T} and {p}? (Assume an ideal gas and that M is the total gas.)',
+      'A gas A isomerises to P by the Lindemann mechanism: $\\ce{A + M <=> A^{*} + M}$ ($k_1 = {k1}$, $k_{-1} = {km1}$), then $\\ce{A^{*} -> P}$ ($k_2 = {k2}$). M is any gas molecule, so $[\\mathrm{M}]$ is the total gas concentration. The total pressure is {p} at {T}. Treating the gas as ideal and $\\ce{A^{*}}$ as in steady state, find the half-life of A.',
+      'A reacts by $\\ce{A + M <=> A^{*} + M}$ ($k_1 = {k1}$, $k_{-1} = {km1}$) and $\\ce{A^{*} -> P}$ ($k_2 = {k2}$), where M is any molecule of the gas. Use the steady-state approximation for $\\ce{A^{*}}$ to find the half-life of A at {T} and a total pressure of {p}. Assume an ideal gas.',
     ],
     approachText: 'Lindemann mechanism with rate constants known; the gas pressure and temperature are given. Find the half-life.',
     explanation:
-      '$[\\mathrm{M}] = p/RT$. Then $k_\\mathrm{uni} = k_1k_2[\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$, which is first order in A, so $t_{1/2} = \\ln 2/k_\\mathrm{uni}$.',
+      '$[\\mathrm{M}] = p/RT$. Steady state on $\\mathrm{A^*}$ gives $[\\mathrm{A^*}] = k_1[\\mathrm{A}][\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$, so $\\text{rate} = k_2[\\mathrm{A^*}] = k_\\mathrm{uni}[\\mathrm{A}]$ with $k_\\mathrm{uni} = k_1k_2[\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$. This is first order in A, so $t_{1/2} = \\ln 2/k_\\mathrm{uni}$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },

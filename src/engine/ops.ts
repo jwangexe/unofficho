@@ -3,9 +3,10 @@
  * track of temperature kinds (absolute T vs ΔT), so e.g. T₂ − T₁ gives a ΔT chip.
  */
 import { D, type Dim, divDim, eqDim, isDimensionless, isIntegral, mulDim, powDim } from './dims';
+import { C_STD, P_STD } from './constants';
 import { convert as convertQ, type QKind, type Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
-import { getUnit, unitForDim } from './units';
+import { combinedUnit, getUnit, isComfortable, powUnit, unitForDim } from './units';
 
 export type OpId =
   | 'add'
@@ -39,7 +40,12 @@ function make(value: number, dim: Dim, preferUnit?: string, kind?: QKind): Resul
 /** Kept unit for add/sub: the first operand's, unless it is °C (an offset scale) — then K. */
 const addUnit = (q: Quantity) => (getUnit(q.unit).offset !== undefined ? 'K' : q.unit);
 
-export function add(a: Quantity, b: Quantity): Result<Quantity> {
+/** A plain 0 is 0 in any unit: next to a quantity with units, it takes them. */
+const zeroLike = (q: Quantity, other: Quantity): Quantity =>
+  q.value === 0 && q.unit === '1' && !isDimensionless(other.dim) && !isTemp(other.dim) ? { ...other, value: 0 } : q;
+
+export function add(x: Quantity, y: Quantity): Result<Quantity> {
+  const [a, b] = [zeroLike(x, y), zeroLike(y, x)];
   if (!eqDim(a.dim, b.dim)) return fail('dimension', `Cannot add ${unitLabel(a)} and ${unitLabel(b)}`);
   if (a.kind === 'abs-temp' && b.kind === 'abs-temp') {
     return fail('kind', 'Adding two absolute temperatures is meaningless. Did you mean to subtract?');
@@ -48,7 +54,8 @@ export function add(a: Quantity, b: Quantity): Result<Quantity> {
   return make(a.value + b.value, a.dim, addUnit(a), kind);
 }
 
-export function sub(a: Quantity, b: Quantity): Result<Quantity> {
+export function sub(x: Quantity, y: Quantity): Result<Quantity> {
+  const [a, b] = [zeroLike(x, y), zeroLike(y, x)];
   if (!eqDim(a.dim, b.dim)) return fail('dimension', `Cannot subtract ${unitLabel(b)} from ${unitLabel(a)}`);
   let kind: QKind | undefined;
   if (isTemp(a.dim)) {
@@ -65,22 +72,52 @@ function scaledKind(q: Quantity, other: Quantity): QKind | undefined {
   return isDimensionless(other.dim) ? q.kind : undefined;
 }
 
+/** A volume stays in the unit it came in: g ÷ cm³ is g cm⁻³, not g dm⁻³ (unless the number would be unwieldy). */
+function volumeUnit(a: Quantity, b: Quantity, sign: 1 | -1, value: number): string | undefined {
+  if (!eqDim(a.dim, D.volume) && !eqDim(b.dim, D.volume)) return undefined;
+  const unit = combinedUnit(a.unit, b.unit, sign);
+  return unit && isComfortable(value, unit) ? unit.id : undefined;
+}
+
 export function mul(a: Quantity, b: Quantity): Result<Quantity> {
   const dim = mulDim(a.dim, b.dim);
   const kind = isTemp(dim) ? (scaledKind(a, b) ?? scaledKind(b, a)) : undefined;
-  return make(a.value * b.value, dim, isDimensionless(b.dim) ? a.unit : isDimensionless(a.dim) ? b.unit : undefined, kind);
+  return make(a.value * b.value, dim, isDimensionless(b.dim) ? a.unit : isDimensionless(a.dim) ? b.unit : volumeUnit(a, b, 1, a.value * b.value), kind);
 }
 
 export function div(a: Quantity, b: Quantity): Result<Quantity> {
   if (b.value === 0) return fail('domain', 'Division by zero');
   const dim = divDim(a.dim, b.dim);
   const kind = isTemp(dim) && isDimensionless(b.dim) ? a.kind : undefined;
-  return make(a.value / b.value, dim, isDimensionless(b.dim) ? a.unit : undefined, kind);
+  return make(a.value / b.value, dim, isDimensionless(b.dim) ? a.unit : volumeUnit(a, b, -1, a.value / b.value), kind);
 }
 
-export function pow(a: Quantity, p: number): Result<Quantity> {
+/** The standard that K is relative to, so that it has no units: 1 mol dm⁻³ or 1 bar. */
+export type Standard = 'c°' | 'p°';
+
+/** How many powers of the standard's unit a dimension is off by, or undefined if it differs in some other way. */
+export function standardPowers(dim: Dim, like: Dim, to: Standard): number | undefined {
+  const base = to === 'c°' ? D.concentration : D.pressure;
+  const at = base.findIndex((x) => x !== 0);
+  const n = (dim[at]! - like[at]!) / base[at]!;
+  return eqDim(dim, mulDim(like, powDim(base, n))) ? n : undefined;
+}
+
+/** A value with `n` powers of the standard divided out. */
+export const overStandard = (value: number, n: number, to: Standard) => value / (to === 'c°' ? C_STD : P_STD) ** n;
+
+/**
+ * `standard`: K is relative to c° or p°, so a root such as √(K[SO₂]²[O₂]) is a concentration (or pressure), not a
+ * quantity with fractional units.
+ */
+export function pow(a: Quantity, p: number, standard?: Standard): Result<Quantity> {
   if (a.value < 0 && !Number.isInteger(p)) return fail('domain', 'A negative number cannot be raised to a fractional power');
-  return make(a.value ** p, powDim(a.dim, p));
+  if (standard && !isIntegral(powDim(a.dim, p))) {
+    const like = standard === 'c°' ? D.concentration : D.pressure;
+    const n = standardPowers(powDim(a.dim, p), like, standard);
+    if (n !== undefined) return make(overStandard(a.value ** p, n, standard), like, standard === 'c°' ? 'mol/dm3' : 'kPa');
+  }
+  return make(a.value ** p, powDim(a.dim, p), powUnit(a.unit, p));
 }
 
 const needsDimensionless = (name: string, a: Quantity) =>

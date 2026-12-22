@@ -1,45 +1,59 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ALL_TEMPLATES, CALC_TEMPLATES, calcTemplateById, CASE_PARTS, CASE_STUDIES, PROBLEMS, templateFormulas } from '@/data/templates';
+import { ALL_TEMPLATES, calcTemplateById, CASE_PARTS, CASE_STUDIES, templateFormulas } from '@/data/templates';
 import { instantiateCase, type CaseStudy } from '@/engine/caseStudy';
 import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
+import { templateAt } from '@/engine/standardK';
 import { itemId } from '@/storage/progress';
 import { EmptyFocus, FocusBanner, useDueIds, useFocus, type Focus } from '../focus';
 import { Feed, type FeedHandle } from '@/ui/Feed';
 import { MECHANISMS } from '@/data/mechanisms';
 import type { Mechanism } from '@/engine/mechanism';
 import { MechanismCard, type MechanismItem } from '../mechanisms/MechanismCard';
-import { ApproachCard } from './ApproachCard';
 import { QuestionCard } from './QuestionCard';
 import { useCalcStore } from './store';
+import { useCalcView, useFullScreen } from './view';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { TITLES } from '@/app/seo';
 import { useSavedMode } from '../useSavedMode';
 import { markTutorialSeen, Tutorial, tutorialSeen } from '@/ui/Tutorial';
 import { MECHANISMS_TOUR } from './tours';
 import { useOnboarding } from './onboarding';
-import { LEVELS, type LevelId } from '@/data/levels';
+import { LEVELS, type CalcModeId } from '@/data/levels';
 import { inLevel, pickWeighted, weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
 import { LevelChip } from '../level/LevelChip';
 import { useLevelPrefs, useLevelStore } from '../level/store';
+import { FILTERS, filterPool } from './filters';
+import { create } from 'zustand';
 
-type Mode = 'feed' | 'approach' | 'multi' | 'case' | 'exam' | 'mechanisms';
+type Mode = CalcModeId;
+/** The filters dealt from a pool of templates (Case studies and Mechanisms deal their own cards). */
+type TemplateMode = Exclude<Mode, 'case' | 'mechanisms'>;
 
-const difficultyAt = (t: CalcTemplate, level: LevelId) => t.difficultyByLevel?.[level] ?? t.difficulty;
+/** A filter's questions at a level: core ones, plus warm-ups from easier levels if that is on. */
+const levelModePool = (mode: TemplateMode, prefs: LevelPrefs, exam: boolean) => weightedPool(filterPool(mode, prefs.level, exam), prefs);
 
-const MODES: { id: Mode; label: string; pool: (level: LevelId) => readonly CalcTemplate[] }[] = [
-  { id: 'feed', label: 'Feed', pool: () => CALC_TEMPLATES },
-  // Planning only means something when there is more than one step.
-  { id: 'approach', label: 'Approach', pool: () => ALL_TEMPLATES.filter((t) => t.reference.length >= 2) },
-  { id: 'multi', label: 'Multi-step', pool: () => PROBLEMS },
-  // A stem and a few linked parts; this mode deals whole cases, not single templates.
-  { id: 'case', label: 'Case studies', pool: () => [] },
-  { id: 'exam', label: 'Exam', pool: (level) => [...CALC_TEMPLATES.filter((t) => difficultyAt(t, level) >= 2), ...PROBLEMS] },
-  // Steady-state and pre-equilibrium derivations; this mode deals mechanisms, not templates.
-  { id: 'mechanisms', label: 'Mechanisms', pool: () => [] },
-];
-
-/** A mode's questions at a level: core ones, plus warm-ups from easier levels if that is on. */
-const levelModePool = (mode: Mode, prefs: LevelPrefs) => weightedPool(MODES.find((m) => m.id === mode)!.pool(prefs.level), prefs);
+const EXAM_KEY = 'unofficho.calcExam';
+/** The Exam switch, remembered on this device. */
+const useExam = create<{ on: boolean; set: (on: boolean) => void }>((set) => ({
+  on: (() => {
+    try {
+      // Someone who used the old Exam tab starts with the switch on.
+      if (localStorage.getItem('unofficho.calcMode') === 'exam') localStorage.setItem(EXAM_KEY, '1');
+      return localStorage.getItem(EXAM_KEY) === '1';
+    } catch {
+      return false;
+    }
+  })(),
+  set: (on) => {
+    try {
+      if (on) localStorage.setItem(EXAM_KEY, '1');
+      else localStorage.removeItem(EXAM_KEY);
+    } catch {
+      // Not persisted in private mode; fine.
+    }
+    set({ on });
+  },
+}));
 
 /** Mechanisms matching a focus (only topic, item and due focuses apply). */
 function focusMechanisms(focus: Focus | null, due: Set<string> | null, prefs: LevelPrefs): Mechanism[] {
@@ -93,13 +107,13 @@ const MODE_KEY = 'unofficho.calcMode';
  * multi-step problems included, since a weak spot may be one. Topic and formula focuses stay
  * within the level; due items and specific items are the student's own, so any level.
  */
-function focusPool(mode: Mode, focus: Focus, due: Set<string> | null, prefs: LevelPrefs): Weighted<CalcTemplate>[] {
-  const base = mode === 'feed' ? [...ALL_TEMPLATES, ...CASE_PARTS] : MODES.find((m) => m.id === mode)!.pool(prefs.level);
+function focusPool(mode: TemplateMode, focus: Focus, due: Set<string> | null, prefs: LevelPrefs): Weighted<CalcTemplate>[] {
+  const base = mode === 'feed' ? [...ALL_TEMPLATES, ...CASE_PARTS] : filterPool(mode, prefs.level, false);
   const ownItems = !!focus.ids || focus.due;
   return (ownItems ? base.map((item) => ({ item, weight: 1 })) : weightedPool(base, prefs)).filter(
     ({ item: t }) =>
       (!focus.topic || t.topic === focus.topic) &&
-      (!focus.formula || templateFormulas(t).includes(focus.formula)) &&
+      (!focus.formula || [t, templateAt(t, prefs.level)].some((x) => templateFormulas(x).includes(focus.formula!))) &&
       (!focus.ids || focus.ids.includes(itemId.calc(t.id))) &&
       (!focus.due || !!due?.has(itemId.calc(t.id))),
   );
@@ -138,7 +152,7 @@ function dealCase(pool: readonly Weighted<CaseStudy>[], last?: string): CalcInst
   return insts;
 }
 
-function CaseFeed({ pool }: { pool: readonly Weighted<CaseStudy>[] }) {
+function CaseFeed({ pool, exam, examSeconds }: { pool: readonly Weighted<CaseStudy>[]; exam: boolean; examSeconds: number }) {
   const [items, setItems] = useState<CalcInstance[]>(() => {
     const first = dealCase(pool);
     return [...first, ...dealCase(pool, calcTemplateById.get(first[0]!.templateId)?.caseStudy?.id)];
@@ -164,7 +178,9 @@ function CaseFeed({ pool }: { pool: readonly Weighted<CaseStudy>[] }) {
         <QuestionCard
           inst={inst}
           template={calcTemplateById.get(inst.templateId)!}
-          mode="case"
+          mode={exam ? 'exam' : 'case'}
+          exam={exam}
+          examSeconds={examSeconds}
           active={active}
           onNext={() => feed.current?.scrollTo(i + 1)}
           onSheetChange={setLocked}
@@ -174,7 +190,19 @@ function CaseFeed({ pool }: { pool: readonly Weighted<CaseStudy>[] }) {
   );
 }
 
-function ModeFeed({ mode, pool, examSeconds }: { mode: Mode; pool: readonly Weighted<CalcTemplate>[]; examSeconds: number }) {
+function ModeFeed({
+  mode,
+  pool,
+  level,
+  exam,
+  examSeconds,
+}: {
+  mode: TemplateMode;
+  pool: readonly Weighted<CalcTemplate>[];
+  level: LevelPrefs['level'];
+  exam: boolean;
+  examSeconds: number;
+}) {
   const [items, setItems] = useState<CalcInstance[]>(() => generate(pool, 5));
   const [locked, setLocked] = useState(false);
   const feed = useRef<FeedHandle>(null);
@@ -196,16 +224,14 @@ function ModeFeed({ mode, pool, examSeconds }: { mode: Mode; pool: readonly Weig
         itemLabel="Question"
         onIndexChange={onIndexChange}
         render={(inst, i, active) => {
-          const t = calcTemplateById.get(inst.templateId)!;
+          const t = templateAt(calcTemplateById.get(inst.templateId)!, level);
           const next = () => feed.current?.scrollTo(i + 1);
-          return mode === 'approach' ? (
-            <ApproachCard inst={inst} template={t} onNext={next} />
-          ) : (
+          return (
             <QuestionCard
               inst={inst}
               template={t}
-              mode={mode}
-              exam={mode === 'exam'}
+              mode={exam ? 'exam' : mode}
+              exam={exam}
               examSeconds={examSeconds}
               active={active}
               onNext={next}
@@ -222,14 +248,17 @@ export default function CalcHome() {
   useDocumentTitle(TITLES.calc);
   const [chosen, pick] = useSavedMode<Mode>(
     MODE_KEY,
-    MODES.map((m) => m.id),
+    FILTERS.map((m) => m.id),
     'feed',
   );
   const prefs = useLevelPrefs();
   const scope = LEVELS[prefs.level];
-  const modes = MODES.filter((m) => scope.modes.calc.includes(m.id));
+  const modes = FILTERS.filter((m) => scope.modes.calc.includes(m.id));
+  const examOn = useExam((s) => s.on);
 
   const [focus, clearFocus] = useFocus();
+  // A focus (a weak spot, "Practise this") is for learning: not timed, units converted as usual.
+  const exam = examOn && !focus;
   const due = useDueIds('calc', !!focus?.due);
   // A focus on mechanisms only (e.g. a weak spot) opens Mechanisms mode without changing the saved choice.
   // A mode the level does not have (saved from another level) falls back to the level's first.
@@ -249,8 +278,13 @@ export default function CalcHome() {
   const casePool = useMemo(() => (mode === 'case' ? weightedPool(CASE_STUDIES, prefs) : []), [mode, prefs]);
   const pool = useMemo(
     () =>
-      waiting || mode === 'mechanisms' || mode === 'case' ? null : focus ? focusPool(mode, focus, due, prefs) : levelModePool(mode, prefs),
-    [focus, due, mode, waiting, prefs],
+      waiting || mode === 'mechanisms' || mode === 'case'
+        ? null
+        : (focus ? focusPool(mode, focus, due, prefs) : levelModePool(mode, prefs, exam)).map(({ item, weight }) => ({
+            item: templateAt(item, prefs.level),
+            weight,
+          })),
+    [focus, due, mode, waiting, prefs, exam],
   );
   const count = mode === 'mechanisms' ? mechPool.length : mode === 'case' ? casePool.length : (pool?.length ?? 0);
 
@@ -267,29 +301,54 @@ export default function CalcHome() {
     return () => clearTimeout(t);
   }, [mode, levelChosen]);
 
-  // Five modes overflow a phone's width: keep the active one in view.
-  const nav = useRef<HTMLElement>(null);
+  // Blocks use the whole width of the screen, and at full screen its whole height too.
+  const blocks = useCalcView((s) => s.view === 'blocks');
+  const { on: full, set: setFull } = useFullScreen();
   useEffect(() => {
-    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [mode]);
+    if (!full) return;
+    if (!blocks) setFull(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role="dialog"]')) setFull(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [full, blocks, setFull]);
+  useEffect(() => () => setFull(false), [setFull]);
+
   const ready = mode === 'mechanisms' ? !waiting : mode === 'case' || !!pool;
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="mx-auto flex w-full max-w-(--w-app) items-center gap-1 px-4 pt-2" data-tour="modes">
-        <nav ref={nav} aria-label="Calculation modes" className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
-          {modes.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => pick(m.id)}
-              aria-current={m.id === mode ? 'page' : undefined}
-              className={`min-h-9 shrink-0 rounded-md px-3 text-sm ${m.id === mode ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </nav>
+    <div
+      className={`flex h-full flex-col ${blocks ? '[--w-app:120rem]' : ''} ${full ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : ''}`}
+    >
+      <div className={`mx-auto flex w-full max-w-(--w-app) items-center gap-1 px-4 pt-2 ${full ? 'hidden' : ''}`} data-tour="modes">
+        {/* One feed: which questions it deals, and whether they are timed. */}
+        <label className="min-w-0 shrink">
+          <span className="sr-only">Questions</span>
+          <select
+            value={mode}
+            onChange={(e) => pick(e.target.value as Mode)}
+            className="min-h-11 max-w-full rounded-md border border-border bg-surface-2 px-2 text-base"
+          >
+            {/* A focus can open a filter the level does not list (a mechanism weak spot at A-Level): show it, so the label is right. */}
+            {(modes.some((m) => m.id === mode) ? modes : [...modes, FILTERS.find((f) => f.id === mode)!]).map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {mode !== 'mechanisms' && (
+          <button
+            type="button"
+            aria-pressed={examOn}
+            onClick={() => useExam.getState().set(!examOn)}
+            className={`min-h-11 shrink-0 rounded-md px-2.5 text-sm ${examOn ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
+          >
+            <span aria-hidden>⏱ </span>Exam
+          </button>
+        )}
+        <span className="flex-1" />
         <LevelChip />
         <button
           type="button"
@@ -310,26 +369,33 @@ export default function CalcHome() {
           }}
         />
       )}
-      {focus && ready && <FocusBanner focus={focus} count={count} onClear={clearFocus} wide />}
+      {focus && ready && !full && <FocusBanner focus={focus} count={count} onClear={clearFocus} wide />}
       <div className="min-h-0 flex-1">
         {!ready ? null : count === 0 ? (
           <EmptyFocus
             message={
               focus?.due
                 ? 'Nothing is due for review in Calculations today.'
-                : 'No questions in this mode match the focus. Try another mode.'
+                : 'No questions in this filter match the focus. Try another filter.'
             }
             onClear={clearFocus}
           />
         ) : mode === 'mechanisms' ? (
           <MechanismFeed key={`mech|${mechPool.map((m) => m.id).join(',')}`} pool={mechPool} />
         ) : mode === 'case' ? (
-          <CaseFeed key={`case|${casePool.map((x) => `${x.item.id}:${x.weight}`).join(',')}`} pool={casePool} />
+          <CaseFeed
+            key={`case|${exam}|${casePool.map((x) => `${x.item.id}:${x.weight}`).join(',')}`}
+            pool={casePool}
+            exam={exam}
+            examSeconds={scope.exam.secondsPerItem}
+          />
         ) : (
           <ModeFeed
-            key={`${mode}|${pool!.map((x) => `${x.item.id}:${x.weight}`).join(',')}`}
-            mode={mode as Exclude<Mode, 'mechanisms' | 'case'>}
+            key={`${mode}|${exam}|${!!scope.standardK}|${pool!.map((x) => `${x.item.id}:${x.weight}`).join(',')}`}
+            mode={mode}
             pool={pool!}
+            level={prefs.level}
+            exam={exam}
             examSeconds={scope.exam.secondsPerItem}
           />
         )}

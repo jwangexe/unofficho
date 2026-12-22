@@ -1,4 +1,5 @@
 import { AUTHOR, DOMAIN } from '@/app/brand';
+import { VERSION } from '@/data/changelog';
 import { Link } from 'react-router';
 import { Logo } from '@/ui/Logo';
 import { Page } from '@/ui/Page';
@@ -43,7 +44,9 @@ export default function About() {
           </Link>
           .
         </p>
-        <p>{DOMAIN}</p>
+        <p>
+          {DOMAIN} · Version {VERSION}
+        </p>
       </div>
     </Page>
   );
