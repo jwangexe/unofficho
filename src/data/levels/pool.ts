@@ -1,14 +1,18 @@
 /**
  * Choosing content for a level. An item is "core" at the levels it is tagged with (weight 1).
  * With "Include easier levels" on, items tagged only with lower levels come in as warm-ups at
- * the chosen level's `warmUpWeight`. Items only tagged with higher levels never appear.
+ * the chosen level's `warmUpWeight`. Items only tagged with higher levels never appear. GCSE items are warm-ups at
+ * A-Level only, and at GCSE itself they must be on the student's course.
  */
+import { onCourse, type Course, type GcseSkill } from './courses';
 import { LEVELS, levelRank } from './index';
 import type { LevelId } from './types';
 
 export interface LevelPrefs {
   level: LevelId;
   includeEasier: boolean;
+  /** At GCSE, the student's exam board, tier and course. Left out: any course. */
+  course?: Course;
 }
 
 export interface Weighted<T> {
@@ -19,14 +23,19 @@ export interface Weighted<T> {
 /** 1 for a core item, the warm-up weight for an easier one, 0 if it does not belong. */
 export function levelWeight(itemLevels: readonly LevelId[], { level, includeEasier }: LevelPrefs): number {
   if (itemLevels.includes(level)) return 1;
-  if (includeEasier && itemLevels.some((l) => levelRank(l) < levelRank(level))) return LEVELS[level].warmUpWeight;
+  if (includeEasier && itemLevels.some((l) => levelRank(l) < levelRank(level) && (l !== 'gcse' || level === 'alevel')))
+    return LEVELS[level].warmUpWeight;
   return 0;
 }
 
 /** The items that belong at a level, with their weights. */
-export function weightedPool<T extends { levels: readonly LevelId[] }>(items: readonly T[], prefs: LevelPrefs): Weighted<T>[] {
+export function weightedPool<T extends { levels: readonly LevelId[]; skills?: readonly GcseSkill[] }>(
+  items: readonly T[],
+  prefs: LevelPrefs,
+): Weighted<T>[] {
   return items.flatMap((item) => {
-    const weight = levelWeight(item.levels, prefs);
+    const offCourse = prefs.level === 'gcse' && prefs.course && item.skills?.some((s) => !onCourse(prefs.course!, s));
+    const weight = offCourse ? 0 : levelWeight(item.levels, prefs);
     return weight > 0 ? [{ item, weight }] : [];
   });
 }

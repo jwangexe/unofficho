@@ -4,6 +4,7 @@ import { TITLES } from '@/app/seo';
 import { reagents } from '@/data';
 import { bookPages } from '@/data/book';
 import { LEVELS, reagentInScope, type LevelId } from '@/data/levels';
+import { BOARD_IDS, BOARDS, GCSE_SKILLS, skillName, type Reach } from '@/data/levels/courses';
 import { formatNumber } from '@/engine/format';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
@@ -37,8 +38,8 @@ export function GuideIndex() {
   return (
     <Page title="Which competition?">
       <p className="-mt-2 mb-5 text-muted">
-        UnoffIChO has a level for each step from A-Level to the International Chemistry Olympiad. Each guide says what the competition
-        is, how to prepare for it here, and which questions and pages belong to it.
+        UnoffIChO has a level for each step from GCSE to the International Chemistry Olympiad. Each guide says what the exam or
+        competition is, how to prepare for it here, and which questions and pages belong to it.
       </p>
       <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface">
         {GUIDE_LIST.map((g) => (
@@ -67,6 +68,59 @@ const CONSTANT_NAMES = {
 } as const;
 /** As printed: 96485 stays whole; only very large or small values go to standard form. */
 const constantText = (v: number) => (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-3 ? formatNumber(v, 4) : String(v));
+
+const REACH_TEXT: Record<Reach, string> = {
+  F: 'All',
+  H: 'Higher',
+  S: 'Chemistry',
+  HS: 'Higher, Chemistry',
+  'H/S': 'Higher or Chemistry',
+};
+
+/** Which calculations each exam board asks for. It scrolls sideways on a phone. */
+function BoardTable() {
+  return (
+    <Section title="Calculations by exam board">
+      <p className="mb-3 leading-relaxed">
+        “Higher” means Higher tier only (Extended at Cambridge). “Chemistry” means the separate GCSE, not Combined Science. This is my
+        reading of each specification, so check yours if you are unsure.
+      </p>
+      <div role="region" aria-label="Exam board table" tabIndex={0} className="overflow-x-auto rounded-xl border border-border">
+        <table className="w-max text-left text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th scope="col" className="sticky left-0 w-36 bg-surface px-3 py-2 font-semibold">
+                Calculation
+              </th>
+              {BOARD_IDS.map((b) => (
+                <th key={b} scope="col" className="px-3 py-2 font-semibold">
+                  {BOARDS[b].short}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {GCSE_SKILLS.map((s) => (
+              <tr key={s} className="border-b border-border last:border-0">
+                <th scope="row" className="sticky left-0 w-36 max-w-36 bg-surface px-3 py-2 font-normal">
+                  {skillName(s)}
+                </th>
+                {BOARD_IDS.map((b) => {
+                  const reach = BOARDS[b].skills[s];
+                  return (
+                    <td key={b} className={`px-3 py-2 ${reach ? '' : 'text-muted'}`}>
+                      {reach ? REACH_TEXT[reach] : 'No'}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Section>
+  );
+}
 
 export function GuideView({ g }: { g: Guide }) {
   useDocumentTitle(g.title);
@@ -124,6 +178,8 @@ export function GuideView({ g }: { g: Guide }) {
         </ul>
       </Section>
 
+      {g.level === 'gcse' && <BoardTable />}
+
       {practice.length > 0 && (
         <Section title={`${scope.name} question types (${practice.length})`}>
           <ul className="space-y-1">
@@ -152,13 +208,15 @@ export function GuideView({ g }: { g: Guide }) {
         </Section>
       )}
 
-      <p className="mt-6 text-muted">
-        Plus {reagents} reagents to drill in the{' '}
-        <Link to="/reagents" className={link}>
-          reagent trainer
-        </Link>
-        .
-      </p>
+      {reagents > 0 && (
+        <p className="mt-6 text-muted">
+          Plus {reagents} reagents to drill in the{' '}
+          <Link to="/reagents" className={link}>
+            reagent trainer
+          </Link>
+          .
+        </p>
+      )}
       <div className="mt-6">{start}</div>
 
       <Section title="Other competitions">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_TEMPLATES, PROBLEMS, calcTemplateById } from '@/data/templates';
-import { instantiate, PLACEHOLDER, type CalcInstance } from '@/engine/template';
+import { instantiate, PLACEHOLDER, startingValues, type CalcInstance } from '@/engine/template';
 import { checkAnswer, compareRoute } from '@/engine/check';
 import { evaluateGraph } from '@/engine/graph';
 import { formulaById } from '@/engine/formulas';
@@ -39,13 +39,15 @@ describe('every template', () => {
         expect(res.missed).toEqual([]);
       }
       // Problems with fixed tabulated data vary less than feed templates.
-      expect(texts.size).toBeGreaterThan(PROBLEMS.includes(t) ? 20 : 100);
+      // One about a real substance may vary only in which it is.
+      expect(texts.size).toBeGreaterThan(t.variants ? t.variants.length : PROBLEMS.includes(t) ? 20 : 100);
     });
 
     it(`${t.id}: well-formed`, () => {
       expect(() => getUnit(t.answer.unit)).not.toThrow();
       expect(t.wordings.length).toBeGreaterThan(1);
-      const keys = new Set(t.given.map((g) => g.key));
+      const keys = new Set([...t.given.map((g) => g.key), ...Object.keys(t.variants?.[0]?.words ?? {})]);
+      for (const v of t.variants ?? []) expect(Object.keys(v.words)).toEqual(Object.keys(t.variants![0]!.words));
       for (const w of t.wordings) for (const [, k] of w.matchAll(PLACEHOLDER)) expect(keys.has(k!), `{${k}} in ${t.id}`).toBe(true);
       // A given's {key} right after a letter, ^ or _ is read as LaTeX and never filled. Only a command's own argument
       // (\mathrm{M}, \ce{SO2}) may look like a placeholder; anything else must sit after a space or sign.
@@ -101,7 +103,7 @@ describe('diagnosis', () => {
   it('spots a missing square root in a weak-acid pH', () => {
     const t = calcTemplateById.get('calc-weak-acid-ph')!;
     const i = inst(t.id, 7);
-    const wrong = evaluateGraph(t.misconceptions![0]!.reference, Object.fromEntries(i.givens.map((g) => [`g.${g.key}`, g.q])));
+    const wrong = evaluateGraph(t.misconceptions![0]!.reference, startingValues(i));
     if (!wrong.ok) throw new Error();
     const res = checkAnswer(t, i, wrong.value['n.pH']!, []);
     expect(res.correct).toBe(false);

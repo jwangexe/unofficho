@@ -10,14 +10,12 @@ export const c3l6Cases: CaseStudy[] = [
     topic: 'stoich',
     title: 'Identifying a Group 1 hydrogencarbonate',
     intro:
-      'A white powder is the hydrogencarbonate of a Group 1 metal, $\\ce{MHCO3}$. On strong heating it decomposes: $\\ce{2MHCO3(s) -> M2CO3(s) + H2O(g) + CO2(g)}$. A {m} sample lost {dm} in mass when heated to constant mass. $M(\\ce{H2O}) = {Mw}$, $M(\\ce{CO2}) = {Mc}$.',
+      'A white powder is the hydrogencarbonate of a Group 1 metal, $\\ce{MHCO3}$. On strong heating it decomposes: $\\ce{2MHCO3(s) -> M2CO3(s) + H2O(g) + CO2(g)}$. A {m} sample lost {dm} in mass when heated to constant mass.',
     params: {
       m: { unit: 'g', min: 2, max: 6, decimals: 2 },
       Ar: { unit: 'g/mol', choices: [23.0, 39.1, 85.5], decimals: 1 },
-      Mw: { unit: 'g/mol', choices: [18.0], decimals: 1 },
-      Mc: { unit: 'g/mol', choices: [44.0], decimals: 1 },
-      Mh: { unit: 'g/mol', choices: [61.0], decimals: 1 },
     },
+    masses: { Mw: 'H2O', Mc: 'CO2', Mh: 'HCO3' },
     setup: [
       { id: 'M', op: 'add', inputs: ['p.Ar', 'p.Mh'] },
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.m', M: 'n.M' } },
@@ -28,8 +26,6 @@ export const c3l6Cases: CaseStudy[] = [
     given: [
       { key: 'm', label: 'm(sample)', from: 'p.m' },
       { key: 'dm', label: 'mass lost', from: 'n.dm', unit: 'g', decimals: 3 },
-      { key: 'Mw', label: 'M(H₂O)', from: 'p.Mw' },
-      { key: 'Mc', label: 'M(CO₂)', from: 'p.Mc' },
     ],
     levels: ['c3l6'],
     parts: [
@@ -93,15 +89,12 @@ export const c3l6Cases: CaseStudy[] = [
         id: 'case-hydrogencarbonate-c',
         title: 'Identify the metal',
         difficulty: 1,
-        given: [
-          { key: 'Mb', label: 'M(MHCO₃) from (b)', from: 'n.M', unit: 'g/mol', decimals: 1 },
-          { key: 'Mh', label: 'M(HCO₃)', from: 'p.Mh' },
-        ],
+        given: [{ key: 'Mb', label: 'M(MHCO₃) from (b)', from: 'n.M', unit: 'g/mol', decimals: 1 }],
         reference: [{ id: 'Ar', label: 'Ar(M)', op: 'sub', inputs: ['g.Mb', 'g.Mh'] }],
         answer: { node: 'Ar', label: 'Ar(M)', unit: 'g/mol' },
         wordings: [
-          'The $\\ce{HCO3}$ part of the formula has $M = {Mh}$. Find the relative atomic mass of M, and use it to identify the metal.',
-          'Deduce the relative atomic mass of M ($M(\\ce{HCO3}) = {Mh}$) and name the metal.',
+          'Find the relative atomic mass of M, and use it to identify the metal.',
+          'Deduce the relative atomic mass of M and name the metal.',
         ],
         approachText: 'Molar mass of MHCO₃ known; find the metal.',
         explanation:
@@ -362,15 +355,15 @@ export const c3l6Cases: CaseStudy[] = [
     topic: 'other',
     title: 'Copper in brass by colorimetry',
     intro:
-      'Brass is an alloy of copper and zinc. A {mb} sample was dissolved in nitric acid, excess ammonia was added to form the deep-blue $\\ce{[Cu(NH3)4]^2+}$ ion, and the solution was made up to {V}. Its absorbance at $600\\,\\mathrm{nm}$ in a cell of path length {l} was {A}. Under these conditions the complex has $\\varepsilon = {eps}$; zinc ions do not absorb. $M(\\ce{Cu}) = {M}$.',
+      'Brass is an alloy of copper and zinc. A {mb} sample was dissolved in nitric acid, excess ammonia was added to form the deep-blue $\\ce{[Cu(NH3)4]^2+}$ ion, and the solution was made up to {V}. Its absorbance at $600\\,\\mathrm{nm}$ in a cell of path length {l} was {A}. Under these conditions the complex has $\\varepsilon = {eps}$; zinc ions do not absorb.',
     params: {
       mb: { unit: 'g', min: 0.15, max: 0.35, decimals: 3 },
       frac: { unit: '1', min: 0.58, max: 0.7 },
       eps: { unit: 'dm3/(mol cm)', choices: [52.0], decimals: 1 },
       l: { unit: 'cm', choices: [1.0], decimals: 2 },
       V: { unit: 'cm3', choices: [250], decimals: 1 },
-      M: { unit: 'g/mol', choices: [63.5], decimals: 1 },
     },
+    masses: { M: 'Cu' },
     setup: [
       { id: 'mCu', op: 'mul', inputs: ['p.mb', 'p.frac'] },
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'n.mCu', M: 'p.M' } },
@@ -383,7 +376,6 @@ export const c3l6Cases: CaseStudy[] = [
       { key: 'l', label: 'l', from: 'p.l' },
       { key: 'A', label: 'A', from: 'n.A', unit: '1', decimals: 3 },
       { key: 'eps', label: 'ε', from: 'p.eps' },
-      { key: 'M', label: 'M(Cu)', from: 'p.M' },
     ],
     levels: ['c3l6'],
     todoVerify: [

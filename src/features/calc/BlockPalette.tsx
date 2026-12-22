@@ -1,9 +1,11 @@
 import { useState, type PointerEvent, type ReactNode } from 'react';
 import type { LevelId } from '@/data/levels';
+import type { GcseSkill } from '@/data/levels/courses';
 import { CONSTANTS } from '@/engine/constants';
 import { formulaById } from '@/engine/formulas';
 import type { ArithOp } from '@/engine/graph';
 import { Tex } from '@/ui/Tex';
+import { ARITHMETIC_NOTE, isArithmetic, isGcseConstant } from './arithmeticOnly';
 import { FLOW_ARITH } from './flow/model';
 import { TOPIC_NAMES, useVisibleFormulas } from './OperationSheet';
 
@@ -36,12 +38,16 @@ const tile =
 export function BlockPalette({
   topic,
   levels,
+  skills,
+  exam,
   bind,
   onAdd,
   lifted,
 }: {
   topic: string;
   levels: readonly LevelId[];
+  skills?: readonly GcseSkill[] | undefined;
+  exam: boolean;
   bind: (m: PaletteItem) => DragProps;
   onAdd: (m: PaletteItem) => void;
   /** Key of the block being dragged. */
@@ -49,7 +55,7 @@ export function BlockPalette({
 }) {
   const [showOthers, setShowOthers] = useState(false);
   const [showConstants, setShowConstants] = useState(false);
-  const { visible } = useVisibleFormulas(levels);
+  const { visible, arithmeticOnly } = useVisibleFormulas(levels, skills, exam);
   const PINNED = 'stoich';
   const first = visible.filter((f) => f.topic === PINNED || f.topic === topic);
   const others = visible.filter((f) => f.topic !== PINNED && f.topic !== topic);
@@ -98,6 +104,7 @@ export function BlockPalette({
       <p className="mb-2 hidden text-xs text-muted lg:block">
         Drag a block onto the canvas, or tap it. Then drag from its dot to a gap to connect them.
       </p>
+      {arithmeticOnly && <p className="mb-2 text-xs text-muted">{ARITHMETIC_NOTE}</p>}
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin] lg:block lg:space-y-3 lg:overflow-visible lg:pb-0">
         <div className={group}>
           <h3 className={heading}>Maths</h3>
@@ -112,7 +119,7 @@ export function BlockPalette({
               </>,
               'border-l-muted',
             )}
-            {FLOW_ARITH.map((d) =>
+            {(arithmeticOnly ? FLOW_ARITH.filter(isArithmetic) : FLOW_ARITH).map((d) =>
               block(
                 { kind: 'arith', op: d.op },
                 <>
@@ -126,28 +133,30 @@ export function BlockPalette({
             )}
           </ul>
         </div>
-        <div className={group}>
-          <h3 className={heading}>
-            {TOPIC_NAMES[PINNED]}
-            {topic !== PINNED && TOPIC_NAMES[topic] ? ` and ${TOPIC_NAMES[topic]}` : ''}
-          </h3>
-          <ul className={list}>{first.map((f) => formulaBlock(f.id))}</ul>
-          {others.length > 0 && (
-            <>
-              <button type="button" onClick={() => setShowOthers((x) => !x)} aria-expanded={showOthers} className={toggle}>
-                {showOthers ? '▾' : '▸'} Other topics
-              </button>
-              {showOthers && <ul className={list}>{others.map((f) => formulaBlock(f.id))}</ul>}
-            </>
-          )}
-        </div>
+        {!arithmeticOnly && (
+          <div className={group}>
+            <h3 className={heading}>
+              {TOPIC_NAMES[PINNED]}
+              {topic !== PINNED && TOPIC_NAMES[topic] ? ` and ${TOPIC_NAMES[topic]}` : ''}
+            </h3>
+            <ul className={list}>{first.map((f) => formulaBlock(f.id))}</ul>
+            {others.length > 0 && (
+              <>
+                <button type="button" onClick={() => setShowOthers((x) => !x)} aria-expanded={showOthers} className={toggle}>
+                  {showOthers ? '▾' : '▸'} Other topics
+                </button>
+                {showOthers && <ul className={list}>{others.map((f) => formulaBlock(f.id))}</ul>}
+              </>
+            )}
+          </div>
+        )}
         <div className={group}>
           <button type="button" onClick={() => setShowConstants((x) => !x)} aria-expanded={showConstants} className={toggle}>
             {showConstants ? '▾' : '▸'} Constants
           </button>
           {showConstants && (
             <ul className={list}>
-              {CONSTANTS.map((c) =>
+              {CONSTANTS.filter((c) => !arithmeticOnly || isGcseConstant(c.id)).map((c) =>
                 block(
                   { kind: 'const', id: c.id },
                   <>

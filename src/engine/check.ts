@@ -2,12 +2,12 @@
  * Answer checking, route comparison and error diagnosis for calculation questions.
  */
 import { D, eqDim, isDimensionless } from './dims';
-import { evaluateGraph, type Ref } from './graph';
+import { evaluateGraph } from './graph';
 import type { Quantity } from './quantity';
 import { overStandard, standardPowers } from './ops';
 import { standardOf } from './standardK';
 import { getUnit } from './units';
-import { relClose, type CalcInstance, type CalcTemplate, type Tolerance } from './template';
+import { relClose, startingValues, type CalcInstance, type CalcTemplate, type Tolerance } from './template';
 
 export interface CheckResult {
   correct: boolean;
@@ -102,7 +102,7 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
   for (const m of inst.misconceptionValues) if (near(m.q.value)) out.add(m.message);
   if (out.size) return [...out];
 
-  const genv: Record<Ref, Quantity> = Object.fromEntries(inst.givens.map((g) => [`g.${g.key}`, g.q]));
+  const genv = startingValues(inst);
   for (const g of inst.givens) {
     for (const p of PERTURBATIONS) {
       if (!p.applies(g.q)) continue;
@@ -131,13 +131,30 @@ function withStandard(t: CalcTemplate, q: Quantity, like: Quantity): Quantity {
   return n ? { ...like, value: overStandard(q.value, n, to) } : q;
 }
 
+const PERCENT = new Set(['%', 'g/100g']);
+
+/**
+ * At GCSE a percentage is worked out with an explicit × 100, and one that is used is divided by 100. Here 45 % is already
+ * 0.45, so either step leaves the answer 100 times out: read it whichever way comes closest.
+ */
+function asPercent(t: CalcTemplate, inst: CalcInstance, q: Quantity): Quantity {
+  const like = inst.expected;
+  if (!t.skills || !eqDim(q.dim, like.dim) || q.value * like.value <= 0) return q;
+  const readings = [q.value];
+  if (PERCENT.has(like.unit) && q.unit === '1') readings.push(q.value / 100);
+  if (inst.givens.some((g) => PERCENT.has(g.q.unit))) readings.push(q.value * 100);
+  const off = (v: number) => Math.abs(Math.log(v / like.value));
+  const best = readings.reduce((a, b) => (off(b) < off(a) ? b : a));
+  return best === q.value ? q : { ...like, value: best };
+}
+
 export function checkAnswer(
   t: CalcTemplate,
   inst: CalcInstance,
   given: Quantity,
   computed: readonly Quantity[],
 ): CheckResult {
-  const submitted = withStandard(t, given, inst.expected);
+  const submitted = asPercent(t, inst, withStandard(t, given, inst.expected));
   const dimOk = eqDim(submitted.dim, inst.expected.dim);
   const correct = dimOk && withinTolerance(submitted.value, inst.expected.value, t.tolerance);
   return {

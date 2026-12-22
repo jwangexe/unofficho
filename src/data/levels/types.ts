@@ -1,6 +1,6 @@
-/** Skill levels: a ladder from A-level up to IChO. Each item belongs to one or more. */
+/** Skill levels: a ladder from GCSE up to IChO. Each item belongs to one or more. */
 
-export const LEVEL_IDS = ['alevel', 'c3l6', 'ukcho1', 'ukcho2', 'icho'] as const;
+export const LEVEL_IDS = ['gcse', 'alevel', 'c3l6', 'ukcho1', 'ukcho2', 'icho'] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
 export type CalcModeId = 'feed' | 'single' | 'multi' | 'case' | 'mechanisms';
@@ -24,7 +24,12 @@ export interface LevelScope {
   reagents: readonly string[] | 'all';
   modes: { calc: readonly CalcModeId[]; reagents: readonly ReagentModeId[] };
   /** Exam mode stays a sequence of short items: a target time per item, and unit strictness. */
-  exam: { secondsPerItem: number; strictUnits: boolean };
+  exam: {
+    secondsPerItem: number;
+    strictUnits: boolean;
+    /** Exam deals the easy questions too: a Foundation course has few others. */
+    allQuestions?: boolean;
+  };
   /** Conventions students at this level see. */
   notation: {
     /** Constant values as printed on this level's data sheet (display only; the engine is exact). */

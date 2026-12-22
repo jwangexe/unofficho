@@ -4,12 +4,14 @@
  * precision shown on its chip, and computes the expected answer by running the reference
  * graph on those rounded givens, so the answer always matches the numbers on screen.
  */
-import { evaluateGraph, type GraphNode, type Ref } from './graph';
-import { convert, displayValue, fromSI, qty, type QKind, type Quantity } from './quantity';
+import { massDecimals, massTableOf, molarMass, prettyFormula, spellMass } from './elements';
+import { evaluateGraph, isFormulaNode, type GraphNode, type Ref } from './graph';
+import { convert, displayValue, formatQuantity, fromSI, qty, type QKind, type Quantity } from './quantity';
 import { formatQuantityTex } from './quantity';
 import { fail, ok, type Result } from './result';
 import type { Standard } from './ops';
 import { getUnit } from './units';
+import type { GcseSkill } from '@/data/levels/courses';
 import type { LevelId } from '@/data/levels/types';
 
 export interface ParamSpec {
@@ -38,6 +40,16 @@ export interface GivenSpec {
   displayUnits?: string[];
 }
 
+/** One version of a question about a named substance: a real salt, metal or fuel in place of "metal X". */
+export interface Variant {
+  /** What fills the wording's {word} placeholders: names, or formulas as `$\ce{…}$`. */
+  words: Record<string, string>;
+  /** Masses only this version needs (see CalcTemplate.masses). */
+  masses?: Record<string, string>;
+  /** Fixes a param's value, e.g. the charge on the ion. */
+  set?: Record<string, number>;
+}
+
 export type Tolerance = number | { abs: number };
 
 export interface Misconception {
@@ -55,6 +67,13 @@ export interface CalcTemplate {
   params: Record<string, ParamSpec>;
   setup?: GraphNode[];
   given: GivenSpec[];
+  /**
+   * Relative masses the student looks up or adds up from the periodic table: key → formula, e.g. { M: 'CaCO3' }. The
+   * question never states them. The graphs use them like any other value (g.M, and p.M in the setup).
+   */
+  masses?: Record<string, string>;
+  /** Drawn at random, one for each instance. */
+  variants?: readonly Variant[];
   /** Reject an instance (redraw) unless this holds; receives SI values keyed by given key and 'answer'. */
   constraint?: (v: Record<string, number>) => boolean;
   reference: GraphNode[];
@@ -71,6 +90,8 @@ export interface CalcTemplate {
   todoVerify?: string[];
   /** Levels this item belongs to (see src/data/levels). */
   levels: LevelId[];
+  /** GCSE questions: the calculation types needed, which decide the courses that see it (see src/data/levels/courses.ts). */
+  skills?: readonly GcseSkill[];
   /** Difficulty at particular levels, when it differs from `difficulty`. */
   difficultyByLevel?: Partial<Record<LevelId, 1 | 2 | 3>>;
   /** Private note of what inspired the item (never shown). */
@@ -109,12 +130,21 @@ export interface GivenChip {
   sig: number;
 }
 
+/** A relative mass left for the student to work out. */
+export interface MassChip extends GivenChip {
+  formula: string;
+  /** How it adds up, "40 + 12 + 3 × 16"; for one element, just its mass. */
+  sum: string;
+}
+
 export interface CalcInstance {
   key: string;
   templateId: string;
   seed: number;
   text: string;
   givens: GivenChip[];
+  /** From the periodic table, not told to the student. */
+  masses: MassChip[];
   expected: Quantity;
   /** Value of every reference node, for path comparison. */
   referenceValues: Record<string, Quantity>;
@@ -206,14 +236,51 @@ export function relClose(a: number, b: number, rel: number) {
   return Math.abs(a - b) <= rel * Math.max(Math.abs(a), Math.abs(b));
 }
 
+/** The values a question's graphs start from: its givens, and the masses from the periodic table. */
+export const startingValues = (i: Pick<CalcInstance, 'givens' | 'masses'>): Record<Ref, Quantity> =>
+  Object.fromEntries([...i.givens, ...i.masses].map((g) => [`g.${g.key}`, g.q]));
+
+/** Has a mass to find from the periodic table. */
+export const usesMasses = (t: CalcTemplate) => !!(t.masses ?? t.variants?.[0]?.masses);
+
+/** The masses the worked route takes from the periodic table: "Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100 g mol⁻¹". */
+export function massesUsed(t: CalcTemplate, i: CalcInstance): string[] {
+  const refs = new Set(t.reference.flatMap((n) => (isFormulaNode(n) ? Object.values(n.inputs) : n.inputs)));
+  return i.masses
+    .filter((m) => refs.has(`g.${m.key}`))
+    .map((m) => `${m.label} = ${m.sum.includes(' ') ? `${m.sum} = ` : ''}${formatQuantity(m.q, m.sig)}`);
+}
+
+const fillWords = (text: string, words: Record<string, string>) => text.replace(PLACEHOLDER, (m, key: string) => words[key] ?? m);
+
+function massChips(t: CalcTemplate, variant?: Variant): MassChip[] {
+  const table = massTableOf(t.levels);
+  return Object.entries({ ...t.masses, ...variant?.masses }).map(([key, formula]) => {
+    const value = molarMass(formula, table);
+    const element = /^[A-Z][a-z]?$/.test(formula);
+    return {
+      key,
+      // GCSE papers say Ar and Mr; later ones M.
+      label: `${table === 'gcse' ? (element ? 'Ar' : 'Mr') : 'M'}(${prettyFormula(formula)})`,
+      formula,
+      sum: spellMass(formula, table),
+      q: qty(value, 'g/mol'),
+      sig: sigForDecimals(value, massDecimals(formula, table)),
+    };
+  });
+}
+
 export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance> {
   let lastError = 'constraint never satisfied';
   for (let attempt = 0; attempt < 60; attempt++) {
     const r = rng(seed * 7919 + attempt);
-    const env: Record<Ref, Quantity> = {};
+    const variant = t.variants && pick(r, t.variants);
+    const masses = massChips(t, variant);
+    const env: Record<Ref, Quantity> = Object.fromEntries(masses.map((m) => [`p.${m.key}`, m.q]));
     const paramSig: Record<string, number> = {};
     for (const [k, spec] of Object.entries(t.params)) {
-      const d = drawParam(r, spec);
+      const fixed = variant?.set?.[k];
+      const d = drawParam(r, fixed === undefined ? spec : { ...spec, choices: [fixed] });
       env[`p.${k}`] = d.q;
       paramSig[k] = d.sig;
     }
@@ -238,7 +305,7 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
       givens.push({ key: g.key, label: g.label, ...chip });
     }
 
-    const genv: Record<Ref, Quantity> = Object.fromEntries(givens.map((g) => [`g.${g.key}`, g.q]));
+    const genv = startingValues({ givens, masses });
     const ref = evaluateGraph(t.reference, genv);
     if (!ref.ok) {
       lastError = ref.error.message;
@@ -251,7 +318,7 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
     if (!Number.isFinite(displayValue(expected))) continue;
 
     if (t.constraint) {
-      const v = Object.fromEntries(givens.map((g) => [g.key, g.q.value]));
+      const v = Object.fromEntries([...givens, ...masses].map((g) => [g.key, g.q.value]));
       if (!t.constraint({ ...v, answer: expected.value })) continue;
     }
 
@@ -266,22 +333,25 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
       if (q && !relClose(q.value, expected.value, 0.02)) misconceptionValues.push({ message: m.message, q });
     }
 
-    const wording = pick(r, t.wordings);
+    const words = variant?.words ?? {};
+    const wording = fillWords(pick(r, t.wordings), words);
+    const intro = t.caseStudy && fillWords(t.caseStudy.intro, words);
     return ok({
       key: `${t.id}#${seed}`,
       templateId: t.id,
       seed,
       text: fillText(wording, givens),
       givens,
+      masses,
       expected,
       referenceValues,
       misconceptionValues,
-      ...(t.caseStudy && { intro: fillText(t.caseStudy.intro, givens) }),
+      ...(intro !== undefined && { intro: fillText(intro, givens) }),
       tagged: {
         text: fillText(wording, givens, true),
-        ...(t.caseStudy && { intro: fillText(t.caseStudy.intro, givens, true) }),
+        ...(intro !== undefined && { intro: fillText(intro, givens, true) }),
         untold: givens
-          .filter((g) => !`${wording} ${t.caseStudy?.intro ?? ''}`.includes(`{${g.key}}`))
+          .filter((g) => !`${wording} ${intro ?? ''}`.includes(`{${g.key}}`))
           .map((g) => `${g.label} = ${fillText(`{${g.key}}`, givens, true)}`),
       },
     });

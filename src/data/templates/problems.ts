@@ -236,13 +236,12 @@ export const problems: CalcTemplate[] = [
     difficulty: 3,
     params: {
       m: { unit: 'g', min: 0.01, max: 2, log: true, sig: 3 },
-      M: { unit: 'g/mol', choices: [122.12], decimals: 2 },
       Ka: { unit: '1', choices: [6.3e-5], sig: 2 },
       V: { unit: 'cm3', min: 50, max: 1000, sig: 3, displayUnits: ['cm3', 'cm3', 'dm3'] },
     },
+    masses: { M: 'C6H5COOH' },
     given: [
       { key: 'm', label: 'm', from: 'p.m' },
-      { key: 'M', label: 'M', from: 'p.M' },
       { key: 'Ka', label: 'Kₐ', from: 'p.Ka' },
       { key: 'V', label: 'V', from: 'p.V' },
     ],
@@ -269,8 +268,8 @@ export const problems: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '{m} of benzoic acid ($M = {M}$, $K_\\mathrm{a} = {Ka}$) is dissolved in water to make {V} of solution. Calculate the $\\mathrm{pH}$ without assuming the dissociation is small.',
-      'A student weighs {m} of benzoic acid ($K_\\mathrm{a} = {Ka}$, $M = {M}$) into a {V} volumetric flask and makes up to the mark. Find the exact $\\mathrm{pH}$ (ignore water autoionisation).',
+      '{m} of benzoic acid, $\\ce{C6H5COOH}$ ($K_\\mathrm{a} = {Ka}$), is dissolved in water to make {V} of solution. Calculate the $\\mathrm{pH}$ without assuming the dissociation is small.',
+      'A student weighs {m} of benzoic acid ($\\ce{C6H5COOH}$, $K_\\mathrm{a} = {Ka}$) into a {V} volumetric flask and makes up to the mark. Find the exact $\\mathrm{pH}$ (ignore water autoionisation).',
     ],
     approachText:
       'A weighed mass of a weak acid with known M and Kₐ is made up to a known volume; find the pH without the small-x approximation.',

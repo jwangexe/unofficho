@@ -1,4 +1,4 @@
-import { D, type Dim, dimKey, eqDim, formatDim, isDimensionless, powDim, superscript } from './dims';
+import { D, type Dim, dimKey, divDim, eqDim, formatDim, isDimensionless, powDim, superscript } from './dims';
 
 export interface Unit {
   id: string;
@@ -12,6 +12,8 @@ export interface Unit {
   offset?: number;
   /** Never chosen automatically for a computed value (e.g. % would make K = 1.8×10⁻⁵ read "0.0018 %"). */
   explicitOnly?: boolean;
+  /** Belongs to one formula's answer, so it is not offered when converting. */
+  notOffered?: boolean;
 }
 
 const u = (id: string, symbol: string, latex: string, dim: Dim, factor: number, offset?: number): Unit => ({
@@ -25,6 +27,7 @@ const u = (id: string, symbol: string, latex: string, dim: Dim, factor: number, 
 export const UNITS: readonly Unit[] = [
   u('1', '', '', D.none, 1),
   { ...u('%', '%', '\\%', D.none, 0.01), explicitOnly: true },
+  { ...u('g/100g', 'g per 100 g', '\\mathrm{g\\ per\\ 100\\,g}', D.none, 0.01), explicitOnly: true, notOffered: true },
   // energy
   u('kJ', 'kJ', '\\mathrm{kJ}', D.energy, 1e3),
   u('J', 'J', '\\mathrm{J}', D.energy, 1),
@@ -94,6 +97,13 @@ export const UNITS: readonly Unit[] = [
   u('dm3/(mol s)', 'dm³ mol⁻¹ s⁻¹', '\\mathrm{dm^3\\,mol^{-1}\\,s^{-1}}', D.rateConst2, 1e-3),
   u('m3/(mol s)', 'm³ mol⁻¹ s⁻¹', '\\mathrm{m^3\\,mol^{-1}\\,s^{-1}}', D.rateConst2, 1),
   u('mol/(dm3 s)', 'mol dm⁻³ s⁻¹', '\\mathrm{mol\\,dm^{-3}\\,s^{-1}}', D.rate, 1e3),
+  // molar gas volume (GCSE)
+  { ...u('dm3 per mol', 'dm³ mol⁻¹', '\\mathrm{dm^3\\,mol^{-1}}', powDim(D.concentration, -1), 1e-3), explicitOnly: true, notOffered: true },
+  // mean rates (GCSE)
+  u('g/s', 'g s⁻¹', '\\mathrm{g\\,s^{-1}}', divDim(D.mass, D.time), 1e-3),
+  u('g/min', 'g min⁻¹', '\\mathrm{g\\,min^{-1}}', divDim(D.mass, D.time), 1e-3 / 60),
+  u('cm3/s', 'cm³ s⁻¹', '\\mathrm{cm^3\\,s^{-1}}', divDim(D.volume, D.time), 1e-6),
+  u('cm3/min', 'cm³ min⁻¹', '\\mathrm{cm^3\\,min^{-1}}', divDim(D.volume, D.time), 1e-6 / 60),
   // electrochemistry
   u('V', 'V', '\\mathrm{V}', D.potential, 1),
   u('mV', 'mV', '\\mathrm{mV}', D.potential, 1e-3),
@@ -205,7 +215,7 @@ export const unitsForDim = (d: Dim): Unit[] => UNITS.filter((x) => eqDim(x.dim, 
 
 /** Units to offer for converting to: the table's, or for a power it lacks (an area), that power of each simple unit. */
 export function unitChoices(d: Dim): Unit[] {
-  const known = unitsForDim(d).filter((x) => x.symbol);
+  const known = unitsForDim(d).filter((x) => x.symbol && !x.notOffered);
   const powers = d.filter((x) => x !== 0);
   if (known.length > 0 || powers.length !== 1) return known;
   const simple = d.map((x) => (x === 0 ? 0 : 1)) as unknown as Dim;

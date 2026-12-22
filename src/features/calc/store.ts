@@ -1,8 +1,9 @@
 import { create } from 'zustand';
+import { atomicMass, massDecimals, type MassTable } from '@/engine/elements';
 import type { CheckResult } from '@/engine/check';
-import type { Quantity } from '@/engine/quantity';
+import { qty, type Quantity } from '@/engine/quantity';
 import type { CalcTable } from '@/engine/table';
-import type { CalcInstance } from '@/engine/template';
+import { sigForDecimals, type CalcInstance } from '@/engine/template';
 import type { BlockData } from './flow/model';
 
 export interface Chip {
@@ -10,7 +11,19 @@ export interface Chip {
   label: string;
   q: Quantity;
   sig: number;
-  source: 'given' | 'step' | 'const';
+  source: 'given' | 'step' | 'const' | 'element';
+}
+
+/** An element's relative atomic mass, taken from the periodic table. */
+export function elementChip(symbol: string, table: MassTable): Chip {
+  const mass = atomicMass(symbol, table);
+  return {
+    id: `el.${symbol}`,
+    label: symbol,
+    q: qty(mass, 'g/mol'),
+    sig: sigForDecimals(mass, massDecimals(symbol, table)),
+    source: 'element',
+  };
 }
 
 export interface Step {
@@ -48,6 +61,8 @@ interface Store {
   ensure: (inst: CalcInstance) => void;
   addStep: (key: string, step: Omit<Step, 'id' | 'output'>, chip: Omit<Chip, 'id' | 'source'>) => void;
   undo: (key: string) => void;
+  /** Put an element's chip on the question, or take it off if it is there. */
+  toggleElement: (key: string, chip: Chip) => void;
   setResult: (key: string, result: CheckResult | undefined, flowAnswered?: boolean) => void;
   markRecorded: (key: string) => void;
   reveal: (key: string) => void;
@@ -92,6 +107,12 @@ export const useCalcStore = create<Store>((set) => ({
           [key]: { ...card, steps: card.steps.slice(0, -1), chips: card.chips.filter((c) => c.id !== last.output), result: undefined },
         },
       };
+    }),
+  toggleElement: (key, chip) =>
+    set((s) => {
+      const card = s.cards[key]!;
+      const rest = card.chips.filter((c) => c.id !== chip.id);
+      return { cards: { ...s.cards, [key]: { ...card, chips: rest.length < card.chips.length ? rest : [...rest, chip] } } };
     }),
   setResult: (key, result, flowAnswered = false) =>
     set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, result, flowAnswered } } })),

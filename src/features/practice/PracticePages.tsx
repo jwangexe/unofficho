@@ -12,6 +12,7 @@ import { TITLES } from '@/app/seo';
 import { DerivationLink } from '../book/DerivationLink';
 import { TOPIC_TAG } from '../calc/topics';
 import { levelNames, PRACTICE, practiceBySlug, practiceLead, practicePath, practiseHref, workedExample } from './practice';
+import { MassesUsed } from '@/features/calc/MassesUsed';
 import { MathText } from '@/ui/MathText';
 
 const topicName = (topic: string) => TOPIC_TAG[topic] ?? topic;
@@ -39,7 +40,7 @@ export function PracticeIndex() {
   return (
     <Page title="Question types">
       <p className="-mt-2 mb-5 text-muted">
-        Every kind of calculation in UnoffIChO, from A-Level to IChO. Each page has a worked example, the method and the mistakes people
+        Every kind of calculation in UnoffIChO, from GCSE to IChO. Each page has a worked example, the method and the mistakes people
         usually make; then practise it in the app with new numbers every time.
       </p>
       {topics().map((topic) => (
@@ -95,6 +96,7 @@ export function PracticeView({ t }: { t: CalcTemplate }) {
           <MathText>{inst.text}</MathText>
         </p>
         <ol className="mt-3 space-y-2">
+          <MassesUsed template={t} inst={inst} />
           {t.reference.map((n, i) => {
             const step = describeNode(t, n);
             const value = inst.referenceValues[n.id];

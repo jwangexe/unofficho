@@ -15,10 +15,10 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       mw: { unit: 'g', min: 100, max: 250, decimals: 0 },
       c: { unit: 'J/(g K)', choices: [4.18], decimals: 2 },
       dT: { unit: 'K', kind: 'delta-temp', min: 12, max: 35, decimals: 1 },
-      M: { unit: 'g/mol', choices: [46.0], decimals: 1 },
       // The experimental value, well short of the data-book −1367 kJ/mol because of heat loss.
       dHexp: { unit: 'kJ/mol', min: -1100, max: -650 },
     },
+    masses: { M: 'C2H5OH' },
     setup: [
       { id: 'q', formula: 'heat-mass', solveFor: 'q', inputs: { m: 'p.mw', c: 'p.c', dT: 'p.dT' } },
       { id: 'per', op: 'scale', inputs: ['p.dHexp'], coef: -1 },
@@ -30,7 +30,6 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       { key: 'c', label: 'c', from: 'p.c' },
       { key: 'dT', label: 'ΔT', from: 'p.dT' },
       { key: 'mf', label: 'm(ethanol)', from: 'n.mf', unit: 'g', decimals: 2 },
-      { key: 'M', label: 'M(ethanol)', from: 'p.M' },
     ],
     reference: [
       { id: 'q', label: 'Heat absorbed by the water', formula: 'heat-mass', solveFor: 'q', inputs: { m: 'g.mw', c: 'g.c', dT: 'g.dT' } },
@@ -61,8 +60,8 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A spirit burner containing ethanol ($M = {M}$) heated {mw} of water ($c = {c}$). The temperature of the water rose by {dT} and the mass of the burner fell by {mf}. Calculate the enthalpy of combustion of ethanol from these results.',
-      'Burning {mf} of ethanol raised the temperature of {mw} of water by {dT}. Using $c = {c}$ and $M(\\text{ethanol}) = {M}$, calculate an experimental value for $\\Delta_\\mathrm{c} H$ of ethanol.',
+      'A spirit burner containing ethanol, $\\ce{C2H5OH}$, heated {mw} of water ($c = {c}$). The temperature of the water rose by {dT} and the mass of the burner fell by {mf}. Calculate the enthalpy of combustion of ethanol from these results.',
+      'Burning {mf} of ethanol, $\\ce{C2H5OH}$, raised the temperature of {mw} of water by {dT}. Using $c = {c}$, calculate an experimental value for $\\Delta_\\mathrm{c} H$ of ethanol.',
     ],
     approachText: 'Fuel burned under a beaker of water; temperature rise and mass of fuel used are known.',
     explanation:

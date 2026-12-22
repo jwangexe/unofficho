@@ -34,7 +34,7 @@ export default function Home() {
             </Link>{' '}
             · {AUTHOR.byline}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Interactive practice for A-Level, C3L6, UKChO and IChO.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Interactive practice for GCSE, A-Level, C3L6, UKChO and IChO.</p>
           <Link
             to="/calc"
             className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-accent px-6 font-semibold text-accent-ink active:opacity-80"
@@ -60,12 +60,14 @@ export default function Home() {
               : derive rate laws step by step.
             </li>
           )}
-          <li>
-            <Link to="/reagents" className={link}>
-              Reagents
-            </Link>
-            : what each reagent does.
-          </li>
+          {modes.reagents.length > 0 && (
+            <li>
+              <Link to="/reagents" className={link}>
+                Reagents
+              </Link>
+              : what each reagent does.
+            </li>
+          )}
           <li>
             <Link to="/book" className={link}>
               Book

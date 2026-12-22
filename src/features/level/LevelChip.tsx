@@ -53,13 +53,21 @@ export function LevelSettings() {
   return (
     <div className="space-y-3">
       <LevelCards selected={level} onSelect={(l) => void setLevel(l)} />
-      <EasierToggle />
+      {/* Nothing is easier than GCSE. */}
+      {level !== 'gcse' && <EasierToggle />}
     </div>
   );
 }
 
 /** Names short enough for a chip beside the mode buttons on a 320 px screen. */
-const SHORT: Record<LevelId, string> = { alevel: 'A-Level', c3l6: 'C3L6', ukcho1: 'UKChO R1', ukcho2: 'UKChO R2', icho: 'IChO' };
+const SHORT: Record<LevelId, string> = {
+  gcse: 'GCSE',
+  alevel: 'A-Level',
+  c3l6: 'C3L6',
+  ukcho1: 'UKChO R1',
+  ukcho2: 'UKChO R2',
+  icho: 'IChO',
+};
 
 /** A small chip at the top of a section showing the level; tapping it opens the switcher. */
 export function LevelChip({ className = '' }: { className?: string }) {
@@ -73,7 +81,10 @@ export function LevelChip({ className = '' }: { className?: string }) {
         aria-label={`Level: ${LEVELS[level].name}, change level`}
         className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-muted ${className}`}
       >
-        <LevelLadder level={level} />
+        {/* No room for it beside the question filter on the narrowest phones. */}
+        <span className="hidden min-[360px]:contents">
+          <LevelLadder level={level} />
+        </span>
         <span className="whitespace-nowrap">{SHORT[level]}</span>
         <span aria-hidden>▾</span>
       </button>

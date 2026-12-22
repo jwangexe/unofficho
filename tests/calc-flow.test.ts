@@ -5,12 +5,14 @@ import { getUnit } from '@/engine/units';
 import {
   FLOW_ARITH,
   addSpecies,
+  addTerm,
   evaluateBlocks,
   gapsOf,
   hasOutput,
   makesLoop,
   newBlock,
   removeSpecies,
+  removeTerm,
   type Block,
   type FormulaData,
   type Wire,
@@ -131,6 +133,58 @@ describe('Blocks view: evaluating blocks and wires', () => {
     expect(v.value).toMatchObject({ unit: 'g' });
     expect(v.value!.value).toBeCloseTo(3 * qty(5.85, 'g').value, 12);
     expect(FLOW_ARITH.map((d) => d.op)).not.toContain('scale');
+  });
+});
+
+describe('Blocks view: weighted sum', () => {
+  const bonds = [
+    chip('g.a', 'H–Cl', 432, 'kJ/mol'),
+    chip('g.b', 'H–H', 436, 'kJ/mol'),
+    chip('g.c', 'Cl–Cl', 243, 'kJ/mol'),
+    chip('g.j', 'other', 243000, 'J/mol'),
+    chip('g.m', 'm', 5, 'g'),
+  ];
+  const givens = [given('a', 'g.a'), given('b', 'g.b'), given('c', 'g.c'), given('j', 'g.j'), given('m', 'g.m')];
+  type Sum = Parameters<typeof addTerm>[0];
+  const sum = (...coefs: string[]) => ({ ...newBlock('arith', 'sum'), coefs }) as Sum;
+  const run = (data: Sum, into: string[], strict = false, extra: Block[] = []) =>
+    evaluateBlocks(
+      [...givens, ...extra, { id: 's', data }],
+      into.map((x, i) => wire(x, 's', `t${i + 1}`)),
+      bonds,
+      strict,
+    ).s!;
+
+  it('is offered, and starts with two terms of +1', () => {
+    expect(FLOW_ARITH.map((d) => d.op)).toContain('sum');
+    expect(gapsOf(newBlock('arith', 'sum')).map((g) => g.id)).toEqual(['t1', 't2']);
+    expect(toUnit(run(newBlock('arith', 'sum') as Sum, ['a', 'b']).value!)).toBeCloseTo(868, 9);
+  });
+
+  it('adds and takes away each term as many times as its number says', () => {
+    expect(toUnit(run(sum('2', '−1', '-1'), ['a', 'b', 'c']).value!)).toBeCloseTo(2 * 432 - 436 - 243, 9);
+    expect(toUnit(run(sum('0.75', '.25'), ['a', 'b']).value!)).toBeCloseTo(433, 9);
+  });
+
+  it('waits for every gap, and for a number on every term', () => {
+    expect(run(sum('2', '1'), ['a']).value).toBeUndefined();
+    expect(run(sum('2', '1'), ['a']).error).toBeUndefined();
+    for (const bad of ['', '−', 'x']) expect(run(sum('2', bad), ['a', 'b']).error).toBe('Type a number for each term');
+  });
+
+  it('needs like units: converted for you, except in exam mode; a plain 0 fits anywhere', () => {
+    expect(run(sum('1', '1'), ['a', 'm']).error).toMatch(/same units/);
+    expect(toUnit(run(sum('1', '1'), ['a', 'j']).value!)).toBeCloseTo(675, 9);
+    expect(run(sum('1', '1'), ['a', 'j'], true).error).toMatch(/^Exam mode/);
+    const zero: Block = { id: 'z', data: { kind: 'number', text: '0' } };
+    expect(toUnit(run(sum('1', '1'), ['z', 'a'], true, [zero]).value!)).toBeCloseTo(432, 9);
+  });
+
+  it('terms can be added and removed; later ones, and their arrows, move down one', () => {
+    expect(addTerm(sum('2', '−1')).coefs).toEqual(['2', '−1', '1']);
+    const { data, gap } = removeTerm(sum('2', '−1', '3'), 2);
+    expect(data.coefs).toEqual(['2', '3']);
+    expect(['t1', 't2', 't3'].map(gap)).toEqual(['t1', null, 't2']);
   });
 });
 

@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('unofficho.level', 'icho');
     localStorage.setItem('unofficho.tutorial.calc', '1');
     localStorage.setItem('unofficho.tutorial.mechanisms', '1');
-    // Calculations opens in blocks on a wide screen; tests use the chips view unless they say otherwise.
+    // Calculations opens in blocks; tests use the chips view unless they say otherwise.
     if (!localStorage.getItem('unofficho.calcView')) localStorage.setItem('unofficho.calcView', 'chips');
   }, TEST_USER);
 });
@@ -281,6 +281,31 @@ async function wire(page: Page, from: Locator, gap: string, to: Locator) {
 /** The arrows the student draws, not the question's fixed ones. */
 const ARROWS = '.react-flow__edge:not(.flow-link)';
 
+test('Calculations opens in Blocks on a phone, in every mode, until Chips is chosen', async ({ page }) => {
+  // Undo the setting the other tests start with, on the first visit only.
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('visited')) localStorage.removeItem('unofficho.calcView');
+    sessionStorage.setItem('visited', '1');
+  });
+  await page.goto('/calc');
+  const blocks = page.getByRole('region', { name: /^(Question|Mechanism) 1$/ }).getByRole('button', { name: 'Blocks', exact: true });
+  const questions = page.getByRole('combobox', { name: 'Questions' });
+  await expect(questions).toBeVisible();
+  const modes = await questions.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  expect(modes).toContain('mechanisms');
+  for (const mode of modes) {
+    await questions.selectOption(mode);
+    await expect(blocks.first(), mode).toHaveAttribute('aria-pressed', 'true');
+    // A few mechanisms have no canvas (see CONTENT.md).
+    if (mode !== 'mechanisms') await expect(page.locator('.flow-canvas').first(), mode).toBeVisible();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/default-${mode}.png` });
+  }
+  await questions.selectOption('feed');
+  await blocks.click();
+  await page.reload();
+  await expect(blocks).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('blocks view: the question is a block, with a fixed arrow from each number to its given', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
@@ -506,6 +531,219 @@ test('blocks view: at IChO, K has no units and is written with the question’s 
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/kc-solved.png` });
 });
 
+test('blocks view: a weighted sum, with a sign and a number for each term', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    localStorage.setItem('unofficho.level', 'alevel');
+  });
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  await card.getByRole('button', { name: 'Weighted sum', exact: true }).click();
+  const sum = nodes.filter({ has: page.getByRole('group', { name: 'Weighted sum', exact: true }) });
+  await expect(sum.getByRole('button', { name: /^Remove term/ })).toHaveCount(0);
+  await sum.getByRole('button', { name: '+ Add term' }).click();
+  // 2 × 10 − 3 × 4 + 1 × 1
+  const number = (i: number) => sum.getByRole('textbox', { name: `Coefficient ${i}` });
+  await number(1).fill('2');
+  await number(2).fill('3');
+  await sum.getByRole('button', { name: 'Subtract term 2' }).click();
+  await expect(number(2)).toHaveValue('−3');
+  for (const [i, n] of ['10', '4', '1'].entries()) {
+    await card.getByRole('region', { name: 'Blocks' }).getByRole('button', { name: 'Constant', exact: true }).click();
+    const box = card.getByRole('textbox', { name: 'Constant' }).nth(i);
+    await box.fill(n);
+    await wire(page, nodes.filter({ has: page.getByRole('textbox', { name: 'Constant' }) }).nth(i), `t${i + 1}`, sum);
+  }
+  await expect(sum).toContainText('= 9');
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  // A change of sign is a step of its own to undo, and the box shows it.
+  await sum.getByRole('button', { name: 'Subtract term 3' }).click();
+  await expect(sum).toContainText('= 7');
+  await card.getByRole('button', { name: 'Undo' }).click();
+  await expect(number(3)).toHaveValue('1');
+  await expect(sum).toContainText('= 9');
+  // Taking off term 1: the others keep their numbers and arrows.
+  await sum.getByRole('button', { name: 'Remove term 1' }).click();
+  await expect(number(1)).toHaveValue('−3');
+  await expect(sum).toContainText('= −11');
+});
+
+test('blocks view: an arrow crossing another block leaves its dot free', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc?ids=calc%3Acalc-al-reacting-mass');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const node = (name: string) => card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name, exact: true }) });
+  for (const name of ['Natural log', 'Constant'])
+    await card.getByRole('region', { name: 'Blocks' }).getByRole('button', { name, exact: true }).click();
+  await card.getByRole('textbox', { name: 'Constant' }).fill('2');
+  await wire(page, node('Constant'), 'a', node('Natural log'));
+  // Selecting a block lifts it, but not its arrows.
+  await node('Natural log').click({ position: { x: 60, y: 20 } });
+  await expect(card.locator('.react-flow__node.selected')).toHaveCount(1);
+  const layers = await card.evaluate((el) =>
+    [...el.querySelectorAll<SVGElement>('.react-flow__edges > svg')].map((svg) => getComputedStyle(svg).zIndex),
+  );
+  expect(new Set(layers)).toEqual(new Set(['0']));
+});
+
+test('GCSE blocks: bond energies in one weighted sum, and it fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    localStorage.setItem('unofficho.level', 'gcse');
+  });
+  await page.goto('/calc?ids=calc%3Acalc-gc-bond-hydrogen-chloride');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  const block = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  await card.getByRole('button', { name: 'Weighted sum', exact: true }).click();
+  const sum = block('Weighted sum');
+  await sum.getByRole('button', { name: '+ Add term' }).click();
+  await wire(page, block('H–H'), 't1', sum);
+  await wire(page, block('Cl–Cl'), 't2', sum);
+  await wire(page, block('H–Cl'), 't3', sum);
+  await sum.getByRole('textbox', { name: 'Coefficient 3' }).fill('2');
+  await sum.getByRole('button', { name: 'Subtract term 3' }).click();
+  await wire(page, sum, 'in', block('Answer'));
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sum-block.png` });
+  await card.getByRole('button', { name: 'Submit' }).click();
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeVisible();
+  await expect(sum).toContainText('−2 ×');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sum-solved.png` });
+
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.reload();
+  await card.getByRole('button', { name: 'Weighted sum', exact: true }).click();
+  await sum.getByRole('button', { name: '+ Add term' }).click();
+  await expect.poll(async () => (await sum.boundingBox())!.x + (await sum.boundingBox())!.width).toBeLessThanOrEqual(375);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sum-phone.png` });
+});
+
+test('periodic table: opens from the corner, and elements make a formula mass, in both views', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'gcse'));
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/calc?ids=calc%3Acalc-gc-moles-from-mass');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await expect(card).not.toContainText('100');
+  const map = card.getByRole('button', { name: 'Periodic table', exact: true });
+  const table = card.getByRole('region', { name: 'Periodic table' });
+  const axe = async () =>
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  const shot = async (name: string) => {
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pt-${name}.png` });
+  };
+  const element = (name: string) => table.getByRole('button', { name: new RegExp(`\\b${name}\\b`) });
+  await onScreen(map);
+  await axe();
+  await shot('chips-map');
+  await map.click();
+  await expect(table.getByRole('button', { name: /\[?\d/ })).toHaveCount(118);
+  const [panel, tile] = [(await table.boundingBox())!, (await element('Hydrogen').boundingBox())!];
+  expect(panel.x).toBeGreaterThanOrEqual(0);
+  expect(panel.x + panel.width).toBeLessThanOrEqual(375);
+  expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
+  await axe();
+  await shot('chips-open');
+
+  // Tapped once it is added, tapped again it goes.
+  await element('Calcium').click();
+  await expect(table.getByRole('status')).toHaveText('Calcium added');
+  await element('Iron').click();
+  await element('Iron').click();
+  await expect(table.getByRole('status')).toHaveText('Iron taken off');
+  await element('Carbon').click();
+  await element('Oxygen').click();
+  await page.keyboard.press('Escape');
+  await expect(table).toHaveCount(0);
+  await expect(map).toBeFocused();
+  const chips = card.getByLabel('Givens and results');
+  const ca = chips.getByRole('button', { name: /^Ca = 40/ });
+  await expect(ca).toBeVisible();
+  await expect(chips.getByRole('button', { name: /^Fe/ })).toHaveCount(0);
+  await shot('chips-added');
+
+  // Straight into a waiting slot: 40 × 1 + 12 × 1.
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  await sheet.getByRole('tab', { name: 'maths' }).click();
+  await sheet.getByRole('button', { name: /^(Weighted sum|Hess)/ }).click();
+  const sum = card.getByRole('region', { name: /^(Weighted sum|Hess)/ });
+  await map.click();
+  await element('Calcium').click();
+  await element('Carbon').click();
+  await shot('chips-slot');
+  await page.keyboard.press('Escape');
+  await sum.getByRole('button', { name: 'Compute' }).click();
+  await expect(chips.getByRole('button', { name: /52/ })).toBeVisible();
+
+  // Blocks: the element's own box, with its mass as the output.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await card.getByRole('button', { name: 'Blocks' }).click();
+  await map.click();
+  await expect(element('Oganesson')).toBeVisible();
+  await shot('blocks-open');
+  for (const e of ['Calcium', 'Carbon', 'Oxygen']) await element(e).click();
+  await table.getByRole('button', { name: 'Close periodic table' }).click();
+  const block = (name: string) => card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name, exact: true }) });
+  await expect(block('Calcium')).toContainText('40 g mol');
+  const tools = card.getByRole('region', { name: 'Blocks' });
+  await tools.getByRole('button', { name: 'Weighted sum', exact: true }).click();
+  const sigma = block('Weighted sum');
+  await sigma.getByRole('button', { name: '+ Add term' }).click();
+  await sigma.getByRole('textbox', { name: 'Coefficient 3' }).fill('3');
+  await tools.getByRole('button', { name: 'Divide', exact: true }).click();
+  await expectApart(card.locator('.react-flow__node'));
+  await wire(page, block('Calcium'), 't1', sigma);
+  await wire(page, block('Carbon'), 't2', sigma);
+  await wire(page, block('Oxygen'), 't3', sigma);
+  await expect(sigma).toContainText('= 100');
+  const divide = block('Divide');
+  await wire(page, card.locator('.react-flow__node[data-id="g.m"]'), 'a', divide);
+  await wire(page, sigma, 'b', divide);
+  await wire(page, divide, 'in', card.locator('.react-flow__node[data-id="answer"]'));
+  await axe();
+  await shot('blocks-built');
+  await card.getByRole('button', { name: 'Submit' }).click();
+  await expect(card.getByText('From the periodic table')).toBeVisible();
+  await expect(card).toContainText('Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100 g mol⁻¹');
+  // Answered: nothing more to look up.
+  await expect(map).toHaveCount(0);
+  await shot('blocks-solved');
+});
+
+test('periodic table: at every level, and clear of the zoom buttons on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  for (const [level, hydrogen] of [
+    ['gcse', '1'],
+    ['alevel', '1.0'],
+    ['c3l6', '1.0'],
+    ['ukcho2', '1.008'],
+    ['icho', '1.008'],
+  ] as const) {
+    await page.goto('/about');
+    await page.evaluate((l) => localStorage.setItem('unofficho.level', l), level);
+    // A question of that level’s own.
+    const ids = { gcse: 'calc-gc-moles-from-mass', alevel: 'calc-al-gas-volume', ukcho2: 'calc-r2-edta-hardness' } as Record<
+      string,
+      string
+    >;
+    // One with no masses of its own shows the student's level's table.
+    await page.goto(`/calc?ids=calc%3A${ids[level] ?? 'ms-methanol-k'}`);
+    const card = page.getByRole('region', { name: 'Question 1' });
+    const map = card.getByRole('button', { name: 'Periodic table', exact: true });
+    await expect(map).toBeVisible();
+    const [m, zoom] = [(await map.boundingBox())!, (await card.locator('.react-flow__controls').boundingBox())!];
+    expect(m.y + m.height).toBeLessThanOrEqual(zoom.y);
+    await map.click();
+    await expect(card.getByRole('region', { name: 'Periodic table' }).getByRole('button', { name: /Hydrogen/ })).toContainText(hydrogen);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pt-320-${level}.png` });
+  }
+});
+
 test('mechanism canvas: undo and redo go back as far as the last Check', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
@@ -727,7 +965,7 @@ for (const [width, height] of [
         await read.click();
         await onScreen(card.getByRole('button', { name: /^Close/ }));
         expect(await pane.boundingBox()).toEqual(before);
-        await page.mouse.click(before.x + before.width - 20, before.y + before.height - 70);
+        await page.mouse.click(before.x + before.width / 2, before.y + before.height - 70);
         await expect(read).toBeVisible();
       }
 
@@ -1267,15 +1505,15 @@ test('first launch: the level picker, the placement quiz, and the chip that chan
   const start = picker.getByRole('button', { name: 'Choose a level to start' });
   await expect(start).toBeDisabled();
 
-  // The quiz: five questions, then a recommendation the student can change.
+  // The quiz: a question per level, then a recommendation the student can change.
   await picker.getByRole('button', { name: /placement quiz/ }).click();
   const quiz = page.getByRole('dialog', { name: 'Placement quiz' });
-  for (let i = 1; i <= 5; i++) {
-    await expect(quiz.getByText(`Question ${i} of 5`)).toBeVisible();
+  for (let i = 1; i <= 6; i++) {
+    await expect(quiz.getByText(`Question ${i} of 6`)).toBeVisible();
     await quiz.getByRole('button', { name: 'I don’t know' }).click();
-    await quiz.getByRole('button', { name: i === 5 ? 'See my level' : 'Next' }).click();
+    await quiz.getByRole('button', { name: i === 6 ? 'See my level' : 'Next' }).click();
   }
-  await expect(quiz.getByRole('heading', { name: 'I’d start you on A-Level' })).toBeVisible();
+  await expect(quiz.getByRole('heading', { name: 'I’d start you on GCSE' })).toBeVisible();
   await quiz.getByRole('button', { name: /^A-Level/ }).click();
   await quiz.getByRole('button', { name: 'Start with A-Level' }).click();
   await expect(quiz).toBeHidden();
@@ -1311,10 +1549,154 @@ test('level picker has no accessibility violations and fits 320 px', async ({ pa
   });
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');
-  await expect(page.getByRole('dialog', { name: 'What are you preparing for?' })).toBeVisible();
+  const picker = page.getByRole('dialog', { name: 'What are you preparing for?' });
+  await expect(picker).toBeVisible();
+  // GCSE opens the course controls; AQA has all three.
+  await picker.getByRole('button', { name: /^GCSE/ }).click();
+  await picker.getByRole('combobox', { name: 'Exam board' }).selectOption('aqa');
+  await expect(picker.getByRole('group', { name: 'Course' })).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('GCSE: the exam board, tier and course decide the questions and formulas, and are remembered', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'gcse'));
+  await page.goto('/settings');
+  const board = page.getByRole('combobox', { name: 'Exam board' });
+  await expect(board).toHaveValue('');
+  const pressed = (name: string) => page.getByRole('button', { name, exact: true });
+  await expect(pressed('Higher')).toHaveCount(0);
+  await board.selectOption('cambridge');
+  await expect(pressed('Extended')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pressed('Combined')).toHaveCount(0);
+  await board.selectOption('aqa');
+  await pressed('Foundation').click();
+  await pressed('Combined').click();
+  await expect(pressed('Combined')).toHaveAttribute('aria-pressed', 'true');
+
+  // The choice is saved just after the tap; reload once it is there.
+  const saved = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const open = indexedDB.open('unofficho');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const get = open.result.transaction('settings').objectStore('settings').get('gcseCourse');
+            get.onsuccess = () => {
+              open.result.close();
+              resolve(get.result?.value);
+            };
+          };
+        }),
+    );
+  await expect.poll(saved).toEqual({ board: 'aqa', higher: false, separate: false });
+  await page.reload();
+  await expect(board).toHaveValue('aqa');
+  await expect(pressed('Foundation')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pressed('Combined')).toHaveAttribute('aria-pressed', 'true');
+
+  // A question on the course, with only the course's formulas beside it.
+  await page.goto('/calc?ids=calc%3Acalc-gc-concentration-mass');
+  await page.getByRole('region', { name: 'Question 1' }).getByRole('button', { name: '+ Operation' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  await expect(sheet.getByRole('button', { name: /Concentration in g/ })).toBeVisible();
+  await expect(sheet.getByText(/formulas not on your course are hidden/)).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /Atom economy/ })).toHaveCount(0);
+  // Every formula fits its card.
+  await sheet.getByRole('button', { name: 'Show all formulas' }).click();
+  await expect(sheet.getByRole('button', { name: /Atom economy/ })).toBeVisible();
+  const other = sheet.getByRole('button', { name: /Other topics/ });
+  if ((await other.textContent())?.includes('▸')) await other.click();
+  for (const name of [/Atom economy/, /Percentage purity/, /Solubility/, /Mean rate/, /Rf value/]) {
+    const card = sheet.getByRole('button', { name });
+    const [box, maths] = [(await card.boundingBox())!, (await card.locator('.katex-html').boundingBox())!];
+    expect(maths.x + maths.width, String(name)).toBeLessThanOrEqual(box.x + box.width);
+  }
+});
+
+test('GCSE Exam: no formulas, only arithmetic, with numbers to type in', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'gcse'));
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  // Practice keeps the formulas.
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  await expect(sheet.getByRole('tab', { name: 'formulas' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Close' }).last().click();
+
+  await page.getByRole('button', { name: 'Exam', exact: true }).click();
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  await expect(sheet.getByRole('button', { name: 'Multiply', exact: true })).toBeVisible();
+  await expect(sheet.getByRole('tab')).toHaveCount(0);
+  await expect(sheet.locator('.katex')).toHaveCount(0);
+  await expect(sheet.getByRole('listitem')).toHaveCount(6);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  // The periodic table is there, as it is in the exam.
+  await expect(card.getByRole('button', { name: 'Periodic table', exact: true })).toBeAttached();
+
+  // Two typed numbers: 1 ÷ 4.
+  await sheet.getByRole('button', { name: 'Divide', exact: true }).click();
+  const panel = card.getByRole('region', { name: 'Divide' });
+  for (const n of ['1', '4']) {
+    await panel.getByRole('textbox', { name: 'Type a number' }).fill(n);
+    await panel.getByRole('button', { name: 'Use' }).click();
+  }
+  await panel.getByRole('button', { name: 'Constants' }).click();
+  await expect(panel.getByRole('button', { name: /N_A|Nₐ|N A/ })).toHaveCount(1);
+  await expect(panel.getByRole('button', { name: /^R\b/ })).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Compute' }).click();
+  await expect(card.getByRole('button', { name: /0\.25/ }).first()).toBeVisible();
+
+  // A difference in one step, 3 × 4 − 2 × 1, with the sign buttons a phone needs.
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  await sheet.getByRole('button', { name: 'Weighted sum or difference' }).click();
+  const sum = card.getByRole('region', { name: 'Weighted sum or difference' });
+  for (const [i, coef, n] of [
+    [1, '3', '4'],
+    [2, '2', '1'],
+  ] as const) {
+    await sum.getByRole('textbox', { name: `Coefficient ${i}` }).fill(coef);
+    await sum.getByRole('textbox', { name: 'Type a number' }).fill(n);
+    await sum.getByRole('button', { name: 'Use' }).click();
+  }
+  await sum.getByRole('button', { name: 'Subtract term 2' }).click();
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  await sum.getByRole('button', { name: 'Compute' }).click();
+  await expect(card.getByRole('button', { name: /Σ.*10/ }).first()).toBeVisible();
+
+  // Blocks: the same.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await card.getByRole('button', { name: 'Blocks' }).click();
+  const blocks = card.getByRole('region', { name: 'Blocks' });
+  await expect(blocks.getByRole('button', { name: 'Multiply' })).toBeVisible();
+  await expect(blocks.getByRole('button', { name: 'Moles from mass' })).toHaveCount(0);
+  await expect(blocks.getByRole('button', { name: 'Exponential' })).toHaveCount(0);
+  await expect(blocks.getByRole('button', { name: 'Weighted sum' })).toBeVisible();
+  await blocks.getByRole('button', { name: 'Constants' }).click();
+  await expect(blocks.getByRole('button', { name: 'Avogadro constant' })).toBeVisible();
+  await expect(blocks.getByRole('button', { name: 'Gas constant' })).toHaveCount(0);
+});
+
+test('GCSE: Reagents and the Book say what they have, and fit a phone', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'gcse'));
+  await page.setViewportSize({ width: 320, height: 640 });
+  const clean = async () => {
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  };
+  await page.goto('/reagents');
+  await expect(page.getByRole('heading', { name: 'Reagents start at A-Level' })).toBeVisible();
+  await clean();
+  await page.goto('/book');
+  await expect(page.getByText('There are no GCSE pages yet. These are the A-Level ones.')).toBeVisible();
+  await clean();
+  await page.goto('/guides/gcse-igcse-chemistry');
+  await expect(page.getByRole('region', { name: 'Exam board table' })).toBeVisible();
+  await clean();
 });
 
 test('a practice page shows a worked example and opens that question in the app', async ({ page }) => {
@@ -1358,6 +1740,9 @@ test('the Exam switch times questions, survives a reload, and hides for Mechanis
   await exam.click();
   await expect(exam).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('region', { name: 'Question 1' }).getByLabel(/^Time on this question, target/)).toBeVisible();
+  // Only GCSE hides the formulas in Exam.
+  await page.getByRole('region', { name: 'Question 1' }).getByRole('button', { name: '+ Operation' }).click();
+  await expect(page.getByRole('dialog', { name: 'Choose an operation' }).getByRole('tab', { name: 'formulas' })).toBeVisible();
   await page.reload();
   await expect(exam).toHaveAttribute('aria-pressed', 'true');
   const questions = page.getByRole('combobox', { name: 'Questions' });
@@ -1379,6 +1764,7 @@ for (const old of ['approach', 'exam']) {
 }
 
 test('the Calculations header fits 320 px and has no serious axe violations', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'alevel'));
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/calc');
   await expect(page.getByRole('combobox', { name: 'Questions' })).toBeVisible();
@@ -1387,6 +1773,8 @@ test('the Calculations header fits 320 px and has no serious axe violations', as
   expect(await header.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   const help = (await page.getByRole('button', { name: 'How Calculations works' }).boundingBox())!;
   expect(help.x + help.width).toBeLessThanOrEqual(320);
+  // Room to read the chosen filter.
+  expect((await page.getByRole('combobox', { name: 'Questions' }).boundingBox())!.width).toBeGreaterThanOrEqual(64);
   // 16 px or more, so iPhones do not zoom in when the filter is tapped.
   expect(
     await page.getByRole('combobox', { name: 'Questions' }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),

@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { formulaInScope, levelRank, wrongKForLevel, LEVELS, type LevelId } from '@/data/levels';
+import { ANY_COURSE, courseFormula, GCSE_ONLY, type GcseSkill } from '@/data/levels/courses';
 import { FORMULAS, formulaById } from '@/engine/formulas';
 import { Sheet } from '@/ui/Sheet';
 import { Tex } from '@/ui/Tex';
 import { ARITH, ArithPanel, type ArithDef } from './ArithPanel';
+import { ARITHMETIC_NOTE, isArithmetic, plainName } from './arithmeticOnly';
 import { FormulaPanel, type ComputeOutput } from './FormulaPanel';
 import { TablePanel } from './TablePanel';
 import type { QuestionSpecies } from '@/engine/species';
@@ -32,16 +34,25 @@ function sheetLevel(level: LevelId, itemLevels: readonly LevelId[]): LevelId {
   return [...itemLevels].sort((a, b) => levelRank(a) - levelRank(b))[0]!;
 }
 
-/** The formulas to offer for a question: those within the level, or all of them when the setting is on. */
-export function useVisibleFormulas(levels: readonly LevelId[]) {
-  const scope = sheetLevel(useLevelPrefs().level, levels);
+/**
+ * The formulas to offer for a question: those within the level, or all of them when the setting is on. None in Exam at
+ * GCSE (`arithmeticOnly`).
+ */
+export function useVisibleFormulas(levels: readonly LevelId[], skills?: readonly GcseSkill[] | undefined, exam = false) {
+  const { level, course } = useLevelPrefs();
+  const scope = sheetLevel(level, levels);
+  // A GCSE question brings its own formulas with it, as a warm-up at A-Level or from outside the student's course.
+  const isGcse = !!skills;
   const allFormulas = useLevelStore((s) => s.allFormulas);
   const setAllFormulas = useLevelStore((s) => s.setAllFormulas);
   // Never the other convention's Kc and Kp: two of each would only confuse.
-  const offered = FORMULAS.filter((f) => !wrongKForLevel(scope, f.id));
-  const visible = allFormulas ? offered : offered.filter((f) => formulaInScope(scope, f.id));
-  const hidden = offered.filter((f) => !formulaInScope(scope, f.id)).length;
-  return { scope, allFormulas, setAllFormulas, visible, hidden };
+  const offered = FORMULAS.filter((f) => !wrongKForLevel(scope, f.id) && (scope === 'gcse' || isGcse || !GCSE_ONLY.has(f.id)));
+  const inScope = (id: string) =>
+    scope === 'gcse' && course ? courseFormula(course, id, skills) : formulaInScope(scope, id) || (isGcse && courseFormula(ANY_COURSE, id));
+  const arithmeticOnly = exam && scope === 'gcse';
+  const visible = arithmeticOnly ? [] : allFormulas ? offered : offered.filter((f) => inScope(f.id));
+  const hidden = offered.filter((f) => !inScope(f.id)).length;
+  return { scope, arithmeticOnly, allFormulas, setAllFormulas, visible, hidden };
 }
 
 /** Choosing an operation. The operation itself opens under the question (WorkPanel), not in this sheet. */
@@ -51,6 +62,8 @@ export function OperationSheet({
   onClose,
   topic,
   levels,
+  skills,
+  exam,
   table,
 }: {
   mode: SheetMode | null;
@@ -59,12 +72,16 @@ export function OperationSheet({
   topic: string;
   /** The question's levels, so a question above the student's level still lists its formulas. */
   levels: readonly LevelId[];
+  skills?: readonly GcseSkill[] | undefined;
+  exam: boolean;
   table: CalcTable | undefined;
 }) {
   const [tab, setTab] = useState<'formulas' | 'maths' | 'table'>('formulas');
   const [showAll, setShowAll] = useState(false);
   // Formulas beyond the level are hidden unless "Show all formulas" is on.
-  const { scope, allFormulas, setAllFormulas, visible, hidden } = useVisibleFormulas(levels);
+  const { scope, arithmeticOnly, allFormulas, setAllFormulas, visible, hidden } = useVisibleFormulas(levels, skills, exam);
+  const onCourse = useLevelPrefs().course?.board && scope === 'gcse';
+  const beyond = onCourse ? 'not on your course' : `beyond ${LEVELS[scope].name}`;
 
   // Stoichiometry (n = m/M, c = n/V…) is pinned first for every question; then the question's topic.
   const PINNED = 'stoich';
@@ -135,11 +152,9 @@ export function OperationSheet({
           ))}
         {hidden > 0 && (
           <p className="mt-4 rounded-xl border border-border p-3 text-sm text-muted">
-            {allFormulas
-              ? `Showing every formula, including ${hidden} beyond ${LEVELS[scope].name}. `
-              : `${hidden} formulas beyond ${LEVELS[scope].name} are hidden. `}
+            {allFormulas ? `Showing every formula, including ${hidden} ${beyond}. ` : `${hidden} formulas ${beyond} are hidden. `}
             <button type="button" onClick={() => void setAllFormulas(!allFormulas)} className="text-accent underline underline-offset-4">
-              {allFormulas ? `Show only ${LEVELS[scope].name}` : 'Show all formulas'}
+              {allFormulas ? `Show only ${onCourse ? 'my course' : LEVELS[scope].name}` : 'Show all formulas'}
             </button>
           </p>
         )}
@@ -147,15 +162,16 @@ export function OperationSheet({
     ),
     maths: (
       <ul className="grid grid-cols-3 gap-2">
-        {ARITH.map((d) => (
+        {(arithmeticOnly ? ARITH.filter(isArithmetic).map(plainName) : ARITH).map((d) => (
           <li key={d.op}>
             <button
               type="button"
               onClick={() => setMode({ kind: 'arith', def: d })}
-              aria-label={d.name}
               className="flex min-h-16 w-full flex-col items-center justify-center rounded-xl bg-surface-2 px-1"
             >
-              <span className="text-lg">{d.symbol}</span>
+              <span aria-hidden className="text-lg">
+                {d.symbol}
+              </span>
               <span className="text-xs leading-tight text-muted">{d.name}</span>
             </button>
           </li>
@@ -178,6 +194,14 @@ export function OperationSheet({
       </div>
     ),
   };
+
+  if (arithmeticOnly)
+    return (
+      <Sheet open={mode?.kind === 'pick'} onClose={onClose} title="Choose an operation">
+        <p className="mb-3 text-sm text-muted">{ARITHMETIC_NOTE}</p>
+        {sections.maths}
+      </Sheet>
+    );
 
   // On a phone, one section at a time behind tabs. On a wide screen, all three side by side, so nothing hides behind a tab.
   return (
@@ -219,6 +243,7 @@ export function WorkPanel({
   onClose,
   chips,
   levels,
+  skills,
   strictUnits,
   species,
   table,
@@ -230,13 +255,14 @@ export function WorkPanel({
   onClose: () => void;
   chips: Chip[];
   levels: readonly LevelId[];
+  skills?: readonly GcseSkill[] | undefined;
   strictUnits?: boolean;
   species: QuestionSpecies;
   table: CalcTable | undefined;
   onTableChange: (table: CalcTable | undefined) => void;
   onCompute: (out: ComputeOutput) => void;
 }) {
-  const { visible } = useVisibleFormulas(levels);
+  const { visible, arithmeticOnly } = useVisibleFormulas(levels, skills, strictUnits);
   const title = mode.kind === 'formula' ? formulaById.get(mode.id)!.name : mode.kind === 'arith' ? mode.def.name : 'Table';
 
   return (
@@ -281,6 +307,7 @@ export function WorkPanel({
           chips={chips}
           initial={mode.initial}
           strictUnits={strictUnits}
+          arithmeticOnly={arithmeticOnly}
           {...(species.standard && { standard: species.standard })}
           onCompute={onCompute}
         />

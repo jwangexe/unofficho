@@ -9,6 +9,7 @@ import { alevelEnergeticsTemplates } from './alevel-energetics';
 import { alevelEquilibriumTemplates } from './alevel-equilibrium';
 import { electroTemplates } from './electro';
 import { equilibriumTemplates } from './equilibrium';
+import { gcseTemplates } from './gcse';
 import { kineticsTemplates } from './kinetics';
 import { kineticsTemplates2 } from './kinetics2';
 import { moreTemplates } from './more';
@@ -28,6 +29,7 @@ export const CALC_TEMPLATES: readonly CalcTemplate[] = [
   ...alevelEquilibriumTemplates,
   ...ukcho1Batch1Templates,
   ...ukcho2Batch1Templates,
+  ...gcseTemplates,
 ];
 
 /** Hand-authored olympiad-style problems (4–8 operations) for multi-step mode. */

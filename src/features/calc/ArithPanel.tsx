@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { runOp, type ArithOp } from '@/engine/graph';
 import { unitChoices } from '@/engine/units';
 import { ChipButton } from './ChipButton';
-import { ChipTray } from './ChipTray';
+import { ChipTray, flipSign } from './ChipTray';
 import type { ComputeOutput } from './FormulaPanel';
 import type { Chip } from './store';
 
@@ -69,6 +69,7 @@ export function ArithPanel({
   chips,
   initial,
   strictUnits = false,
+  arithmeticOnly = false,
   standard,
   onCompute,
 }: {
@@ -77,6 +78,8 @@ export function ArithPanel({
   initial?: Chip;
   /** Exam mode: adding quantities in different units is your job to fix first. */
   strictUnits?: boolean;
+  /** Exam at GCSE: numbers can be typed, and only GCSE constants are listed. */
+  arithmeticOnly?: boolean;
   /** What K is relative to in this question, where it has no units. */
   standard?: Standard;
   onCompute: (out: ComputeOutput) => void;
@@ -138,13 +141,24 @@ export function ArithPanel({
         {slots.map((s, i) => (
           <li key={i} className="flex items-center gap-2">
             {def.arity === 'n' && (
-              <input
-                className={field}
-                inputMode="decimal"
-                value={coefs[i]}
-                aria-label={`Coefficient ${i + 1}`}
-                onChange={(e) => setCoefs((c) => c.map((x, j) => (j === i ? e.target.value : x)))}
-              />
+              <>
+                <button
+                  type="button"
+                  aria-label={`Subtract term ${i + 1}`}
+                  aria-pressed={/^\s*[-−]/.test(coefs[i]!)}
+                  onClick={() => setCoefs((c) => c.map((x, j) => (j === i ? flipSign(x) : x)))}
+                  className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-2 text-lg"
+                >
+                  {/^\s*[-−]/.test(coefs[i]!) ? '−' : '+'}
+                </button>
+                <input
+                  className={`${field} max-w-16`}
+                  inputMode="decimal"
+                  value={coefs[i]}
+                  aria-label={`Coefficient ${i + 1}`}
+                  onChange={(e) => setCoefs((c) => c.map((x, j) => (j === i ? e.target.value : x)))}
+                />
+              </>
             )}
             <button
               type="button"
@@ -203,7 +217,7 @@ export function ArithPanel({
         </div>
       )}
 
-      <ChipTray chips={chips} onPick={pick} />
+      <ChipTray chips={chips} onPick={pick} arithmeticOnly={arithmeticOnly} />
 
       {error && (
         <p className="text-sm text-bad" role="alert">

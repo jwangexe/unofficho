@@ -8,6 +8,7 @@ import { getUnit } from '@/engine/units';
 import { Tex } from '@/ui/Tex';
 import { ReviewActions } from './ReviewActions';
 import { compareAnswer, parseAnswer, sampleAnswers, spreadDecades, type Comparison, type QueueItem } from './reviewLogic';
+import { MassesUsed } from '@/features/calc/MassesUsed';
 import { MathText } from '@/ui/MathText';
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -173,6 +174,7 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
           <section className={box} aria-label="Reference steps">
             <h3 className={h}>Reference steps</h3>
             <ol className="space-y-2">
+              <MassesUsed template={t} inst={i} />
               {t.reference.map((n, k) => {
                 const d = describeNode(t, n);
                 const v = i.referenceValues[n.id];

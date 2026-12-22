@@ -17,6 +17,10 @@
   stroke: var(--accent);
   stroke-width: 3;
 }
+/* Arrows stay behind the blocks. React Flow lifts those of a selected block, and one crossing another block's dot took its press. */
+.flow-canvas .react-flow__edges > svg:not(:has(.react-flow__edge.selected)) {
+  z-index: 0 !important;
+}
 .flow-canvas .react-flow__connection-path {
   stroke: var(--accent);
   stroke-width: 2;

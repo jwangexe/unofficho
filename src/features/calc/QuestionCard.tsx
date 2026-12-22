@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { checkAnswer } from '@/engine/check';
+import { massTableOf } from '@/engine/elements';
 import { getUnit } from '@/engine/units';
-import type { CalcInstance, CalcTemplate } from '@/engine/template';
+import { usesMasses, type CalcInstance, type CalcTemplate } from '@/engine/template';
 import { itemId } from '@/storage/progress';
 import { answer } from '../answer';
 import { FlagButton } from '@/ui/FlagButton';
@@ -11,13 +12,14 @@ import { ARITH } from './ArithPanel';
 import { ChipButton } from './ChipButton';
 import type { ComputeOutput } from './FormulaPanel';
 import { OperationSheet, WorkPanel, type SheetMode } from './OperationSheet';
+import { PeriodicTable } from './PeriodicTable';
 import { PickContext, type PickRouter } from './pick';
 import { RouteList } from './RouteList';
 import { ResultPanel } from './ResultPanel';
 import { DerivationLinks } from '../book/DerivationLink';
 import { templateFormulas } from '@/data/templates';
 import { partLetter } from '@/engine/caseStudy';
-import { useCalcStore, type Chip } from './store';
+import { elementChip, useCalcStore, type Chip } from './store';
 import { HINT_TEXT, useOnboarding } from './onboarding';
 import { useLevelStore } from '../level/store';
 import { Rad } from '@/ui/Rad';
@@ -94,11 +96,12 @@ export function QuestionCard({
       ...(standard && { standard }),
     };
   }, [inst, t]);
-  const { addStep, undo, setResult, markRecorded, reveal, setTable, setFlow } = useCalcStore.getState();
+  const { addStep, undo, setResult, markRecorded, reveal, setTable, setFlow, toggleElement } = useCalcStore.getState();
   const [selected, setSelected] = useState<string | null>(null);
   const onboarding = useOnboarding();
   // Rad's hints: on the card in view, never while the level picker is up.
-  const levelChosen = useLevelStore((s) => s.level !== null);
+  const level = useLevelStore((s) => s.level);
+  const levelChosen = level !== null;
   const view = useCalcView((s) => s.view);
   const setView = useCalcView((s) => s.setView);
   const blocks = view === 'blocks';
@@ -191,6 +194,19 @@ export function QuestionCard({
     }
   };
 
+  // A question's masses match its own table; otherwise the table is the student's level's.
+  const massTable = massTableOf(usesMasses(t) || !level ? t.levels : [level]);
+  /** An element tapped in the periodic table: its chip goes on the question, and into the slot if a panel is waiting for one. */
+  const tapElement = (symbol: string) => {
+    const chip = elementChip(symbol, massTable);
+    const there = card.chips.some((c) => c.id === chip.id);
+    const picker = pickers.current.at(-1);
+    if (!there || !picker) toggleElement(inst.key, chip);
+    if (picker) picker.pick(chip);
+    else if (there && selected === chip.id) setSelected(null);
+    return !there || !!picker;
+  };
+
   const selectedChip = card.chips.find((c) => c.id === selected);
   const computed = card.chips.filter((c) => c.source === 'step');
 
@@ -248,8 +264,8 @@ export function QuestionCard({
     />
   );
 
-  // Givens, then your results after a divider: shown in the question and in the pinned strip.
-  const givens = card.chips.filter((c) => c.source === 'given');
+  // Givens and any elements looked up, then your results after a divider: shown in the question and in the pinned strip.
+  const givens = card.chips.filter((c) => c.source === 'given' || c.source === 'element');
   const chipButtons = (
     <>
       {givens.map(chipButton)}
@@ -313,6 +329,7 @@ export function QuestionCard({
         onClose={() => setSheet(null)}
         chips={card.chips}
         levels={t.levels}
+        skills={t.skills}
         strictUnits={exam}
         species={species}
         table={card.table}
@@ -344,6 +361,8 @@ export function QuestionCard({
     <BlockPalette
       topic={t.topic}
       levels={t.levels}
+      skills={t.skills}
+      exam={exam}
       bind={(item) => bind({ kind: 'block', item })}
       onAdd={(item) => flowApi.current?.add(item)}
       lifted={drag?.item.kind === 'block' ? paletteKey(drag.item.item) : undefined}
@@ -408,6 +427,7 @@ export function QuestionCard({
               initial={card.flow}
               onChange={(flow) => setFlow(inst.key, flow)}
               strictUnits={exam}
+              table={massTable}
               species={species}
               locked={!!card.result}
               solved={!!card.result?.correct && !!card.flowAnswered}
@@ -456,12 +476,12 @@ export function QuestionCard({
               {chipButtons}
             </div>
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+          <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 ${card.result ? 'pb-4' : 'pb-24'}`}>
             {/* On a laptop the question and chips sit on the left, and the working, result and explanation on the right. */}
             <div className={`space-y-4 lg:grid lg:items-start lg:gap-6 lg:space-y-0 ${twoColumns ? 'lg:grid-cols-2' : ''}`}>
               <div className="min-w-0 space-y-4">
                 {question}
-                <div ref={chipsRef} className="flex flex-wrap gap-2" aria-label="Givens and results" data-tour="givens">
+                <div ref={chipsRef} role="group" className="flex flex-wrap gap-2" aria-label="Givens and results" data-tour="givens">
                   {chipButtons}
                 </div>
 
@@ -501,6 +521,14 @@ export function QuestionCard({
               )}
             </div>
           </div>
+          {!card.result && (
+            <PeriodicTable
+              table={massTable}
+              used={new Set(card.chips.filter((c) => c.source === 'element').map((c) => c.label))}
+              onTap={tapElement}
+              className="bottom-2"
+            />
+          )}
         </div>
       )}
 
@@ -627,7 +655,16 @@ export function QuestionCard({
           document.body,
         )}
 
-      <OperationSheet mode={sheet} setMode={setSheet} onClose={() => setSheet(null)} topic={t.topic} levels={t.levels} table={card.table} />
+      <OperationSheet
+        mode={sheet}
+        setMode={setSheet}
+        onClose={() => setSheet(null)}
+        topic={t.topic}
+        levels={t.levels}
+        skills={t.skills}
+        exam={exam}
+        table={card.table}
+      />
     </article>
   );
 }
