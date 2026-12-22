@@ -6,7 +6,7 @@ import { useAccount } from './store';
 
 /**
  * The country question for a signed-in student who has not been asked yet: after a first Google sign-in, or for an
- * account made before the question existed. Saving or closing both count as answered, on every device.
+ * account made before the question existed. It has no way to skip; offline, it closes on Save and asks again next time.
  */
 export function CountryPrompt() {
   const user = useAccount((s) => s.user);
@@ -16,30 +16,26 @@ export function CountryPrompt() {
   // An older cached account has no countryAsked at all: wait for the server's answer rather than ask again.
   const open = !!user && user.countryAsked === false && !closed;
 
-  const answer = async (code: string) => {
-    setClosed(true);
-    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { country: code });
-    if (r.data) update(r.data.user);
-  };
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    void answer(country);
+    setClosed(true);
+    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { country });
+    if (r.data) update(r.data.user);
   };
 
   return (
     <Sheet
       open={open}
-      onClose={() => void answer('')}
       title="Where are you studying?"
       footer={
         <button type="submit" form="country-prompt" className={primary}>
-          {country ? 'Save' : 'Skip'}
+          Save
         </button>
       }
     >
       <form id="country-prompt" onSubmit={submit} className="space-y-3 pb-1">
-        <p className="leading-relaxed">One optional question, then you're all set.</p>
-        <Field label="Country (optional)">{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
+        <p className="leading-relaxed">One question, then you're all set.</p>
+        <Field label="Country">{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
         <p className="text-xs text-muted">Only counted in totals, to see where UnoffIChO is used. You can change it in Settings.</p>
       </form>
     </Sheet>

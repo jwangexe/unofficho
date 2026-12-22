@@ -54,8 +54,8 @@ export function AccountSettings() {
         <Field label="Your name (only shown to you)">
           {(id) => <input id={id} className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />}
         </Field>
-        <Field label="Country (optional, only counted in totals)">
-          {(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}
+        <Field label="Country (only counted in totals)">
+          {(id) => <CountrySelect id={id} value={country} onChange={setCountry} required={!!user.country} />}
         </Field>
         <button type="submit" className={`${btn} min-h-12`} disabled={name.trim() === user.name && country === (user.country ?? '')}>
           Save

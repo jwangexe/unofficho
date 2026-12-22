@@ -22,11 +22,23 @@ function useGoogle() {
   return on;
 }
 
-/** The country menu: optional, so "Prefer not to say" is the empty value. */
-export function CountrySelect({ id, value, onChange }: { id: string; value: string; onChange: (code: string) => void }) {
+/** The country menu. It starts on an empty choice, which the form refuses unless `required` is off. */
+export function CountrySelect({
+  id,
+  value,
+  onChange,
+  required = true,
+}: {
+  id: string;
+  value: string;
+  onChange: (code: string) => void;
+  required?: boolean;
+}) {
   return (
-    <select id={id} className={field} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="country">
-      <option value="">Prefer not to say</option>
+    <select id={id} className={field} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="country" required={required}>
+      <option value="" disabled={required}>
+        Choose a country
+      </option>
       {countries().map((c) => (
         <option key={c.code} value={c.code}>
           {c.name}
@@ -182,7 +194,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
           {mode === 'signup' && (
             <>
               <p className="text-xs text-muted">At least 8 characters. Your name is only shown to you.</p>
-              <Field label="Country (optional)">{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
+              <Field label="Country">{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
               <p className="text-xs text-muted">Only counted in totals, to see where UnoffIChO is used.</p>
             </>
           )}

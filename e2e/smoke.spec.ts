@@ -152,7 +152,7 @@ test('a student not yet asked for a country gets one popup, which saves and does
   await expect(popup.getByText('Where are you studying?')).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
-  await popup.getByLabel('Country (optional)').selectOption('GB');
+  await popup.getByLabel('Country').selectOption('GB');
   await popup.getByRole('button', { name: 'Save' }).click();
   await expect(popup).toHaveCount(0);
   expect(saved).toEqual({ country: 'GB' });
@@ -160,19 +160,46 @@ test('a student not yet asked for a country gets one popup, which saves and does
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('unofficho.account')!).countryAsked)).toBe(true);
 });
 
-test('closing the country popup counts as skipping it', async ({ page }) => {
+test('the country popup cannot be skipped, but does not get in the way offline', async ({ page }) => {
   const user = { ...TEST_USER, countryAsked: false };
   await page.addInitScript((u) => localStorage.setItem('unofficho.account', JSON.stringify(u)), user);
-  let saved: unknown = null;
-  await page.route('**/api/auth/me', async (route) => {
-    if (route.request().method() !== 'PATCH') return route.abort();
-    saved = route.request().postDataJSON();
-    return route.fulfill({ json: { user: { ...user, countryAsked: true } } });
-  });
   await page.goto('/book');
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect.poll(() => saved).toEqual({ country: '' });
+  const popup = page.getByRole('dialog');
+  await expect(popup).toBeVisible();
+  await expect(popup.getByRole('button', { name: 'Close' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await popup.getByRole('button', { name: 'Save' }).click();
+  await expect(popup).toBeVisible();
+  // The API is cut off here: choosing still closes it, and it asks again on the next visit.
+  await popup.getByLabel('Country').selectOption('GB');
+  await popup.getByRole('button', { name: 'Save' }).click();
+  await expect(popup).toHaveCount(0);
+  await page.reload();
+  await expect(popup).toBeVisible();
+});
+
+test('creating an account needs a country', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('unofficho.account'));
+  let sent: unknown = null;
+  await page.route('**/api/auth/signup', (route) => {
+    sent = route.request().postDataJSON();
+    return route.fulfill({ status: 400, json: { error: 'Reached the server.' } });
+  });
+  await page.goto('/signin');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByLabel('Your name').fill('Sam');
+  await page.getByLabel('Email').fill('sam@example.com');
+  await page.getByLabel('Password').fill('correct horse');
+  const country = page.getByLabel('Country');
+  const create = page.locator('form').getByRole('button', { name: 'Create account' });
+  await create.click();
+  await expect(country).toBeFocused();
+  expect(await country.evaluate((el: HTMLSelectElement) => el.validity.valueMissing)).toBe(true);
+  expect(sent).toBeNull();
+  await country.selectOption('GB');
+  await create.click();
+  await expect(page.getByRole('alert')).toHaveText('Reached the server.');
+  expect(sent).toMatchObject({ country: 'GB' });
 });
 
 test('Settings shows the account, and signing out returns practice to the sign-in form', async ({ page }) => {
@@ -1163,7 +1190,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByLabel('Password')).toBeVisible();
     // Create account has the most fields, the country menu among them.
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Country (optional)').selectOption('GB');
+    await page.getByLabel('Country').selectOption('GB');
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   });
