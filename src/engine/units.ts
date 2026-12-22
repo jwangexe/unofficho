@@ -1,4 +1,4 @@
-import { D, type Dim, dimKey, eqDim, formatDim, powDim } from './dims';
+import { D, type Dim, dimKey, eqDim, formatDim, isDimensionless, powDim, superscript } from './dims';
 
 export interface Unit {
   id: string;
@@ -122,9 +122,79 @@ function siUnit(d: Dim): Unit {
   return { id: `si:${dimKey(d)}`, symbol, latex: `\\mathrm{${symbol}}`, dim: d, factor: 1 };
 }
 
+/** A unit's symbol taken apart: "mol dm⁻³" → mol 1, dm −3. */
+function parts(symbol: string): Map<string, number> {
+  const digits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const out = new Map<string, number>();
+  for (const word of symbol.split(' ').filter(Boolean)) {
+    const [, name, power] = /^(.*?)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]*)$/u.exec(word)!;
+    const exponent = power ? Number([...power].map((c) => (c === '⁻' ? '-' : digits.indexOf(c))).join('')) : 1;
+    out.set(name!, (out.get(name!) ?? 0) + exponent);
+  }
+  return out;
+}
+
+const sameParts = (a: Map<string, number>, b: Map<string, number>) => a.size === b.size && [...a].every(([k, n]) => b.get(k) === n);
+
+/** The unit in the table written with exactly these parts. */
+const named = (p: Map<string, number>) => UNITS.find((x) => x.symbol && sameParts(parts(x.symbol), p));
+
+/** Raise a unit's parts to a power; undefined if that leaves a fractional one. */
+function powParts(symbol: string, p: number): Map<string, number> | undefined {
+  const out = new Map<string, number>();
+  for (const [k, n] of parts(symbol)) {
+    const e = Math.round(n * p);
+    if (Math.abs(n * p - e) > 1e-9) return undefined;
+    out.set(k, e);
+  }
+  return out;
+}
+
+/**
+ * The unit of a power or root, kept in the unit it came from: cm → cm³ (not dm³), pm² → pm. One that is not in the
+ * table is made up as 'pow:<unit>^<power>', which getUnit understands.
+ */
+export function powUnit(id: string, p: number): string | undefined {
+  const unit = getUnit(id);
+  if (p === 0 || isDimensionless(unit.dim)) return '1';
+  // °C has no powers.
+  if (unit.offset !== undefined) return powUnit('K', p);
+  const inner = /^pow:(.*)\^([^^]*)$/.exec(id);
+  if (inner) return powUnit(inner[1]!, p * Number(inner[2]));
+  const wanted = powParts(unit.symbol, p);
+  return wanted && (named(wanted)?.id ?? `pow:${id}^${p}`);
+}
+
+/** The table's unit for a product (sign 1) or quotient (−1) of two units exactly as they are: g and cm³ → g cm⁻³. */
+export function combinedUnit(a: string, b: string, sign: 1 | -1): Unit | undefined {
+  const out = parts(getUnit(a).symbol);
+  for (const [k, n] of parts(getUnit(b).symbol)) out.set(k, (out.get(k) ?? 0) + sign * n);
+  for (const [k, n] of out) if (n === 0) out.delete(k);
+  return named(out);
+}
+
+/** Is a value easy to read in this unit (10⁻³…10⁴)? */
+export function isComfortable(siValue: number, unit: Unit): boolean {
+  const m = Math.abs(siValue / unit.factor);
+  return m >= 1e-3 && m < 1e4;
+}
+
 export function getUnit(id: string): Unit {
   const found = byId.get(id);
   if (found) return found;
+  if (id.startsWith('pow:')) {
+    const at = id.lastIndexOf('^');
+    const base = getUnit(id.slice(4, at));
+    const p = Number(id.slice(at + 1));
+    const raised = [...powParts(base.symbol, p)!];
+    return {
+      id,
+      symbol: raised.map(([k, n]) => (n === 1 ? k : k + superscript(String(n)))).join(' '),
+      latex: `\\mathrm{${raised.map(([k, n]) => (n === 1 ? k : `${k}^{${n}}`).replace('µ', '\\mu ')).join('\\,')}}`,
+      dim: base.dim.map((x) => Math.round(x * p)) as unknown as Dim,
+      factor: base.factor ** p,
+    };
+  }
   if (id.startsWith('si:')) {
     return siUnit(id.slice(3).split(',').map(Number) as unknown as Dim);
   }
@@ -132,6 +202,17 @@ export function getUnit(id: string): Unit {
 }
 
 export const unitsForDim = (d: Dim): Unit[] => UNITS.filter((x) => eqDim(x.dim, d));
+
+/** Units to offer for converting to: the table's, or for a power it lacks (an area), that power of each simple unit. */
+export function unitChoices(d: Dim): Unit[] {
+  const known = unitsForDim(d).filter((x) => x.symbol);
+  const powers = d.filter((x) => x !== 0);
+  if (known.length > 0 || powers.length !== 1) return known;
+  const simple = d.map((x) => (x === 0 ? 0 : 1)) as unknown as Dim;
+  return unitsForDim(simple)
+    .filter((x) => x.offset === undefined)
+    .map((x) => getUnit(powUnit(x.id, powers[0]!)!));
+}
 
 /**
  * Pick a display unit for a computed SI value: the first preferred unit for that dimension
@@ -141,10 +222,7 @@ export function unitForDim(d: Dim, siValue?: number): Unit {
   const candidates = unitsForDim(d).filter((x) => x.offset === undefined && !x.explicitOnly);
   if (candidates.length === 0) return siUnit(d);
   if (siValue !== undefined && siValue !== 0 && Number.isFinite(siValue)) {
-    const comfy = candidates.find((x) => {
-      const m = Math.abs(siValue / x.factor);
-      return m >= 1e-3 && m < 1e4;
-    });
+    const comfy = candidates.find((x) => isComfortable(siValue, x));
     if (comfy) return comfy;
   }
   return candidates[0]!;

@@ -3,23 +3,33 @@
  * Pure (no React), so the values can be tested. A block's value is worked out from whatever is wired
  * into its gaps, so changing anything upstream changes everything downstream.
  */
-import { checkAssignment, solveFormula, varSpec, type Formula } from '@/engine/formula';
+import { checkAssignment, fitZero, formulaForSymbols, solveFormula, varSpec, withNames, type Formula } from '@/engine/formula';
 import { formulaById } from '@/engine/formulas';
 import { runOp, type ArithOp } from '@/engine/graph';
 import { qty, type Quantity } from '@/engine/quantity';
+import { nameSpecies, speciesIn, type Place, type QuestionSpecies, type SpeciesName } from '@/engine/species';
 import { getUnit } from '@/engine/units';
 import { ARITH, resultLabel } from '../ArithPanel';
 import { CONSTANT_CHIPS } from '../ChipTray';
 import type { Chip } from '../store';
 
 export type BlockData =
+  /** The question itself: fixed arrows run from its numbers to the givens. */
+  | { kind: 'problem' }
   | { kind: 'given'; chipId: string }
   | { kind: 'const'; constId: string }
-  /** `steps`: the small whole numbers set with −/+ (e.g. the a and b of a mole ratio). */
+  /** A number the student types, kept as typed. */
+  | { kind: 'number'; text: string }
+  /**
+   * `steps`: the small whole numbers set with −/+ (e.g. the a and b of a mole ratio). For a formula over any
+   * number of species (Kc, Kp, ICE), the coefficients ν₁, ν₂…, one for each species on the block.
+   */
   | { kind: 'formula'; formula: string; solveFor: string; steps: Record<string, number> }
-  /** `param`: the exponent of xⁿ or the coefficient of ×ν; `unit`: the target of a conversion. */
+  /** `param`: the exponent of xⁿ; `unit`: the target of a conversion. */
   | { kind: 'arith'; op: ArithOp; param: number; unit?: string }
   | { kind: 'answer' };
+
+export type FormulaData = Extract<BlockData, { kind: 'formula' }>;
 
 export interface Block {
   id: string;
@@ -51,18 +61,60 @@ export interface BlockValue {
   /** "kPa → Pa, converted for you". */
   gapNotes: Record<string, string>;
   warnings: string[];
+  /** On a formula over any number of species: what each is called, as far as its wires tell. */
+  names?: (SpeciesName | undefined)[];
 }
 
-/** Maths blocks offered on the canvas: the weighted sum needs per-term coefficients, so it stays in the Chips view. */
-export const FLOW_ARITH = ARITH.filter((d) => d.op !== 'sum');
+/**
+ * Maths blocks offered on the canvas. The weighted sum needs per-term coefficients, so it stays in the Chips view;
+ * multiplying by a coefficient is a constant block wired into Multiply.
+ */
+export const FLOW_ARITH = ARITH.filter((d) => d.op !== 'sum' && d.op !== 'scale');
 
 export const arithDef = (op: ArithOp) => ARITH.find((d) => d.op === op)!;
 
-/** Formulas that fit on one block: not those over any number of species. */
-export const flowFormula = (id: string): Formula | undefined => {
-  const f = formulaById.get(id);
-  return f && !f.species ? f : undefined;
+/** A block's formula, with the variables of each of its species. */
+export const flowFormula = (d: Pick<FormulaData, 'formula' | 'steps'>): Formula | undefined => {
+  const f = formulaById.get(d.formula);
+  return f && formulaForSymbols(f, Object.keys(d.steps));
 };
+
+/** The coefficients on a block over any number of species, in order. */
+export const coefficientsOf = (d: FormulaData): number[] => {
+  const group = formulaById.get(d.formula)?.species;
+  const n = flowFormula(d)?.speciesCount ?? 0;
+  return group ? Array.from({ length: n }, (_, i) => d.steps[group.coefficient(i + 1)]!) : [];
+};
+
+/** Which species (from 0) a variable belongs to; undefined for K and ξ. */
+export function placeOf(f: Formula, count: number, sym: string): number | undefined {
+  for (let i = 0; i < count; i++) if (f.species!.vars(i + 1).some((v) => v.sym === sym)) return i;
+  return undefined;
+}
+
+/** One more species, a product to start with. */
+export function addSpecies(d: FormulaData): FormulaData {
+  const group = formulaById.get(d.formula)!.species!;
+  return { ...d, steps: { ...d.steps, [group.coefficient(coefficientsOf(d).length + 1)]: 1 } };
+}
+
+/** Take species i (from 1) off a block. Later species move down one: `gap` says where each gap went, null if it is gone. */
+export function removeSpecies(d: FormulaData, i: number): { data: FormulaData; gap: (sym: string) => string | null } {
+  const group = formulaById.get(d.formula)!.species!;
+  const nus = coefficientsOf(d);
+  const moved = new Map<string, string | null>();
+  for (let j = i; j <= nus.length; j++) group.vars(j).forEach((v, at) => moved.set(v.sym, j === i ? null : group.vars(j - 1)[at]!.sym));
+  const gap = (sym: string) => (moved.has(sym) ? moved.get(sym)! : sym);
+  const left = nus.filter((_, j) => j !== i - 1);
+  return {
+    data: {
+      ...d,
+      solveFor: gap(d.solveFor) ?? solvableVars(formulaById.get(d.formula)!)[0]!.sym,
+      steps: Object.fromEntries(left.map((nu, j) => [group.coefficient(j + 1), nu])),
+    },
+    gap,
+  };
+}
 
 /** The unknowns a formula block can be set to solve for. */
 export const solvableVars = (f: Formula) => f.vars.filter((v) => v.solvable !== false && !v.stepper);
@@ -72,20 +124,24 @@ export function newBlock(kind: 'formula', id: string): BlockData;
 export function newBlock(kind: 'arith', op: ArithOp): BlockData;
 export function newBlock(kind: 'formula' | 'arith', x: string): BlockData {
   if (kind === 'arith') return { kind: 'arith', op: x as ArithOp, param: x === 'pow' ? 2 : 1 };
-  const f = flowFormula(x)!;
+  const f = formulaById.get(x)!;
   return {
     kind: 'formula',
     formula: x,
     solveFor: solvableVars(f)[0]!.sym,
-    steps: Object.fromEntries(f.vars.filter((v) => v.stepper).map((v) => [v.sym, v.stepper!.initial])),
+    steps: f.species
+      ? { [f.species.coefficient(1)]: -1, [f.species.coefficient(2)]: 1 }
+      : Object.fromEntries(f.vars.filter((v) => v.stepper).map((v) => [v.sym, v.stepper!.initial])),
   };
 }
 
 /** The gaps a block takes wires into, in the order they are drawn. */
 export function gapsOf(d: BlockData): Gap[] {
   switch (d.kind) {
+    case 'problem':
     case 'given':
     case 'const':
+    case 'number':
       return [];
     case 'answer':
       return [{ id: 'in', label: 'Answer' }];
@@ -97,15 +153,15 @@ export function gapsOf(d: BlockData): Gap[] {
           ]
         : [{ id: 'a', label: 'Input' }];
     case 'formula': {
-      const f = flowFormula(d.formula);
+      const f = flowFormula(d);
       if (!f) return [];
-      return f.vars.filter((v) => v.sym !== d.solveFor && !v.stepper).map((v) => ({ id: v.sym, label: v.name, latex: v.latex }));
+      return f.vars.filter((v) => v.sym !== d.solveFor && !(v.sym in d.steps)).map((v) => ({ id: v.sym, label: v.name, latex: v.latex }));
     }
   }
 }
 
 /** Whether a block has an output that can be wired on. */
-export const hasOutput = (d: BlockData) => d.kind !== 'answer';
+export const hasOutput = (d: BlockData) => d.kind !== 'answer' && d.kind !== 'problem';
 
 /** Would wiring `source` into `target` make a loop? */
 export function makesLoop(wires: readonly Wire[], source: string, target: string): boolean {
@@ -135,6 +191,7 @@ export function evaluateBlocks(
   wires: readonly Wire[],
   chips: readonly Chip[],
   strictUnits = false,
+  question: QuestionSpecies = { reaction: [] },
 ): Record<string, BlockValue> {
   const byId = new Map(blocks.map((b) => [b.id, b]));
   const out: Record<string, BlockValue> = {};
@@ -144,6 +201,49 @@ export function evaluateBlocks(
     const w = wires.find((x) => x.target === id && x.targetHandle === gap);
     return w ? valueOf(w.source).value : undefined;
   };
+
+  const sourceOf = (id: string, gap: string) => wires.find((w) => w.target === id && w.targetHandle === gap)?.source;
+
+  /** The one species a block's value is about: from its label, or traced back to a given through the blocks between. */
+  function speciesOf(id: string | undefined, seen: readonly string[] = []): SpeciesName | undefined {
+    const d = id === undefined ? undefined : byId.get(id)?.data;
+    if (!id || !d || seen.includes(id)) return undefined;
+    const from = (gap: string) => speciesOf(sourceOf(id, gap), [...seen, id]);
+    const only = (gaps: Gap[]) => {
+      const found = gaps.flatMap((g) => from(g.id) ?? []);
+      return new Set(found.map((s) => s.text)).size === 1 ? found[0] : undefined;
+    };
+    switch (d.kind) {
+      case 'given':
+        return speciesIn(chips.find((c) => c.id === d.chipId)?.label ?? '');
+      case 'arith':
+        // What is left of H₂ after some reacts is still H₂; a mole fraction belongs to the amount on top.
+        return d.op === 'add' || d.op === 'mul' ? only(gapsOf(d)) : from('a');
+      case 'formula': {
+        const f = formulaById.get(d.formula);
+        if (!f?.species) return only(gapsOf(d));
+        const i = placeOf(f, coefficientsOf(d).length, d.solveFor);
+        return i === undefined ? undefined : namesOf(id, d, [...seen, id])[i];
+      }
+      default:
+        return undefined;
+    }
+  }
+
+  function namesOf(id: string, d: FormulaData, seen: readonly string[] = []) {
+    const f = formulaById.get(d.formula)!;
+    const nus = coefficientsOf(d);
+    const unknown = placeOf(f, nus.length, d.solveFor);
+    const places = nus.map((nu, i): Place => {
+      if (i === unknown) return { nu, state: 'bare' };
+      const gap = gapsOf(d).find((g) => placeOf(f, nus.length, g.id) === i);
+      const source = gap && sourceOf(id, gap.id);
+      if (!source) return { nu, state: 'empty' };
+      const species = speciesOf(source, seen);
+      return { nu, state: byId.get(source)?.data.kind === 'number' ? 'bare' : 'filled', ...(species && { species }) };
+    });
+    return nameSpecies(places, { ...question, ...(unknown !== undefined && { unknown }) });
+  }
 
   function valueOf(id: string): BlockValue {
     if (out[id]) return out[id];
@@ -159,6 +259,8 @@ export function evaluateBlocks(
 
   function compute(d: BlockData, id: string, v: BlockValue): BlockValue {
     switch (d.kind) {
+      case 'problem':
+        return v;
       case 'given': {
         const chip = chips.find((c) => c.id === d.chipId);
         return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: 'Unknown value' };
@@ -166,6 +268,12 @@ export function evaluateBlocks(
       case 'const': {
         const chip = CONSTANT_CHIPS.find((c) => c.id === `c.${d.constId}`);
         return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: 'Unknown constant' };
+      }
+      case 'number': {
+        const text = d.text.trim().replace('−', '-');
+        if (!text) return v;
+        const x = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text) ? Number(text) : NaN;
+        return Number.isFinite(x) ? { ...v, value: qty(x, '1'), label: d.text.trim() } : { ...v, error: 'Type a number' };
       }
       case 'answer': {
         const q = inputOf(id, 'in');
@@ -182,22 +290,37 @@ export function evaluateBlocks(
         const label = resultLabel(d.op, labels, String(d.param));
         if (qs.some((q) => !q)) return { ...v, label };
         if (d.op === 'convert' && !d.unit) return { ...v, label, error: 'Choose a unit to convert to' };
-        if (strictUnits && (d.op === 'add' || d.op === 'sub') && qs[0]!.unit !== qs[1]!.unit) {
+        if (
+          strictUnits &&
+          (d.op === 'add' || d.op === 'sub') &&
+          qs[0]!.unit !== qs[1]!.unit &&
+          !qs.some((q) => q!.value === 0 && q!.unit === '1')
+        ) {
           return { ...v, label, error: 'Exam mode: convert these to the same units first' };
         }
-        const res = runOp(d.op, qs as Quantity[], { exponent: d.param, coef: d.param, ...(d.unit && { unit: d.unit }) });
+        const res = runOp(d.op, qs as Quantity[], {
+          exponent: d.param,
+          coef: d.param,
+          ...(d.unit && { unit: d.unit }),
+          ...(question.standard && { standard: question.standard }),
+        });
         return res.ok ? { ...v, label, value: res.value } : { ...v, label, error: res.error.message };
       }
       case 'formula': {
-        const f = flowFormula(d.formula);
-        if (!f) return { ...v, error: 'Unknown formula' };
+        const plain = flowFormula(d);
+        if (!plain) return { ...v, error: 'Unknown formula' };
+        const names = plain.species && namesOf(id, d);
+        const f = names ? withNames(plain, names) : plain;
         const label = varSpec(f, d.solveFor).label;
         const assigned: Record<string, Quantity> = {};
         const gapErrors: Record<string, string> = {};
         const gapNotes: Record<string, string> = {};
-        for (const g of gapsOf(d)) {
-          const q = inputOf(id, g.id);
+        // A plain 0 goes last, as it takes its unit from the others.
+        const isZero = (g: Gap) => inputOf(id, g.id)?.value === 0;
+        for (const g of gapsOf(d).sort((a, b) => Number(isZero(a)) - Number(isZero(b)))) {
+          let q = inputOf(id, g.id);
           if (!q) continue;
+          q = fitZero(f, g.id, q, assigned);
           const res = checkAssignment(f, g.id, q, assigned);
           if (!res.ok) {
             gapErrors[g.id] = res.error.message;
@@ -219,7 +342,7 @@ export function evaluateBlocks(
           if (converts) gapNotes[g.id] = `${from.symbol} → ${to.symbol}, converted for you`;
           assigned[g.id] = q;
         }
-        const next = { ...v, label, gapErrors, gapNotes };
+        const next = { ...v, label, gapErrors, gapNotes, ...(names && { names }) };
         if (Object.keys(gapErrors).length > 0 || gapsOf(d).some((g) => !assigned[g.id])) return next;
         const coefficients = Object.fromEntries(Object.entries(d.steps).map(([k, n]) => [k, qty(n, '1')]));
         const res = solveFormula(f, d.solveFor, { ...assigned, ...coefficients });

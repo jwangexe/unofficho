@@ -311,7 +311,7 @@ describe('mechanism canvas store', () => {
     expect(wide.nodes[n]).toMatchObject({ x: 520, y: 0 });
     expect(new Set(wide.nodes.map((x) => x.id)).size).toBe(n + 1);
     expect(wide).toMatchObject({ wires: [], locked: [], placed: {}, slips: 0, messages: {} });
-    expect(initialCanvas(mech, SS_I, true).nodes[n]).toMatchObject({ x: 0, y: n * 64 + 120 });
+    expect(initialCanvas(mech, SS_I, true).nodes[n]).toMatchObject({ x: 0, y: n * 64 + 24 });
   });
 
   test('addNode gives counter ids that never repeat, even after a delete', () => {

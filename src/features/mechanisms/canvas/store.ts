@@ -25,7 +25,7 @@ const ROW = 64;
 export function initialCanvas(mech: Mechanism, _choice: Choice, narrow: boolean): CanvasState {
   const terms = stepTerms(mech);
   const nodes: MechNode[] = terms.map((_, i) => ({ id: `n${i + 1}`, block: { kind: 'term', index: i }, x: 0, y: i * ROW }));
-  nodes.push({ id: `n${terms.length + 1}`, block: { kind: 'rate' }, x: narrow ? 0 : 520, y: narrow ? terms.length * ROW + 120 : 0 });
+  nodes.push({ id: `n${terms.length + 1}`, block: { kind: 'rate' }, x: narrow ? 0 : 520, y: narrow ? terms.length * ROW + 24 : 0 });
   return { nodes, wires: [], locked: [], placed: {}, slips: 0, lastSignature: '', messages: {} };
 }
 

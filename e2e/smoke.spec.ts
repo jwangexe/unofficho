@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -156,7 +157,7 @@ test('a student not yet asked for a country gets one popup, which saves and does
   await expect(popup).toHaveCount(0);
   expect(saved).toEqual({ country: 'GB' });
   // The account cached on this device now says it was asked, so the popup does not come back.
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('unofficho.account')!).countryAsked)).toBe(true);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('unofficho.account')!).countryAsked)).toBe(true);
 });
 
 test('closing the country popup counts as skipping it', async ({ page }) => {
@@ -250,6 +251,58 @@ async function wire(page: Page, from: Locator, gap: string, to: Locator) {
   await dragTo(page, from.locator('.react-flow__handle.source'), to.locator(`.react-flow__handle[data-handleid="${gap}"]`));
 }
 
+/** The arrows the student draws, not the question's fixed ones. */
+const ARROWS = '.react-flow__edge:not(.flow-link)';
+
+test('blocks view: the question is a block, with a fixed arrow from each number to its given', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const question = card.getByRole('group', { name: 'Question', exact: true });
+  await expect(question).toContainText('Find K');
+  // Told once: there is no other copy of it beside the canvas.
+  await expect(card.locator('[data-given="T"]')).toHaveCount(1);
+  const links = card.locator('.flow-link');
+  await expect(links).toHaveCount(6);
+
+  // Each arrow starts level with its number and ends at the left of the block showing that number.
+  const ends = () =>
+    card.evaluate((el) =>
+      [...el.querySelectorAll('.flow-link')].map((g) => {
+        const key = g.getAttribute('data-id')!.replace('link-', '');
+        const path = g.querySelector<SVGPathElement>('.react-flow__edge-path')!;
+        const m = path.getScreenCTM()!;
+        const [a, b] = [0, path.getTotalLength()].map((l) => path.getPointAtLength(l).matrixTransform(m));
+        const n = el.querySelector(`[data-given="${key}"]`)!.getBoundingClientRect();
+        const t = el.querySelector(`.react-flow__node[data-id="g.${key}"]`)!.getBoundingClientRect();
+        return Math.abs(a!.y - n.bottom) < 10 && Math.abs(b!.x - t.left) < 4 && b!.y > t.top && b!.y < t.bottom;
+      }),
+    );
+  await expect.poll(ends).toEqual(Array(6).fill(true));
+  const given = card.locator('.react-flow__node[data-id="g.T"]');
+  const kelvin = (await question.locator('[data-given="T"]').innerText()).replace(/[^0-9]/g, '');
+  await expect(given).toContainText(`${kelvin} K`);
+
+  // They cannot be picked or cut, nor can the question be deleted.
+  const start = (await question.boundingBox())!;
+  await page.mouse.click(start.x + start.width + 6, start.y + start.height / 2);
+  await page.keyboard.press('Delete');
+  await question.click({ position: { x: 20, y: 10 } });
+  await page.keyboard.press('Delete');
+  await expect(links).toHaveCount(6);
+  await expect(question).toBeVisible();
+
+  // The arrow follows its block when that is moved.
+  const t = (await given.boundingBox())!;
+  await page.mouse.move(t.x + 50, t.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(t.x + 150, t.y + 32, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await given.boundingBox())!.x).toBeGreaterThan(t.x + 50);
+  await expect.poll(ends).toEqual(Array(6).fill(true));
+});
+
 test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping, and the answer submitted', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
   await page.goto('/calc');
@@ -261,7 +314,8 @@ test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping,
   await card.getByRole('button', { name: 'Divide' }).click();
   const nodes = card.locator('.react-flow__node');
   const divide = nodes.filter({ has: page.getByRole('group', { name: 'Divide', exact: true }) });
-  await expect(divide).toBeVisible();
+  // All of it is brought into view, wherever there was room for it.
+  await onScreen(divide);
   const givens = nodes.filter({ has: page.locator('[data-handleid="out"]') }).filter({ hasNot: page.locator('[data-handleid="a"]') });
   const answer = nodes.filter({ has: page.getByRole('group', { name: 'Answer', exact: true }) });
 
@@ -271,7 +325,7 @@ test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping,
   const second = (await givens.count()) > 1 ? givens.nth(1) : givens.first();
   await second.locator('.react-flow__handle.source').click();
   await divide.locator('[data-handleid="b"]').click();
-  await expect(card.locator('.react-flow__edge')).toHaveCount(2);
+  await expect(card.locator(ARROWS)).toHaveCount(2);
   await expect(divide).toContainText(' = ');
   await expect(answer.getByRole('button', { name: 'Submit' })).toBeDisabled();
 
@@ -284,6 +338,293 @@ test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping,
   // Answered: the palette goes, and the canvas stays to look at.
   await expect(card.getByRole('region', { name: 'Blocks' })).toHaveCount(0);
   await expect(card.getByRole('button', { name: 'Delete block' })).toHaveCount(0);
+});
+
+test('blocks view: a constant block takes a typed number and feeds it on from its one dot', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await expect(card.getByRole('button', { name: 'Multiply by a coefficient' })).toHaveCount(0);
+
+  await card.getByRole('button', { name: 'Constant', exact: true }).click();
+  const constant = card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name: 'Constant', exact: true }) });
+  await expect(constant.locator('.react-flow__handle')).toHaveCount(1);
+  const box = constant.getByRole('textbox', { name: 'Constant' });
+  // Home and End do not move the caret on a Mac, so it is placed directly.
+  const caretAt = (n: number) =>
+    box.evaluate((el: HTMLInputElement, n) => {
+      el.focus();
+      el.setSelectionRange(n, n);
+    }, n);
+  await box.fill('100');
+
+  await card.getByRole('button', { name: 'Log base 10' }).click();
+  const log = card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name: 'Log base 10', exact: true }) });
+  await constant.locator('.react-flow__handle.source').click();
+  await log.locator('[data-handleid="a"]').click();
+  await expect(log).toContainText('log 100 = 2');
+  // Changing the number changes what it feeds; Backspace edits the text and leaves the block.
+  await caretAt(3);
+  await box.press('Backspace');
+  await expect(log).toContainText('log 10 = 1');
+  // Typing at the front keeps the caret there.
+  await caretAt(0);
+  await box.pressSequentially('25');
+  await expect(box).toHaveValue('2510');
+  await box.fill('abc');
+  await expect(constant.getByText('Type a number')).toBeVisible();
+});
+
+test('blocks view: undo and redo, by keys and by buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  const arrows = card.locator(ARROWS);
+  const undo = card.getByRole('button', { name: 'Undo' });
+  const redo = card.getByRole('button', { name: 'Redo' });
+  await expect(nodes).toHaveCount(8);
+  // Laying out the question is not a step.
+  await expect(undo).toBeDisabled();
+  await expect(redo).toBeDisabled();
+
+  await card.getByRole('button', { name: 'Multiply', exact: true }).click();
+  const block = nodes.filter({ has: page.getByRole('group', { name: 'Multiply', exact: true }) });
+  await onScreen(block);
+  await wire(page, nodes.filter({ has: page.getByRole('group', { name: 'T', exact: true }) }), 'a', block);
+  await expect(arrows).toHaveCount(1);
+  await card.getByRole('button', { name: 'Constant', exact: true }).click();
+  const number = card.getByRole('textbox', { name: 'Constant' });
+  await number.pressSequentially('12.5');
+
+  // The number goes in one step, from inside its box, and comes back.
+  await page.keyboard.press('Control+z');
+  await expect(number).toHaveValue('');
+  await page.keyboard.press('Control+Shift+z');
+  await expect(number).toHaveValue('12.5');
+
+  // Deleting a block takes its arrow with it: one undo brings back both.
+  await block.getByRole('button', { name: 'Delete block' }).click();
+  await expect(arrows).toHaveCount(0);
+  await page.keyboard.press('Meta+z');
+  await expect(block).toHaveCount(1);
+  await expect(arrows).toHaveCount(1);
+  await expect(block).toContainText(' K');
+
+  // A drag is one step.
+  const at = async () => (await block.boundingBox())!;
+  const before = await at();
+  await page.mouse.move(before.x + 60, before.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 90, before.y + 120, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => (await at()).y).toBeGreaterThan(before.y + 60);
+  await undo.click();
+  await expect.poll(async () => Math.abs((await at()).y - before.y)).toBeLessThan(2);
+
+  // All the way back to the question, and forward again.
+  for (let i = 0; i < 4; i++) await undo.click();
+  await expect(nodes).toHaveCount(8);
+  await expect(arrows).toHaveCount(0);
+  await expect(undo).toBeDisabled();
+  await page.keyboard.press('Control+y');
+  await page.keyboard.press('Control+y');
+  await expect(nodes).toHaveCount(9);
+  await expect(arrows).toHaveCount(1);
+});
+
+test('blocks view: at IChO, K has no units and is written with the question’s species as they are connected', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    localStorage.setItem('unofficho.level', 'icho');
+  });
+  await page.goto('/calc?ids=calc%3Acalc-al-kc-find-concentration');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  const block = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  await expect(block('Kc')).not.toContainText('mol');
+  await expect(card.getByRole('button', { name: 'Kc from equilibrium concentrations' })).toHaveCount(0);
+  const name = 'Kc from concentrations relative to c° (no units)';
+  await card.getByRole('button', { name }).click();
+  const kc = nodes.filter({ has: page.getByRole('group', { name }) });
+  await kc.getByRole('button', { name: '+ Add species' }).click();
+  // The block never ends behind the zoom buttons, however much it grows.
+  const zoom = card.getByRole('button', { name: 'Undo' });
+  const clear = () =>
+    expect
+      .poll(async () => {
+        const [a, b] = [(await kc.boundingBox())!, (await zoom.boundingBox())!];
+        return a.y + a.height - b.y;
+      })
+      .toBeLessThan(0);
+  await clear();
+  await expect(kc).not.toContainText('X₁');
+  await wire(page, block('[SO₂]'), 'X1', kc);
+  await expect(kc.getByRole('group', { name: 'SO₂', exact: true })).toBeVisible();
+  await kc.getByRole('button', { name: 'Decrease coefficient of SO₂' }).click();
+  await wire(page, block('[O₂]'), 'X2', kc);
+  await kc.getByRole('button', { name: 'Decrease coefficient of O₂' }).click();
+  await kc.getByRole('combobox').selectOption({ label: 'Species 3' });
+  // The unknown is the one the question asks for.
+  await kc.getByRole('button', { name: 'Increase coefficient of SO₃' }).click();
+  await wire(page, block('Kc'), 'K', kc);
+  await expect(kc).toContainText('[SO₃] =');
+  await clear();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/kc-named.png` });
+  await wire(page, kc, 'in', block('Answer'));
+  await card.getByRole('button', { name: 'Submit' }).click();
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/kc-solved.png` });
+});
+
+test('mechanism canvas: undo and redo go back as far as the last Check', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc?ids=mech%3Amech-consecutive');
+  const card = page.getByRole('region', { name: 'Mechanism 1' });
+  const nodes = card.locator('.react-flow__node');
+  const undo = card.getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeDisabled();
+  const start = await nodes.count();
+  await card.getByRole('button', { name: 'Steady state' }).click();
+  await expect(nodes).toHaveCount(start + 1);
+  await page.keyboard.press('Control+z');
+  await expect(nodes).toHaveCount(start);
+  await page.keyboard.press('Control+y');
+  await expect(nodes).toHaveCount(start + 1);
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(undo).toBeDisabled();
+});
+
+test('blocks view: blocks added by tapping never cover one another, even when a phone canvas is full', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  await expect(nodes.first()).toBeVisible();
+  const before = await nodes.count();
+  for (const name of ['Constant', 'Divide', 'Multiply', 'Constant']) await card.getByRole('button', { name, exact: true }).click();
+  await expect(nodes).toHaveCount(before + 4);
+  const boxes = await nodes.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+});
+
+/** Every block apart from every other, on screen. */
+async function expectApart(nodes: Locator) {
+  const boxes = await nodes.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+}
+
+/** Tap "Save as image" and return the PNG's bytes and name. */
+async function saveFlowchart(page: Page, card: Locator) {
+  const saved = page.waitForEvent('download');
+  await card.getByRole('button', { name: 'Save as image' }).click();
+  const file = await saved;
+  const chunks: Buffer[] = [];
+  for await (const c of await file.createReadStream()) chunks.push(c as Buffer);
+  const png = Buffer.concat(chunks);
+  if (process.env.SHOTS) await writeFile(`${process.env.SHOTS}/${file.suggestedFilename()}`, png);
+  // Width and height are at fixed places in a PNG's header.
+  return { name: file.suggestedFilename(), png, width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
+
+test('a right answer tidies the blocks into a flowchart, which saves as an image under the problem', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    // Downloads rather than a phone's share sheet, which a test cannot open.
+    Object.defineProperty(navigator, 'canShare', { value: undefined });
+  });
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const nodes = card.locator('.react-flow__node');
+  await expect(nodes.first()).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Save as image' })).toHaveCount(0);
+  const named = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  const add = async (name: string) => {
+    const before = await nodes.count();
+    await card.getByRole('region', { name: 'Blocks' }).first().getByRole('button', { name, exact: true }).click();
+    await expect(nodes).toHaveCount(before + 1);
+    const id = await nodes.last().getAttribute('data-id');
+    return card.locator(`.react-flow__node[data-id="${id}"]`);
+  };
+  let arrows = 0;
+  const join = async (from: Locator, to: Locator, gap: string) => {
+    // Dispatched, as the canvas zooms while blocks are added and a dot may sit under the edge of the view.
+    await from.locator('.react-flow__handle.source').dispatchEvent('click');
+    await to.locator(`.react-flow__handle[data-handleid="${gap}"]`).dispatchEvent('click');
+    await expect(card.locator(ARROWS)).toHaveCount(++arrows);
+  };
+  const dH = await add('Subtract');
+  await join(named('ΔfH°(CH₃OH)'), dH, 'a');
+  await join(named('ΔfH°(CO)'), dH, 'b');
+  const two = await add('Constant');
+  await two.getByRole('textbox', { name: 'Constant' }).fill('2');
+  const twoS = await add('Multiply');
+  await join(two, twoS, 'a');
+  await join(named('S°(H₂)'), twoS, 'b');
+  const part = await add('Subtract');
+  await join(named('S°(CH₃OH)'), part, 'a');
+  await join(named('S°(CO)'), part, 'b');
+  const dS = await add('Subtract');
+  await join(part, dS, 'a');
+  await join(twoS, dS, 'b');
+  const dG = await add('Gibbs energy from ΔH and ΔS');
+  await join(dH, dG, 'dH');
+  await join(dS, dG, 'dS');
+  await join(named('T'), dG, 'T');
+  const K = await add('Standard Gibbs energy and K');
+  await K.getByRole('combobox').selectOption('K');
+  await join(dG, K, 'dG0');
+  await join(named('T'), K, 'T');
+  // A block that leads nowhere.
+  await add('Divide');
+  await join(K, named('Answer'), 'in');
+  await named('Answer').getByRole('button', { name: 'Submit' }).dispatchEvent('click');
+  await expect(card.getByText('✓ Correct').first()).toBeVisible();
+
+  // Tidied: only the blocks that lead to the answer (the question, six givens, seven more and the answer), apart, with no controls.
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeVisible();
+  await expect(nodes).toHaveCount(15);
+  await expectApart(nodes);
+  await expect(nodes.getByRole('button')).toHaveCount(0);
+  await expect(nodes.getByRole('combobox')).toHaveCount(0);
+  await expect(card.locator(ARROWS)).toHaveCount(arrows);
+  // The question keeps its lines of text, and its own arrows, one to each given.
+  expect(await named('Question').evaluate((el) => (el as HTMLElement).offsetWidth)).toBeLessThan(400);
+  await expect(card.locator('.flow-link')).toHaveCount(6);
+  // The whole flowchart, its Save button and the way on are on the screen together.
+  for (const [width, height] of [
+    [1280, 800],
+    [375, 812],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(400);
+    await onScreen(card.locator('.flow-canvas'));
+    await onScreen(card.getByRole('button', { name: 'Save as image' }));
+    await onScreen(card.getByRole('button', { name: 'Next ↓' }));
+    for (const n of await nodes.all()) await onScreen(n);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/solved-${width}.png` });
+  }
+
+  // The sheet exists only while the picture is made, so note its header as it appears.
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      const top = document.querySelector('.flow-sheet > div');
+      if (top) document.body.dataset.sheetTop = `${(top as HTMLElement).innerText} ${!!top.querySelector('.rad')}`;
+    }).observe(document.body, { childList: true });
+  });
+  const { name, width, height } = await saveFlowchart(page, card);
+  const top = (await page.locator('body').getAttribute('data-sheet-top'))!.replace(/\s+/g, ' ');
+  expect(top).toMatch(/^UnoffIChO Test \d{1,2} [A-Z][a-z]+ \d{4}, \d{2}:\d{2} true$/);
+  expect(name).toBe('methanol-synthesis-k-from-tabulated-data.png');
+  expect(width).toBeGreaterThan(1000);
+  expect(height).toBeGreaterThan(600);
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeEnabled();
 });
 
 test('blocks view on a wide screen: the palette sits on the left, and a block dragged onto the canvas lands there', async ({ page }) => {
@@ -313,6 +654,68 @@ test('blocks view on a wide screen: the palette sits on the left, and a block dr
   await card.getByRole('button', { name: 'Blocks' }).click();
   await expect(card.getByRole('button', { name: '+ Operation' })).toBeVisible();
 });
+
+/** Is the whole of this element on the screen? */
+function onScreen(l: Locator) {
+  return expect(l).toBeInViewport({ ratio: 0.99 });
+}
+
+for (const [width, height] of [
+  [1280, 800],
+  [375, 812],
+  [375, 667],
+] as const) {
+  test(`blocks at ${width}×${height}: the question and the canvas share the screen, with nothing to scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => {
+      localStorage.setItem('unofficho.calcView', 'blocks');
+      Math.random = () => 0;
+    });
+    for (const [id, region, question] of [
+      ['calc%3Ams-methanol-k', 'Question 1', /^(Methanol is made by|For )/],
+      ['mech%3Amech-consecutive', 'Mechanism 1', /in steady state/],
+    ] as const) {
+      await page.goto(`/calc?ids=${id}`);
+      const card = page.getByRole('region', { name: region });
+      const pane = card.locator('.flow-canvas');
+      await onScreen(card.getByText(question).first());
+      await onScreen(pane);
+      const before = (await pane.boundingBox())!;
+      // The canvas is most of a laptop's screen, and a workable part of a phone's.
+      expect(before.width * before.height).toBeGreaterThan(width * height * (width > 1000 ? 0.4 : 0.2));
+      // The wheel over the canvas moves neither the card nor the feed.
+      await page.mouse.move(before.x + before.width / 2, before.y + 30);
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(300);
+      expect((await pane.boundingBox())!.y).toBe(before.y);
+      const overflow = await pane.evaluate((el) => {
+        const box = el.parentElement!.parentElement!;
+        return box.scrollHeight - box.clientHeight;
+      });
+      expect(overflow).toBeLessThanOrEqual(1);
+      // A question folded on a phone opens over the canvas, which stays where it is, and closes with a tap elsewhere.
+      const read = card.getByRole('button', { name: /^Read the (whole )?question/ });
+      expect(await read.count()).toBe(width === 1280 ? 0 : 1);
+      if (width !== 1280) {
+        await read.click();
+        await onScreen(card.getByRole('button', { name: /^Close/ }));
+        expect(await pane.boundingBox()).toEqual(before);
+        await page.mouse.click(before.x + before.width - 20, before.y + before.height - 70);
+        await expect(read).toBeVisible();
+      }
+
+      // Full screen hides the app's bars for a bigger canvas; Escape brings them back, on the same card.
+      await card.getByRole('button', { name: 'Full screen', exact: true }).click();
+      await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+      await expect.poll(async () => (await pane.boundingBox())!.height).toBeGreaterThan(before.height + 100);
+      await onScreen(card.getByText(question).first());
+      await onScreen(pane);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+      await onScreen(pane);
+    }
+  });
+}
 
 test('answering in Fast mode is recorded on the Progress screen', async ({ page }) => {
   await page.goto('/reagents');
@@ -410,7 +813,6 @@ async function openMechanismBlocks(page: Page, id: string) {
   });
   await page.goto(`/calc?ids=mech%3A${id}`);
   const card = page.getByRole('region', { name: 'Mechanism 1' });
-  await card.getByRole('button', { name: 'Derive it' }).click();
   await expect(card.getByRole('button', { name: 'Blocks' })).toHaveAttribute('aria-pressed', 'true');
   return card;
 }
@@ -476,6 +878,14 @@ test('a mechanism canvas: a wrong arrow costs a slip, then solve and pick', asyn
   await expect(card.getByRole('button', { name: 'Solve', exact: true })).toBeDisabled();
   await expect(card.getByRole('button', { name: /^Delete / })).toHaveCount(0);
   await expect(card.getByRole('button', { name: 'Check', exact: true })).toBeDisabled();
+  // And tidied into a flowchart that can be saved.
+  await expect(card.getByRole('button', { name: 'Save as image' })).toBeVisible();
+  await expect(nodes.getByRole('button')).toHaveCount(0);
+  await expectApart(nodes);
+  await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
+  const { name, width } = await saveFlowchart(page, card);
+  expect(name).toMatch(/\.png$/);
+  expect(width).toBeGreaterThan(1000);
 });
 
 /** Blocks on a mechanism canvas by their name, and a tap-tap arrow from one block's out dot to a gap of another. */

@@ -55,6 +55,9 @@ There are 10 classic mechanisms, including Lindemann, Michaelis–Menten, compet
   - **Solve by substitution,** one intermediate at a time.
   - **Choose the simplified rate law.**
 - In the Blocks view, derivations are built on a canvas: wire rate terms into equations, solve, substitute, then press Check.
+- A calculation's question is a block on the canvas (`ProblemBlock.tsx`), with a fixed dotted arrow from each of its numbers to that number's block. The numbers are tagged when the text is filled in (`fillText` in `src/engine/template.ts`).
+- Both canvases have undo and redo (`flow/useHistory.tsx`): Ctrl+Z, Ctrl+Y or the buttons beside the zoom. A Check on a mechanism starts the history again.
+- A canvas answered correctly is tidied into a flowchart (`src/features/flowchart/`), which can be saved as an image, with the student's name and the time.
 
 ### Reagents
 - **Classify:** tap every role a reagent can play. Partial credit is given, and defensible extra roles are neither rewarded nor penalised.

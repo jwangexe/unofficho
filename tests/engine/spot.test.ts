@@ -90,6 +90,19 @@ describe('textbook values', () => {
     expect((2 * xi) ** 2 / ((1 - xi) * (3 - 3 * xi) ** 3)).toBeCloseTo(0.5, 8);
   });
 
+  it('ICE in pressures: N₂O₄ ⇌ 2NO₂ from 1 bar, with K relative to p° whatever the unit', () => {
+    // K = 4ξ²/(1 − ξ) in bar, so 4ξ² + Kξ − K = 0.
+    const K = 0.15;
+    const xi = (-K + Math.sqrt(K * K + 16 * K)) / 8;
+    const from = (p: ReturnType<typeof qty>) =>
+      solve('ice-p', 'xi', { K: qty(K, '1'), nu1: qty(-1, '1'), X01: p, nu2: qty(2, '1'), X02: qty(0, 'kPa') }).quantity;
+    expect(from(qty(100, 'kPa')).value / 1e5).toBeCloseTo(xi, 8);
+    expect(from(qty(1, 'bar')).value / 1e5).toBeCloseTo(xi, 8);
+    const back = solve('ice-p', 'K', { xi: qty(100 * xi, 'kPa'), nu1: qty(-1, '1'), X01: qty(1, 'bar'), nu2: qty(2, '1'), X02: qty(0, 'kPa') }).quantity;
+    expect(back.unit).toBe('1');
+    expect(back.value).toBeCloseTo(K, 8);
+  });
+
   it('ICE with a common ion: AgCl solubility in 0.010 mol dm⁻³ Cl⁻ (solid left out)', () => {
     const xi = val('ice', 'xi', { K: qty(1.8e-10, '1'), nu1: qty(1, '1'), X01: qty(0, 'mol/dm3'), nu2: qty(1, '1'), X02: qty(0.01, 'mol/dm3') });
     expect(xi * (0.01 + xi)).toBeCloseTo(1.8e-10, 18);

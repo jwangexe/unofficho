@@ -65,3 +65,31 @@
   max-width: 14px;
   max-height: 14px;
 }
+.flow-canvas .react-flow__controls-button:disabled svg {
+  opacity: 0.35;
+}
+/* The question's block: its numbers are marked, and fixed dotted arrows run from them to the givens. */
+.flow-problem [data-given] {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.flow-canvas .flow-fixed {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.flow-canvas .flow-link,
+.flow-canvas .flow-link * {
+  pointer-events: none;
+  cursor: default;
+}
+.flow-canvas .flow-link .react-flow__edge-path {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 5;
+}

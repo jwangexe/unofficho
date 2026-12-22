@@ -65,6 +65,22 @@ export const Feed = forwardRef(function Feed<T>(
     }
   }, [index, onIndexChange]);
 
+  // When the feed changes height (full screen, a rotated phone), stay on the same card.
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  useEffect(() => {
+    const node = el.current;
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    let height = node.clientHeight;
+    const ro = new ResizeObserver(() => {
+      if (node.clientHeight === height) return;
+      height = node.clientHeight;
+      node.scrollTop = indexRef.current * height;
+    });
+    ro.observe(node);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     if (locked) return;
     const onKey = (e: KeyboardEvent) => {

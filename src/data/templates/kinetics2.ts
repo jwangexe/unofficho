@@ -43,7 +43,7 @@ export const kineticsTemplates2: CalcTemplate[] = [
     ],
     wordings: [
       'For $\\ce{A <=> I -> P}$, $k_1 = {k1}$, $k_{-1} = {km1}$ and $k_2 = {k2}$. Using the steady-state approximation for I, find the effective first-order rate constant for loss of A.',
-      'A reacts through an intermediate: $\\ce{A <=> I}$ ($k_1 = {k1}$, $k_{-1} = {km1}$), then $\\ce{I -> P}$ ($k_2 = {k2}$). Apply the steady-state approximation to I and find $k_\\mathrm{eff}$.',
+      'A reacts through an intermediate: $\\ce{A <=> I}$ ($k_1 = {k1}$, $k_{-1} = {km1}$), then $\\ce{I -> P}$ ($k_2 = {k2}$). Apply the steady-state approximation to I and find $k_\\mathrm{eff}$ in $\\text{rate} = k_\\mathrm{eff}[\\mathrm{A}]$.',
     ],
     approachText: 'A ⇌ I → P with all three rate constants known; steady state on I.',
     explanation:
@@ -134,12 +134,12 @@ export const kineticsTemplates2: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A unimolecular reaction follows the Lindemann mechanism with $k_1 = {k1}$, $k_{-1} = {km1}$, $k_2 = {k2}$. Find $k_\\mathrm{uni}$ when $[\\mathrm{M}] = {M}$.',
-      'For $\\ce{A + M <=> A^{*} + M}$ ($k_1 = {k1}$, $k_{-1} = {km1}$), $\\ce{A^{*} -> P}$ ($k_2 = {k2}$), calculate the effective first-order rate constant at $[\\mathrm{M}] = {M}$.',
+      'In the Lindemann mechanism, A is excited by collision with any molecule M, $\\ce{A + M <=> A^{*} + M}$ ($k_1 = {k1}$, $k_{-1} = {km1}$), and then $\\ce{A^{*} -> P}$ ($k_2 = {k2}$). The rate of formation of P can be written $k_\\mathrm{uni}[\\mathrm{A}]$. Apply the steady-state approximation to $\\ce{A^{*}}$ and find $k_\\mathrm{uni}$ when $[\\mathrm{M}] = {M}$.',
+      'A gas A turns into P in two steps: $\\ce{A + M <=> A^{*} + M}$ ($k_1 = {k1}$, $k_{-1} = {km1}$), then $\\ce{A^{*} -> P}$ ($k_2 = {k2}$). M is any gas molecule, and $[\\mathrm{M}] = {M}$ stays constant. Using the steady-state approximation for the excited molecule $\\ce{A^{*}}$, find the effective first-order rate constant $k_\\mathrm{uni}$, defined by $\\text{rate} = k_\\mathrm{uni}[\\mathrm{A}]$.',
     ],
     approachText: 'Lindemann mechanism with k₁, k₋₁, k₂ and [M] known; find the effective unimolecular rate constant.',
     explanation:
-      '$\\mathrm{d}[\\mathrm{A^*}]/\\mathrm{d}t = k_1[\\mathrm{A}][\\mathrm{M}] - k_{-1}[\\mathrm{A^*}][\\mathrm{M}] - k_2[\\mathrm{A^*}] = 0$, so $[\\mathrm{A^*}] = k_1[\\mathrm{A}][\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$ and $\\text{rate} = k_2[\\mathrm{A^*}]$: $k_\\mathrm{uni} = k_1k_2[\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$. It tends to $k_1k_2/k_{-1}$ at high $[\\mathrm{M}]$ and $k_1[\\mathrm{M}]$ at low $[\\mathrm{M}]$.',
+      'Steady state on $\\mathrm{A^*}$: $\\mathrm{d}[\\mathrm{A^*}]/\\mathrm{d}t = k_1[\\mathrm{A}][\\mathrm{M}] - k_{-1}[\\mathrm{A^*}][\\mathrm{M}] - k_2[\\mathrm{A^*}] = 0$, so $[\\mathrm{A^*}] = k_1[\\mathrm{A}][\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$ and $\\text{rate} = k_2[\\mathrm{A^*}]$. Comparing this with $\\text{rate} = k_\\mathrm{uni}[\\mathrm{A}]$ gives $k_\\mathrm{uni} = k_1k_2[\\mathrm{M}]/(k_{-1}[\\mathrm{M}] + k_2)$. It tends to $k_1k_2/k_{-1}$ at high $[\\mathrm{M}]$ and $k_1[\\mathrm{M}]$ at low $[\\mathrm{M}]$.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },

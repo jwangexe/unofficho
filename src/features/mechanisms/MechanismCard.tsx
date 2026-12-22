@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { challengeOptions, describeChoice, symbolTex, type Mechanism } from '@/engine/mechanism';
 import { rng } from '@/engine/template';
-import { useCalcView } from '@/features/calc/view';
+import { Workspace } from '@/features/calc/flow/Workspace';
+import { useCalcView, useFullScreen } from '@/features/calc/view';
 import { CardTop } from '@/features/reagents/ReagentHeader';
 import { itemId } from '@/storage/progress';
 import { Tex } from '@/ui/Tex';
@@ -66,8 +67,10 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
   const style = usePicks((s) => s.style);
   const blocks = useCalcView((s) => s.view) === 'blocks';
   const setView = useCalcView((s) => s.setView);
-  const onCanvas = blocks && canvasSupported(mech, choice);
   const done = picked !== undefined || derived;
+  /** Derived with blocks: the card is one window, the question beside (or over) its canvas. */
+  const canvas = blocks && style === 'derive' && picked === undefined && canvasSupported(mech, choice);
+  const { on: full, set: setFull } = useFullScreen();
   const right = picked !== undefined && options[picked]!.correct;
   const tex = symbolTex(mech);
   const target = tex(`[${mech.rate.species}]`);
@@ -98,8 +101,63 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
     });
   };
 
+  const scheme = (
+    <div className={`rounded-2xl bg-surface ${canvas ? 'px-3 py-1 lg:py-3' : 'p-3'}`} data-tour="scheme">
+      <MechanismScheme mech={mech} />
+    </div>
+  );
+  const prompt = (
+    <p className="leading-relaxed">
+      Take <RichText>{describeChoice(mech, choice)}</RichText>.{' '}
+      {style === 'pick' ? (
+        <>
+          Which expression is <Tex>{lhs}</Tex>?
+        </>
+      ) : (
+        <>
+          Derive <Tex>{lhs}</Tex>.
+        </>
+      )}
+    </p>
+  );
+  const question = (
+    <>
+      <div>
+        <h2 className="text-lg leading-snug font-semibold">{mech.title}</h2>
+        <p className="text-sm text-muted">{mech.blurb}</p>
+      </div>
+      {scheme}
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label="How to answer" data-tour="style">
+        {(['derive', 'pick'] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={style === s}
+            disabled={picked !== undefined || derived}
+            onClick={() => usePicks.getState().setStyle(s)}
+            className={`min-h-10 rounded-lg text-sm font-medium disabled:opacity-60 ${style === s ? 'bg-accent text-accent-ink' : 'text-muted'}`}
+          >
+            {s === 'derive' ? 'Derive it' : 'Pick the rate law'}
+          </button>
+        ))}
+      </div>
+      {prompt}
+    </>
+  );
+  const explore = (
+    <section aria-label="Derivation" className="rounded-2xl bg-surface p-3">
+      <h3 className="mb-2 font-semibold">{derived ? 'Explore' : 'Derivation'}</h3>
+      <p className="mb-3 text-xs text-muted">Change the approximations to see how the rate law changes.</p>
+      <MechanismExplorer mech={mech} initial={choice} />
+    </section>
+  );
+
   return (
-    <article className="mx-auto flex h-full max-w-(--w-app) flex-col" aria-label={`Mechanism: ${mech.title}`}>
+    <article
+      // Only the canvas is wider than the app's usual column.
+      className={`mx-auto flex h-full w-full flex-col ${canvas ? 'max-w-(--w-app)' : 'max-w-xl lg:max-w-5xl'}`}
+      aria-label={`Mechanism: ${mech.title}`}
+    >
       <CardTop
         topic="kinetics/mechanisms"
         reviewed={mech.reviewed}
@@ -116,46 +174,59 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             Blocks
           </button>
         }
+        end={
+          <>
+            {full && !canvas && (
+              <button type="button" onClick={() => setFull(false)} className="min-h-11 shrink-0 px-1 text-sm text-muted">
+                Exit full screen
+              </button>
+            )}
+            {canvas && !done && (
+              <button
+                type="button"
+                onClick={onNext}
+                aria-label="Skip to next mechanism"
+                className="min-h-11 min-w-11 rounded-xl bg-surface-2"
+              >
+                ↓
+              </button>
+            )}
+          </>
+        }
       />
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
-        <div>
-          <h2 className="text-lg leading-snug font-semibold">{mech.title}</h2>
-          <p className="text-sm text-muted">{mech.blurb}</p>
-        </div>
-        <div className="rounded-2xl bg-surface p-3" data-tour="scheme">
-          <MechanismScheme mech={mech} />
-        </div>
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label="How to answer" data-tour="style">
-          {(['derive', 'pick'] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={style === s}
-              disabled={picked !== undefined || derived}
-              onClick={() => usePicks.getState().setStyle(s)}
-              className={`min-h-10 rounded-lg text-sm font-medium disabled:opacity-60 ${style === s ? 'bg-accent text-accent-ink' : 'text-muted'}`}
-            >
-              {s === 'derive' ? 'Derive it' : 'Pick the rate law'}
-            </button>
-          ))}
-        </div>
-        <p className="leading-relaxed">
-          Take <RichText>{describeChoice(mech, choice)}</RichText>.{' '}
-          {style === 'pick' ? (
-            <>
-              Which expression is <Tex>{lhs}</Tex>?
-            </>
-          ) : (
-            <>
-              Derive <Tex>{lhs}</Tex>.
-            </>
-          )}
-        </p>
-        {style === 'derive' &&
-          picked === undefined &&
-          (onCanvas ? (
-            <MechanismCanvas cardKey={key} mech={mech} choice={choice} seed={item.seed} onFinish={finishDerive} />
-          ) : (
+      {canvas ? (
+        <Workspace
+          question={question}
+          short={
+            <div className="space-y-1">
+              {scheme}
+              {prompt}
+            </div>
+          }
+          canvas={
+            <MechanismCanvas
+              cardKey={key}
+              mech={mech}
+              choice={choice}
+              seed={item.seed}
+              onFinish={finishDerive}
+              problem={
+                <>
+                  <p>{mech.blurb}</p>
+                  <MechanismScheme mech={mech} />
+                  <p>
+                    Take <RichText>{describeChoice(mech, choice)}</RichText>. Derive <Tex>{lhs}</Tex>.
+                  </p>
+                </>
+              }
+            />
+          }
+          rest={done && explore}
+        />
+      ) : (
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
+          {question}
+          {style === 'derive' && picked === undefined && (
             <>
               {blocks && (
                 <p className="text-sm text-muted">
@@ -164,62 +235,58 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
               )}
               <MechanismDerive cardKey={key} mech={mech} choice={choice} seed={item.seed} onFinish={finishDerive} />
             </>
-          ))}
-        {style === 'pick' && (
-          <div className="grid gap-2" role="group" aria-label="Rate laws">
-            {options.map((o, i) => {
-              const tone = !done
-                ? 'border-border bg-surface-2'
-                : o.correct
-                  ? 'border-good bg-good/10'
-                  : picked === i
-                    ? 'border-bad bg-bad/10'
-                    : 'border-border bg-surface-2 text-muted';
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => choose(i)}
-                  aria-disabled={done}
-                  aria-label={`${texToSpeech(`${lhs} = ${o.tex}`)}${done && o.correct ? ' (correct)' : done && picked === i ? ' (your answer, incorrect)' : ''}`}
-                  className={`min-h-14 overflow-x-auto rounded-xl border px-3 py-2 text-left ${tone}`}
-                >
-                  <Tex>{`${lhs} = ${o.tex.replace(/\\dfrac/g, '\\frac')}`}</Tex>
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {picked !== undefined && (
-          <section
-            role="status"
-            className={`animate-pop space-y-2 rounded-2xl border p-4 text-sm leading-relaxed ${right ? 'border-good/50' : 'border-bad/50'}`}
-          >
-            <p className={`font-semibold ${right ? 'text-good' : 'text-bad'}`}>{right ? '✓ Correct' : '✗ Not quite'}</p>
-            {!right && options[picked]!.why && (
+          )}
+          {style === 'pick' && (
+            <div className="grid gap-2" role="group" aria-label="Rate laws">
+              {options.map((o, i) => {
+                const tone = !done
+                  ? 'border-border bg-surface-2'
+                  : o.correct
+                    ? 'border-good bg-good/10'
+                    : picked === i
+                      ? 'border-bad bg-bad/10'
+                      : 'border-border bg-surface-2 text-muted';
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => choose(i)}
+                    aria-disabled={done}
+                    aria-label={`${texToSpeech(`${lhs} = ${o.tex}`)}${done && o.correct ? ' (correct)' : done && picked === i ? ' (your answer, incorrect)' : ''}`}
+                    className={`min-h-14 overflow-x-auto rounded-xl border px-3 py-2 text-left ${tone}`}
+                  >
+                    <Tex>{`${lhs} = ${o.tex.replace(/\\dfrac/g, '\\frac')}`}</Tex>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {picked !== undefined && (
+            <section
+              role="status"
+              className={`animate-pop space-y-2 rounded-2xl border p-4 text-sm leading-relaxed ${right ? 'border-good/50' : 'border-bad/50'}`}
+            >
+              <p className={`font-semibold ${right ? 'text-good' : 'text-bad'}`}>{right ? '✓ Correct' : '✗ Not quite'}</p>
+              {!right && options[picked]!.why && (
+                <p>
+                  <RichText>{options[picked]!.why}</RichText>
+                </p>
+              )}
               <p>
-                <RichText>{options[picked]!.why}</RichText>
+                <RichText>{mech.explanation}</RichText>
               </p>
-            )}
-            <p>
-              <RichText>{mech.explanation}</RichText>
-            </p>
-          </section>
-        )}
-        {done && (
-          <section aria-label="Derivation" className="rounded-2xl bg-surface p-3">
-            <h3 className="mb-2 font-semibold">{derived ? 'Explore' : 'Derivation'}</h3>
-            <p className="mb-3 text-xs text-muted">Change the approximations to see how the rate law changes.</p>
-            <MechanismExplorer mech={mech} initial={choice} />
-          </section>
-        )}
-      </div>
-      <div className="border-t border-border bg-bg px-4 py-2">
+            </section>
+          )}
+          {done && explore}
+        </div>
+      )}
+      {/* On the canvas there is nothing to press here until it is derived. */}
+      <div className={`border-t border-border bg-bg px-4 py-2 ${canvas && !done ? 'hidden' : ''}`}>
         <button
           type="button"
           disabled={!done}
           onClick={onNext}
-          className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
+          className={`min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40 ${canvas ? 'lg:max-w-[22rem]' : ''}`}
         >
           {done ? 'Next ↓' : style === 'derive' ? 'Derive the rate law' : 'Pick a rate law'}
         </button>

@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { qty } from '@/engine/quantity';
-import { evaluateBlocks, gapsOf, makesLoop, newBlock, type Block, type Wire } from '@/features/calc/flow/model';
+import { qty, type Quantity } from '@/engine/quantity';
+import { reactionIn, speciesName } from '@/engine/species';
+import { getUnit } from '@/engine/units';
+import {
+  FLOW_ARITH,
+  addSpecies,
+  evaluateBlocks,
+  gapsOf,
+  hasOutput,
+  makesLoop,
+  newBlock,
+  removeSpecies,
+  type Block,
+  type FormulaData,
+  type Wire,
+} from '@/features/calc/flow/model';
 import type { Chip } from '@/features/calc/store';
 
 const chip = (id: string, label: string, value: number, unit: string): Chip => ({
@@ -17,6 +31,8 @@ const chips = [
   chip('g.m', 'm', 5.85, 'g'),
   chip('g.M', 'M', 58.44, 'g/mol'),
 ];
+/** A quantity's number in its own unit. */
+const toUnit = (q: Quantity) => q.value / getUnit(q.unit).factor;
 const given = (id: string, chipId: string): Block => ({ id, data: { kind: 'given', chipId } });
 const wire = (source: string, target: string, targetHandle: string): Wire => ({ source, target, targetHandle });
 
@@ -85,5 +101,138 @@ describe('Blocks view: evaluating blocks and wires', () => {
     expect(makesLoop(wires, 'c', 'a')).toBe(true);
     expect(makesLoop(wires, 'a', 'c')).toBe(false);
     expect(makesLoop(wires, 'a', 'a')).toBe(true);
+  });
+
+  it('a constant block has no gaps, one output, and gives the number typed into it', () => {
+    const constant = (text: string): Block => ({ id: 'c', data: { kind: 'number', text } });
+    expect(gapsOf(constant('2').data)).toEqual([]);
+    expect(hasOutput(constant('2').data)).toBe(true);
+    const value = (text: string) => evaluateBlocks([constant(text)], [], chips).c!;
+    expect(value('2').value).toEqual(qty(2, '1'));
+    expect(value('2').label).toBe('2');
+    expect(value('−0.5').value!.value).toBe(-0.5);
+    expect(value('1.5e-3').value!.value).toBe(0.0015);
+    // Nothing typed yet is waiting, not wrong.
+    expect(value(' ').value).toBeUndefined();
+    expect(value(' ').error).toBeUndefined();
+    for (const bad of ['abc', '1e999', '0x10']) {
+      expect(value(bad).value).toBeUndefined();
+      expect(value(bad).error).toBe('Type a number');
+    }
+  });
+
+  it('multiplying by a constant keeps the unit, and replaces the "multiply by a coefficient" block', () => {
+    const blocks: Block[] = [
+      given('m', 'g.m'),
+      { id: 'c', data: { kind: 'number', text: '3' } },
+      { id: 'x', data: newBlock('arith', 'mul') },
+    ];
+    const v = evaluateBlocks(blocks, [wire('c', 'x', 'a'), wire('m', 'x', 'b')], chips, true).x!;
+    expect(v.value).toMatchObject({ unit: 'g' });
+    expect(v.value!.value).toBeCloseTo(3 * qty(5.85, 'g').value, 12);
+    expect(FLOW_ARITH.map((d) => d.op)).not.toContain('scale');
+  });
+});
+
+describe('Blocks view: formulas over any number of species (Kc, Kp, ICE)', () => {
+  const eq = [
+    chip('g.N', '[N₂]', 0.5, 'mol/dm3'),
+    chip('g.H', '[H₂]', 1.2, 'mol/dm3'),
+    chip('g.A', '[NH₃]', 0.3, 'mol/dm3'),
+    chip('g.K', 'K', 50, '1'),
+  ];
+  const N = given('N', 'g.N');
+  const H = given('H', 'g.H');
+  const A = given('A', 'g.A');
+  const kc = (solveFor: string, steps: Record<string, number>): FormulaData => ({ kind: 'formula', formula: 'kc', solveFor, steps });
+
+  it('starts with a reactant and a product, and a gap for each', () => {
+    const d = newBlock('formula', 'kc') as FormulaData;
+    expect(d.steps).toEqual({ nu1: -1, nu2: 1 });
+    expect(gapsOf(d).map((g) => g.id)).toEqual(['X1', 'X2']);
+    expect(gapsOf(addSpecies(d)).map((g) => g.id)).toEqual(['X1', 'X2', 'X3']);
+  });
+
+  it('works out Kc = [NH₃]²/([N₂][H₂]³), with its units', () => {
+    const f: Block = { id: 'f', data: kc('K', { nu1: -1, nu2: -3, nu3: 2 }) };
+    const v = evaluateBlocks([N, H, A, f], [wire('N', 'f', 'X1'), wire('H', 'f', 'X2'), wire('A', 'f', 'X3')], eq);
+    expect(v.f!.label).toBe('Kc');
+    expect(v.f!.value!.unit).toBe('dm6/mol2');
+    expect(toUnit(v.f!.value!)).toBeCloseTo(0.3 ** 2 / (0.5 * 1.2 ** 3), 8);
+  });
+
+  it('removing a species moves the later ones, and their arrows, down one', () => {
+    const three = kc('K', { nu1: -1, nu2: -3, nu3: 2 });
+    const { data, gap } = removeSpecies(three, 2);
+    expect(data).toEqual(kc('K', { nu1: -1, nu2: 2 }));
+    expect(['X1', 'X2', 'X3', 'K'].map(gap)).toEqual(['X1', null, 'X2', 'K']);
+    expect(removeSpecies({ ...three, solveFor: 'X3' }, 2).data.solveFor).toBe('X2');
+    // The unknown itself removed: back to K.
+    expect(removeSpecies({ ...three, solveFor: 'X2' }, 2).data.solveFor).toBe('K');
+  });
+
+  it('is written with the question’s own species as they are connected', () => {
+    const reaction = reactionIn('$\\ce{N2 + 3H2 <=> 2NH3}$');
+    const f = (solveFor: string): Block => ({ id: 'f', data: kc(solveFor, { nu1: -1, nu2: -3, nu3: 2 }) });
+    const names = (blocks: Block[], wires: Wire[], solveFor = 'K') =>
+      evaluateBlocks([...blocks, f(solveFor)], wires, eq, false, { reaction, answer: speciesName('NH₃') }).f!.names!.map((n) => n?.text);
+    expect(names([], [])).toEqual(['?', '?', '?']);
+    expect(names([H], [wire('H', 'f', 'X2')])).toEqual(['?', 'H₂', '?']);
+    // Through the blocks between: half of N₂ is still N₂. The unknown is what the question asks for.
+    const half: Block = { id: 'half', data: newBlock('arith', 'div') };
+    const wires = [wire('N', 'half', 'a'), wire('half', 'f', 'X1'), wire('H', 'f', 'X2')];
+    expect(names([N, H, half], wires, 'X3')).toEqual(['N₂', 'H₂', 'NH₃']);
+    // A total is of no one species.
+    const total: Block = { id: 'half', data: newBlock('arith', 'add') };
+    expect(names([N, H, total], [...wires, wire('H', 'half', 'b')], 'X3')).toEqual([undefined, 'H₂', 'NH₃']);
+  });
+
+  it('a constant 0 fits any gap, whatever its units', () => {
+    const zero: Block = { id: 'z', data: { kind: 'number', text: '0' } };
+    // At equilibrium already: ξ = 0, so K is the ratio as it stands.
+    const ice: Block = { id: 'f', data: { kind: 'formula', formula: 'ice', solveFor: 'K', steps: { nu1: -1, nu2: 1 } } };
+    const k = evaluateBlocks([zero, N, H, ice], [wire('z', 'f', 'xi'), wire('N', 'f', 'X01'), wire('H', 'f', 'X02')], eq, true).f!;
+    expect(k.gapErrors).toEqual({});
+    expect(k.value!.value).toBeCloseTo(1.2 / 0.5, 9);
+    // In add and subtract, either way round, it takes the other's unit.
+    for (const [a, b, want] of [
+      ['z', 'N', -0.5],
+      ['N', 'z', 0.5],
+    ] as const) {
+      const sub: Block = { id: 'f', data: newBlock('arith', 'sub') };
+      const v = evaluateBlocks([zero, N, sub], [wire(a, 'f', 'a'), wire(b, 'f', 'b')], eq, true).f!;
+      expect(v.value!.unit).toBe('mol/dm3');
+      expect(toUnit(v.value!)).toBeCloseTo(want, 9);
+    }
+    // Where 0 makes no sense, the message is about the value, not its units.
+    const c: Block = { id: 'f', data: kc('K', { nu1: -1, nu2: 1 }) };
+    expect(evaluateBlocks([zero, c], [wire('z', 'f', 'X1')], eq).f!.gapErrors.X1).toMatch(/must be positive/);
+  });
+
+  it('the pressure ICE block is written with the gases connected to it', () => {
+    const p = [chip('p1', 'p(PCl₅)', 100, 'kPa')];
+    const blocks: Block[] = [
+      { id: 'g', data: { kind: 'given', chipId: 'p1' } },
+      { id: 'xi', data: { kind: 'number', text: '0' } },
+      { id: 'f', data: { kind: 'formula', formula: 'ice-p', solveFor: 'K', steps: { nu1: -1, nu2: 1 } } },
+    ];
+    const reaction = reactionIn('$\\ce{PCl5 <=> PCl3 + Cl2}$');
+    const v = evaluateBlocks(blocks, [wire('g', 'f', 'X01'), wire('xi', 'f', 'xi')], p, false, { reaction }).f!;
+    expect(v.gapErrors).toEqual({});
+    expect(v.names![0]!.text).toBe('PCl₅');
+  });
+
+  it('takes a constant 0 as "none at the start" in ICE, but no other plain number', () => {
+    const ice: Block = { id: 'f', data: { kind: 'formula', formula: 'ice', solveFor: 'xi', steps: { nu1: -1, nu2: -1, nu3: 2 } } };
+    const run = (text: string) =>
+      evaluateBlocks(
+        [given('K', 'g.K'), N, H, { id: 'z', data: { kind: 'number', text } }, ice],
+        [wire('K', 'f', 'K'), wire('N', 'f', 'X01'), wire('H', 'f', 'X02'), wire('z', 'f', 'X03')],
+        eq,
+        true,
+      ).f!;
+    const xi = toUnit(run('0').value!);
+    expect((2 * xi) ** 2 / ((0.5 - xi) * (1.2 - xi))).toBeCloseTo(50, 4);
+    expect(run('1').gapErrors.X03).toMatch(/needs/);
   });
 });

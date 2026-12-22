@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_TEMPLATES, calcTemplateById, CASE_PARTS, CASE_STUDIES, templateFormulas } from '@/data/templates';
 import { instantiateCase, type CaseStudy } from '@/engine/caseStudy';
 import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
+import { templateAt } from '@/engine/standardK';
 import { itemId } from '@/storage/progress';
 import { EmptyFocus, FocusBanner, useDueIds, useFocus, type Focus } from '../focus';
 import { Feed, type FeedHandle } from '@/ui/Feed';
@@ -10,6 +11,7 @@ import type { Mechanism } from '@/engine/mechanism';
 import { MechanismCard, type MechanismItem } from '../mechanisms/MechanismCard';
 import { QuestionCard } from './QuestionCard';
 import { useCalcStore } from './store';
+import { useCalcView, useFullScreen } from './view';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { TITLES } from '@/app/seo';
 import { useSavedMode } from '../useSavedMode';
@@ -111,7 +113,7 @@ function focusPool(mode: TemplateMode, focus: Focus, due: Set<string> | null, pr
   return (ownItems ? base.map((item) => ({ item, weight: 1 })) : weightedPool(base, prefs)).filter(
     ({ item: t }) =>
       (!focus.topic || t.topic === focus.topic) &&
-      (!focus.formula || templateFormulas(t).includes(focus.formula)) &&
+      (!focus.formula || [t, templateAt(t, prefs.level)].some((x) => templateFormulas(x).includes(focus.formula!))) &&
       (!focus.ids || focus.ids.includes(itemId.calc(t.id))) &&
       (!focus.due || !!due?.has(itemId.calc(t.id))),
   );
@@ -191,11 +193,13 @@ function CaseFeed({ pool, exam, examSeconds }: { pool: readonly Weighted<CaseStu
 function ModeFeed({
   mode,
   pool,
+  level,
   exam,
   examSeconds,
 }: {
   mode: TemplateMode;
   pool: readonly Weighted<CalcTemplate>[];
+  level: LevelPrefs['level'];
   exam: boolean;
   examSeconds: number;
 }) {
@@ -220,7 +224,7 @@ function ModeFeed({
         itemLabel="Question"
         onIndexChange={onIndexChange}
         render={(inst, i, active) => {
-          const t = calcTemplateById.get(inst.templateId)!;
+          const t = templateAt(calcTemplateById.get(inst.templateId)!, level);
           const next = () => feed.current?.scrollTo(i + 1);
           return (
             <QuestionCard
@@ -276,9 +280,10 @@ export default function CalcHome() {
     () =>
       waiting || mode === 'mechanisms' || mode === 'case'
         ? null
-        : focus
-          ? focusPool(mode, focus, due, prefs)
-          : levelModePool(mode, prefs, exam),
+        : (focus ? focusPool(mode, focus, due, prefs) : levelModePool(mode, prefs, exam)).map(({ item, weight }) => ({
+            item: templateAt(item, prefs.level),
+            weight,
+          })),
     [focus, due, mode, waiting, prefs, exam],
   );
   const count = mode === 'mechanisms' ? mechPool.length : mode === 'case' ? casePool.length : (pool?.length ?? 0);
@@ -296,11 +301,27 @@ export default function CalcHome() {
     return () => clearTimeout(t);
   }, [mode, levelChosen]);
 
+  // Blocks use the whole width of the screen, and at full screen its whole height too.
+  const blocks = useCalcView((s) => s.view === 'blocks');
+  const { on: full, set: setFull } = useFullScreen();
+  useEffect(() => {
+    if (!full) return;
+    if (!blocks) setFull(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role="dialog"]')) setFull(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [full, blocks, setFull]);
+  useEffect(() => () => setFull(false), [setFull]);
+
   const ready = mode === 'mechanisms' ? !waiting : mode === 'case' || !!pool;
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="mx-auto flex w-full max-w-(--w-app) items-center gap-1 px-4 pt-2" data-tour="modes">
+    <div
+      className={`flex h-full flex-col ${blocks ? '[--w-app:120rem]' : ''} ${full ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : ''}`}
+    >
+      <div className={`mx-auto flex w-full max-w-(--w-app) items-center gap-1 px-4 pt-2 ${full ? 'hidden' : ''}`} data-tour="modes">
         {/* One feed: which questions it deals, and whether they are timed. */}
         <label className="min-w-0 shrink">
           <span className="sr-only">Questions</span>
@@ -348,7 +369,7 @@ export default function CalcHome() {
           }}
         />
       )}
-      {focus && ready && <FocusBanner focus={focus} count={count} onClear={clearFocus} wide />}
+      {focus && ready && !full && <FocusBanner focus={focus} count={count} onClear={clearFocus} wide />}
       <div className="min-h-0 flex-1">
         {!ready ? null : count === 0 ? (
           <EmptyFocus
@@ -370,9 +391,10 @@ export default function CalcHome() {
           />
         ) : (
           <ModeFeed
-            key={`${mode}|${exam}|${pool!.map((x) => `${x.item.id}:${x.weight}`).join(',')}`}
+            key={`${mode}|${exam}|${!!scope.standardK}|${pool!.map((x) => `${x.item.id}:${x.weight}`).join(',')}`}
             mode={mode}
             pool={pool!}
+            level={prefs.level}
             exam={exam}
             examSeconds={scope.exam.secondsPerItem}
           />

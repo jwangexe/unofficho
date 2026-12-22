@@ -21,6 +21,8 @@ import { useCalcStore, type Chip } from './store';
 import { HINT_TEXT, useOnboarding } from './onboarding';
 import { useLevelStore } from '../level/store';
 import { Rad } from '@/ui/Rad';
+import { reactionIn, speciesIn, type QuestionSpecies } from '@/engine/species';
+import { standardOf } from '@/engine/standardK';
 import { tableQuantities } from '@/engine/table';
 
 import { TOPIC_TAG } from './topics';
@@ -29,6 +31,7 @@ import { MathText } from '@/ui/MathText';
 import { BlockPalette, paletteKey, paletteName, type PaletteItem } from './BlockPalette';
 import { FlowWorkspace, type FlowApi } from './flow/FlowWorkspace';
 import type { Quantity } from '@/engine/quantity';
+import { Workspace } from './flow/Workspace';
 import { useCalcView } from './view';
 
 /** What can be dragged: a chip (to the answer zone) or a block from the palette (onto the Blocks canvas). */
@@ -80,6 +83,17 @@ export function QuestionCard({
   onSheetChange: (open: boolean) => void;
 }) {
   const card = useCalcStore((s) => s.cards[inst.key]);
+  // The question's reaction and unknown, so that K is written with its own species.
+  const species = useMemo((): QuestionSpecies => {
+    const reaction = reactionIn(inst.text);
+    const answer = speciesIn(t.answer.label);
+    const standard = standardOf(t);
+    return {
+      reaction: reaction.length ? reaction : reactionIn(inst.intro ?? ''),
+      ...(answer && { answer }),
+      ...(standard && { standard }),
+    };
+  }, [inst, t]);
   const { addStep, undo, setResult, markRecorded, reveal, setTable, setFlow } = useCalcStore.getState();
   const [selected, setSelected] = useState<string | null>(null);
   const onboarding = useOnboarding();
@@ -193,7 +207,7 @@ export function QuestionCard({
   const submit = (answerChip: Chip | undefined = selectedChip, flowComputed?: Quantity[]) => {
     if (!answerChip) return;
     const result = checkAnswer(t, inst, answerChip.q, flowComputed ?? [...computed.map((c) => c.q), ...tableQuantities(card.table)]);
-    setResult(inst.key, result);
+    setResult(inst.key, result, !!flowComputed);
     setSelected(null);
     setSheet(null);
     if (onboarding.hints) onboarding.finishHints();
@@ -247,6 +261,12 @@ export function QuestionCard({
   const convertDef = ARITH.find((d) => d.op === 'convert')!;
   const twoColumns = working || !!card.result || card.revealed;
 
+  const ask = (
+    <>
+      Find <span className="font-semibold text-text">{t.answer.label}</span>
+      {getUnit(t.answer.unit).symbol && <> ({getUnit(t.answer.unit).symbol})</>}.
+    </>
+  );
   const question = (
     <>
       {inst.intro && t.caseStudy && (
@@ -265,18 +285,19 @@ export function QuestionCard({
           </p>
         </details>
       )}
-      <p className="max-w-prose text-[17px] leading-relaxed" data-tour="question">
+      <p className={`max-w-prose text-[17px] ${blocks ? 'leading-snug lg:leading-relaxed' : 'leading-relaxed'}`} data-tour="question">
         <MathText>{inst.text}</MathText>
       </p>
       <p className="text-sm text-muted">
-        Find <span className="font-semibold text-text">{t.answer.label}</span>
-        {getUnit(t.answer.unit).symbol && <> ({getUnit(t.answer.unit).symbol})</>}.{' '}
+        {ask}{' '}
         {picking
           ? 'Tap a chip to put it in the empty slot.'
           : exam
             ? 'Exam mode: units are not converted for you.'
             : blocks
-              ? 'Drag from a block’s dot on the right to a gap of another block to connect them.'
+              ? card.result
+                ? ''
+                : 'Drag from a block’s dot to a gap to connect them.'
               : onboarding.firstOpDone
                 ? ''
                 : 'Tap a chip to select it, or start an operation.'}
@@ -293,6 +314,7 @@ export function QuestionCard({
         chips={card.chips}
         levels={t.levels}
         strictUnits={exam}
+        species={species}
         table={card.table}
         onTableChange={(table) => setTable(inst.key, table)}
         onCompute={onCompute}
@@ -367,42 +389,75 @@ export function QuestionCard({
           </button>
         )}
         <FlagButton itemId={itemId.calc(t.id)} section="calc" context={`seed ${inst.seed}: ${inst.text}`} />
+        {blocks && !card.result && (
+          <button type="button" className="min-h-11 min-w-11 rounded-xl bg-surface-2" onClick={onNext} aria-label="Skip to next question">
+            ↓
+          </button>
+        )}
       </header>
 
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        {pinned && !blocks && (
-          <div
-            ref={stripRef}
-            className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto border-b border-border bg-bg px-4 py-2 [scrollbar-width:none] [&>*]:shrink-0"
-            aria-label="Pinned chips"
-          >
-            {chipButtons}
-          </div>
-        )}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-          {blocks ? (
-            // Blocks: the question on top; under it the palette (a column on a laptop, rows on a phone) and the canvas.
-            <div className="space-y-4">
-              {question}
-              <div className="space-y-3 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-4 lg:space-y-0">
-                {!card.result && <div className="lg:max-h-[calc(100dvh-18rem)] lg:min-h-[28rem] lg:overflow-y-auto lg:pr-1">{palette}</div>}
-                <div className={`min-w-0 ${card.result ? 'lg:col-span-2' : ''}`}>
-                  <FlowWorkspace
-                    chips={card.chips}
-                    initial={card.flow}
-                    onChange={(flow) => setFlow(inst.key, flow)}
-                    strictUnits={exam}
-                    locked={!!card.result}
-                    answer={{ label: t.answer.label, unit: t.answer.unit }}
-                    onSubmit={(q, label, computed) => submit({ id: 'flow', label, q, sig: 4, source: 'step' }, computed)}
-                    apiRef={flowApi}
-                  />
+      {blocks ? (
+        <Workspace
+          question={question}
+          ask={ask}
+          onCanvas
+          tools={!card.result && palette}
+          canvas={
+            <FlowWorkspace
+              chips={card.chips}
+              initial={card.flow}
+              onChange={(flow) => setFlow(inst.key, flow)}
+              strictUnits={exam}
+              species={species}
+              locked={!!card.result}
+              solved={!!card.result?.correct && !!card.flowAnswered}
+              title={t.title}
+              problem={
+                <div className="space-y-2 px-3 py-2">
+                  {inst.tagged.intro && t.caseStudy && (
+                    <div data-problem-stem className="text-[13px] leading-loose">
+                      <p className="text-xs font-semibold text-accent">
+                        Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
+                      </p>
+                      <p>
+                        <MathText>{inst.tagged.intro}</MathText>
+                      </p>
+                    </div>
+                  )}
+                  <p data-problem-text className="text-[15px] leading-loose">
+                    <MathText>{inst.tagged.text}</MathText>
+                  </p>
+                  {inst.tagged.untold.map((line) => (
+                    <p key={line} data-problem-text className="text-[13px] leading-loose">
+                      <MathText>{line}</MathText>
+                    </p>
+                  ))}
+                  <p className="text-sm text-muted">
+                    {ask}
+                    {exam && !card.result && ' Exam mode: units are not converted for you.'}
+                  </p>
                 </div>
-              </div>
-              {after}
+              }
+              answer={{ label: t.answer.label, unit: t.answer.unit }}
+              onSubmit={(q, label, computed) => submit({ id: 'flow', label, q, sig: 4, source: 'step' }, computed)}
+              apiRef={flowApi}
+            />
+          }
+          rest={(card.result || card.revealed) && after}
+        />
+      ) : (
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          {pinned && (
+            <div
+              ref={stripRef}
+              className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto border-b border-border bg-bg px-4 py-2 [scrollbar-width:none] [&>*]:shrink-0"
+              aria-label="Pinned chips"
+            >
+              {chipButtons}
             </div>
-          ) : (
-            /* On a laptop the question and chips sit on the left, and the working, result and explanation on the right. */
+          )}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+            {/* On a laptop the question and chips sit on the left, and the working, result and explanation on the right. */}
             <div className={`space-y-4 lg:grid lg:items-start lg:gap-6 lg:space-y-0 ${twoColumns ? 'lg:grid-cols-2' : ''}`}>
               <div className="min-w-0 space-y-4">
                 {question}
@@ -445,9 +500,9 @@ export function QuestionCard({
                 </div>
               )}
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       {showHints && !card.result && (
         <aside aria-label="Tip from Rad" aria-live="polite" className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2">
@@ -503,7 +558,8 @@ export function QuestionCard({
           </div>
         </div>
       )}
-      <div className={`flex gap-2 bg-bg px-4 py-2 ${card.result ? 'border-t border-border' : ''}`} data-tour="actions">
+      {/* In the Blocks view there is nothing to press here until it is answered: the canvas has the room. */}
+      <div className={`flex gap-2 bg-bg px-4 py-2 ${card.result ? 'border-t border-border' : blocks ? 'hidden' : ''}`} data-tour="actions">
         {card.result ? (
           <>
             {!card.result.correct && (
@@ -511,7 +567,11 @@ export function QuestionCard({
                 Try again
               </button>
             )}
-            <button type="button" className={`${barBtn} flex-1 bg-accent text-accent-ink`} onClick={onNext}>
+            <button
+              type="button"
+              className={`${barBtn} flex-1 bg-accent text-accent-ink ${blocks ? 'lg:max-w-[22rem]' : ''}`}
+              onClick={onNext}
+            >
               Next ↓
             </button>
           </>
@@ -536,24 +596,12 @@ export function QuestionCard({
           </>
         ) : (
           <>
-            {blocks ? (
-              // Blocks are deleted on the canvas (✕), so there is no Undo.
-              <span className="flex-1" />
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className={`${barBtn} bg-surface-2`}
-                  disabled={card.steps.length === 0}
-                  onClick={() => undo(inst.key)}
-                >
-                  Undo
-                </button>
-                <button type="button" className={`${barBtn} flex-1 bg-accent text-accent-ink`} onClick={() => setSheet({ kind: 'pick' })}>
-                  + Operation
-                </button>
-              </>
-            )}
+            <button type="button" className={`${barBtn} bg-surface-2`} disabled={card.steps.length === 0} onClick={() => undo(inst.key)}>
+              Undo
+            </button>
+            <button type="button" className={`${barBtn} flex-1 bg-accent text-accent-ink`} onClick={() => setSheet({ kind: 'pick' })}>
+              + Operation
+            </button>
             <button type="button" className={`${barBtn} bg-surface-2`} onClick={onNext} aria-label="Skip to next question">
               ↓
             </button>

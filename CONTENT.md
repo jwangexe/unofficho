@@ -227,7 +227,7 @@ A formula is a relation between variables with dimensions. The engine can solve 
 | `rearranged` | the LaTeX shown when solving for each variable |
 | `bracket`, `constraint`, `warnings` | optional: a search interval, physical validity checks, approximation warnings |
 | `examples` | worked values in display units, each with exactly one solvable variable left out. Tests solve for it, then round-trip every other variable. |
-| `species` | optional: a repeating group for formulas over any number of species, such as the ICE formula $K = \prod_i ([\mathrm{X}_i]_0 + \nu_i\xi)^{\nu_i}$. `vars(i)` gives species *i*'s variables (`nu1`, `X01`, …), `coefficient(i)` names its stoichiometric coefficient (chosen with a stepper in the app, never a chip), and `latexFor(ν)` writes the relation out for given coefficients. In examples and graph nodes, list every species' variables. |
+| `species` | optional: a repeating group for formulas over any number of species, such as the ICE formula $K = \prod_i ([\mathrm{X}_i]_0 + \nu_i\xi)^{\nu_i}$. `vars(i)` gives species *i*'s variables (`nu1`, `X01`, …), `coefficient(i)` names its stoichiometric coefficient (chosen with a stepper in the app, never a chip), and `latexFor(ν)` writes the relation out for given coefficients. Both take the species' names where known: the app reads them from labels such as `[SO₂]`, `p(N₂)` or `n(HI) at equilibrium`, so label givens that way. In examples and graph nodes, list every species' variables. |
 
 ```ts
 defineFormula({
@@ -261,6 +261,7 @@ A template draws random but realistic parameters and shows them as **givens**, r
 | `misconceptions` | wrong-route graphs with a message, shown when the student's answer matches one |
 | `wordings` | question text variants, with maths in `$…$` (see below); `{key}` is replaced by the formatted given |
 | `approachText` | number-free summary, used as the lead on practice pages |
+| `standardK` | for a question whose $K_\mathrm{c}$ or $K_\mathrm{p}$ has units: its wordings and explanation at UKChO Round 2 and IChO, where K is relative to c° or p° and has none. The formulas and the answer's unit are swapped for you (`src/engine/standardK.ts`). |
 | `constraint` | optional `(v) => boolean` on SI values to reject unrealistic instances |
 | `difficulty` | 1–3; the Exam switch uses 2 and 3 |
 | `explanation` | shown after answering, with maths in `$…$` |

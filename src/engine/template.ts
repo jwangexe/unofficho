@@ -8,6 +8,7 @@ import { evaluateGraph, type GraphNode, type Ref } from './graph';
 import { convert, displayValue, fromSI, qty, type QKind, type Quantity } from './quantity';
 import { formatQuantityTex } from './quantity';
 import { fail, ok, type Result } from './result';
+import type { Standard } from './ops';
 import { getUnit } from './units';
 import type { LevelId } from '@/data/levels/types';
 
@@ -74,6 +75,19 @@ export interface CalcTemplate {
   difficultyByLevel?: Partial<Record<LevelId, 1 | 2 | 3>>;
   /** Private note of what inspired the item (never shown). */
   sourceNote?: string;
+  /**
+   * For a question whose Kc or Kp has units: what changes at the levels where K is relative to c° or p° and has none
+   * (see standardK.ts, which also swaps the formulas and the answer's unit).
+   */
+  standardK?: {
+    relativeTo: Standard;
+    /** The param that gives K, if the question gives it. */
+    K?: string;
+    title?: string;
+    wordings: string[];
+    approachText?: string;
+    explanation: string;
+  };
   /** Set on the parts of a case study (see caseStudy.ts): the shared stem shown above this part. */
   caseStudy?: CaseStudyRef;
 }
@@ -108,6 +122,13 @@ export interface CalcInstance {
   misconceptionValues: { message: string; q: Quantity }[];
   /** Case-study parts: the stem with this instance's numbers. */
   intro?: string;
+  /** The text and stem again, each given's number tagged with its key (data-given), for the Blocks view's arrows. */
+  tagged: {
+    text: string;
+    intro?: string;
+    /** Givens whose numbers the text leaves out (a case study's "the amount from (a)"), each as "name = value". */
+    untold: string[];
+  };
 }
 
 /** Small, fast, seedable PRNG (mulberry32). */
@@ -164,16 +185,17 @@ export const PLACEHOLDER = /(?<![\w\\^_])\{(\w+)\}/g;
 /**
  * Fill a wording's placeholders with the givens. Wordings put their maths in $…$; a value
  * inside $…$ goes in as LaTeX, and one in the prose becomes its own $…$, so every number
- * and unit is set by KaTeX (see MathText).
+ * and unit is set by KaTeX (see MathText). `tag` marks each value with its given's key.
  */
-export function fillText(text: string, givens: GivenChip[]): string {
+export function fillText(text: string, givens: GivenChip[], tag = false): string {
   return text
     .split('$')
     .map((part, i) =>
       part.replace(PLACEHOLDER, (m, key: string) => {
         const g = givens.find((x) => x.key === key);
         if (!g) return m;
-        const tex = formatQuantityTex(g.q, g.sig);
+        const value = formatQuantityTex(g.q, g.sig);
+        const tex = tag ? `\\htmlData{given=${key}}{${value}}` : value;
         return i % 2 ? tex : `$${tex}$`;
       }),
     )
@@ -244,16 +266,24 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
       if (q && !relClose(q.value, expected.value, 0.02)) misconceptionValues.push({ message: m.message, q });
     }
 
+    const wording = pick(r, t.wordings);
     return ok({
       key: `${t.id}#${seed}`,
       templateId: t.id,
       seed,
-      text: fillText(pick(r, t.wordings), givens),
+      text: fillText(wording, givens),
       givens,
       expected,
       referenceValues,
       misconceptionValues,
       ...(t.caseStudy && { intro: fillText(t.caseStudy.intro, givens) }),
+      tagged: {
+        text: fillText(wording, givens, true),
+        ...(t.caseStudy && { intro: fillText(t.caseStudy.intro, givens, true) }),
+        untold: givens
+          .filter((g) => !`${wording} ${t.caseStudy?.intro ?? ''}`.includes(`{${g.key}}`))
+          .map((g) => `${g.label} = ${fillText(`{${g.key}}`, givens, true)}`),
+      },
     });
   }
   return fail('no-solution', `Template ${t.id}: could not generate an instance (${lastError})`);

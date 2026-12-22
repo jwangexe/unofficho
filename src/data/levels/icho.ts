@@ -15,5 +15,6 @@ export const icho: LevelScope = {
     sigFigs: 'As the question requires.',
     units: 'SI; CODATA constants.',
   },
+  standardK: true,
   warmUpWeight: 0.6,
 };

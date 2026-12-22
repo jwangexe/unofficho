@@ -7,6 +7,7 @@ import { useLevelStore } from '@/features/level/store';
 import { ACCOUNT_ROUTE, useAccount } from '@/features/account/store';
 import { startSync } from '@/features/account/sync';
 import { startUsage } from '@/features/account/usage';
+import { useFullScreen } from '@/features/calc/view';
 import { AccountButton } from '@/features/account/AccountButton';
 import { CountryPrompt } from '@/features/account/CountryPrompt';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
@@ -27,6 +28,7 @@ export function Layout() {
   // Signing in comes first: no level picker over the sign-in form.
   const signedOut = useAccount((s) => s.user === null);
   const picker = loaded && level === null && PICKER.test(pathname) && !(signedOut && ACCOUNT_ROUTE.test(pathname));
+  const full = useFullScreen((s) => s.on);
   // The pages share one scroller: start each new page at its top, not where the last one was left.
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -41,7 +43,9 @@ export function Layout() {
         >
           Skip to content
         </a>
-        <header className="flex items-center justify-between border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top)]">
+        <header
+          className={`flex items-center justify-between border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top)] ${full ? 'hidden' : ''}`}
+        >
           <div className="flex shrink-0 items-center gap-2">
             <Link to="/" className="py-3 text-lg">
               <Logo />
@@ -83,7 +87,7 @@ export function Layout() {
           {/* Hold the screen until the level is known (one IndexedDB read), so feeds start at the right level. */}
           <Suspense fallback={null}>{loaded && <Outlet />}</Suspense>
         </main>
-        <TabBar />
+        {!full && <TabBar />}
         <SuggestSheet />
         {/* Once per student, never over the level picker. */}
         {!picker && <CountryPrompt />}

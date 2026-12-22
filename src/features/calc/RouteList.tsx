@@ -1,3 +1,4 @@
+import { nodeLatex } from '@/engine/approach';
 import { formulaById } from '@/engine/formulas';
 import { isFormulaNode, nodeLabel } from '@/engine/graph';
 import { formatQuantity } from '@/engine/quantity';
@@ -18,7 +19,7 @@ export function RouteList({ template, inst, matched }: { template: CalcTemplate;
         if (isFormulaNode(n)) {
           const f = formulaById.get(n.formula)!;
           title = f.name;
-          latex = f.rearranged[n.solveFor];
+          latex = nodeLatex(template, n);
         } else {
           title = ARITH.find((d) => d.op === n.op)?.name ?? n.op;
         }

@@ -15,5 +15,6 @@ export const ukcho2: LevelScope = {
     sigFigs: '3 significant figures unless the question says otherwise.',
     units: 'SI.',
   },
+  standardK: true,
   warmUpWeight: 0.6,
 };

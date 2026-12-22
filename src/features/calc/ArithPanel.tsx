@@ -1,6 +1,7 @@
+import type { Standard } from '@/engine/ops';
 import { useState } from 'react';
 import { runOp, type ArithOp } from '@/engine/graph';
-import { unitsForDim } from '@/engine/units';
+import { unitChoices } from '@/engine/units';
 import { ChipButton } from './ChipButton';
 import { ChipTray } from './ChipTray';
 import type { ComputeOutput } from './FormulaPanel';
@@ -68,6 +69,7 @@ export function ArithPanel({
   chips,
   initial,
   strictUnits = false,
+  standard,
   onCompute,
 }: {
   def: ArithDef;
@@ -75,6 +77,8 @@ export function ArithPanel({
   initial?: Chip;
   /** Exam mode: adding quantities in different units is your job to fix first. */
   strictUnits?: boolean;
+  /** What K is relative to in this question, where it has no units. */
+  standard?: Standard;
   onCompute: (out: ComputeOutput) => void;
 }) {
   const initialCount = def.arity === 'n' ? 3 : def.arity;
@@ -115,6 +119,7 @@ export function ArithPanel({
       coef: p,
       coefs: used.map(([, i]) => (Number.isFinite(num(coefs[i]!)) ? num(coefs[i]!) : 1)),
       ...(unit && { unit }),
+      ...(standard && { standard }),
     });
     if (!res.ok) {
       setError(res.error.message);
@@ -181,7 +186,7 @@ export function ArithPanel({
         <div>
           <p className="mb-1 text-xs text-muted">Convert to</p>
           <div className="flex flex-wrap gap-2">
-            {unitsForDim(slots[0].q.dim)
+            {unitChoices(slots[0].q.dim)
               .filter((u) => u.symbol)
               .map((u) => (
                 <button

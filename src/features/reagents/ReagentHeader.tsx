@@ -18,6 +18,7 @@ export function CardTop({
   context,
   section = 'reagents',
   extra,
+  end,
 }: {
   topic: string;
   reviewed: boolean;
@@ -26,10 +27,12 @@ export function CardTop({
   section?: Section;
   /** Shown just before the flag button, e.g. the Blocks toggle on a mechanism card. */
   extra?: ReactNode;
+  /** Shown after the flag button, e.g. a skip arrow. */
+  end?: ReactNode;
 }) {
   return (
     <header className="flex items-center gap-2 px-4 pt-2">
-      <span className="rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{topicLabel(topic)}</span>
+      <span className="min-w-0 truncate rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{topicLabel(topic)}</span>
       {!reviewed && (
         <span className="text-xs text-muted" title="Not yet checked for accuracy">
           unreviewed
@@ -38,6 +41,7 @@ export function CardTop({
       <span className="flex-1" />
       {extra}
       <FlagButton itemId={itemId} section={section} context={context} />
+      {end}
     </header>
   );
 }

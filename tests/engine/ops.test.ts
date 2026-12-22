@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as op from '@/engine/ops';
-import { displayValue, qty, type Quantity } from '@/engine/quantity';
+import { displayValue, formatQuantity, qty, type Quantity } from '@/engine/quantity';
 import type { Result } from '@/engine/result';
+import { getUnit, unitChoices } from '@/engine/units';
 
 const v = (r: Result<Quantity>) => {
   if (!r.ok) throw new Error(r.error.message);
@@ -75,6 +76,48 @@ describe('operations', () => {
     const root = v(op.pow(qty(4e-6, '1'), 0.5));
     expect(displayValue(root)).toBeCloseTo(2e-3, 15);
     expect(op.pow(qty(2, 'mol/dm3'), 0.5).ok).toBe(false); // fractional units
+  });
+
+  it.each([
+    ['cm', 3, 'cm³'],
+    ['pm', 3, 'pm³'],
+    ['nm', 2, 'nm²'],
+    ['m', 3, 'm³'],
+    ['s', -1, 's⁻¹'],
+    ['cm', -1, 'cm⁻¹'],
+    ['kJ', 2, 'kJ²'],
+    ['mmol/dm3', 2, 'mmol² dm⁻⁶'],
+    ['mol/dm3', -1, 'mol⁻¹ dm³'],
+    ['cm3', 1 / 3, 'cm'],
+    ['mol2/dm6', 0.5, 'mol dm⁻³'],
+    ['degC', 2, 'K²'],
+    ['cm', 0, ''],
+  ])('a power or root keeps its unit: (%s)^%s is in %s', (unit, p, symbol) => {
+    const q = qty(5.571, unit);
+    const r = v(op.pow(q, p));
+    expect(getUnit(r.unit).symbol).toBe(symbol);
+    expect(r.value / q.value ** p).toBeCloseTo(1, 9);
+    if (unit !== 'degC') expect(displayValue(r)).toBeCloseTo(5.571 ** p, 6);
+  });
+
+  it('a power of a power, and its root, come back to the same unit', () => {
+    const fourth = v(op.pow(v(op.pow(qty(3, 'pm'), 2)), 2));
+    expect(formatQuantity(fourth)).toBe('81.0 pm⁴');
+    expect(fourth.unit).toBe(v(op.pow(qty(3, 'pm'), 4)).unit);
+    expect(v(op.pow(fourth, 0.25)).unit).toBe('pm');
+  });
+
+  it('density from a cell edge in cm stays in g cm⁻³ all the way', () => {
+    const volume = v(op.pow(v(op.convert(qty(557.1, 'pm'), 'cm')), 3));
+    expect(formatQuantity(volume, 4)).toBe('1.729 × 10⁻²² cm³');
+    expect(formatQuantity(v(op.div(qty(3.882e-22, 'g'), volume)), 4)).toBe('2.245 g cm⁻³');
+  });
+
+  it('an area can be converted between units, though none is in the table', () => {
+    const area = v(op.pow(qty(200, 'pm'), 2));
+    const nm2 = unitChoices(area.dim).find((u) => u.symbol === 'nm²')!;
+    expect(formatQuantity(v(op.convert(area, nm2.id)), 3)).toBe('0.0400 nm²');
+    expect(unitChoices(qty(1, 'dm3').dim).map((u) => u.id)).toEqual(['dm3', 'cm3', 'm3']);
   });
 
   it('divides by zero safely', () => {

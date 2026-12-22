@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { calcTemplateById } from '@/data/templates';
 import { describeNode } from '@/engine/approach';
 import { formatQuantity } from '@/engine/quantity';
+import { templateAt } from '@/engine/standardK';
 import { instantiate } from '@/engine/template';
 import { getUnit } from '@/engine/units';
 import { Tex } from '@/ui/Tex';
@@ -20,7 +21,9 @@ const h = 'mb-2 text-xs font-semibold text-muted';
  * parameter ranges and 20 sampled answers.
  */
 export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message: string, outcome: 'reviewed' | 'noted') => void }) {
-  const t = calcTemplateById.get(item.id)!;
+  const base = calcTemplateById.get(item.id)!;
+  const [standard, setStandard] = useState(false);
+  const t = templateAt(base, standard ? 'icho' : 'alevel');
   const [seed, setSeed] = useState(randomSeed);
   const [typed, setTyped] = useState('');
   const [result, setResult] = useState<{ cmp: Comparison | null; assumed: boolean } | null>(null);
@@ -67,6 +70,18 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
         <p className="text-xs text-muted">
           {t.id} · difficulty {t.difficulty} · seed {seed}
         </p>
+        {base.standardK && (
+          <button
+            type="button"
+            onClick={() => {
+              setStandard(!standard);
+              another();
+            }}
+            className="mt-2 min-h-11 rounded-xl bg-surface-2 px-3 text-sm"
+          >
+            {standard ? 'Show the version up to Round 1 (K with units)' : 'Show the Round 2 and IChO version (K without units)'}
+          </button>
+        )}
         {i.intro && (
           <p className="mt-2 rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">
             <MathText>{i.intro}</MathText>

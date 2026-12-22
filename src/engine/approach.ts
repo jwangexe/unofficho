@@ -7,6 +7,7 @@ import { formulaInScope } from '@/data/levels';
 import { CONSTANTS } from './constants';
 import { formulaById, FORMULAS } from './formulas';
 import { isFormulaNode, nodeLabel, type GraphNode, type Ref } from './graph';
+import { nameSpecies, reactionIn, speciesIn, type Place } from './species';
 import type { CalcTemplate } from './template';
 
 export interface ApproachOption {
@@ -48,10 +49,28 @@ export function nodeKey(n: GraphNode): string {
   return isFormulaNode(n) ? `f:${n.formula}:${n.solveFor}` : `o:${n.op}:${n.inputs.join(',')}`;
 }
 
+/** The equation of a formula step; one over several species is written with the question's own. */
+export function nodeLatex(t: CalcTemplate, n: GraphNode): string | undefined {
+  if (!isFormulaNode(n)) return undefined;
+  const f = formulaById.get(n.formula)!;
+  if (!f.species) return f.rearranged[n.solveFor];
+  const nus: number[] = [];
+  const places: Place[] = [];
+  for (let i = 1; f.species.coefficient(i) in n.inputs; i++) {
+    nus.push(Number(n.inputs[f.species.coefficient(i)]!.slice(1)));
+    const own = f.species.vars(i).map((v) => v.sym);
+    const ref = own.map((sym) => n.inputs[sym]).find((r) => r && !/^#-?\d+$/.test(r));
+    const species = speciesIn(ref ? refLabel(t, ref) : own.includes(n.solveFor) ? nodeLabel(n) : '');
+    // "0 at the start" has no label: only the reaction says what it is.
+    places.push({ nu: nus.at(-1)!, state: !ref || ref.startsWith('#') ? 'bare' : 'filled', ...(species && { species }) });
+  }
+  return f.species.latexFor(nus, nameSpecies(places, { reaction: t.wordings.map(reactionIn).find((r) => r.length > 0) ?? [] }));
+}
+
 export function describeNode(t: CalcTemplate, n: GraphNode): ApproachOption {
   if (isFormulaNode(n)) {
     const f = formulaById.get(n.formula)!;
-    return { key: nodeKey(n), caption: `${f.name}: solve for ${nodeLabel(n)}`, latex: f.rearranged[n.solveFor] };
+    return { key: nodeKey(n), caption: `${f.name}: solve for ${nodeLabel(n)}`, latex: nodeLatex(t, n) };
   }
   // Bracket compound labels such as "k₋₁ + k₂" so "(k₋₁ + k₂) ÷ k₁" reads correctly.
   const labels = n.inputs.map((r) => {

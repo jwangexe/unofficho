@@ -1,7 +1,8 @@
 import { DerivationLink } from '../book/DerivationLink';
 import { useMemo, useState } from 'react';
-import { checkAssignment, solveFormula, withSpecies, type Formula, type VarSpec } from '@/engine/formula';
+import { checkAssignment, solveFormula, withNames, withSpecies, type Formula, type VarSpec } from '@/engine/formula';
 import { qty, type Quantity } from '@/engine/quantity';
+import { nameSpecies, speciesIn, type Place, type QuestionSpecies } from '@/engine/species';
 import { getUnit } from '@/engine/units';
 import { Tex } from '@/ui/Tex';
 import { ChipButton } from './ChipButton';
@@ -28,7 +29,7 @@ const SUB = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉
 const isZeroChip = (c: Chip) => c.id.startsWith('zero:');
 
 /** Next coefficient up or down, skipping 0 (a species with ν = 0 is not in the reaction). */
-const stepNu = (nu: number, d: 1 | -1) => {
+export const stepNu = (nu: number, d: 1 | -1) => {
   const n = nu + d;
   return n === 0 ? n + d : Math.max(-6, Math.min(6, n));
 };
@@ -37,12 +38,14 @@ export function FormulaPanel({
   formula: base,
   chips,
   strictUnits = false,
+  species,
   onCompute,
 }: {
   formula: Formula;
   chips: Chip[];
   /** Exam mode: unit mismatches are rejected instead of converted. */
   strictUnits?: boolean;
+  species: QuestionSpecies;
   onCompute: (out: ComputeOutput) => void;
 }) {
   const [unknown, setUnknown] = useState<string | null>(null);
@@ -56,7 +59,19 @@ export function FormulaPanel({
   // Formulas over any number of species (e.g. ICE): coefficients come from steppers, not chips.
   const group = base.species;
   const [nus, setNus] = useState<number[]>(() => (group ? [-1, 1] : []));
-  const f = useMemo(() => (group ? withSpecies(base, nus.length) : base), [base, group, nus.length]);
+  // Each species is called by name once its chip says which it is.
+  const names = useMemo(() => {
+    if (!group) return [];
+    const at = (i: number) => group.vars(i + 1).map((v) => v.sym);
+    const unknownAt = nus.findIndex((_, i) => unknown !== null && at(i).includes(unknown));
+    const places = nus.map((nu, i): Place => {
+      const chip = at(i).flatMap((sym) => filled[sym] ?? [])[0];
+      const known = chip && speciesIn(chip.label);
+      return { nu, state: i === unknownAt || (chip && isZeroChip(chip)) ? 'bare' : chip ? 'filled' : 'empty', ...(known && { species: known }) };
+    });
+    return nameSpecies(places, { ...species, ...(unknownAt >= 0 && { unknown: unknownAt }) });
+  }, [group, nus, unknown, filled, species]);
+  const f = useMemo(() => (group ? withNames(withSpecies(base, nus.length), names) : base), [base, group, nus.length, names]);
   // Small whole numbers (e.g. a and b in a mole ratio) are set with −/+ rather than chips.
   const stepperVars = f.vars.filter((v) => v.stepper);
   const [steps, setSteps] = useState<Record<string, number>>(() => Object.fromEntries(stepperVars.map((v) => [v.sym, v.stepper!.initial])));
@@ -124,7 +139,7 @@ export function FormulaPanel({
     onCompute({
       step: {
         title: f.name,
-        latex: group ? (unknown === 'xi' ? `\\text{Solve } ${group.latexFor(nus)} \\text{ for } \\xi` : group.latexFor(nus)) : f.rearranged[unknown],
+        latex: group ? (unknown === 'xi' ? `\\text{Solve } ${group.latexFor(nus, names)} \\text{ for } \\xi` : group.latexFor(nus, names)) : f.rearranged[unknown],
         inputs: Object.values(filled)
           .filter((c) => !isZeroChip(c))
           .map((c) => c.id),
@@ -158,7 +173,7 @@ export function FormulaPanel({
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto overflow-y-hidden rounded-xl bg-surface-2 p-3 text-center">
-        <Tex>{group ? group.latexFor(nus) : unknown ? (f.rearranged[unknown] ?? f.latex) : f.latex}</Tex>
+        <Tex>{group ? group.latexFor(nus, names) : unknown ? (f.rearranged[unknown] ?? f.latex) : f.latex}</Tex>
       </div>
       <DerivationLink formula={base.id} className="-mt-2" />
 
@@ -169,7 +184,7 @@ export function FormulaPanel({
             {nus.map((nu, i) => (
               <li key={i} className="flex items-center gap-2">
                 <span className="w-14 shrink-0">
-                  <Tex>{`\\mathrm{X}_{${i + 1}}`}</Tex>
+                  <Tex>{names[i]?.tex ?? `\\mathrm{X}_{${i + 1}}`}</Tex>
                 </span>
                 <span className="text-xs text-muted">{nu < 0 ? 'reactant' : 'product'}</span>
                 <span className="flex-1" />
@@ -281,13 +296,13 @@ export function FormulaPanel({
                     )}
                   </span>
                 </button>
-                {!chip && v.sign === 'nonneg' && (
+                {!chip && (v.sign === 'nonneg' || v.sym === 'xi') && (
                   <button
                     type="button"
                     onClick={() => place(v.sym, { id: `zero:${v.sym}`, label: v.label, q: qty(0, v.unit, v.kind), sig: 1, source: 'const' })}
                     className="mt-1 ml-1 min-h-9 rounded-md bg-surface-2 px-3 text-xs text-muted"
                   >
-                    Starts at 0
+                    {v.sign === 'nonneg' ? 'Starts at 0' : 'Use 0'}
                   </button>
                 )}
                 {errors[v.sym] && (

@@ -4,6 +4,8 @@
 import { D, eqDim, isDimensionless } from './dims';
 import { evaluateGraph, type Ref } from './graph';
 import type { Quantity } from './quantity';
+import { overStandard, standardPowers } from './ops';
+import { standardOf } from './standardK';
 import { getUnit } from './units';
 import { relClose, type CalcInstance, type CalcTemplate, type Tolerance } from './template';
 
@@ -119,12 +121,23 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
   return ['No common slip detected. Compare your steps with the reference route.'];
 }
 
+/**
+ * Where K is relative to c° or p°, working that leaves the c° or p° out ends in the wrong units by some power of it, as it
+ * would on paper, where concentrations are just numbers in mol dm⁻³. Put that power back.
+ */
+function withStandard(t: CalcTemplate, q: Quantity, like: Quantity): Quantity {
+  const to = standardOf(t);
+  const n = to && standardPowers(q.dim, like.dim, to);
+  return n ? { ...like, value: overStandard(q.value, n, to) } : q;
+}
+
 export function checkAnswer(
   t: CalcTemplate,
   inst: CalcInstance,
-  submitted: Quantity,
+  given: Quantity,
   computed: readonly Quantity[],
 ): CheckResult {
+  const submitted = withStandard(t, given, inst.expected);
   const dimOk = eqDim(submitted.dim, inst.expected.dim);
   const correct = dimOk && withinTolerance(submitted.value, inst.expected.value, t.tolerance);
   return {
@@ -133,6 +146,6 @@ export function checkAnswer(
     expected: inst.expected,
     submitted,
     diagnoses: correct ? [] : diagnose(t, inst, submitted),
-    ...compareRoute(inst, computed),
+    ...compareRoute(inst, submitted === given ? computed : [...computed, submitted]),
   };
 }

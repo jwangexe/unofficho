@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { formulaInScope, levelRank, LEVELS, type LevelId } from '@/data/levels';
+import { formulaInScope, levelRank, wrongKForLevel, LEVELS, type LevelId } from '@/data/levels';
 import { FORMULAS, formulaById } from '@/engine/formulas';
 import { Sheet } from '@/ui/Sheet';
 import { Tex } from '@/ui/Tex';
 import { ARITH, ArithPanel, type ArithDef } from './ArithPanel';
 import { FormulaPanel, type ComputeOutput } from './FormulaPanel';
 import { TablePanel } from './TablePanel';
+import type { QuestionSpecies } from '@/engine/species';
 import type { CalcTable } from '@/engine/table';
 import type { Chip } from './store';
 import { useLevelPrefs, useLevelStore } from '../level/store';
@@ -36,8 +37,10 @@ export function useVisibleFormulas(levels: readonly LevelId[]) {
   const scope = sheetLevel(useLevelPrefs().level, levels);
   const allFormulas = useLevelStore((s) => s.allFormulas);
   const setAllFormulas = useLevelStore((s) => s.setAllFormulas);
-  const visible = allFormulas ? FORMULAS : FORMULAS.filter((f) => formulaInScope(scope, f.id));
-  const hidden = FORMULAS.filter((f) => !formulaInScope(scope, f.id)).length;
+  // Never the other convention's Kc and Kp: two of each would only confuse.
+  const offered = FORMULAS.filter((f) => !wrongKForLevel(scope, f.id));
+  const visible = allFormulas ? offered : offered.filter((f) => formulaInScope(scope, f.id));
+  const hidden = offered.filter((f) => !formulaInScope(scope, f.id)).length;
   return { scope, allFormulas, setAllFormulas, visible, hidden };
 }
 
@@ -217,6 +220,7 @@ export function WorkPanel({
   chips,
   levels,
   strictUnits,
+  species,
   table,
   onTableChange,
   onCompute,
@@ -227,6 +231,7 @@ export function WorkPanel({
   chips: Chip[];
   levels: readonly LevelId[];
   strictUnits?: boolean;
+  species: QuestionSpecies;
   table: CalcTable | undefined;
   onTableChange: (table: CalcTable | undefined) => void;
   onCompute: (out: ComputeOutput) => void;
@@ -251,7 +256,14 @@ export function WorkPanel({
         </button>
       </div>
       {mode.kind === 'formula' && (
-        <FormulaPanel key={mode.id} formula={formulaById.get(mode.id)!} chips={chips} strictUnits={strictUnits} onCompute={onCompute} />
+        <FormulaPanel
+          key={mode.id}
+          formula={formulaById.get(mode.id)!}
+          chips={chips}
+          strictUnits={strictUnits}
+          species={species}
+          onCompute={onCompute}
+        />
       )}
       {mode.kind === 'table' && (
         <TablePanel
@@ -269,6 +281,7 @@ export function WorkPanel({
           chips={chips}
           initial={mode.initial}
           strictUnits={strictUnits}
+          {...(species.standard && { standard: species.standard })}
           onCompute={onCompute}
         />
       )}

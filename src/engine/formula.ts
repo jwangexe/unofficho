@@ -3,6 +3,7 @@ import { getUnit, unitForDim } from './units';
 import type { QKind, Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
 import { findRoots } from './solver';
+import type { SpeciesName } from './species';
 
 export type Topic = 'stoich' | 'thermo' | 'kinetics' | 'equilibrium' | 'electro' | 'other';
 
@@ -49,11 +50,11 @@ export interface SpeciesGroup {
   min: number;
   max: number;
   /** Variables species i adds, e.g. its coefficient ν_i and initial concentration [X_i]₀. */
-  vars: (i: number) => VarSpec[];
+  vars: (i: number, name?: SpeciesName) => VarSpec[];
   /** Symbol of species i's stoichiometric coefficient: chosen with a stepper, never solved for. */
   coefficient: (i: number) => string;
-  /** The relation written out for particular coefficients (negative = reactant). */
-  latexFor: (coefficients: readonly number[]) => string;
+  /** The relation written out for particular coefficients (negative = reactant), with the species' names where known. */
+  latexFor: (coefficients: readonly number[], names?: readonly (SpeciesName | undefined)[]) => string;
 }
 
 export interface Formula {
@@ -107,6 +108,13 @@ export function withSpecies(f: Formula, n: number): Formula {
     withSpeciesCache.set(key, out);
   }
   return out;
+}
+
+/** The formula with its species called by name: [SO₂] for [X₁]. */
+export function withNames(f: Formula, names: readonly (SpeciesName | undefined)[]): Formula {
+  if (!f.species || !names.some(Boolean)) return f;
+  const named = new Map(names.flatMap((n, i) => (n ? f.species!.vars(i + 1, n) : [])).map((v) => [v.sym, v]));
+  return { ...f, vars: f.vars.map((v) => named.get(v.sym) ?? v) };
 }
 
 /** The concrete formula for a set of variable symbols (counts species by their coefficients). */
@@ -188,6 +196,24 @@ export interface Solution {
   warnings: string[];
   /** Other mathematically valid roots, if any (SI). */
   otherRoots: number[];
+}
+
+/**
+ * A plain 0 is 0 in any unit, so it fits any variable: this gives it the variable's own. For one whose dimension is set
+ * by its group (see VarSpec.dim), that is the unit of a member already filled. Anything else is returned as it is.
+ */
+export function fitZero(f: Formula, sym: string, q: Quantity, assigned: Record<string, Quantity>): Quantity {
+  if (q.value !== 0 || q.unit !== '1') return q;
+  const spec = varSpec(f, sym);
+  const same = Object.entries(assigned).find(([k]) => {
+    const other = varSpec(f, k);
+    if (k === sym) return false;
+    if (isAny(spec.dim)) return isAny(other.dim) && other.dim.any === spec.dim.any;
+    // Per mole or a total: whichever form the others are in.
+    return !!spec.flexUnit && !!other.flexUnit && matchForm(other, assigned[k]!) === 'flex';
+  });
+  const unit = !same ? spec.unit : isAny(spec.dim) ? same[1].unit : spec.flexUnit!;
+  return { value: 0, dim: getUnit(unit).dim, unit, ...(spec.kind && { kind: spec.kind }) };
 }
 
 /** Solve formula `f` for `unknown`, given quantities for every other variable. */

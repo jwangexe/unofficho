@@ -27,3 +27,9 @@ export const useCalcView = create<{ view: CalcView; setView: (v: CalcView) => vo
     set({ view });
   },
 }));
+
+/** Blocks at full screen: the app's own bars are hidden, so the question and canvas have it all. Not remembered. */
+export const useFullScreen = create<{ on: boolean; set: (on: boolean) => void }>((set) => ({
+  on: false,
+  set: (on) => set({ on }),
+}));

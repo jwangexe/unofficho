@@ -33,6 +33,8 @@ export interface LevelScope {
     sigFigs: string;
     units: string;
   };
+  /** K is relative to c° or p° and has no units (see src/engine/standardK.ts). Below UKChO Round 2, Kc and Kp carry units. */
+  standardK?: boolean;
   /** Weight of this level's items when shown to higher levels as warm-ups (0–1). */
   warmUpWeight: number;
   todoVerify?: string[];

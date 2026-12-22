@@ -13,7 +13,7 @@ export const c3l6: LevelScope = {
     ...(alevel.formulas as string[]),
     'heat-molar', 'gibbs-k',
     'zero-order', 'first-order', 'half-life-first', 'radioactive-decay',
-    'kp-kc', 'ice', 'ksp-solubility', 'poh', 'pkw', 'ka-kb', 'weak-acid-exact', 'weak-base-approx',
+    'kp-kc', 'ice', 'ice-p', 'ksp-solubility', 'poh', 'pkw', 'ka-kb', 'weak-acid-exact', 'weak-base-approx',
     'charge', 'faraday',
     'beer-lambert', 'photon-frequency', 'photon-wavelength', 'photon-molar',
   ],
