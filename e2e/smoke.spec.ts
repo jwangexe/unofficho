@@ -1173,8 +1173,8 @@ test('/stats asks for the owner password, then shows the totals', async ({ page 
   const day = (i: number) => new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10);
   const stats = {
     generatedAt: Date.now(),
-    users: { total: 12, confirmed: 9, google: 4, password: 8, new7: 3, new30: 7 },
-    signupsByWeek: Array.from({ length: 12 }, (_, i) => ({ week: day(i * 2), n: i })),
+    users: { total: 12, confirmed: 9, google: 4, password: 8, new1: 3, new30: 7 },
+    signupsByDay: Array.from({ length: 30 }, (_, i) => ({ day: day(i), n: i })),
     countries: [
       { country: 'GB', users: 8, active30: 6, minutes30: 300 },
       { country: null, users: 4, active30: 1, minutes30: 20 },
@@ -1204,6 +1204,8 @@ test('/stats asks for the owner password, then shows the totals', async ({ page 
   await expect(page.getByRole('region', { name: 'Countries' })).toContainText('United Kingdom');
   await expect(page.getByRole('region', { name: 'Countries' })).toContainText('Not given');
   await expect(page.getByText('Per active student')).toBeVisible();
+  await expect(page.getByText('3 new today, 7 this month')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'New students per day, last 30 days' })).toContainText('29 students');
 
   // The next visit shows the last totals at once, and swaps in the new ones when they arrive.
   let answer = () => {};

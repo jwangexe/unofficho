@@ -48,12 +48,6 @@ export async function handleUsage(request: Request, db: Db, userId: string, now 
 
 const minutes = (seconds: number | null | undefined) => Math.round((seconds ?? 0) / 60);
 
-/** Monday of the week (UTC) that `ms` falls in. */
-const weekOf = (ms: number) => {
-  const d = new Date(ms);
-  return isoDay(ms - ((d.getUTCDay() + 6) % 7) * DAY);
-};
-
 type Row = Record<string, unknown>;
 
 /**
@@ -75,17 +69,15 @@ async function readAll(db: Db, queries: [sql: string, ...params: unknown[]][]): 
 
 export async function handleStats(db: Db, now = Date.now()): Promise<Response> {
   const since = (days: number) => isoDay(now - (days - 1) * DAY);
-  const weeks = 12;
-  const firstWeek = weekOf(now - (weeks - 1) * 7 * DAY);
 
   const rows = await readAll(db, [
     [
       `SELECT COUNT(*) AS total, SUM(email_verified) AS confirmed, SUM(google_sub IS NOT NULL) AS google,
-        SUM(password_hash IS NOT NULL) AS password, SUM(created_at >= ?) AS new7, SUM(created_at >= ?) AS new30 FROM users`,
-      now - 7 * DAY,
-      now - 30 * DAY,
+        SUM(password_hash IS NOT NULL) AS password, SUM(created_at >= ?) AS new1, SUM(created_at >= ?) AS new30 FROM users`,
+      Date.parse(since(1)),
+      Date.parse(since(30)),
     ],
-    ['SELECT created_at FROM users WHERE created_at >= ?', Date.parse(firstWeek)],
+    ['SELECT created_at FROM users WHERE created_at >= ?', Date.parse(since(30))],
     ['SELECT country, COUNT(*) AS n FROM users GROUP BY country'],
     [
       `SELECT u.country, COUNT(DISTINCT g.user_id) AS active, SUM(g.seconds) AS seconds
@@ -114,10 +106,10 @@ export async function handleStats(db: Db, now = Date.now()): Promise<Response> {
   const summaries = rows[7] as { summary: string }[];
 
   const signups = new Map<string, number>();
-  for (let i = 0; i < weeks; i++) signups.set(isoDay(Date.parse(firstWeek) + i * 7 * DAY), 0);
+  for (let i = 30; i > 0; i--) signups.set(since(i), 0);
   for (const { created_at } of created) {
-    const w = weekOf(created_at);
-    signups.set(w, (signups.get(w) ?? 0) + 1);
+    const day = isoDay(created_at);
+    signups.set(day, (signups.get(day) ?? 0) + 1);
   }
 
   const countries = byCountry
@@ -164,10 +156,10 @@ export async function handleStats(db: Db, now = Date.now()): Promise<Response> {
       confirmed: users.confirmed ?? 0,
       google: users.google ?? 0,
       password: users.password ?? 0,
-      new7: users.new7 ?? 0,
+      new1: users.new1 ?? 0,
       new30: users.new30 ?? 0,
     },
-    signupsByWeek: [...signups].map(([week, n]) => ({ week, n })),
+    signupsByDay: [...signups].map(([day, n]) => ({ day, n })),
     countries,
     active,
     time,

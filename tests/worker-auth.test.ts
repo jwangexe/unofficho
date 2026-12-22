@@ -333,9 +333,10 @@ describe("country, time in the app and the owner's stats", () => {
     expect(text).not.toContain('example.com');
     expect(text).not.toContain('Ana');
     const s = await res.json();
-    expect(s.users).toMatchObject({ total: 3, confirmed: 0, password: 3, google: 0, new7: 3 });
-    expect(s.signupsByWeek).toHaveLength(12);
-    expect(s.signupsByWeek.at(-1)).toEqual({ week: '2026-12-07', n: 3 });
+    expect(s.users).toMatchObject({ total: 3, confirmed: 0, password: 3, google: 0, new1: 3, new30: 3 });
+    expect(s.signupsByDay).toHaveLength(30);
+    expect(s.signupsByDay[0]).toEqual({ day: '2026-11-13', n: 0 });
+    expect(s.signupsByDay.at(-1)).toEqual({ day: '2026-12-12', n: 3 });
     expect(s.countries).toEqual([
       { country: 'GB', users: 2, active30: 2, minutes30: 35 },
       { country: null, users: 1, active30: 0, minutes30: 0 },
@@ -345,6 +346,21 @@ describe("country, time in the app and the owner's stats", () => {
     expect(s.time.daily).toHaveLength(30);
     expect(s.time.daily.at(-1)).toEqual({ day: '2026-12-12', minutes: 15, users: 2 });
     expect(s.practice).toEqual({ answers: 1, answered7: 1, sections: { calc: 1 }, levels: { icho: 1 } });
+  });
+
+  it('puts each student on the UTC day they joined, and leaves out older ones', async () => {
+    const times = ['2026-12-12T00:00:00Z', '2026-12-11T23:59:59Z', '2026-11-13T00:00:00Z', '2026-11-12T23:59:59Z'];
+    for (const [i, t] of times.entries()) {
+      await call('POST', '/api/auth/signup', { email: `s${i}@example.com`, password: 'correct horse', name: 'S' });
+      await env.DB.prepare('UPDATE users SET created_at = ? WHERE email = ?').bind(Date.parse(t), `s${i}@example.com`).run();
+    }
+    const s = await (await handleStats(env.DB, NOW)).json();
+    expect(s.signupsByDay.filter((d: { n: number }) => d.n)).toEqual([
+      { day: '2026-11-13', n: 1 },
+      { day: '2026-12-11', n: 1 },
+      { day: '2026-12-12', n: 1 },
+    ]);
+    expect(s.users).toMatchObject({ total: 4, new1: 1 });
   });
 });
 
