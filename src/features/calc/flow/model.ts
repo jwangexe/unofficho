@@ -25,11 +25,12 @@ export type BlockData =
    * number of species (Kc, Kp, ICE), the coefficients ν₁, ν₂…, one for each species on the block.
    */
   | { kind: 'formula'; formula: string; solveFor: string; steps: Record<string, number> }
-  /** `param`: the exponent of xⁿ; `unit`: the target of a conversion. */
-  | { kind: 'arith'; op: ArithOp; param: number; unit?: string }
+  /** `param`: the exponent of xⁿ; `unit`: the target of a conversion; `coefs`: a weighted sum's numbers, as typed, one a term. */
+  | { kind: 'arith'; op: ArithOp; param: number; unit?: string; coefs?: string[] }
   | { kind: 'answer' };
 
 export type FormulaData = Extract<BlockData, { kind: 'formula' }>;
+export type ArithData = Extract<BlockData, { kind: 'arith' }>;
 
 export interface Block {
   id: string;
@@ -65,13 +66,33 @@ export interface BlockValue {
   names?: (SpeciesName | undefined)[];
 }
 
-/**
- * Maths blocks offered on the canvas. The weighted sum needs per-term coefficients, so it stays in the Chips view;
- * multiplying by a coefficient is a constant block wired into Multiply.
- */
-export const FLOW_ARITH = ARITH.filter((d) => d.op !== 'sum' && d.op !== 'scale');
+/** Maths blocks offered on the canvas. Multiplying by a coefficient is a constant block wired into Multiply. */
+export const FLOW_ARITH = ARITH.filter((d) => d.op !== 'scale').map((d) =>
+  // Short enough for a block, and without Hess's law, which GCSE students have not met.
+  d.op === 'sum' ? { ...d, symbol: 'Σ', name: 'Weighted sum' } : d,
+);
 
-export const arithDef = (op: ArithOp) => ARITH.find((d) => d.op === op)!;
+/** The number typed in a box; NaN if it is not one. */
+const typedNumber = (text: string) => {
+  const t = text.trim().replace('−', '-');
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) && Number.isFinite(Number(t)) ? Number(t) : NaN;
+};
+
+/** One more term on a weighted sum. */
+export const addTerm = (d: ArithData): ArithData => ({ ...d, coefs: [...(d.coefs ?? []), '1'] });
+
+/** Take term i (from 1) off a weighted sum. Later terms move down one: `gap` says where each gap went, null if it is gone. */
+export function removeTerm(d: ArithData, i: number): { data: ArithData; gap: (id: string) => string | null } {
+  return {
+    data: { ...d, coefs: (d.coefs ?? []).filter((_, j) => j !== i - 1) },
+    gap: (id) => {
+      const n = Number(id.slice(1));
+      return n === i ? null : n > i ? `t${n - 1}` : id;
+    },
+  };
+}
+
+export const arithDef = (op: ArithOp) => FLOW_ARITH.find((d) => d.op === op)!;
 
 /** A block's formula, with the variables of each of its species. */
 export const flowFormula = (d: Pick<FormulaData, 'formula' | 'steps'>): Formula | undefined => {
@@ -123,7 +144,7 @@ export const solvableVars = (f: Formula) => f.vars.filter((v) => v.solvable !== 
 export function newBlock(kind: 'formula', id: string): BlockData;
 export function newBlock(kind: 'arith', op: ArithOp): BlockData;
 export function newBlock(kind: 'formula' | 'arith', x: string): BlockData {
-  if (kind === 'arith') return { kind: 'arith', op: x as ArithOp, param: x === 'pow' ? 2 : 1 };
+  if (kind === 'arith') return { kind: 'arith', op: x as ArithOp, param: x === 'pow' ? 2 : 1, ...(x === 'sum' && { coefs: ['1', '1'] }) };
   const f = formulaById.get(x)!;
   return {
     kind: 'formula',
@@ -146,6 +167,7 @@ export function gapsOf(d: BlockData): Gap[] {
     case 'answer':
       return [{ id: 'in', label: 'Answer' }];
     case 'arith':
+      if (d.op === 'sum') return (d.coefs ?? []).map((_, i) => ({ id: `t${i + 1}`, label: `Term ${i + 1}` }));
       return arithDef(d.op).arity === 2
         ? [
             { id: 'a', label: 'Input 1' },
@@ -218,7 +240,7 @@ export function evaluateBlocks(
         return speciesIn(chips.find((c) => c.id === d.chipId)?.label ?? '');
       case 'arith':
         // What is left of H₂ after some reacts is still H₂; a mole fraction belongs to the amount on top.
-        return d.op === 'add' || d.op === 'mul' ? only(gapsOf(d)) : from('a');
+        return d.op === 'add' || d.op === 'mul' || d.op === 'sum' ? only(gapsOf(d)) : from('a');
       case 'formula': {
         const f = formulaById.get(d.formula);
         if (!f?.species) return only(gapsOf(d));
@@ -270,9 +292,8 @@ export function evaluateBlocks(
         return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: 'Unknown constant' };
       }
       case 'number': {
-        const text = d.text.trim().replace('−', '-');
-        if (!text) return v;
-        const x = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text) ? Number(text) : NaN;
+        if (!d.text.trim()) return v;
+        const x = typedNumber(d.text);
         return Number.isFinite(x) ? { ...v, value: qty(x, '1'), label: d.text.trim() } : { ...v, error: 'Type a number' };
       }
       case 'answer': {
@@ -288,22 +309,28 @@ export function evaluateBlocks(
           return src ? valueOf(src.source).label : '?';
         });
         const label = resultLabel(d.op, labels, String(d.param));
+        const coefs = d.coefs?.map(typedNumber) ?? [];
+        if (coefs.some(Number.isNaN)) return { ...v, label, error: 'Type a number for each term' };
         if (qs.some((q) => !q)) return { ...v, label };
         if (d.op === 'convert' && !d.unit) return { ...v, label, error: 'Choose a unit to convert to' };
-        if (
-          strictUnits &&
-          (d.op === 'add' || d.op === 'sub') &&
-          qs[0]!.unit !== qs[1]!.unit &&
-          !qs.some((q) => q!.value === 0 && q!.unit === '1')
-        ) {
+        // A plain 0 has no unit of its own.
+        const isZero = (q: Quantity | undefined) => q!.value === 0 && q!.unit === '1';
+        const units = new Set(qs.filter((q) => !isZero(q)).map((q) => q!.unit));
+        if (strictUnits && ['add', 'sub', 'sum'].includes(d.op) && units.size > 1) {
           return { ...v, label, error: 'Exam mode: convert these to the same units first' };
         }
-        const res = runOp(d.op, qs as Quantity[], {
-          exponent: d.param,
-          coef: d.param,
-          ...(d.unit && { unit: d.unit }),
-          ...(question.standard && { standard: question.standard }),
-        });
+        const terms = qs.map((_, i) => i).filter((i) => d.op !== 'sum' || units.size === 0 || !isZero(qs[i]));
+        const res = runOp(
+          d.op,
+          terms.map((i) => qs[i]!),
+          {
+            coefs: terms.map((i) => coefs[i] ?? 1),
+            exponent: d.param,
+            coef: d.param,
+            ...(d.unit && { unit: d.unit }),
+            ...(question.standard && { standard: question.standard }),
+          },
+        );
         return res.ok ? { ...v, label, value: res.value } : { ...v, label, error: res.error.message };
       }
       case 'formula': {

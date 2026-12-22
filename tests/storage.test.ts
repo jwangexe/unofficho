@@ -29,16 +29,18 @@ const srs = (itemId: string, lastReviewed: number) => ({
 });
 
 describe('export/import', () => {
-  it('carries the level and the easier-levels switch', async () => {
+  it('carries the level, the GCSE course and the easier-levels switch', async () => {
     await db.settings.bulkPut([
       { key: 'level', value: 'c3l6' },
       { key: 'includeEasier', value: false },
+      { key: 'gcseCourse', value: { board: 'aqa', higher: false, separate: true } },
     ]);
     const file = JSON.parse(JSON.stringify(await exportAll(db)));
     const other = new UnoffIChODB(`test-${n++}`);
     await importAll(file, 'replace', other);
     expect((await other.settings.get('level'))?.value).toBe('c3l6');
     expect((await other.settings.get('includeEasier'))?.value).toBe(false);
+    expect((await other.settings.get('gcseCourse'))?.value).toEqual({ board: 'aqa', higher: false, separate: true });
     await other.delete();
   });
 

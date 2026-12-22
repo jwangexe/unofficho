@@ -313,6 +313,7 @@ export function QuestionCard({
         onClose={() => setSheet(null)}
         chips={card.chips}
         levels={t.levels}
+        skills={t.skills}
         strictUnits={exam}
         species={species}
         table={card.table}
@@ -344,6 +345,8 @@ export function QuestionCard({
     <BlockPalette
       topic={t.topic}
       levels={t.levels}
+      skills={t.skills}
+      exam={exam}
       bind={(item) => bind({ kind: 'block', item })}
       onAdd={(item) => flowApi.current?.add(item)}
       lifted={drag?.item.kind === 'block' ? paletteKey(drag.item.item) : undefined}
@@ -627,7 +630,16 @@ export function QuestionCard({
           document.body,
         )}
 
-      <OperationSheet mode={sheet} setMode={setSheet} onClose={() => setSheet(null)} topic={t.topic} levels={t.levels} table={card.table} />
+      <OperationSheet
+        mode={sheet}
+        setMode={setSheet}
+        onClose={() => setSheet(null)}
+        topic={t.topic}
+        levels={t.levels}
+        skills={t.skills}
+        exam={exam}
+        table={card.table}
+      />
     </article>
   );
 }

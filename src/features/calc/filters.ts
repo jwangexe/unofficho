@@ -1,5 +1,5 @@
 /** What the Calculations feed deals: one feed, narrowed by a filter, with Exam as a switch on top. */
-import type { CalcModeId, LevelId } from '@/data/levels';
+import { LEVELS, type CalcModeId, type LevelId } from '@/data/levels';
 import { CALC_TEMPLATES, PROBLEMS } from '@/data/templates';
 import type { CalcTemplate } from '@/engine/template';
 
@@ -16,8 +16,8 @@ export const FILTERS: readonly { id: CalcModeId; label: string }[] = [
 
 export const difficultyAt = (t: CalcTemplate, level: LevelId) => t.difficultyByLevel?.[level] ?? t.difficulty;
 
-/** The templates a filter deals at a level. Exam leaves out the easy ones. */
+/** The templates a filter deals at a level. Exam leaves out the easy ones, except at a level that keeps them. */
 export function filterPool(filter: 'feed' | 'single' | 'multi', level: LevelId, exam: boolean): readonly CalcTemplate[] {
   const base = filter === 'single' ? CALC_TEMPLATES : filter === 'multi' ? PROBLEMS : [...CALC_TEMPLATES, ...PROBLEMS];
-  return exam ? base.filter((t) => difficultyAt(t, level) >= 2) : base;
+  return exam && !LEVELS[level].exam.allQuestions ? base.filter((t) => difficultyAt(t, level) >= 2) : base;
 }

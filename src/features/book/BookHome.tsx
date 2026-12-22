@@ -6,7 +6,7 @@ import { Page } from '@/ui/Page';
 import { BookPageView } from './BookPageView';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { TITLES } from '@/app/seo';
-import { topicInScope } from '@/data/levels';
+import { LEVELS, topicInScope } from '@/data/levels';
 import { inLevel } from '@/data/levels/pool';
 import { LevelChip } from '../level/LevelChip';
 import { useLevelPrefs } from '../level/store';
@@ -24,7 +24,10 @@ function readChapter(): Chapter {
 
 function Contents() {
   useDocumentTitle(TITLES.book);
-  const prefs = useLevelPrefs();
+  const chosen = useLevelPrefs();
+  // A level with no pages of its own (GCSE) shows the A-Level ones, and says so.
+  const none = !bookPages.some((p) => p.levels.includes(chosen.level));
+  const prefs = none ? { ...chosen, level: 'alevel' as const } : chosen;
   // Pages at this level (and easier ones, if on); sections and chapters outside the level's syllabus are hidden.
   const pages = bookPages.filter((p) => inLevel(p.levels, prefs));
   const sectionShown = (c: Chapter, s: string) =>
@@ -50,6 +53,11 @@ function Contents() {
         </p>
         <LevelChip />
       </div>
+      {none && (
+        <p className="mb-4 rounded-xl border border-border p-3 text-sm text-muted">
+          There are no {LEVELS[chosen.level].name} pages yet. These are the A-Level ones.
+        </p>
+      )}
       <nav aria-label="Chapters" className="mb-4 flex gap-1 overflow-x-auto">
         {chapters.map((c) => (
           <button

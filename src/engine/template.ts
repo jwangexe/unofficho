@@ -10,6 +10,7 @@ import { formatQuantityTex } from './quantity';
 import { fail, ok, type Result } from './result';
 import type { Standard } from './ops';
 import { getUnit } from './units';
+import type { GcseSkill } from '@/data/levels/courses';
 import type { LevelId } from '@/data/levels/types';
 
 export interface ParamSpec {
@@ -71,6 +72,8 @@ export interface CalcTemplate {
   todoVerify?: string[];
   /** Levels this item belongs to (see src/data/levels). */
   levels: LevelId[];
+  /** GCSE questions: the calculation types needed, which decide the courses that see it (see src/data/levels/courses.ts). */
+  skills?: readonly GcseSkill[];
   /** Difficulty at particular levels, when it differs from `difficulty`. */
   difficultyByLevel?: Partial<Record<LevelId, 1 | 2 | 3>>;
   /** Private note of what inspired the item (never shown). */

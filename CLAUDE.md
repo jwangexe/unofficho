@@ -1,6 +1,6 @@
 # UnoffIChO
 
-A phone-first, unofficial chemistry olympiad revision PWA (A-Level, C3L6, UKChO, IChO) at unofficho.org.
+A phone-first, unofficial chemistry olympiad revision PWA (GCSE, A-Level, C3L6, UKChO, IChO) at unofficho.org.
 Vite, React 19, TypeScript, Tailwind v4, Dexie (IndexedDB), KaTeX and MDX, served by a Cloudflare Worker.
 [README.md](README.md) explains the app and the layout, [CONTENT.md](CONTENT.md) how to write each kind of content,
 and [DEPLOY.md](DEPLOY.md) how it is deployed.
@@ -44,6 +44,8 @@ Before saying a change is done, run `npm test`, `npm run typecheck`, and `npm ru
 - **New client-only route** (drawn in the browser, no pre-rendered file): add it to `APP_ROUTE` in `worker/pages.ts`,
   or the Worker answers it with a 404 when opened directly.
 - **The level picker** covers only the routes in `PICKER` in `Layout.tsx`; first-run hints and tours never show while it is open.
+- **GCSE courses:** `src/data/levels/courses.ts` says which calculations each exam board, tier and course has. Every GCSE
+  question lists the `skills` it needs, and shows only on courses with all of them. `tests/gcse.test.ts` holds a copy of the table.
 - **Accounts:** Calculations, Reagents, Progress and Settings need sign-in (`ACCOUNT_ROUTE` in
   `src/features/account/store.ts`, wrapped with `RequireAccount` in `App.tsx`); public pages must stay readable signed out.
   Progress still lives in IndexedDB and syncs as a whole through `src/features/account/sync.ts`, which reuses the

@@ -107,7 +107,7 @@ function CalcIndex() {
   return (
     <Page title="Calculations">
       <p className="mb-4 text-muted">
-        Chemistry calculation practice for IChO, UKChO, C3L6 and A-Level. Every given value is a chip carrying its unit; you build
+        Chemistry calculation practice for IChO, UKChO, C3L6, A-Level and GCSE. Every given value is a chip carrying its unit; you build
         the answer by applying formulas and operations, and the feedback shows where your route went wrong. Numbers are fresh every
         time.
       </p>

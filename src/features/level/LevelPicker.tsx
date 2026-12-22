@@ -5,8 +5,9 @@ import { Rad, type RadPose } from '@/ui/Rad';
 import { buildPlacement, recommend } from './placement';
 import { DEFAULT_LEVEL, useLevelStore } from './store';
 import { MathText } from '@/ui/MathText';
+import { CourseControls } from './CourseControls';
 
-/** Five steps, filled up to the level: how hard it is relative to the others. */
+/** One step per level, filled up to the level: how hard it is relative to the others. */
 export function LevelLadder({ level, className = '' }: { level: LevelId; className?: string }) {
   const rank = levelRank(level);
   return (
@@ -20,7 +21,7 @@ export function LevelLadder({ level, className = '' }: { level: LevelId; classNa
 
 const ladderText = (l: LevelId) => `difficulty ${levelRank(l) + 1} of ${LEVEL_IDS.length}`;
 
-/** The five level cards; one is selected at a time. */
+/** The level cards; one is selected at a time. GCSE opens the choice of course under its card. */
 export function LevelCards({ selected, onSelect }: { selected: LevelId | null; onSelect: (l: LevelId) => void }) {
   return (
     <ul className="space-y-2" aria-label="Levels">
@@ -41,6 +42,7 @@ export function LevelCards({ selected, onSelect }: { selected: LevelId | null; o
               </span>
               <LevelLadder level={s.id} />
             </button>
+            {on && s.id === 'gcse' && <CourseControls />}
           </li>
         );
       })}
@@ -221,7 +223,7 @@ export function LevelPicker() {
               {selected ? `Start with ${LEVELS[selected].name}` : 'Choose a level to start'}
             </button>
             <button type="button" onClick={() => setQuiz(true)} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium">
-              Not sure? Take a 5-question placement quiz
+              Not sure? Take a {LEVEL_IDS.length}-question placement quiz
             </button>
             <button
               type="button"

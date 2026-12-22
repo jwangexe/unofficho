@@ -19,6 +19,22 @@ export interface Guide {
 }
 
 export const GUIDES: Record<LevelId, Guide> = {
+  gcse: {
+    level: 'gcse',
+    slug: 'gcse-igcse-chemistry',
+    title: 'GCSE and IGCSE Chemistry calculations',
+    description:
+      'GCSE and IGCSE Chemistry calculation practice by exam board: moles, reacting masses, concentration, titration, yield, bond energies and Rf values.',
+    about: [
+      'GCSE Chemistry is usually taken in Year 11, on its own or as part of Combined Science. IGCSE is the international version. Most of the marks for calculations come from a short list of question types, but each exam board has its own list.',
+      'Choose your board, tier and course in the app, and it leaves out the calculations your specification does not ask for.',
+    ],
+    tips: [
+      'Write the formula first, then put the numbers in. Method marks count even when the answer is wrong.',
+      'Check the units before you divide: most volumes are given in cm³ but needed in dm³.',
+      'For reacting masses, always go through moles: mass to moles, use the equation, then moles back to mass.',
+    ],
+  },
   alevel: {
     level: 'alevel',
     slug: 'a-level-chemistry',

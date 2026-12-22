@@ -24,9 +24,10 @@ Formulas and questions are TypeScript because they contain functions (residuals,
 
 ## Levels
 
-UnoffIChO serves five levels, a ladder from **A-Level** through **C3L6**, **UKChO Round 1** and **UKChO Round 2** to **IChO**. Every item says which levels it belongs to:
+UnoffIChO serves six levels, a ladder from **GCSE** and **A-Level** through **C3L6**, **UKChO Round 1** and **UKChO Round 2** to **IChO**. Every item says which levels it belongs to:
 
 - **`levels`** (required): e.g. `['alevel', 'c3l6', 'ukcho1']`. One item can serve several levels; never duplicate an item for another level.
+- **`skills`** (GCSE calculations only): the calculation types the question needs, from `src/data/levels/courses.ts`, e.g. `['titration', 'conc-mol']`. A student sees it only if their exam board, tier and course include all of them. A GCSE question's `levels` is just `['gcse']`; A-Level students get it as a warm-up.
 - **`difficultyByLevel`** (optional): e.g. `{ alevel: 3, icho: 1 }`, for when an item is hard at one level and easy at another. Without it, `difficulty` applies everywhere.
 - **`sourceNote`** (optional, never shown): what inspired the item, e.g. "idea from a UKChO Round 1 thermodynamics question". It records inspiration only; never copy text or data sets from past papers.
 

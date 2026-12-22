@@ -131,13 +131,30 @@ function withStandard(t: CalcTemplate, q: Quantity, like: Quantity): Quantity {
   return n ? { ...like, value: overStandard(q.value, n, to) } : q;
 }
 
+const PERCENT = new Set(['%', 'g/100g']);
+
+/**
+ * At GCSE a percentage is worked out with an explicit × 100, and one that is used is divided by 100. Here 45 % is already
+ * 0.45, so either step leaves the answer 100 times out: read it whichever way comes closest.
+ */
+function asPercent(t: CalcTemplate, inst: CalcInstance, q: Quantity): Quantity {
+  const like = inst.expected;
+  if (!t.skills || !eqDim(q.dim, like.dim) || q.value * like.value <= 0) return q;
+  const readings = [q.value];
+  if (PERCENT.has(like.unit) && q.unit === '1') readings.push(q.value / 100);
+  if (inst.givens.some((g) => PERCENT.has(g.q.unit))) readings.push(q.value * 100);
+  const off = (v: number) => Math.abs(Math.log(v / like.value));
+  const best = readings.reduce((a, b) => (off(b) < off(a) ? b : a));
+  return best === q.value ? q : { ...like, value: best };
+}
+
 export function checkAnswer(
   t: CalcTemplate,
   inst: CalcInstance,
   given: Quantity,
   computed: readonly Quantity[],
 ): CheckResult {
-  const submitted = withStandard(t, given, inst.expected);
+  const submitted = asPercent(t, inst, withStandard(t, given, inst.expected));
   const dimOk = eqDim(submitted.dim, inst.expected.dim);
   const correct = dimOk && withinTolerance(submitted.value, inst.expected.value, t.tolerance);
   return {

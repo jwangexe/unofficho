@@ -39,7 +39,7 @@ export function PracticeIndex() {
   return (
     <Page title="Question types">
       <p className="-mt-2 mb-5 text-muted">
-        Every kind of calculation in UnoffIChO, from A-Level to IChO. Each page has a worked example, the method and the mistakes people
+        Every kind of calculation in UnoffIChO, from GCSE to IChO. Each page has a worked example, the method and the mistakes people
         usually make; then practise it in the app with new numbers every time.
       </p>
       {topics().map((topic) => (

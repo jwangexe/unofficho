@@ -70,9 +70,10 @@ describe('placement quiz', () => {
 
   it('recommends the highest level answered correctly', () => {
     const r = (c: boolean[]) => recommend(LEVEL_IDS.map((level, i) => ({ level, correct: c[i]! })));
-    expect(r([false, false, false, false, false])).toBe('alevel');
-    expect(r([true, true, false, false, false])).toBe('c3l6');
-    expect(r([true, false, true, false, false])).toBe('ukcho1');
-    expect(r([false, false, false, false, true])).toBe('icho');
+    expect(r([false, false, false, false, false, false])).toBe('gcse');
+    expect(r([true, true, false, false, false, false])).toBe('alevel');
+    expect(r([true, true, true, false, false, false])).toBe('c3l6');
+    expect(r([true, true, false, true, false, false])).toBe('ukcho1');
+    expect(r([false, false, false, false, false, true])).toBe('icho');
   });
 });

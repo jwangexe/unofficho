@@ -43,7 +43,8 @@ describe('K has no units at UKChO Round 2 and IChO', () => {
   });
 
   it('offers one kind of Kc and Kp at each level', () => {
-    for (const l of LEVEL_IDS) {
+    // GCSE has neither.
+    for (const l of LEVEL_IDS.filter((x) => x !== 'gcse')) {
       const standard = l === 'ukcho2' || l === 'icho';
       for (const f of ['kc', 'kp']) {
         expect(formulaInScope(l, f), `${l} ${f}`).toBe(!standard);

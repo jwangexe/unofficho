@@ -80,9 +80,9 @@ export function buildPlacement(seed: number): PlacementQuestion[] {
   });
 }
 
-/** The highest level answered correctly; A-level if none were. */
+/** The highest level answered correctly; GCSE if none were. */
 export function recommend(results: readonly { level: LevelId; correct: boolean }[]): LevelId {
-  let best: LevelId = 'alevel';
+  let best: LevelId = 'gcse';
   for (const x of results) if (x.correct && levelRank(x.level) > levelRank(best)) best = x.level;
   return best;
 }

@@ -84,11 +84,28 @@ function ModeFeed({ mode, deck }: { mode: Mode; deck: Deck }) {
   );
 }
 
+/** A level with no reagents (GCSE) says so, unless the student followed a link to particular ones. */
 export default function ReagentsHome() {
   useDocumentTitle(TITLES.reagents);
+  const { level } = useLevelPrefs();
+  const [focus] = useFocus();
+  if (focus || LEVELS[level].modes.reagents.length > 0) return <Reagents />;
+  return (
+    <div className="mx-auto w-full max-w-xl px-4 pt-2">
+      <div className="flex justify-end">
+        <LevelChip />
+      </div>
+      <h1 className="mt-6 text-xl font-semibold">Reagents start at A-Level</h1>
+      <p className="mt-2 text-muted">There are none to learn for {LEVELS[level].name} here. Change your level to try them.</p>
+    </div>
+  );
+}
+
+function Reagents() {
   const [chosen, pick] = useSavedMode<Mode>(MODE_KEY, MODES.map((m) => m.id), 'classify');
   const prefs = useLevelPrefs();
-  const modes = MODES.filter((m) => LEVELS[prefs.level].modes.reagents.includes(m.id));
+  const own = MODES.filter((m) => LEVELS[prefs.level].modes.reagents.includes(m.id));
+  const modes = own.length ? own : MODES;
   const [focus, clearFocus] = useFocus();
   const due = useDueIds('reagents', !!focus?.due);
   const deck = useMemo(() => (focus ? (focus.due && !due ? null : focusDeck(focus, due, prefs)) : levelDeck(prefs)), [focus, due, prefs]);

@@ -16,6 +16,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.3',
+    date: '2026-12-22',
+    title: 'GCSE',
+    text: 'GCSE and IGCSE Chemistry calculations. Pick your exam board to see only what’s on your course.',
+  },
+  {
     version: '1.2',
     date: '2026-12-22',
     title: 'Blocks',

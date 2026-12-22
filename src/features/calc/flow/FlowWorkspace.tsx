@@ -41,6 +41,7 @@ import { varSpec, withNames, type Formula, type VarSpec } from '@/engine/formula
 import { BLANK, type QuestionSpecies, type SpeciesName } from '@/engine/species';
 import { formatQuantity, type Quantity } from '@/engine/quantity';
 import { getUnit, unitChoices } from '@/engine/units';
+import { flipSign } from '../ChipTray';
 import { Tex } from '@/ui/Tex';
 import { CONSTANTS } from '@/engine/constants';
 import { SaveFlowchart } from '../../flowchart/SaveFlowchart';
@@ -54,6 +55,7 @@ import type { Chip, FlowState } from '../store';
 import { stepNu } from '../FormulaPanel';
 import {
   addSpecies,
+  addTerm,
   arithDef,
   coefficientsOf,
   evaluateBlocks,
@@ -63,7 +65,9 @@ import {
   newBlock,
   placeOf,
   removeSpecies,
+  removeTerm,
   solvableVars,
+  type ArithData,
   type BlockData,
   type BlockValue,
   type FormulaData,
@@ -134,7 +138,12 @@ function quickChange(a: FlowState, b: FlowState): string | undefined {
   if (!n || changed.length > 1) return undefined;
   const typed = JSON.stringify(n.data) !== JSON.stringify(a.nodes.find((x) => x.id === n.id)?.data);
   if (!typed) return `move ${n.id}`;
-  return n.data.kind === 'number' || (n.data.kind === 'arith' && n.data.op === 'pow') ? `type ${n.id}` : undefined;
+  if (n.data.kind === 'number' || (n.data.kind === 'arith' && n.data.op === 'pow')) return `type ${n.id}`;
+  // A weighted sum: typing in one term's box. Adding or taking off a term, or a change of sign, is a step of its own.
+  const was = a.nodes.find((x) => x.id === n.id)?.data;
+  if (n.data.kind !== 'arith' || !n.data.coefs || was?.kind !== 'arith' || was.coefs?.length !== n.data.coefs.length) return undefined;
+  const at = n.data.coefs.findIndex((c, k) => c !== was.coefs![k]);
+  return at >= 0 && n.data.coefs[at] !== flipSign(was.coefs[at]!) ? `type ${n.id} ${at}` : undefined;
 }
 
 /** Fit every block in view, clear of the row of zoom buttons along the bottom and with room for the dots at the sides. */
@@ -144,6 +153,7 @@ const FIT = { maxZoom: 1, minZoom: 0.25, padding: { top: '16px', left: '16px', r
 const roomFor = (d: BlockData) => {
   const species = d.kind === 'formula' ? coefficientsOf(d).length : 0;
   if (species > 0) return { w: 320, h: 200 + 90 * species };
+  if (d.kind === 'arith' && d.coefs) return { w: 320, h: 150 + 52 * d.coefs.length };
   return gapsOf(d).length > 0 ? { w: 320, h: 160 } : { w: 180, h: 72 };
 };
 
@@ -595,18 +605,28 @@ function BlockView({ id, data }: NodeProps<BlockNode>) {
  * A text box that keeps its own text, as a value sent round through the canvas comes back late, which moves the caret.
  * An undo or redo puts the canvas's value back in it.
  */
-function TypedInput({ block, value, ...props }: Omit<ComponentProps<'input'>, 'defaultValue'> & { block: string; value: string }) {
+function TypedInput({
+  block,
+  term,
+  value,
+  ...props
+}: Omit<ComponentProps<'input'>, 'defaultValue'> & { block: string; term?: number; value: string }) {
   const ref = useRef<HTMLInputElement>(null);
   const { restored } = useFlow();
   useEffect(() => {
     const data = restored?.nodes.find((n) => n.id === block)?.data;
-    if (ref.current && data) ref.current.value = typedText(data);
-  }, [restored, block]);
+    if (ref.current && data) ref.current.value = typedText(data, term);
+  }, [restored, block, term]);
+  // Changed by a button beside it, or by an earlier term going: it is not being typed in, so nothing moves the caret.
+  useEffect(() => {
+    if (ref.current && term !== undefined && document.activeElement !== ref.current) ref.current.value = value;
+  }, [value, term]);
   return <input ref={ref} defaultValue={value} {...props} />;
 }
 
 /** What is typed in a block's text box. */
-const typedText = (d: BlockData) => (d.kind === 'number' ? d.text : d.kind === 'arith' ? String(d.param) : '');
+const typedText = (d: BlockData, term = 0) =>
+  d.kind === 'number' ? d.text : d.kind === 'arith' ? (d.coefs ? (d.coefs[term] ?? '') : String(d.param)) : '';
 
 /** The block's output: its value, and the dot arrows are dragged from. `short`: no name for it once solved. */
 function Output({ id, label, short = false }: { id: string; label: string; short?: boolean }) {
@@ -875,12 +895,96 @@ function SpeciesRows({
   );
 }
 
-function ArithBlock({ id, data, gaps }: { id: string; data: Extract<BlockData, { kind: 'arith' }>; gaps: ReturnType<typeof gapsOf> }) {
+/** The terms of a weighted sum: each one's gap, with its sign and number beside it. */
+function TermRows({ id, data, gaps }: { id: string; data: ArithData; gaps: ReturnType<typeof gapsOf> }) {
+  const { update, inputOf, locked, solved } = useFlow();
+  const coefs = data.coefs!;
+  const set = (i: number, text: string) => update(id, { ...data, coefs: coefs.map((c, j) => (j === i ? text : c)) });
+  const button = 'nodrag nopan grid size-11 shrink-0 place-items-center rounded-md disabled:opacity-40';
+  return (
+    <>
+      {gaps.map((gap, i) => {
+        const q = inputOf(id, gap.id);
+        const negative = /^\s*[-−]/.test(coefs[i]!);
+        return (
+          <div key={i} role="group" aria-label={gap.label} className="relative flex items-center gap-1 py-1 pr-1 pl-4">
+            <Handle type="target" position={Position.Left} id={gap.id} className="flow-handle" />
+            {solved ? (
+              <span className="shrink-0 font-mono text-xs">{coefs[i]} ×</span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={`${button} bg-surface-2 text-lg`}
+                  aria-label={`Subtract term ${i + 1}`}
+                  aria-pressed={negative}
+                  disabled={locked}
+                  onClick={(e) => {
+                    // Safari leaves the caret in the box, which would then keep its old sign.
+                    e.currentTarget.parentElement!.querySelector('input')!.blur();
+                    set(i, flipSign(coefs[i]!));
+                  }}
+                >
+                  {negative ? '−' : '+'}
+                </button>
+                <TypedInput
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  aria-label={`Coefficient ${i + 1}`}
+                  block={id}
+                  term={i}
+                  value={coefs[i]!}
+                  disabled={locked}
+                  onChange={(e) => set(i, e.target.value)}
+                  className="nodrag nopan min-h-11 w-14 shrink-0 rounded-md border border-border bg-surface-2 px-2 font-mono text-base"
+                />
+              </>
+            )}
+            <span
+              className={`min-w-0 flex-1 truncate rounded-md border px-2 py-0.5 font-mono text-xs ${q ? 'border-accent/50 bg-accent/10' : 'border-dashed border-border text-muted'}`}
+            >
+              {q ? formatQuantity(q, 4) : gap.label}
+            </span>
+            {!solved && coefs.length > 2 && (
+              <button
+                type="button"
+                className={`${button} text-muted`}
+                aria-label={`Remove term ${i + 1}`}
+                disabled={locked}
+                onClick={() => {
+                  const next = removeTerm(data, i + 1);
+                  update(id, next.data, next.gap);
+                }}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {!solved && (
+        <div className="px-3 py-1">
+          <button
+            type="button"
+            disabled={locked}
+            onClick={() => update(id, addTerm(data))}
+            className="nodrag nopan min-h-11 w-full rounded-md bg-surface-2 px-3 text-sm"
+          >
+            + Add term
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: ReturnType<typeof gapsOf> }) {
   const { update, remove, values, inputOf, locked, solved } = useFlow();
   const def = arithDef(data.op);
   const input = inputOf(id, 'a');
   return (
-    <div className={`${shell} border-l-warn`} role="group" aria-label={def.name}>
+    <div className={`${shell} border-l-warn ${data.coefs && !solved ? 'w-80' : ''}`} role="group" aria-label={def.name}>
       <div className="flex items-center gap-2 py-1 pr-1 pl-3">
         <span aria-hidden className="text-base">
           {def.symbol}
@@ -897,9 +1001,13 @@ function ArithBlock({ id, data, gaps }: { id: string; data: Extract<BlockData, {
           </button>
         )}
       </div>
-      {gaps.map((g, i) => (
-        <GapRow key={g.id} id={id} gap={g} symbol={<span className="text-muted">{gaps.length > 1 ? (i === 0 ? 'a' : 'b') : 'x'}</span>} />
-      ))}
+      {data.coefs ? (
+        <TermRows id={id} data={data} gaps={gaps} />
+      ) : (
+        gaps.map((g, i) => (
+          <GapRow key={g.id} id={id} gap={g} symbol={<span className="text-muted">{gaps.length > 1 ? (i === 0 ? 'a' : 'b') : 'x'}</span>} />
+        ))
+      )}
       {solved && data.op === 'pow' && <p className="py-0.5 pl-4 text-xs text-muted">n = {data.param}</p>}
       {!solved && data.op === 'pow' && (
         <label className="flex items-center gap-2 py-1 pr-3 pl-4 text-xs text-muted">

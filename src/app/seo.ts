@@ -18,7 +18,7 @@ export interface PageMeta {
 }
 
 const SITE_DESCRIPTION =
-  'Free, interactive chemistry olympiad practice for IChO, UKChO, C3L6 and A-Level: step-by-step calculation problems, reagent drills and short revision pages.';
+  'Free, interactive chemistry practice for IChO, UKChO, C3L6, A-Level and GCSE: step-by-step calculation problems, reagent drills and short revision pages.';
 
 /** Titles shown in the browser tab, shared with the screens. */
 export const TITLES = {
@@ -31,7 +31,7 @@ export const TITLES = {
   credits: 'Credits',
   privacy: 'Privacy',
   practice: 'Chemistry calculation question types with worked examples',
-  guides: 'Chemistry olympiad guides: UKChO, C3L6, IChO and A-Level',
+  guides: 'Chemistry olympiad guides: UKChO, C3L6, IChO, A-Level and GCSE',
 } as const;
 
 /** "<title> · UnoffIChO", or the title alone if it already names the app. */
@@ -53,7 +53,7 @@ export const STATIC_PAGES: PageMeta[] = [
       inLanguage: 'en-GB',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
-      educationalLevel: ['A-Level', 'Cambridge Chemistry Challenge', 'UK Chemistry Olympiad', 'International Chemistry Olympiad'],
+      educationalLevel: ['GCSE', 'A-Level', 'Cambridge Chemistry Challenge', 'UK Chemistry Olympiad', 'International Chemistry Olympiad'],
       about: ['Chemistry', 'Chemistry olympiad', 'Physical chemistry', 'Organic chemistry', 'Inorganic chemistry'],
       author: { '@type': 'Person', name: AUTHOR.name, description: AUTHOR.credentials },
     },
@@ -62,7 +62,7 @@ export const STATIC_PAGES: PageMeta[] = [
     path: '/calc',
     title: TITLES.calc,
     description:
-      'Interactive chemistry calculation problems for IChO, UKChO, C3L6 and A-Level. Build answers from formulas and get feedback on where your method went wrong.',
+      'Interactive chemistry calculations for IChO, UKChO, C3L6, A-Level and GCSE. Build answers from formulas and get feedback on where your method went wrong.',
   },
   {
     path: '/reagents',
@@ -80,13 +80,13 @@ export const STATIC_PAGES: PageMeta[] = [
     path: '/practice',
     title: TITLES.practice,
     description:
-      'Every type of chemistry calculation in UnoffIChO, from A-Level to IChO, each with a worked example, the method and the common mistakes.',
+      'Every type of chemistry calculation in UnoffIChO, from GCSE to IChO, each with a worked example, the method and the common mistakes.',
   },
   {
     path: '/guides',
     title: TITLES.guides,
     description:
-      'How to prepare for each chemistry competition, from A-Level and the Cambridge Chemistry Challenge to the UK and International Chemistry Olympiads.',
+      'How to prepare for each chemistry exam and competition, from GCSE and A-Level to C3L6 and the UK and International Chemistry Olympiads.',
   },
   {
     path: '/about',
