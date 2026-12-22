@@ -4,6 +4,7 @@ import { alevelAmountTemplates } from './alevel-amount';
 import { c3l6Cases } from './c3l6-cases';
 import { ukcho1Batch1Templates } from './ukcho1-batch1';
 import { ukcho2Batch1Templates } from './ukcho2-batch1';
+import icho2020 from './papers/icho-2020';
 import icho2022 from './papers/icho-2022';
 import type { PaperProblem } from '@/engine/paper';
 import type { CaseStudy } from '@/engine/caseStudy';
@@ -45,7 +46,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = c3l6Cases;
 export const CASE_PARTS: readonly CalcTemplate[] = CASE_STUDIES.flatMap((c) => c.parts);
 
 /** Past IChO papers, newest first and in the paper's order, for the Past papers mode. */
-export const PAPERS: readonly PaperProblem[] = [...icho2022];
+export const PAPERS: readonly PaperProblem[] = [...icho2022, ...icho2020];
 /** Every past-paper task: like case parts, questions in their own right, kept out of the feed. */
 export const PAPER_TASKS: readonly CalcTemplate[] = PAPERS.flatMap((p) => p.tasks);
 
