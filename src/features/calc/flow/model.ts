@@ -5,6 +5,7 @@
  */
 import { checkAssignment, fitZero, formulaForSymbols, solveFormula, varSpec, withNames, type Formula } from '@/engine/formula';
 import { formulaById } from '@/engine/formulas';
+import { atomicMass, type MassTable } from '@/engine/elements';
 import { runOp, type ArithOp } from '@/engine/graph';
 import { qty, type Quantity } from '@/engine/quantity';
 import { nameSpecies, speciesIn, type Place, type QuestionSpecies, type SpeciesName } from '@/engine/species';
@@ -18,6 +19,8 @@ export type BlockData =
   | { kind: 'problem' }
   | { kind: 'given'; chipId: string }
   | { kind: 'const'; constId: string }
+  /** An element from the periodic table: its relative atomic mass, as that table gives it. */
+  | { kind: 'element'; symbol: string; table: MassTable }
   /** A number the student types, kept as typed. */
   | { kind: 'number'; text: string }
   /**
@@ -162,6 +165,7 @@ export function gapsOf(d: BlockData): Gap[] {
     case 'problem':
     case 'given':
     case 'const':
+    case 'element':
     case 'number':
       return [];
     case 'answer':
@@ -291,6 +295,8 @@ export function evaluateBlocks(
         const chip = CONSTANT_CHIPS.find((c) => c.id === `c.${d.constId}`);
         return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: 'Unknown constant' };
       }
+      case 'element':
+        return { ...v, value: qty(atomicMass(d.symbol, d.table), 'g/mol'), label: d.symbol };
       case 'number': {
         if (!d.text.trim()) return v;
         const x = typedNumber(d.text);

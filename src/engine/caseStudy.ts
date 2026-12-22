@@ -38,6 +38,8 @@ export interface CaseStudyDef {
   setup?: GraphNode[];
   /** Givens shared by every part (the data in the stem). */
   given: GivenSpec[];
+  /** Masses from the periodic table that any part may need (see CalcTemplate.masses). */
+  masses?: Record<string, string>;
   /** Realism check on the shared givens' SI values (no part's answer is passed). */
   constraint?: (v: Record<string, number>) => boolean;
   levels: LevelId[];
@@ -58,30 +60,29 @@ export interface CaseStudy {
 
 /** Turn a case definition into its part templates. */
 export function defineCase(c: CaseStudyDef): CaseStudy {
-  const parts = c.parts.map(
-    (p, i): CalcTemplate => ({
-      id: p.id,
-      topic: c.topic,
-      title: `${c.title} (${String.fromCharCode(97 + i)}): ${p.title}`,
-      difficulty: p.difficulty,
-      params: c.params,
-      ...(c.setup && { setup: c.setup }),
-      given: [...c.given, ...(p.given ?? [])],
-      ...(c.constraint && { constraint: (v: Record<string, number>) => c.constraint!(v) }),
-      reference: p.reference,
-      answer: p.answer,
-      ...(p.tolerance !== undefined && { tolerance: p.tolerance }),
-      ...(p.misconceptions && { misconceptions: p.misconceptions }),
-      wordings: p.wordings,
-      approachText: p.approachText ?? p.title,
-      explanation: p.explanation,
-      reviewed: p.reviewed,
-      levels: c.levels,
-      ...(c.sourceNote && { sourceNote: c.sourceNote }),
-      ...(c.todoVerify && { todoVerify: c.todoVerify }),
-      caseStudy: { id: c.id, title: c.title, intro: c.intro, part: i + 1, parts: c.parts.length },
-    }),
-  );
+  const parts = c.parts.map((p, i): CalcTemplate => ({
+    id: p.id,
+    topic: c.topic,
+    title: `${c.title} (${String.fromCharCode(97 + i)}): ${p.title}`,
+    difficulty: p.difficulty,
+    params: c.params,
+    ...(c.setup && { setup: c.setup }),
+    given: [...c.given, ...(p.given ?? [])],
+    ...(c.constraint && { constraint: (v: Record<string, number>) => c.constraint!(v) }),
+    ...(c.masses && { masses: c.masses }),
+    reference: p.reference,
+    answer: p.answer,
+    ...(p.tolerance !== undefined && { tolerance: p.tolerance }),
+    ...(p.misconceptions && { misconceptions: p.misconceptions }),
+    wordings: p.wordings,
+    approachText: p.approachText ?? p.title,
+    explanation: p.explanation,
+    reviewed: p.reviewed,
+    levels: c.levels,
+    ...(c.sourceNote && { sourceNote: c.sourceNote }),
+    ...(c.todoVerify && { todoVerify: c.todoVerify }),
+    caseStudy: { id: c.id, title: c.title, intro: c.intro, part: i + 1, parts: c.parts.length },
+  }));
   return { id: c.id, title: c.title, topic: c.topic, levels: c.levels, parts, shared: c.given.length };
 }
 

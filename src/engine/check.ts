@@ -2,12 +2,12 @@
  * Answer checking, route comparison and error diagnosis for calculation questions.
  */
 import { D, eqDim, isDimensionless } from './dims';
-import { evaluateGraph, type Ref } from './graph';
+import { evaluateGraph } from './graph';
 import type { Quantity } from './quantity';
 import { overStandard, standardPowers } from './ops';
 import { standardOf } from './standardK';
 import { getUnit } from './units';
-import { relClose, type CalcInstance, type CalcTemplate, type Tolerance } from './template';
+import { relClose, startingValues, type CalcInstance, type CalcTemplate, type Tolerance } from './template';
 
 export interface CheckResult {
   correct: boolean;
@@ -102,7 +102,7 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
   for (const m of inst.misconceptionValues) if (near(m.q.value)) out.add(m.message);
   if (out.size) return [...out];
 
-  const genv: Record<Ref, Quantity> = Object.fromEntries(inst.givens.map((g) => [`g.${g.key}`, g.q]));
+  const genv = startingValues(inst);
   for (const g of inst.givens) {
     for (const p of PERTURBATIONS) {
       if (!p.applies(g.q)) continue;

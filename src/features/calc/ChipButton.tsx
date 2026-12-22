@@ -6,6 +6,7 @@ const styles: Record<Chip['source'], string> = {
   given: 'bg-surface border-border',
   // Your results: a green tint, so they stand apart from the givens.
   step: 'bg-accent/10 border-accent/50',
+  element: 'bg-surface-2 border-border',
   const: 'bg-transparent border-border border-dashed',
 };
 
@@ -41,7 +42,14 @@ export function ChipButton({
   lifted?: boolean;
 }) {
   const text = formatQuantity(chip.q, chip.sig);
-  const note = chip.source === 'step' ? ' (your result)' : chip.source === 'const' ? ' (constant)' : '';
+  const note =
+    chip.source === 'step'
+      ? ' (your result)'
+      : chip.source === 'const'
+        ? ' (constant)'
+        : chip.source === 'element'
+          ? ' (relative atomic mass)'
+          : '';
   // Exactly 44 px tall (two lines plus padding), which the pinned strip's height assumes.
   const className = `inline-flex h-11 max-w-full flex-col items-start justify-center rounded-md border px-2.5 text-left leading-tight transition-colors disabled:opacity-40 ${styles[chip.source]} ${
     selected ? 'ring-2 ring-accent' : ''

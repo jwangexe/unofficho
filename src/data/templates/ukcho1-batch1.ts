@@ -15,12 +15,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       nh: { unit: '1', choices: [4, 6, 8, 10, 12], decimals: 0 },
       no: { unit: '1', choices: [1, 2, 3], decimals: 0 },
       m: { unit: 'g', min: 0.1, max: 0.4, decimals: 4 },
-      MC: { unit: 'g/mol', choices: [12.01], decimals: 2 },
-      MH: { unit: 'g/mol', choices: [1.008], decimals: 3 },
-      MO: { unit: 'g/mol', choices: [16.0], decimals: 2 },
-      MCO2: { unit: 'g/mol', choices: [44.01], decimals: 2 },
-      MH2O: { unit: 'g/mol', choices: [18.02], decimals: 2 },
     },
+    masses: { MC: 'C', MH: 'H', MO: 'O', MCO2: 'CO2', MH2O: 'H2O' },
     setup: [
       { id: 'a', op: 'mul', inputs: ['p.nc', 'p.MC'] },
       { id: 'b', op: 'mul', inputs: ['p.nh', 'p.MH'] },
@@ -37,10 +33,6 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       { key: 'm', label: 'm(sample)', from: 'p.m' },
       { key: 'mCO2', label: 'm(CO₂)', from: 'n.mCO2', unit: 'g', decimals: 4 },
       { key: 'mH2O', label: 'm(H₂O)', from: 'n.mH2O', unit: 'g', decimals: 4 },
-      { key: 'MC', label: 'M(C)', from: 'p.MC' },
-      { key: 'MH', label: 'M(H)', from: 'p.MH' },
-      { key: 'MCO2', label: 'M(CO₂)', from: 'p.MCO2' },
-      { key: 'MH2O', label: 'M(H₂O)', from: 'p.MH2O' },
     ],
     reference: [
       { id: 'nC', label: 'n(C) = n(CO₂)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.mCO2', M: 'g.MCO2' } },
@@ -67,8 +59,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Complete combustion of {m} of an organic compound containing only C, H and O gave {mCO2} of $\\ce{CO2}$ and {mH2O} of $\\ce{H2O}$. Calculate the percentage by mass of oxygen in the compound. $M(\\ce{C}) = {MC}$, $M(\\ce{H}) = {MH}$, $M(\\ce{CO2}) = {MCO2}$, $M(\\ce{H2O}) = {MH2O}$.',
-      'A {m} sample of a C, H, O compound burns completely to give {mCO2} of carbon dioxide and {mH2O} of water. What percentage of its mass is oxygen? Use $M(\\ce{C}) = {MC}$, $M(\\ce{H}) = {MH}$, $M(\\ce{CO2}) = {MCO2}$ and $M(\\ce{H2O}) = {MH2O}$.',
+      'Complete combustion of {m} of an organic compound containing only C, H and O gave {mCO2} of $\\ce{CO2}$ and {mH2O} of $\\ce{H2O}$. Calculate the percentage by mass of oxygen in the compound.',
+      'A {m} sample of a C, H, O compound burns completely to give {mCO2} of carbon dioxide and {mH2O} of water. What percentage of its mass is oxygen?',
     ],
     approachText: 'Combustion analysis of a C, H, O compound; oxygen is found by difference.',
     explanation:
@@ -87,8 +79,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       c: { unit: 'mol/dm3', choices: [0.002], sig: 3 },
       Vf: { unit: 'cm3', choices: [250], decimals: 1 },
       Va: { unit: 'cm3', choices: [25], decimals: 2 },
-      M: { unit: 'g/mol', choices: [55.85], decimals: 2 },
     },
+    masses: { M: 'Fe' },
     setup: [
       { id: 'mFe', op: 'mul', inputs: ['p.m', 'p.frac'] },
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'n.mFe', M: 'p.M' } },
@@ -102,7 +94,6 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       { key: 'Va', label: 'portion titrated', from: 'p.Va' },
       { key: 'c', label: 'c(KMnO₄)', from: 'p.c' },
       { key: 'V', label: 'titre', from: 'n.V', unit: 'cm3', decimals: 2 },
-      { key: 'M', label: 'M(Fe)', from: 'p.M' },
     ],
     reference: [
       { id: 'nMn', label: 'n(MnO₄⁻)', formula: 'concentration', solveFor: 'n', inputs: { c: 'g.c', V: 'g.V' } },
@@ -137,8 +128,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'An iron tablet of mass {m} was dissolved in dilute sulfuric acid and made up to {Vf}. A {Va} portion needed {V} of {c} potassium manganate(VII) to reach the end point. Calculate the percentage by mass of iron in the tablet. $M(\\ce{Fe}) = {M}$.',
-      'A {m} iron supplement was dissolved in acid (all the iron as $\\ce{Fe^2+}$) and made up to {Vf}. Titrating {Va} portions with {c} $\\ce{KMnO4}$ gave a mean titre of {V}. Find the percentage of iron by mass ($M(\\ce{Fe}) = {M}$).',
+      'An iron tablet of mass {m} was dissolved in dilute sulfuric acid and made up to {Vf}. A {Va} portion needed {V} of {c} potassium manganate(VII) to reach the end point. Calculate the percentage by mass of iron in the tablet.',
+      'A {m} iron supplement was dissolved in acid (all the iron as $\\ce{Fe^2+}$) and made up to {Vf}. Titrating {Va} portions with {c} $\\ce{KMnO4}$ gave a mean titre of {V}. Find the percentage of iron by mass.',
     ],
     approachText: 'Fe²⁺ titrated with acidified permanganate; one portion of a made-up solution titrated.',
     explanation:
@@ -200,13 +191,20 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
     title: 'Ksp from a solubility in g dm⁻³',
     difficulty: 2,
     params: {
-      M: { unit: 'g/mol', min: 100, max: 500, decimals: 1 },
-      rho: { unit: 'g/dm3', min: 0.01, max: 2, log: true, sig: 3 },
+      typical: { unit: 'g/dm3', min: 0.01, max: 2, sig: 3 },
+      // Solubility varies with temperature.
+      vary: { unit: '1', min: 0.7, max: 1.3, sig: 3 },
     },
-    given: [
-      { key: 'rho', label: 'solubility', from: 'p.rho' },
-      { key: 'M', label: 'M(MX₂)', from: 'p.M' },
+    variants: [
+      { words: { name: 'calcium fluoride', formula: '$\\ce{CaF2}$' }, masses: { M: 'CaF2' }, set: { typical: 0.016 } },
+      { words: { name: 'strontium fluoride', formula: '$\\ce{SrF2}$' }, masses: { M: 'SrF2' }, set: { typical: 0.12 } },
+      { words: { name: 'barium fluoride', formula: '$\\ce{BaF2}$' }, masses: { M: 'BaF2' }, set: { typical: 1.6 } },
+      { words: { name: 'magnesium fluoride', formula: '$\\ce{MgF2}$' }, masses: { M: 'MgF2' }, set: { typical: 0.13 } },
+      { words: { name: 'lead(II) fluoride', formula: '$\\ce{PbF2}$' }, masses: { M: 'PbF2' }, set: { typical: 0.47 } },
+      { words: { name: 'lead(II) iodide', formula: '$\\ce{PbI2}$' }, masses: { M: 'PbI2' }, set: { typical: 0.76 } },
     ],
+    setup: [{ id: 'rho', op: 'mul', inputs: ['p.typical', 'p.vary'] }],
+    given: [{ key: 'rho', label: 'solubility', from: 'n.rho', unit: 'g/dm3', sig: 3 }],
     reference: [
       { id: 's', label: 'Molar solubility', formula: 'mass-concentration', solveFor: 'c', inputs: { rho: 'g.rho', M: 'g.M' } },
       { id: 'K', label: 'Ksp = 4s³', formula: 'ksp-solubility', solveFor: 'Ksp', inputs: { s: 'n.s', x: '#1', y: '#2' } },
@@ -223,12 +221,12 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'The solubility of a salt $\\ce{MX2}$ ($M = {M}$) in water is {rho}. Calculate its solubility product, $K_\\mathrm{sp}$.',
-      'A saturated aqueous solution of $\\ce{MX2}$ contains {rho} of the salt (molar mass {M}). Find $K_\\mathrm{sp}$.',
+      'At a certain temperature the solubility of {name}, {formula}, in water is {rho}. Calculate its solubility product, $K_\\mathrm{sp}$.',
+      'A saturated aqueous solution of {formula} contains {rho} of the salt. Find $K_\\mathrm{sp}$ at this temperature.',
     ],
-    approachText: 'Mass solubility and molar mass of an MX₂ salt; find Ksp.',
+    approachText: 'Mass solubility of an MX₂ salt; find Ksp.',
     explanation:
-      'Convert to a molar solubility: $s = (\\mathrm{g\\,dm^{-3}}) \\div M$. Each formula unit gives one $\\ce{M^2+}$ and two $\\ce{X-}$, so $K_\\mathrm{sp} = [\\ce{M^2+}][\\ce{X-}]^2 = s(2s)^2 = 4s^3$ (with concentrations in $\\mathrm{mol\\,dm^{-3}}$).',
+      'Convert to a molar solubility: $s = (\\mathrm{g\\,dm^{-3}}) \\div M$. Each formula unit, $\\ce{MX2}$, gives one $\\ce{M^2+}$ and two $\\ce{X-}$, so $K_\\mathrm{sp} = [\\ce{M^2+}][\\ce{X-}]^2 = s(2s)^2 = 4s^3$ (with concentrations in $\\mathrm{mol\\,dm^{-3}}$).',
     levels: ['ukcho1'],
     reviewed: false,
   },

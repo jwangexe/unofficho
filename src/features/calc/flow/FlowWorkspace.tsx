@@ -38,6 +38,7 @@ import {
   type RefObject,
 } from 'react';
 import { varSpec, withNames, type Formula, type VarSpec } from '@/engine/formula';
+import { elementBySymbol, type MassTable } from '@/engine/elements';
 import { BLANK, type QuestionSpecies, type SpeciesName } from '@/engine/species';
 import { formatQuantity, type Quantity } from '@/engine/quantity';
 import { getUnit, unitChoices } from '@/engine/units';
@@ -51,7 +52,8 @@ import { FullScreenControl, useFitToPane } from './canvasView';
 import { UndoControls, useHistory } from './useHistory';
 import { FROM_PROBLEM, LinkView, PROBLEM, ProblemBlock, problemHandle, type LinkEdge, type ProblemLink } from './ProblemBlock';
 import type { PaletteItem } from '../BlockPalette';
-import type { Chip, FlowState } from '../store';
+import { PeriodicTable } from '../PeriodicTable';
+import { elementChip, type Chip, type FlowState } from '../store';
 import { stepNu } from '../FormulaPanel';
 import {
   addSpecies,
@@ -164,6 +166,8 @@ export function FlowWorkspace(props: {
   initial: FlowState | undefined;
   onChange: (flow: FlowState) => void;
   strictUnits: boolean;
+  /** The periodic table that goes with the question. */
+  table: MassTable;
   locked: boolean;
   /** Answered correctly from this canvas: it is tidied into a flowchart, which can be saved under the problem. */
   solved: boolean;
@@ -191,6 +195,7 @@ function Canvas({
   initial,
   onChange,
   strictUnits,
+  table,
   locked,
   solved,
   title,
@@ -346,7 +351,6 @@ function Canvas({
 
   apiRef.current = {
     add: (item, at) => {
-      const n = counter.current++;
       const data: BlockData =
         item.kind === 'const'
           ? { kind: 'const', constId: item.id }
@@ -355,12 +359,25 @@ function Canvas({
             : item.kind === 'arith'
               ? newBlock('arith', item.op)
               : newBlock('formula', item.id);
-      const id = `b${n}-${Date.now().toString(36)}`;
-      const spot = at ? null : freeSpot(roomFor(data));
-      if (spot && !spot.inView) toShow.current = id;
-      const position = at ? rf.screenToFlowPosition(at) : { x: spot!.x, y: spot!.y };
-      setNodes((ns) => [...ns, toNode({ id, position, data })]);
+      addBlock(data, at);
     },
+  };
+
+  function addBlock(data: BlockData, at?: { x: number; y: number }) {
+    const id = `b${counter.current++}-${Date.now().toString(36)}`;
+    const spot = at ? null : freeSpot(roomFor(data));
+    if (spot && !spot.inView) toShow.current = id;
+    const position = at ? rf.screenToFlowPosition(at) : { x: spot!.x, y: spot!.y };
+    setNodes((ns) => [...ns, toNode({ id, position, data })]);
+  }
+
+  /** The elements on the canvas, by symbol. */
+  const elements = new Map(nodes.flatMap((n) => (n.data.kind === 'element' ? [[n.data.symbol, n.id] as const] : [])));
+  const tapElement = (symbol: string) => {
+    const there = elements.get(symbol);
+    if (there) ctx.remove(there);
+    else addBlock({ kind: 'element', symbol, table });
+    return !there;
   };
 
   // A block added out of view is brought in, with the rest, once it has been measured.
@@ -414,11 +431,11 @@ function Canvas({
     const zoomFor = (w: number, h: number) => Math.min((pane.width - 32) / w, (pane.height - 80) / h);
     const under = zoomFor(Math.max(right - left, W), bottom + 40 + H - top) > zoomFor(right + 40 + W - left, Math.max(bottom - top, H));
     const outside = under ? { x: left, y: bottom + 40 } : { x: right + 40, y: top };
-    // The zoom buttons sit over the canvas: a block placed under them could not be tapped there.
-    const controls = paneRef.current?.querySelector('.react-flow__controls')?.getBoundingClientRect();
-    if (controls) {
-      const a = rf.screenToFlowPosition({ x: controls.left, y: controls.top });
-      const b = rf.screenToFlowPosition({ x: controls.right, y: controls.bottom });
+    // The zoom buttons and the small periodic table sit over the canvas: a block placed under them could not be tapped there.
+    for (const over of paneRef.current?.querySelectorAll('.react-flow__controls, [data-periodic-map]') ?? []) {
+      const r = over.getBoundingClientRect();
+      const a = rf.screenToFlowPosition({ x: r.left, y: r.top });
+      const b = rf.screenToFlowPosition({ x: r.right, y: r.bottom });
       rects.push({ x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y });
     }
     const free = (x: number, y: number) =>
@@ -444,7 +461,7 @@ function Canvas({
       <div
         ref={paneRef}
         data-flow-pane
-        className={`${solved ? 'flow-tidy ' : ''}flow-canvas min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface-2/40`}
+        className={`${solved ? 'flow-tidy ' : ''}flow-canvas relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface-2/40`}
       >
         <ReactFlow<BlockNode, Edge>
           nodes={tidied?.nodes ?? nodes}
@@ -489,6 +506,10 @@ function Canvas({
             </Panel>
           )}
         </ReactFlow>
+        {/* On a phone it goes above the row of zoom buttons. */}
+        {!locked && (
+          <PeriodicTable table={table} used={new Set(elements.keys())} onTap={tapElement} className="bottom-[68px] sm:bottom-3" />
+        )}
       </div>
     </FlowCtx.Provider>
   );
@@ -555,6 +576,30 @@ function BlockView({ id, data }: NodeProps<BlockNode>) {
           )}
           {data.kind === 'given' && (
             <Handle type="target" position={Position.Left} id={FROM_PROBLEM} isConnectable={false} className="flow-fixed" />
+          )}
+          <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
+        </div>
+      );
+    }
+    case 'element': {
+      const e = elementBySymbol.get(data.symbol)!;
+      const chip = elementChip(data.symbol, data.table);
+      return (
+        // Like its tile in the table: atomic number, symbol, name and mass.
+        <div className={`${shell} border-l-muted pr-3`} role="group" aria-label={e.name}>
+          {header(
+            <div className="flex items-center gap-2 py-1">
+              <span className="text-xl font-bold">
+                <sub className="mr-px text-[10px] font-normal text-muted">{e.z}</sub>
+                {e.symbol}
+              </span>
+              <span>
+                <span className="block text-xs text-muted">{e.name}</span>
+                <span className="block font-mono text-xs">{formatQuantity(chip.q, chip.sig)}</span>
+              </span>
+            </div>,
+            '',
+            true,
           )}
           <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
         </div>

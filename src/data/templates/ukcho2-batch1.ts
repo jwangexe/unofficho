@@ -12,12 +12,11 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
     difficulty: 1,
     params: {
       a: { unit: 'pm', min: 540, max: 570, decimals: 1 },
-      M: { unit: 'g/mol', choices: [58.44], decimals: 2 },
       Z: { unit: '1', choices: [4], decimals: 0 },
     },
+    masses: { M: 'NaCl' },
     given: [
       { key: 'a', label: 'a', from: 'p.a' },
-      { key: 'M', label: 'M(NaCl)', from: 'p.M' },
       { key: 'Z', label: 'Z', from: 'p.Z' },
     ],
     reference: [{ id: 'rho', label: 'ρ', formula: 'unit-cell-density', solveFor: 'rho', inputs: { Z: 'g.Z', M: 'g.M', a: 'g.a' } }],
@@ -30,8 +29,8 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Sodium chloride has the rock-salt structure with a cubic unit cell of edge {a}; each cell contains {Z} formula units. Calculate the density of NaCl ($M = {M}$).',
-      'The cubic unit cell of NaCl has $a = {a}$ and contains $Z = {Z}$ formula units. Find the density in $\\mathrm{g\\,cm^{-3}}$ ($M = {M}$).',
+      'Sodium chloride has the rock-salt structure with a cubic unit cell of edge {a}; each cell contains {Z} formula units. Calculate the density of NaCl.',
+      'The cubic unit cell of NaCl has $a = {a}$ and contains $Z = {Z}$ formula units. Find the density in $\\mathrm{g\\,cm^{-3}}$.',
     ],
     approachText: 'Cubic cell edge, formula units per cell and molar mass known; find the density.',
     explanation:
@@ -46,12 +45,11 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       rho: { unit: 'g/cm3', min: 8.85, max: 9.0, decimals: 3 },
-      M: { unit: 'g/mol', choices: [63.55], decimals: 2 },
       Z: { unit: '1', choices: [4], decimals: 0 },
     },
+    masses: { M: 'Cu' },
     given: [
       { key: 'rho', label: 'ρ(Cu)', from: 'p.rho' },
-      { key: 'M', label: 'M(Cu)', from: 'p.M' },
       { key: 'Z', label: 'Z (fcc)', from: 'p.Z' },
     ],
     reference: [
@@ -78,8 +76,8 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Copper crystallises in a face-centred cubic lattice ({Z} atoms per cell) and has density {rho}. Calculate the atomic radius of copper ($M = {M}$).',
-      'Find the metallic radius of Cu from its density, {rho}, given that it is face-centred cubic ($Z = {Z}$) with $M = {M}$.',
+      'Copper crystallises in a face-centred cubic lattice ({Z} atoms per cell) and has density {rho}. Calculate the atomic radius of copper.',
+      'Find the metallic radius of Cu from its density, {rho}, given that it is face-centred cubic ($Z = {Z}$).',
     ],
     approachText: 'Density of an fcc metal known; find the cell edge, then the atomic radius.',
     explanation:
@@ -94,12 +92,11 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       rho: { unit: 'g/cm3', min: 7.8, max: 7.95, decimals: 3 },
-      M: { unit: 'g/mol', choices: [55.85], decimals: 2 },
       Z: { unit: '1', choices: [2], decimals: 0 },
     },
+    masses: { M: 'Fe' },
     given: [
       { key: 'rho', label: 'ρ(Fe)', from: 'p.rho' },
-      { key: 'M', label: 'M(Fe)', from: 'p.M' },
       { key: 'Z', label: 'Z (bcc)', from: 'p.Z' },
     ],
     reference: [
@@ -126,8 +123,8 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '$\\alpha$-Iron is body-centred cubic ({Z} atoms per cell) with density {rho}. Calculate the atomic radius of iron ($M = {M}$).',
-      'Given that iron is bcc ($Z = {Z}$) with $\\rho = {rho}$ and $M = {M}$, find its metallic radius.',
+      '$\\alpha$-Iron is body-centred cubic ({Z} atoms per cell) with density {rho}. Calculate the atomic radius of iron.',
+      'Given that iron is bcc ($Z = {Z}$) with $\\rho = {rho}$, find its metallic radius.',
     ],
     approachText: 'Density of a bcc metal known; find the cell edge, then the atomic radius.',
     explanation:
@@ -305,8 +302,8 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       Vw: { unit: 'cm3', choices: [50, 100], decimals: 1 },
       hard: { unit: 'g/dm3', min: 0.05, max: 0.35 },
       c: { unit: 'mol/dm3', choices: [0.01], decimals: 4 },
-      M: { unit: 'g/mol', choices: [100.09], decimals: 2 },
     },
+    masses: { M: 'CaCO3' },
     setup: [
       { id: 'cCa', formula: 'mass-concentration', solveFor: 'c', inputs: { rho: 'p.hard', M: 'p.M' } },
       { id: 'n', formula: 'concentration', solveFor: 'n', inputs: { c: 'n.cCa', V: 'p.Vw' } },
@@ -316,7 +313,6 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       { key: 'Vw', label: 'V(water)', from: 'p.Vw' },
       { key: 'c', label: 'c(EDTA)', from: 'p.c' },
       { key: 'V', label: 'titre', from: 'n.V', unit: 'cm3', decimals: 2 },
-      { key: 'M', label: 'M(CaCO₃)', from: 'p.M' },
     ],
     constraint: (v) => v.V! > 5e-6 && v.V! < 45e-6,
     reference: [
@@ -326,8 +322,8 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
     ],
     answer: { node: 'rho', label: 'Hardness (as CaCO₃)', unit: 'g/dm3' },
     wordings: [
-      'A {Vw} sample of tap water, buffered at $\\mathrm{pH}$ 10 with Eriochrome Black T indicator, needed {V} of {c} EDTA to titrate its $\\ce{Ca^2+}$ and $\\ce{Mg^2+}$. Express the total hardness as grams of $\\ce{CaCO3}$ per $\\mathrm{dm^3}$ ($M = {M}$).',
-      'Titrating {Vw} of hard water with {c} $\\ce{Na2H2EDTA}$ took {V}. EDTA binds each $\\ce{M^2+}$ ion 1 : 1. What is the hardness in $\\mathrm{g\\,dm^{-3}}$ expressed as $\\ce{CaCO3}$ ($M = {M}$)?',
+      'A {Vw} sample of tap water, buffered at $\\mathrm{pH}$ 10 with Eriochrome Black T indicator, needed {V} of {c} EDTA to titrate its $\\ce{Ca^2+}$ and $\\ce{Mg^2+}$. Express the total hardness as grams of $\\ce{CaCO3}$ per $\\mathrm{dm^3}$.',
+      'Titrating {Vw} of hard water with {c} $\\ce{Na2H2EDTA}$ took {V}. EDTA binds each $\\ce{M^2+}$ ion 1 : 1. What is the hardness in $\\mathrm{g\\,dm^{-3}}$ expressed as $\\ce{CaCO3}$?',
     ],
     approachText: 'Direct EDTA titration of the Ca²⁺ and Mg²⁺ in a water sample; express as CaCO₃.',
     explanation:

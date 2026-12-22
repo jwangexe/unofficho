@@ -3,8 +3,8 @@ import type { CalcTemplate, ParamSpec } from '@/engine/template';
 /**
  * GCSE and IGCSE calculations. `skills` names every calculation type a question needs, and a student sees it only if
  * their course has them all (src/data/levels/courses.ts). Relative masses are unitless on paper; the engine needs
- * g/mol, so they are labelled Ar and Mr and shown in g/mol. "X" stands for a made-up element, so that the numbers change
- * from one question to the next.
+ * g/mol, so they are labelled Ar and Mr and shown in g/mol. Questions never state them: `masses` lists the ones to find
+ * from the periodic table, and `variants` gives real substances to choose from.
  */
 
 /** A relative atomic or formula mass that never changes. */
@@ -20,12 +20,22 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Relative formula mass of a nitrate',
     difficulty: 1,
-    params: { X: { unit: 'g/mol', min: 24, max: 210, decimals: 1 }, N: fixed(14), O: fixed(16) },
-    given: [
-      { key: 'X', label: 'Ar(X)', from: 'p.X' },
-      { key: 'N', label: 'Ar(N)', from: 'p.N' },
-      { key: 'O', label: 'Ar(O)', from: 'p.O' },
+    params: {},
+    masses: { N: 'N', O: 'O' },
+    variants: [
+      { words: { name: 'magnesium nitrate', formula: '$\\ce{Mg(NO3)2}$' }, masses: { X: 'Mg' } },
+      { words: { name: 'calcium nitrate', formula: '$\\ce{Ca(NO3)2}$' }, masses: { X: 'Ca' } },
+      { words: { name: 'strontium nitrate', formula: '$\\ce{Sr(NO3)2}$' }, masses: { X: 'Sr' } },
+      { words: { name: 'barium nitrate', formula: '$\\ce{Ba(NO3)2}$' }, masses: { X: 'Ba' } },
+      { words: { name: 'manganese nitrate', formula: '$\\ce{Mn(NO3)2}$' }, masses: { X: 'Mn' } },
+      { words: { name: 'cobalt nitrate', formula: '$\\ce{Co(NO3)2}$' }, masses: { X: 'Co' } },
+      { words: { name: 'nickel nitrate', formula: '$\\ce{Ni(NO3)2}$' }, masses: { X: 'Ni' } },
+      { words: { name: 'copper nitrate', formula: '$\\ce{Cu(NO3)2}$' }, masses: { X: 'Cu' } },
+      { words: { name: 'zinc nitrate', formula: '$\\ce{Zn(NO3)2}$' }, masses: { X: 'Zn' } },
+      { words: { name: 'cadmium nitrate', formula: '$\\ce{Cd(NO3)2}$' }, masses: { X: 'Cd' } },
+      { words: { name: 'lead nitrate', formula: '$\\ce{Pb(NO3)2}$' }, masses: { X: 'Pb' } },
     ],
+    given: [],
     reference: [{ id: 'Mr', label: 'Mr', op: 'sum', inputs: ['g.X', 'g.N', 'g.O'], coefs: [1, 2, 6] }],
     answer: { node: 'Mr', label: 'Mr', unit: 'g/mol' },
     misconceptions: [
@@ -40,13 +50,10 @@ export const gcseTemplates: CalcTemplate[] = [
         message: 'The 2 outside the bracket applies to the N as well as the O.',
       },
     ],
-    wordings: [
-      'Metal X forms a nitrate with the formula $\\ce{X(NO3)2}$. Calculate its relative formula mass. $A_\\mathrm{r}$: X {X}, N {N}, O {O}.',
-      'What is the $M_\\mathrm{r}$ of $\\ce{X(NO3)2}$, if the relative atomic masses are X {X}, N {N} and O {O}?',
-    ],
+    wordings: ['Calculate the relative formula mass of {name}, {formula}.', 'What is the $M_\\mathrm{r}$ of {formula}?'],
     approachText: 'Add up the relative atomic masses of every atom in a formula that has a bracket.',
     explanation:
-      'Count the atoms first: $\\ce{X(NO3)2}$ has one X, two N and six O. Then $M_\\mathrm{r} = A_\\mathrm{r}(\\mathrm{X}) + 2 \\times 14 + 6 \\times 16$. The number outside a bracket multiplies everything inside it.',
+      'Count the atoms first: each formula has one metal atom, two N and six O. Then $M_\\mathrm{r} = A_\\mathrm{r}(\\text{metal}) + 2 \\times 14 + 6 \\times 16$. The number outside a bracket multiplies everything inside it.',
     levels: ['gcse'],
     skills: ['formula-mass'],
     reviewed: false,
@@ -56,12 +63,16 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Relative formula mass of a sulfate',
     difficulty: 2,
-    params: { X: { unit: 'g/mol', min: 25, max: 75, decimals: 1 }, S: fixed(32), O: fixed(16) },
-    given: [
-      { key: 'X', label: 'Ar(X)', from: 'p.X' },
-      { key: 'S', label: 'Ar(S)', from: 'p.S' },
-      { key: 'O', label: 'Ar(O)', from: 'p.O' },
+    params: {},
+    masses: { S: 'S', O: 'O' },
+    variants: [
+      { words: { name: 'aluminium sulfate', formula: '$\\ce{Al2(SO4)3}$' }, masses: { X: 'Al' } },
+      { words: { name: 'chromium sulfate', formula: '$\\ce{Cr2(SO4)3}$' }, masses: { X: 'Cr' } },
+      { words: { name: 'iron(III) sulfate', formula: '$\\ce{Fe2(SO4)3}$' }, masses: { X: 'Fe' } },
+      { words: { name: 'gallium sulfate', formula: '$\\ce{Ga2(SO4)3}$' }, masses: { X: 'Ga' } },
+      { words: { name: 'vanadium(III) sulfate', formula: '$\\ce{V2(SO4)3}$' }, masses: { X: 'V' } },
     ],
+    given: [],
     reference: [{ id: 'Mr', label: 'Mr', op: 'sum', inputs: ['g.X', 'g.S', 'g.O'], coefs: [2, 3, 12] }],
     answer: { node: 'Mr', label: 'Mr', unit: 'g/mol' },
     misconceptions: [
@@ -73,16 +84,13 @@ export const gcseTemplates: CalcTemplate[] = [
       {
         reference: [{ id: 'Mr', op: 'sum', inputs: ['g.X', 'g.S', 'g.O'], coefs: [1, 3, 12] }],
         answer: 'Mr',
-        message: 'The small 2 after X means two atoms of X.',
+        message: 'The small 2 after the metal means two atoms of it.',
       },
     ],
-    wordings: [
-      'Calculate the relative formula mass of $\\ce{X2(SO4)3}$. $A_\\mathrm{r}$: X {X}, S {S}, O {O}.',
-      'The sulfate of metal X has the formula $\\ce{X2(SO4)3}$. Use $A_\\mathrm{r}$ values of {X} for X, {S} for S and {O} for O to find its $M_\\mathrm{r}$.',
-    ],
+    wordings: ['Calculate the relative formula mass of {name}, {formula}.', 'What is the $M_\\mathrm{r}$ of {formula}?'],
     approachText: 'Add up the relative atomic masses in a formula where the bracket holds four oxygen atoms.',
     explanation:
-      '$\\ce{X2(SO4)3}$ has two X, three S and $3 \\times 4 = 12$ O. So $M_\\mathrm{r} = 2 \\times A_\\mathrm{r}(\\mathrm{X}) + 3 \\times 32 + 12 \\times 16$.',
+      'The formula has two metal atoms, three S and $3 \\times 4 = 12$ O. So $M_\\mathrm{r} = 2 \\times A_\\mathrm{r}(\\text{metal}) + 3 \\times 32 + 12 \\times 16$.',
     levels: ['gcse'],
     skills: ['formula-mass'],
     reviewed: false,
@@ -92,13 +100,10 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Relative atomic mass from a formula mass',
     difficulty: 2,
-    params: { X: { unit: 'g/mol', min: 7, max: 135, decimals: 1 }, C: fixed(12), O: fixed(16) },
+    params: { X: { unit: 'g/mol', min: 7, max: 135, decimals: 1 } },
+    masses: { C: 'C', O: 'O' },
     setup: [{ id: 'Mr', op: 'sum', inputs: ['p.X', 'p.C', 'p.O'], coefs: [2, 1, 3] }],
-    given: [
-      { key: 'Mr', label: 'Mr(X₂CO₃)', from: 'n.Mr', unit: 'g/mol', decimals: 1 },
-      { key: 'C', label: 'Ar(C)', from: 'p.C' },
-      { key: 'O', label: 'Ar(O)', from: 'p.O' },
-    ],
+    given: [{ key: 'Mr', label: 'Mr(X₂CO₃)', from: 'n.Mr', unit: 'g/mol', decimals: 1 }],
     reference: [
       { id: 'two', label: 'Mass of two X', op: 'sum', inputs: ['g.Mr', 'g.C', 'g.O'], coefs: [1, -1, -3] },
       { id: 'X', label: 'Ar(X)', op: 'scale', inputs: ['n.two'], coef: 0.5 },
@@ -112,8 +117,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'The carbonate $\\ce{X2CO3}$ has a relative formula mass of {Mr}. Find the relative atomic mass of X. $A_\\mathrm{r}$: C {C}, O {O}.',
-      'Metal X forms a carbonate, $\\ce{X2CO3}$, with $M_\\mathrm{r} = {Mr}$. Given $A_\\mathrm{r}$ values of {C} for C and {O} for O, what is $A_\\mathrm{r}$ of X?',
+      'The carbonate $\\ce{X2CO3}$ has a relative formula mass of {Mr}. Find the relative atomic mass of X.',
+      'Metal X forms a carbonate, $\\ce{X2CO3}$, with $M_\\mathrm{r} = {Mr}$. What is $A_\\mathrm{r}$ of X?',
     ],
     approachText: 'Work backwards from a relative formula mass to the relative atomic mass of the metal.',
     explanation:
@@ -242,14 +247,24 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Percentage by mass of oxygen in a carbonate',
     difficulty: 1,
-    params: { X: { unit: 'g/mol', min: 24, max: 210, decimals: 1 }, C: fixed(12), O: fixed(16) },
-    given: [
-      { key: 'X', label: 'Ar(X)', from: 'p.X' },
-      { key: 'C', label: 'Ar(C)', from: 'p.C' },
-      { key: 'O', label: 'Ar(O)', from: 'p.O' },
+    params: {},
+    masses: { C: 'C', O: 'O' },
+    variants: [
+      { words: { name: 'magnesium carbonate', formula: '$\\ce{MgCO3}$' }, masses: { X: 'Mg' } },
+      { words: { name: 'calcium carbonate', formula: '$\\ce{CaCO3}$' }, masses: { X: 'Ca' } },
+      { words: { name: 'strontium carbonate', formula: '$\\ce{SrCO3}$' }, masses: { X: 'Sr' } },
+      { words: { name: 'barium carbonate', formula: '$\\ce{BaCO3}$' }, masses: { X: 'Ba' } },
+      { words: { name: 'manganese carbonate', formula: '$\\ce{MnCO3}$' }, masses: { X: 'Mn' } },
+      { words: { name: 'cobalt carbonate', formula: '$\\ce{CoCO3}$' }, masses: { X: 'Co' } },
+      { words: { name: 'nickel carbonate', formula: '$\\ce{NiCO3}$' }, masses: { X: 'Ni' } },
+      { words: { name: 'copper carbonate', formula: '$\\ce{CuCO3}$' }, masses: { X: 'Cu' } },
+      { words: { name: 'zinc carbonate', formula: '$\\ce{ZnCO3}$' }, masses: { X: 'Zn' } },
+      { words: { name: 'cadmium carbonate', formula: '$\\ce{CdCO3}$' }, masses: { X: 'Cd' } },
+      { words: { name: 'lead carbonate', formula: '$\\ce{PbCO3}$' }, masses: { X: 'Pb' } },
     ],
+    given: [],
     reference: [
-      { id: 'Mr', label: 'Mr(XCO₃)', op: 'sum', inputs: ['g.X', 'g.C', 'g.O'], coefs: [1, 1, 3] },
+      { id: 'Mr', label: 'Mr of the carbonate', op: 'sum', inputs: ['g.X', 'g.C', 'g.O'], coefs: [1, 1, 3] },
       { id: 'P', label: '% of oxygen', formula: 'percentage-by-mass', solveFor: 'P', inputs: { N: '#3', A: 'g.O', M: 'n.Mr' } },
     ],
     answer: { node: 'P', label: '% of oxygen by mass', unit: '%' },
@@ -263,13 +278,10 @@ export const gcseTemplates: CalcTemplate[] = [
         message: 'There are three oxygen atoms in the formula, so use 3 × 16.',
       },
     ],
-    wordings: [
-      'Calculate the percentage by mass of oxygen in the carbonate $\\ce{XCO3}$. $A_\\mathrm{r}$: X {X}, C {C}, O {O}.',
-      'Metal X has a relative atomic mass of {X}. What percentage of the mass of $\\ce{XCO3}$ is oxygen? $A_\\mathrm{r}$: C {C}, O {O}.',
-    ],
+    wordings: ['Calculate the percentage by mass of oxygen in {name}, {formula}.', 'What percentage of the mass of {formula} is oxygen?'],
     approachText: 'Find the formula mass of a carbonate, then the share of it that is oxygen.',
     explanation:
-      'First find $M_\\mathrm{r}$ of $\\ce{XCO3}$. Then $\\%\\,\\mathrm{O} = \\dfrac{3 \\times 16}{M_\\mathrm{r}} \\times 100$, because the formula has three oxygen atoms.',
+      'First find $M_\\mathrm{r}$ of the carbonate. Then $\\%\\,\\mathrm{O} = \\dfrac{3 \\times 16}{M_\\mathrm{r}} \\times 100$, because the formula has three oxygen atoms.',
     levels: ['gcse'],
     skills: ['percentage-by-mass', 'formula-mass'],
     reviewed: false,
@@ -281,14 +293,9 @@ export const gcseTemplates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       m: { unit: 'kg', min: 5, max: 60, decimals: 1 },
-      N: fixed(14),
-      Mr: fixed(80),
     },
-    given: [
-      { key: 'm', label: 'mass of fertiliser', from: 'p.m' },
-      { key: 'N', label: 'Ar(N)', from: 'p.N' },
-      { key: 'Mr', label: 'Mr(NH₄NO₃)', from: 'p.Mr' },
-    ],
+    masses: { N: 'N', Mr: 'NH4NO3' },
+    given: [{ key: 'm', label: 'mass of fertiliser', from: 'p.m' }],
     reference: [
       { id: 'P', label: '% of nitrogen', formula: 'percentage-by-mass', solveFor: 'P', inputs: { N: '#2', A: 'g.N', M: 'g.Mr' } },
       { id: 'mN', label: 'Mass of nitrogen', op: 'mul', inputs: ['g.m', 'n.P'] },
@@ -305,8 +312,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A farmer spreads {m} of ammonium nitrate, $\\ce{NH4NO3}$, on a field. What mass of nitrogen does it contain? $A_\\mathrm{r}(\\ce{N}) = {N}$, $M_\\mathrm{r}(\\ce{NH4NO3}) = {Mr}$.',
-      'Ammonium nitrate, $\\ce{NH4NO3}$, has $M_\\mathrm{r} = {Mr}$. Calculate the mass of nitrogen in a {m} bag of it. $A_\\mathrm{r}(\\ce{N}) = {N}$.',
+      'A farmer spreads {m} of ammonium nitrate, $\\ce{NH4NO3}$, on a field. What mass of nitrogen does it contain?',
+      'Calculate the mass of nitrogen in a {m} bag of ammonium nitrate, $\\ce{NH4NO3}$.',
     ],
     approachText: 'Find the percentage of nitrogen in ammonium nitrate, then that share of a bag of fertiliser.',
     explanation:
@@ -322,16 +329,14 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Moles from a mass',
     difficulty: 1,
-    params: { m: { unit: 'g', min: 1, max: 50, sig: 3 }, Mr: fixed(100) },
-    given: [
-      { key: 'm', label: 'm', from: 'p.m' },
-      { key: 'Mr', label: 'Mr(CaCO₃)', from: 'p.Mr' },
-    ],
+    params: { m: { unit: 'g', min: 1, max: 50, sig: 3 } },
+    masses: { Mr: 'CaCO3' },
+    given: [{ key: 'm', label: 'm', from: 'p.m' }],
     reference: [{ id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.Mr' } }],
     answer: { node: 'n', label: 'n(CaCO₃)', unit: 'mol' },
     wordings: [
-      'How many moles are there in {m} of calcium carbonate, $\\ce{CaCO3}$? $M_\\mathrm{r} = {Mr}$.',
-      'Calculate the amount, in moles, of $\\ce{CaCO3}$ in a {m} sample. The $M_\\mathrm{r}$ of $\\ce{CaCO3}$ is {Mr}.',
+      'How many moles are there in {m} of calcium carbonate, $\\ce{CaCO3}$?',
+      'Calculate the amount, in moles, of $\\ce{CaCO3}$ in a {m} sample.',
     ],
     approachText: 'Turn a mass into moles with the relative formula mass.',
     explanation: '$\\text{moles} = \\dfrac{\\text{mass in g}}{M_\\mathrm{r}}$. One mole of calcium carbonate has a mass of 100 g.',
@@ -344,16 +349,14 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Mass from a number of moles',
     difficulty: 1,
-    params: { n: { unit: 'mol', min: 0.02, max: 2.5, sig: 3 }, Mr: fixed(40) },
-    given: [
-      { key: 'n', label: 'n', from: 'p.n' },
-      { key: 'Mr', label: 'Mr(NaOH)', from: 'p.Mr' },
-    ],
+    params: { n: { unit: 'mol', min: 0.02, max: 2.5, sig: 3 } },
+    masses: { Mr: 'NaOH' },
+    given: [{ key: 'n', label: 'n', from: 'p.n' }],
     reference: [{ id: 'm', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'g.n', M: 'g.Mr' } }],
     answer: { node: 'm', label: 'm(NaOH)', unit: 'g' },
     wordings: [
-      'What is the mass of {n} of sodium hydroxide, $\\ce{NaOH}$? $M_\\mathrm{r} = {Mr}$.',
-      'A technician needs {n} of $\\ce{NaOH}$ ($M_\\mathrm{r} = {Mr}$). What mass should they weigh out?',
+      'What is the mass of {n} of sodium hydroxide, $\\ce{NaOH}$?',
+      'A technician needs {n} of $\\ce{NaOH}$. What mass should they weigh out?',
     ],
     approachText: 'Turn a number of moles into a mass with the relative formula mass.',
     explanation:
@@ -422,19 +425,17 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Number of molecules in a mass of water',
     difficulty: 2,
-    params: { m: { unit: 'g', min: 0.5, max: 100, sig: 3 }, Mr: fixed(18) },
-    given: [
-      { key: 'm', label: 'm(H₂O)', from: 'p.m' },
-      { key: 'Mr', label: 'Mr(H₂O)', from: 'p.Mr' },
-    ],
+    params: { m: { unit: 'g', min: 0.5, max: 100, sig: 3 } },
+    masses: { Mr: 'H2O' },
+    given: [{ key: 'm', label: 'm(H₂O)', from: 'p.m' }],
     reference: [
       { id: 'n', label: 'n(H₂O)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.Mr' } },
       { id: 'N', formula: 'particles', solveFor: 'N', inputs: { n: 'n.n' } },
     ],
     answer: { node: 'N', label: 'number of molecules', unit: '1' },
     wordings: [
-      'How many molecules are there in {m} of water? $M_\\mathrm{r}(\\ce{H2O}) = {Mr}$. Give your answer in standard form.',
-      'A beaker holds {m} of water ($M_\\mathrm{r} = {Mr}$). Calculate the number of water molecules in it, in standard form.',
+      'How many molecules are there in {m} of water, $\\ce{H2O}$? Give your answer in standard form.',
+      'A beaker holds {m} of water. Calculate the number of water molecules in it, in standard form.',
     ],
     approachText: 'Turn a mass of water into moles, then into a number of molecules.',
     explanation:
@@ -448,13 +449,39 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Mass of one atom',
     difficulty: 2,
-    params: { A: { unit: 'g/mol', min: 7, max: 210, decimals: 1 } },
-    given: [{ key: 'A', label: 'Ar', from: 'p.A' }],
+    params: {},
+    variants: [
+      { words: { name: 'lithium' }, masses: { A: 'Li' } },
+      { words: { name: 'carbon' }, masses: { A: 'C' } },
+      { words: { name: 'nitrogen' }, masses: { A: 'N' } },
+      { words: { name: 'oxygen' }, masses: { A: 'O' } },
+      { words: { name: 'sodium' }, masses: { A: 'Na' } },
+      { words: { name: 'magnesium' }, masses: { A: 'Mg' } },
+      { words: { name: 'aluminium' }, masses: { A: 'Al' } },
+      { words: { name: 'silicon' }, masses: { A: 'Si' } },
+      { words: { name: 'phosphorus' }, masses: { A: 'P' } },
+      { words: { name: 'sulfur' }, masses: { A: 'S' } },
+      { words: { name: 'potassium' }, masses: { A: 'K' } },
+      { words: { name: 'calcium' }, masses: { A: 'Ca' } },
+      { words: { name: 'titanium' }, masses: { A: 'Ti' } },
+      { words: { name: 'chromium' }, masses: { A: 'Cr' } },
+      { words: { name: 'iron' }, masses: { A: 'Fe' } },
+      { words: { name: 'nickel' }, masses: { A: 'Ni' } },
+      { words: { name: 'copper' }, masses: { A: 'Cu' } },
+      { words: { name: 'zinc' }, masses: { A: 'Zn' } },
+      { words: { name: 'silver' }, masses: { A: 'Ag' } },
+      { words: { name: 'tin' }, masses: { A: 'Sn' } },
+      { words: { name: 'platinum' }, masses: { A: 'Pt' } },
+      { words: { name: 'gold' }, masses: { A: 'Au' } },
+      { words: { name: 'mercury' }, masses: { A: 'Hg' } },
+      { words: { name: 'lead' }, masses: { A: 'Pb' } },
+    ],
+    given: [],
     reference: [{ id: 'm', label: 'Mass of one atom', op: 'div', inputs: ['g.A', 'c.NA'] }],
     answer: { node: 'm', label: 'mass of one atom', unit: 'g' },
     wordings: [
-      'An element has a relative atomic mass of {A}. Calculate the mass, in grams, of one atom of it. Give your answer in standard form.',
-      'What is the mass in grams of a single atom of an element with $A_\\mathrm{r} = {A}$? Use standard form.',
+      'Calculate the mass, in grams, of one atom of {name}. Give your answer in standard form.',
+      'What is the mass in grams of a single {name} atom? Use standard form.',
     ],
     approachText: 'Share the mass of one mole between all the atoms in it.',
     explanation:
@@ -473,9 +500,8 @@ export const gcseTemplates: CalcTemplate[] = [
     params: {
       mT: { unit: 'g', min: 1, max: 6, decimals: 2 },
       x: { unit: '1', choices: [2, 3, 4], decimals: 0 },
-      T: fixed(48),
-      Cl: fixed(35.5, 1),
     },
+    masses: { T: 'Ti', Cl: 'Cl' },
     setup: [
       { id: 'nT', op: 'div', inputs: ['p.mT', 'p.T'] },
       { id: 'nC', op: 'mul', inputs: ['n.nT', 'p.x'] },
@@ -484,8 +510,6 @@ export const gcseTemplates: CalcTemplate[] = [
     given: [
       { key: 'mT', label: 'm(Ti)', from: 'p.mT' },
       { key: 'mC', label: 'm(Cl)', from: 'n.mC', unit: 'g', decimals: 2 },
-      { key: 'T', label: 'Ar(Ti)', from: 'p.T' },
-      { key: 'Cl', label: 'Ar(Cl)', from: 'p.Cl' },
     ],
     reference: [
       { id: 'nT', label: 'mass ÷ Ar for Ti', op: 'div', inputs: ['g.mT', 'g.T'] },
@@ -502,8 +526,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '{mT} of titanium combines with {mC} of chlorine. The empirical formula of the product is $\\ce{TiCl}_x$. Find $x$. $A_\\mathrm{r}$: Ti {T}, Cl {Cl}.',
-      'A chloride of titanium, $\\ce{TiCl}_x$, is made from {mT} of titanium and {mC} of chlorine. Use $A_\\mathrm{r}$ values of {T} for Ti and {Cl} for Cl to work out $x$.',
+      '{mT} of titanium combines with {mC} of chlorine. The empirical formula of the product is $\\ce{TiCl}_x$. Find $x$.',
+      'A chloride of titanium, $\\ce{TiCl}_x$, is made from {mT} of titanium and {mC} of chlorine. Work out $x$.',
     ],
     approachText: 'Masses of a metal and chlorine that combine; find how many chlorine atoms go with each metal atom.',
     explanation:
@@ -520,9 +544,8 @@ export const gcseTemplates: CalcTemplate[] = [
     params: {
       mC: { unit: 'g', min: 12, max: 60, decimals: 1 },
       x: { unit: '1', choices: [1, 2, 3, 4], decimals: 0 },
-      C: fixed(12),
-      H: fixed(1),
     },
+    masses: { C: 'C', H: 'H' },
     setup: [
       { id: 'nC', op: 'div', inputs: ['p.mC', 'p.C'] },
       { id: 'nH', op: 'mul', inputs: ['n.nC', 'p.x'] },
@@ -532,8 +555,6 @@ export const gcseTemplates: CalcTemplate[] = [
     given: [
       { key: 'm', label: 'm(hydrocarbon)', from: 'n.m', unit: 'g', decimals: 2 },
       { key: 'mC', label: 'm(C)', from: 'p.mC' },
-      { key: 'C', label: 'Ar(C)', from: 'p.C' },
-      { key: 'H', label: 'Ar(H)', from: 'p.H' },
     ],
     reference: [
       { id: 'mH', label: 'm(H)', op: 'sub', inputs: ['g.m', 'g.mC'] },
@@ -555,8 +576,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A {m} sample of a hydrocarbon contains {mC} of carbon. Its empirical formula is $\\ce{CH}_x$. Find $x$. $A_\\mathrm{r}$: C {C}, H {H}.',
-      'A hydrocarbon contains only carbon and hydrogen. In {m} of it there is {mC} of carbon. How many hydrogen atoms, $x$, are there for each carbon atom? $A_\\mathrm{r}$: C {C}, H {H}.',
+      'A {m} sample of a hydrocarbon contains {mC} of carbon. Its empirical formula is $\\ce{CH}_x$. Find $x$.',
+      'A hydrocarbon contains only carbon and hydrogen. In {m} of it there is {mC} of carbon. How many hydrogen atoms, $x$, are there for each carbon atom?',
     ],
     approachText: 'Mass of a hydrocarbon and of the carbon in it; find how many hydrogen atoms there are for each carbon atom.',
     explanation:
@@ -574,9 +595,8 @@ export const gcseTemplates: CalcTemplate[] = [
       mC: { unit: 'g', min: 12, max: 60, decimals: 1 },
       y: { unit: '1', choices: [1, 2], decimals: 0 },
       N: { unit: '1', choices: [2, 4, 6], decimals: 0 },
-      C: fixed(12),
-      H: fixed(1),
     },
+    masses: { C: 'C', H: 'H' },
     setup: [
       { id: 'nC', op: 'div', inputs: ['p.mC', 'p.C'] },
       { id: 'nH', op: 'mul', inputs: ['n.nC', 'p.y'] },
@@ -589,8 +609,6 @@ export const gcseTemplates: CalcTemplate[] = [
       { key: 'mC', label: 'm(C)', from: 'p.mC' },
       { key: 'mH', label: 'm(H)', from: 'n.mH', unit: 'g', decimals: 2 },
       { key: 'Mr', label: 'Mr', from: 'n.Mr', unit: 'g/mol', decimals: 0 },
-      { key: 'C', label: 'Ar(C)', from: 'p.C' },
-      { key: 'H', label: 'Ar(H)', from: 'p.H' },
     ],
     reference: [
       { id: 'nC', label: 'mass ÷ Ar for C', op: 'div', inputs: ['g.mC', 'g.C'] },
@@ -610,8 +628,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A hydrocarbon contains {mC} of carbon for every {mH} of hydrogen, and its relative formula mass is {Mr}. How many carbon atoms are in one molecule? $A_\\mathrm{r}$: C {C}, H {H}.',
-      'Analysis of a hydrocarbon gives {mC} of carbon and {mH} of hydrogen. Its $M_\\mathrm{r}$ is {Mr}. Find its empirical formula, then the number of carbon atoms in its molecular formula. $A_\\mathrm{r}$: C {C}, H {H}.',
+      'A hydrocarbon contains {mC} of carbon for every {mH} of hydrogen, and its relative formula mass is {Mr}. How many carbon atoms are in one molecule?',
+      'Analysis of a hydrocarbon gives {mC} of carbon and {mH} of hydrogen. Its $M_\\mathrm{r}$ is {Mr}. Find its empirical formula, then the number of carbon atoms in its molecular formula.',
     ],
     approachText: 'Find the empirical formula of a hydrocarbon from masses, then scale it up to match the relative formula mass.',
     explanation:
@@ -766,12 +784,9 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Reacting masses: burning magnesium',
     difficulty: 1,
-    params: { m: { unit: 'g', min: 0.5, max: 30, sig: 3 }, M: fixed(24), P: fixed(40) },
-    given: [
-      { key: 'm', label: 'm(Mg)', from: 'p.m' },
-      { key: 'M', label: 'Ar(Mg)', from: 'p.M' },
-      { key: 'P', label: 'Mr(MgO)', from: 'p.P' },
-    ],
+    params: { m: { unit: 'g', min: 0.5, max: 30, sig: 3 } },
+    masses: { M: 'Mg', P: 'MgO' },
+    given: [{ key: 'm', label: 'm(Mg)', from: 'p.m' }],
     reference: [
       { id: 'n', label: 'n(Mg) = n(MgO)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.M' } },
       { id: 'p', label: 'm(MgO)', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.n', M: 'g.P' } },
@@ -789,8 +804,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Magnesium burns in air: $\\ce{2Mg + O2 -> 2MgO}$. What mass of magnesium oxide forms from {m} of magnesium? $A_\\mathrm{r}(\\ce{Mg}) = {M}$, $M_\\mathrm{r}(\\ce{MgO}) = {P}$.',
-      'Calculate the mass of $\\ce{MgO}$ made when {m} of magnesium burns completely. $\\ce{2Mg + O2 -> 2MgO}$. $A_\\mathrm{r}(\\ce{Mg}) = {M}$ and $M_\\mathrm{r}(\\ce{MgO}) = {P}$.',
+      'Magnesium burns in air: $\\ce{2Mg + O2 -> 2MgO}$. What mass of magnesium oxide forms from {m} of magnesium?',
+      'Calculate the mass of $\\ce{MgO}$ made when {m} of magnesium burns completely. $\\ce{2Mg + O2 -> 2MgO}$.',
     ],
     approachText: 'Mass of a reactant and a balanced equation; go through moles to the mass of product.',
     explanation:
@@ -804,12 +819,9 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Reacting masses: iron from iron oxide',
     difficulty: 2,
-    params: { m: { unit: 'g', min: 10, max: 400, sig: 3 }, M: fixed(160), F: fixed(56) },
-    given: [
-      { key: 'm', label: 'm(Fe₂O₃)', from: 'p.m' },
-      { key: 'M', label: 'Mr(Fe₂O₃)', from: 'p.M' },
-      { key: 'F', label: 'Ar(Fe)', from: 'p.F' },
-    ],
+    params: { m: { unit: 'g', min: 10, max: 400, sig: 3 } },
+    masses: { M: 'Fe2O3', F: 'Fe' },
+    given: [{ key: 'm', label: 'm(Fe₂O₃)', from: 'p.m' }],
     reference: [
       { id: 'n', label: 'n(Fe₂O₃)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.M' } },
       { id: 'nF', label: 'n(Fe)', formula: 'mole-ratio', solveFor: 'nB', inputs: { nA: 'n.n', a: '#1', b: '#2' } },
@@ -827,8 +839,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Iron is made in the blast furnace: $\\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}$. What is the greatest mass of iron that {m} of iron oxide can give? $M_\\mathrm{r}(\\ce{Fe2O3}) = {M}$, $A_\\mathrm{r}(\\ce{Fe}) = {F}$.',
-      'Calculate the mass of iron made from {m} of $\\ce{Fe2O3}$ in the reaction $\\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}$. $M_\\mathrm{r}(\\ce{Fe2O3}) = {M}$ and $A_\\mathrm{r}(\\ce{Fe}) = {F}$.',
+      'Iron is made in the blast furnace: $\\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}$. What is the greatest mass of iron that {m} of iron oxide can give?',
+      'Calculate the mass of iron made from {m} of $\\ce{Fe2O3}$ in the reaction $\\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}$.',
     ],
     approachText: 'Mass of iron oxide and a balanced equation where one mole gives two moles of iron.',
     explanation:
@@ -847,10 +859,8 @@ export const gcseTemplates: CalcTemplate[] = [
     params: {
       mA: { unit: 'g', min: 2, max: 12, decimals: 1 },
       k: { unit: '1', min: 1.2, max: 2, decimals: 2 },
-      A: fixed(27),
-      M: fixed(160),
-      F: fixed(56),
     },
+    masses: { A: 'Al', M: 'Fe2O3', F: 'Fe' },
     setup: [
       { id: 'nA', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.mA', M: 'p.A' } },
       { id: 'need', op: 'scale', inputs: ['n.nA'], coef: 0.5 },
@@ -860,9 +870,6 @@ export const gcseTemplates: CalcTemplate[] = [
     given: [
       { key: 'mA', label: 'm(Al)', from: 'p.mA' },
       { key: 'mO', label: 'm(Fe₂O₃)', from: 'n.mO', unit: 'g', decimals: 1 },
-      { key: 'A', label: 'Ar(Al)', from: 'p.A' },
-      { key: 'M', label: 'Mr(Fe₂O₃)', from: 'p.M' },
-      { key: 'F', label: 'Ar(Fe)', from: 'p.F' },
     ],
     reference: [
       { id: 'nA', label: 'n(Al)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.mA', M: 'g.A' } },
@@ -890,8 +897,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '{mA} of aluminium is mixed with {mO} of iron oxide: $\\ce{2Al + Fe2O3 -> Al2O3 + 2Fe}$. Work out which reactant is limiting, then the greatest mass of iron that can form. $A_\\mathrm{r}$: Al {A}, Fe {F}. $M_\\mathrm{r}(\\ce{Fe2O3}) = {M}$.',
-      'In the thermite reaction, $\\ce{2Al + Fe2O3 -> Al2O3 + 2Fe}$, {mO} of $\\ce{Fe2O3}$ ($M_\\mathrm{r} = {M}$) reacts with {mA} of aluminium ($A_\\mathrm{r} = {A}$). One reactant is in excess. Calculate the mass of iron made. $A_\\mathrm{r}(\\ce{Fe}) = {F}$.',
+      '{mA} of aluminium is mixed with {mO} of iron oxide: $\\ce{2Al + Fe2O3 -> Al2O3 + 2Fe}$. Work out which reactant is limiting, then the greatest mass of iron that can form.',
+      'In the thermite reaction, $\\ce{2Al + Fe2O3 -> Al2O3 + 2Fe}$, {mO} of $\\ce{Fe2O3}$ reacts with {mA} of aluminium. One reactant is in excess. Calculate the mass of iron made.',
     ],
     approachText: 'Masses of both reactants are given; find which one runs out, then the mass of product.',
     explanation:
@@ -908,9 +915,8 @@ export const gcseTemplates: CalcTemplate[] = [
     params: {
       nH: { unit: 'mol', min: 0.05, max: 0.4, decimals: 3 },
       k: { unit: '1', min: 1.2, max: 2, decimals: 2 },
-      A: fixed(24),
-      M: fixed(95),
     },
+    masses: { A: 'Mg', M: 'MgCl2' },
     setup: [
       { id: 'need', op: 'scale', inputs: ['p.nH'], coef: 0.5 },
       { id: 'have', op: 'mul', inputs: ['n.need', 'p.k'] },
@@ -919,8 +925,6 @@ export const gcseTemplates: CalcTemplate[] = [
     given: [
       { key: 'mM', label: 'm(Mg)', from: 'n.mM', unit: 'g', decimals: 2 },
       { key: 'nH', label: 'n(HCl)', from: 'p.nH' },
-      { key: 'A', label: 'Ar(Mg)', from: 'p.A' },
-      { key: 'M', label: 'Mr(MgCl₂)', from: 'p.M' },
     ],
     reference: [
       { id: 'nM', label: 'n(Mg) present', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.mM', M: 'g.A' } },
@@ -950,8 +954,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '{mM} of magnesium is added to acid containing {nH} of $\\ce{HCl}$: $\\ce{Mg + 2HCl -> MgCl2 + H2}$. One reactant is in excess. What mass of magnesium chloride forms? $A_\\mathrm{r}(\\ce{Mg}) = {A}$, $M_\\mathrm{r}(\\ce{MgCl2}) = {M}$.',
-      'Magnesium reacts with hydrochloric acid: $\\ce{Mg + 2HCl -> MgCl2 + H2}$. A student uses {mM} of magnesium ($A_\\mathrm{r} = {A}$) and {nH} of $\\ce{HCl}$. Find the limiting reactant, then the mass of $\\ce{MgCl2}$ made ($M_\\mathrm{r} = {M}$).',
+      '{mM} of magnesium is added to acid containing {nH} of $\\ce{HCl}$: $\\ce{Mg + 2HCl -> MgCl2 + H2}$. One reactant is in excess. What mass of magnesium chloride forms?',
+      'Magnesium reacts with hydrochloric acid: $\\ce{Mg + 2HCl -> MgCl2 + H2}$. A student uses {mM} of magnesium and {nH} of $\\ce{HCl}$. Find the limiting reactant, then the mass of $\\ce{MgCl2}$ made.',
     ],
     approachText: 'A mass of metal and the moles of acid are given; find which runs out, then the mass of salt.',
     explanation:
@@ -968,24 +972,23 @@ export const gcseTemplates: CalcTemplate[] = [
     params: {
       m: { unit: 'g', min: 2, max: 30, decimals: 1 },
       c: { unit: '1', choices: [1, 3, 5], decimals: 0 },
-      CH2: fixed(14),
-      H2: fixed(2),
-      O: fixed(32),
     },
+    masses: { O: 'O2' },
+    variants: [
+      { words: { name: 'methane', formula: '$\\ce{CH4}$' }, masses: { M: 'CH4' }, set: { c: 1 } },
+      { words: { name: 'propane', formula: '$\\ce{C3H8}$' }, masses: { M: 'C3H8' }, set: { c: 3 } },
+      { words: { name: 'pentane', formula: '$\\ce{C5H12}$' }, masses: { M: 'C5H12' }, set: { c: 5 } },
+    ],
     setup: [
       // The alkane CₙH₂ₙ₊₂ with n = 1, 3 or 5 needs (3n + 1)/2 = 2, 5 or 8 O₂.
-      { id: 'chain', op: 'mul', inputs: ['p.CH2', 'p.c'] },
-      { id: 'M', op: 'add', inputs: ['n.chain', 'p.H2'] },
       { id: 'x', op: 'sum', inputs: ['p.c', '#1'], coefs: [1.5, 0.5] },
-      { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.m', M: 'n.M' } },
+      { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.m', M: 'p.M' } },
       { id: 'nO', op: 'mul', inputs: ['n.n', 'n.x'] },
       { id: 'mO', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.nO', M: 'p.O' } },
     ],
     given: [
       { key: 'm', label: 'm(alkane)', from: 'p.m' },
       { key: 'mO', label: 'm(O₂)', from: 'n.mO', unit: 'g', decimals: 1 },
-      { key: 'M', label: 'Mr(alkane)', from: 'n.M', unit: 'g/mol', decimals: 0 },
-      { key: 'O', label: 'Mr(O₂)', from: 'p.O' },
     ],
     reference: [
       { id: 'n', label: 'n(alkane)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.M' } },
@@ -1002,8 +1005,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'An alkane with a relative formula mass of {M} burns completely. {m} of it reacts with exactly {mO} of oxygen. How many moles of oxygen, $x$, react with one mole of the alkane? $M_\\mathrm{r}(\\ce{O2}) = {O}$.',
-      '{m} of an alkane ($M_\\mathrm{r} = {M}$) needs {mO} of oxygen ($M_\\mathrm{r} = {O}$) for complete combustion. In the balanced equation there is one alkane molecule and $x$ of $\\ce{O2}$. Find $x$.',
+      '{m} of {name}, {formula}, reacts with exactly {mO} of oxygen when it burns completely. Use the masses to find how many moles of oxygen, $x$, react with one mole of {name}.',
+      '{m} of {name} ({formula}) needs {mO} of oxygen for complete combustion. In the balanced equation there is one molecule of {name} and $x$ of $\\ce{O2}$. Use the masses to find $x$.',
     ],
     approachText: 'Masses of a fuel and the oxygen it uses; turn them into moles to find the number in front of the oxygen.',
     explanation:
@@ -1094,16 +1097,14 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Changing g/dm³ into mol/dm³',
     difficulty: 2,
-    params: { rho: { unit: 'g/dm3', min: 2, max: 60, sig: 3 }, Mr: fixed(40) },
-    given: [
-      { key: 'rho', label: 'concentration (g/dm³)', from: 'p.rho' },
-      { key: 'Mr', label: 'Mr(NaOH)', from: 'p.Mr' },
-    ],
+    params: { rho: { unit: 'g/dm3', min: 2, max: 60, sig: 3 } },
+    masses: { Mr: 'NaOH' },
+    given: [{ key: 'rho', label: 'concentration (g/dm³)', from: 'p.rho' }],
     reference: [{ id: 'c', formula: 'mass-concentration', solveFor: 'c', inputs: { rho: 'g.rho', M: 'g.Mr' } }],
     answer: { node: 'c', label: 'concentration', unit: 'mol/dm3' },
     wordings: [
-      'A solution of sodium hydroxide has a concentration of {rho}. What is this in $\\mathrm{mol\\,dm^{-3}}$? $M_\\mathrm{r}(\\ce{NaOH}) = {Mr}$.',
-      'Convert a concentration of {rho} of $\\ce{NaOH}$ into $\\mathrm{mol\\,dm^{-3}}$. The $M_\\mathrm{r}$ of $\\ce{NaOH}$ is {Mr}.',
+      'A solution of sodium hydroxide, $\\ce{NaOH}$, has a concentration of {rho}. What is this in $\\mathrm{mol\\,dm^{-3}}$?',
+      'Convert a concentration of {rho} of $\\ce{NaOH}$ into $\\mathrm{mol\\,dm^{-3}}$.',
     ],
     approachText: 'Turn a concentration in grams per cubic decimetre into moles per cubic decimetre.',
     explanation:
@@ -1120,12 +1121,11 @@ export const gcseTemplates: CalcTemplate[] = [
     params: {
       c: { unit: 'mol/dm3', min: 0.05, max: 1.5, sig: 3 },
       V: { unit: 'cm3', choices: [100, 200, 250, 500], decimals: 0 },
-      Mr: fixed(106),
     },
+    masses: { Mr: 'Na2CO3' },
     given: [
       { key: 'c', label: 'c', from: 'p.c' },
       { key: 'V', label: 'V', from: 'p.V' },
-      { key: 'Mr', label: 'Mr(Na₂CO₃)', from: 'p.Mr' },
     ],
     reference: [
       { id: 'n', label: 'n(Na₂CO₃)', formula: 'concentration', solveFor: 'n', inputs: { c: 'g.c', V: 'g.V' } },
@@ -1143,8 +1143,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'What mass of sodium carbonate, $\\ce{Na2CO3}$, is needed to make {V} of a {c} solution? $M_\\mathrm{r} = {Mr}$.',
-      'A student wants {V} of {c} sodium carbonate solution. Calculate the mass of $\\ce{Na2CO3}$ ($M_\\mathrm{r} = {Mr}$) to weigh out.',
+      'What mass of sodium carbonate, $\\ce{Na2CO3}$, is needed to make {V} of a {c} solution?',
+      'A student wants {V} of {c} sodium carbonate solution. Calculate the mass of $\\ce{Na2CO3}$ to weigh out.',
     ],
     approachText: 'Concentration and volume of a solution to make; find the moles, then the mass to weigh out.',
     explanation:
@@ -1300,10 +1300,10 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Volume of hydrogen from a mass of metal',
     difficulty: 2,
-    params: { m: { unit: 'g', min: 0.05, max: 6, sig: 3 }, A: fixed(24), Vm: GAS },
+    params: { m: { unit: 'g', min: 0.05, max: 6, sig: 3 }, Vm: GAS },
+    masses: { A: 'Mg' },
     given: [
       { key: 'm', label: 'm(Mg)', from: 'p.m' },
-      { key: 'A', label: 'Ar(Mg)', from: 'p.A' },
       { key: 'Vm', label: 'molar gas volume', from: 'p.Vm' },
     ],
     reference: [
@@ -1323,8 +1323,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '{m} of magnesium reacts completely with acid: $\\ce{Mg + 2HCl -> MgCl2 + H2}$. What volume of hydrogen, in $\\mathrm{dm^3}$, forms at room temperature and pressure? $A_\\mathrm{r}(\\ce{Mg}) = {A}$; the molar gas volume is {Vm}.',
-      'Calculate the volume of hydrogen, in $\\mathrm{dm^3}$, made when {m} of magnesium ($A_\\mathrm{r} = {A}$) dissolves in excess hydrochloric acid at room temperature and pressure. $\\ce{Mg + 2HCl -> MgCl2 + H2}$. Molar gas volume: {Vm}.',
+      '{m} of magnesium reacts completely with acid: $\\ce{Mg + 2HCl -> MgCl2 + H2}$. What volume of hydrogen, in $\\mathrm{dm^3}$, forms at room temperature and pressure? The molar gas volume is {Vm}.',
+      'Calculate the volume of hydrogen, in $\\mathrm{dm^3}$, made when {m} of magnesium dissolves in excess hydrochloric acid at room temperature and pressure. $\\ce{Mg + 2HCl -> MgCl2 + H2}$. Molar gas volume: {Vm}.',
     ],
     approachText: 'Mass of a metal that reacts with acid; go through moles to the volume of gas.',
     explanation:
@@ -1377,9 +1377,8 @@ export const gcseTemplates: CalcTemplate[] = [
     params: {
       m: { unit: 'g', min: 5, max: 40, decimals: 1 },
       Y: { unit: '%', min: 45, max: 96 },
-      M: fixed(123.5, 1),
-      P: fixed(79.5, 1),
     },
+    masses: { M: 'CuCO3', P: 'CuO' },
     setup: [
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.m', M: 'p.M' } },
       { id: 'theo', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.n', M: 'p.P' } },
@@ -1388,8 +1387,6 @@ export const gcseTemplates: CalcTemplate[] = [
     given: [
       { key: 'm', label: 'm(CuCO₃)', from: 'p.m' },
       { key: 'act', label: 'm(CuO) made', from: 'n.act', unit: 'g', decimals: 2 },
-      { key: 'M', label: 'Mr(CuCO₃)', from: 'p.M' },
-      { key: 'P', label: 'Mr(CuO)', from: 'p.P' },
     ],
     reference: [
       { id: 'n', label: 'n(CuCO₃) = n(CuO)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.M' } },
@@ -1405,8 +1402,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Heating {m} of copper carbonate gives {act} of copper oxide: $\\ce{CuCO3 -> CuO + CO2}$. Calculate the percentage yield of copper oxide. $M_\\mathrm{r}$: $\\ce{CuCO3}$ {M}, $\\ce{CuO}$ {P}.',
-      'A student heats {m} of $\\ce{CuCO3}$ ($M_\\mathrm{r} = {M}$) and collects {act} of $\\ce{CuO}$ ($M_\\mathrm{r} = {P}$). $\\ce{CuCO3 -> CuO + CO2}$. What is the percentage yield?',
+      'Heating {m} of copper carbonate gives {act} of copper oxide: $\\ce{CuCO3 -> CuO + CO2}$. Calculate the percentage yield of copper oxide.',
+      'A student heats {m} of $\\ce{CuCO3}$ and collects {act} of $\\ce{CuO}$. $\\ce{CuCO3 -> CuO + CO2}$. What is the percentage yield?',
     ],
     approachText: 'Mass of reactant and the mass of product collected; find the theoretical mass first, then the yield.',
     explanation:
@@ -1420,44 +1417,47 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Atom economy of extracting a metal',
     difficulty: 2,
-    params: { X: { unit: 'g/mol', min: 45, max: 75, decimals: 1 }, O: fixed(16), CO: fixed(28) },
-    given: [
-      { key: 'X', label: 'Ar(X)', from: 'p.X' },
-      { key: 'O', label: 'Ar(O)', from: 'p.O' },
-      { key: 'CO', label: 'Mr(CO)', from: 'p.CO' },
+    params: {},
+    masses: { O: 'O', Al: 'Al' },
+    variants: [
+      { words: { name: 'iron', equation: '$\\ce{Fe2O3 + 2Al -> 2Fe + Al2O3}$' }, masses: { X: 'Fe' } },
+      { words: { name: 'chromium', equation: '$\\ce{Cr2O3 + 2Al -> 2Cr + Al2O3}$' }, masses: { X: 'Cr' } },
+      { words: { name: 'manganese', equation: '$\\ce{Mn2O3 + 2Al -> 2Mn + Al2O3}$' }, masses: { X: 'Mn' } },
+      { words: { name: 'vanadium', equation: '$\\ce{V2O3 + 2Al -> 2V + Al2O3}$' }, masses: { X: 'V' } },
     ],
+    given: [],
     reference: [
-      { id: 'want', label: 'Mass of 2X', op: 'scale', inputs: ['g.X'], coef: 2 },
-      { id: 'all', label: 'Mass of X₂O₃ + 3CO', op: 'sum', inputs: ['g.X', 'g.O', 'g.CO'], coefs: [2, 3, 3] },
+      { id: 'want', label: 'Mass of the metal', op: 'scale', inputs: ['g.X'], coef: 2 },
+      { id: 'all', label: 'Mass of the oxide + 2Al', op: 'sum', inputs: ['g.X', 'g.O', 'g.Al'], coefs: [2, 3, 2] },
       { id: 'AE', formula: 'atom-economy', solveFor: 'AE', inputs: { want: 'n.want', all: 'n.all' } },
     ],
     answer: { node: 'AE', label: 'atom economy', unit: '%' },
     misconceptions: [
       {
         reference: [
-          { id: 'all', op: 'sum', inputs: ['g.X', 'g.O', 'g.CO'], coefs: [2, 3, 3] },
+          { id: 'all', op: 'sum', inputs: ['g.X', 'g.O', 'g.Al'], coefs: [2, 3, 2] },
           { id: 'AE', op: 'div', inputs: ['g.X', 'n.all'] },
         ],
         answer: 'AE',
-        message: 'The equation makes 2X, so use twice the relative atomic mass of X.',
+        message: 'The equation makes two atoms of the metal, so use twice its relative atomic mass.',
       },
       {
         reference: [
           { id: 'want', op: 'scale', inputs: ['g.X'], coef: 2 },
-          { id: 'all', op: 'sum', inputs: ['g.X', 'g.O', 'g.CO'], coefs: [2, 3, 1] },
+          { id: 'all', op: 'sum', inputs: ['g.X', 'g.O', 'g.Al'], coefs: [2, 3, 1] },
           { id: 'AE', op: 'div', inputs: ['n.want', 'n.all'] },
         ],
         answer: 'AE',
-        message: 'There are three CO in the equation. Count them all.',
+        message: 'There are two Al in the equation. Count them both.',
       },
     ],
     wordings: [
-      'Metal X is extracted with carbon monoxide: $\\ce{X2O3 + 3CO -> 2X + 3CO2}$. Calculate the atom economy for making X. $A_\\mathrm{r}$: X {X}, O {O}. $M_\\mathrm{r}(\\ce{CO}) = {CO}$.',
-      'What is the percentage atom economy of $\\ce{X2O3 + 3CO -> 2X + 3CO2}$ if X is the useful product? $A_\\mathrm{r}$: X {X}, O {O}. $M_\\mathrm{r}(\\ce{CO}) = {CO}$.',
+      'Aluminium is used to extract {name} from its oxide: {equation}. Calculate the atom economy for making {name}.',
+      'What is the percentage atom economy of {equation} if {name} is the useful product?',
     ],
     approachText: 'A balanced equation for extracting a metal; compare the mass of metal with the mass of all the reactants.',
     explanation:
-      '$\\text{atom economy} = \\dfrac{M_\\mathrm{r}\\text{ of desired product}}{\\text{total } M_\\mathrm{r}\\text{ of reactants}} \\times 100$, using the numbers in the equation. The desired product is $2\\mathrm{X}$; the reactants are $\\ce{X2O3}$ and $\\ce{3CO}$.',
+      '$\\text{atom economy} = \\dfrac{M_\\mathrm{r}\\text{ of desired product}}{\\text{total } M_\\mathrm{r}\\text{ of reactants}} \\times 100$, using the numbers in the equation. The desired product is two atoms of the metal; the reactants are its oxide and $\\ce{2Al}$.',
     levels: ['gcse'],
     skills: ['atom-economy', 'formula-mass'],
     reviewed: false,
@@ -1467,14 +1467,31 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Atom economy of making a medicine',
     difficulty: 2,
-    params: { P: { unit: 'g/mol', min: 40, max: 180, decimals: 1 }, A: { unit: 'g/mol', min: 60, max: 180, decimals: 1 }, B: fixed(40) },
-    given: [
-      { key: 'P', label: 'Mr(P)', from: 'p.P' },
-      { key: 'A', label: 'Mr(A)', from: 'p.A' },
-      { key: 'B', label: 'Mr(NaOH)', from: 'p.B' },
+    params: {},
+    masses: { B: 'NaOH' },
+    variants: [
+      {
+        words: { acid: 'aspirin', medicine: 'sodium aspirin', equation: '$\\ce{C9H8O4 + NaOH -> C9H7NaO4 + H2O}$' },
+        masses: { P: 'C9H7NaO4', A: 'C9H8O4' },
+      },
+      {
+        words: { acid: 'ibuprofen', medicine: 'ibuprofen sodium', equation: '$\\ce{C13H18O2 + NaOH -> C13H17NaO2 + H2O}$' },
+        masses: { P: 'C13H17NaO2', A: 'C13H18O2' },
+      },
+      {
+        words: { acid: 'naproxen', medicine: 'naproxen sodium', equation: '$\\ce{C14H14O3 + NaOH -> C14H13NaO3 + H2O}$' },
+        masses: { P: 'C14H13NaO3', A: 'C14H14O3' },
+      },
+      {
+        words: { acid: 'valproic acid', medicine: 'sodium valproate', equation: '$\\ce{C8H16O2 + NaOH -> C8H15NaO2 + H2O}$' },
+        masses: { P: 'C8H15NaO2', A: 'C8H16O2' },
+      },
+      {
+        words: { acid: 'salicylic acid', medicine: 'sodium salicylate', equation: '$\\ce{C7H6O3 + NaOH -> C7H5NaO3 + H2O}$' },
+        masses: { P: 'C7H5NaO3', A: 'C7H6O3' },
+      },
     ],
-    // The waste is at least a water molecule, and the medicine a fair share of the products.
-    constraint: (v) => v.P! <= v.A! + v.B! - 0.018 && v.answer! > 0.35,
+    given: [],
     reference: [
       { id: 'all', label: 'Mass of the reactants', op: 'add', inputs: ['g.A', 'g.B'] },
       { id: 'AE', formula: 'atom-economy', solveFor: 'AE', inputs: { want: 'g.P', all: 'n.all' } },
@@ -1488,10 +1505,10 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Compound A reacts with sodium hydroxide, one mole with one mole, to make a medicine P and some waste. The relative formula masses are A {A}, $\\ce{NaOH}$ {B} and P {P}. Calculate the percentage atom economy.',
-      'One mole of A ($M_\\mathrm{r} = {A}$) and one mole of $\\ce{NaOH}$ ($M_\\mathrm{r} = {B}$) make one mole of the useful product P ($M_\\mathrm{r} = {P}$), plus waste. What is the atom economy?',
+      'The medicine {medicine} is made from {acid} and sodium hydroxide: {equation}. Calculate the percentage atom economy.',
+      '{equation} makes the medicine {medicine}, with water as waste. What is the atom economy?',
     ],
-    approachText: 'Relative formula masses of two reactants and the one useful product; find the atom economy.',
+    approachText: 'Balanced equation with two reactants and one useful product; find the atom economy.',
     explanation:
       'Add the $M_\\mathrm{r}$ of all the reactants. Divide the $M_\\mathrm{r}$ of the useful product by that total and multiply by 100. The rest of the mass ends up as waste.',
     levels: ['gcse'],
@@ -1866,16 +1883,24 @@ export const gcseTemplates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       m: { unit: 'g', min: 0.5, max: 5, sig: 3 },
-      M: { unit: 'g/mol', min: 46, max: 100, decimals: 0 },
       dH: { unit: 'kJ/mol', min: -3300, max: -1300 },
     },
+    variants: [
+      { words: { name: 'methanol', formula: '$\\ce{CH3OH}$' }, masses: { M: 'CH3OH' }, set: { dH: -726 } },
+      { words: { name: 'ethanol', formula: '$\\ce{C2H5OH}$' }, masses: { M: 'C2H5OH' }, set: { dH: -1367 } },
+      { words: { name: 'propanol', formula: '$\\ce{C3H7OH}$' }, masses: { M: 'C3H7OH' }, set: { dH: -2021 } },
+      { words: { name: 'butanol', formula: '$\\ce{C4H9OH}$' }, masses: { M: 'C4H9OH' }, set: { dH: -2676 } },
+      { words: { name: 'ethane', formula: '$\\ce{C2H6}$' }, masses: { M: 'C2H6' }, set: { dH: -1561 } },
+      { words: { name: 'propane', formula: '$\\ce{C3H8}$' }, masses: { M: 'C3H8' }, set: { dH: -2219 } },
+      { words: { name: 'butane', formula: '$\\ce{C4H10}$' }, masses: { M: 'C4H10' }, set: { dH: -2877 } },
+      { words: { name: 'pentane', formula: '$\\ce{C5H12}$' }, masses: { M: 'C5H12' }, set: { dH: -3509 } },
+    ],
     setup: [
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.m', M: 'p.M' } },
       { id: 'Q', formula: 'molar-enthalpy', solveFor: 'Q', inputs: { dH: 'p.dH', n: 'n.n' } },
     ],
     given: [
       { key: 'm', label: 'm(fuel)', from: 'p.m' },
-      { key: 'M', label: 'Mr(fuel)', from: 'p.M' },
       { key: 'Q', label: 'Q', from: 'n.Q', unit: 'kJ', sig: 3 },
     ],
     reference: [
@@ -1894,8 +1919,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Burning {m} of a fuel gives out {Q} of heat energy. The $M_\\mathrm{r}$ of the fuel is {M}. Calculate the molar enthalpy change of combustion, $\\Delta H$.',
-      'A fuel has $M_\\mathrm{r} = {M}$. When {m} of it burns, {Q} of heat is released. Find $\\Delta H$ in $\\mathrm{kJ\\,mol^{-1}}$.',
+      'Burning {m} of {name}, {formula}, gives out {Q} of heat energy. Calculate the molar enthalpy change of combustion, $\\Delta H$.',
+      'When {m} of {name} ({formula}) burns, {Q} of heat is released. Find $\\Delta H$ in $\\mathrm{kJ\\,mol^{-1}}$.',
     ],
     approachText: 'Mass of a fuel burned and the heat it gives out; find the enthalpy change for one mole.',
     explanation: 'Find the moles of fuel, then $\\Delta H = -\\dfrac{Q}{n}$. The minus sign shows that heat is given out.',
@@ -1912,10 +1937,10 @@ export const gcseTemplates: CalcTemplate[] = [
       mw: { unit: 'g', min: 100, max: 200, decimals: 0 },
       c: { unit: 'J/(g K)', choices: [4.18], decimals: 2 },
       dT: { unit: 'degC', kind: 'delta-temp', min: 15, max: 45, decimals: 1 },
-      M: fixed(32),
       // Measured values fall well short of the true −726 kJ/mol, because heat escapes.
       dH: { unit: 'kJ/mol', min: -560, max: -300 },
     },
+    masses: { M: 'CH3OH' },
     setup: [
       { id: 'q', formula: 'heat-mass', solveFor: 'q', inputs: { m: 'p.mw', c: 'p.c', dT: 'p.dT' } },
       { id: 'n', formula: 'molar-enthalpy', solveFor: 'n', inputs: { dH: 'p.dH', Q: 'n.q' } },
@@ -1926,7 +1951,6 @@ export const gcseTemplates: CalcTemplate[] = [
       { key: 'c', label: 'c', from: 'p.c' },
       { key: 'dT', label: 'ΔT', from: 'p.dT' },
       { key: 'm', label: 'm(methanol)', from: 'n.m', unit: 'g', decimals: 2 },
-      { key: 'M', label: 'Mr(CH₃OH)', from: 'p.M' },
     ],
     reference: [
       { id: 'q', label: 'Q', formula: 'heat-mass', solveFor: 'q', inputs: { m: 'g.mw', c: 'g.c', dT: 'g.dT' } },
@@ -1955,8 +1979,8 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Burning {m} of methanol, $\\ce{CH3OH}$, raises the temperature of {mw} of water by {dT}. Calculate the molar enthalpy change of combustion from these results. $c = {c}$, $M_\\mathrm{r}(\\ce{CH3OH}) = {M}$.',
-      'A spirit burner loses {m} of methanol ($M_\\mathrm{r} = {M}$) while heating {mw} of water ($c = {c}$) by {dT}. Work out $\\Delta H$ for burning one mole of methanol.',
+      'Burning {m} of methanol, $\\ce{CH3OH}$, raises the temperature of {mw} of water by {dT}. Calculate the molar enthalpy change of combustion from these results. $c = {c}$.',
+      'A spirit burner loses {m} of methanol, $\\ce{CH3OH}$, while heating {mw} of water ($c = {c}$) by {dT}. Work out $\\Delta H$ for burning one mole of methanol.',
     ],
     approachText: 'Results of heating water with a spirit burner; find the heat, the moles of fuel, then the enthalpy change for one mole.',
     explanation:
@@ -2016,10 +2040,20 @@ export const gcseTemplates: CalcTemplate[] = [
     difficulty: 3,
     params: {
       ma: { unit: 'g', min: 4, max: 10, decimals: 2 },
-      M: { unit: 'g/mol', min: 95, max: 190, decimals: 0 },
       x: { unit: '1', choices: [2, 4, 5, 6, 7], decimals: 0 },
-      W: fixed(18),
     },
+    masses: { W: 'H2O' },
+    variants: [
+      { words: { name: 'copper sulfate', formula: '$\\ce{CuSO4}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'CuSO4' }, set: { x: 5 } },
+      { words: { name: 'magnesium sulfate', formula: '$\\ce{MgSO4}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'MgSO4' }, set: { x: 7 } },
+      { words: { name: 'zinc sulfate', formula: '$\\ce{ZnSO4}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'ZnSO4' }, set: { x: 7 } },
+      { words: { name: 'iron(II) sulfate', formula: '$\\ce{FeSO4}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'FeSO4' }, set: { x: 7 } },
+      { words: { name: 'sodium carbonate', formula: '$\\ce{Na2CO3}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'Na2CO3' }, set: { x: 10 } },
+      { words: { name: 'sodium sulfate', formula: '$\\ce{Na2SO4}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'Na2SO4' }, set: { x: 10 } },
+      { words: { name: 'cobalt chloride', formula: '$\\ce{CoCl2}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'CoCl2' }, set: { x: 6 } },
+      { words: { name: 'barium chloride', formula: '$\\ce{BaCl2}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'BaCl2' }, set: { x: 2 } },
+      { words: { name: 'calcium sulfate', formula: '$\\ce{CaSO4}{\\cdot}x\\ce{H2O}$' }, masses: { M: 'CaSO4' }, set: { x: 2 } },
+    ],
     setup: [
       { id: 'n', op: 'div', inputs: ['p.ma', 'p.M'] },
       { id: 'nw', op: 'mul', inputs: ['n.n', 'p.x'] },
@@ -2029,8 +2063,6 @@ export const gcseTemplates: CalcTemplate[] = [
     given: [
       { key: 'mh', label: 'mass before heating', from: 'n.mh', unit: 'g', decimals: 2 },
       { key: 'ma', label: 'mass after heating', from: 'p.ma' },
-      { key: 'M', label: 'Mr(anhydrous salt)', from: 'p.M' },
-      { key: 'W', label: 'Mr(H₂O)', from: 'p.W' },
     ],
     reference: [
       { id: 'mw', label: 'Mass of water lost', op: 'sub', inputs: ['g.mh', 'g.ma'] },
@@ -2053,11 +2085,10 @@ export const gcseTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Heating {mh} of a hydrated salt, $\\text{salt}{\\cdot}x\\ce{H2O}$, leaves {ma} of the anhydrous salt. The $M_\\mathrm{r}$ of the anhydrous salt is {M} and of water is {W}. Find $x$.',
-      'A hydrated salt has $x$ water molecules for each formula unit of salt. {mh} of it is heated to constant mass and {ma} remains. $M_\\mathrm{r}$: anhydrous salt {M}, water {W}. Calculate $x$.',
+      'Heating {mh} of hydrated {name}, {formula}, leaves {ma} of the anhydrous salt. Find $x$.',
+      'Crystals of {name} have the formula {formula}. {mh} of them are heated to constant mass and {ma} remains. Calculate $x$.',
     ],
-    approachText:
-      'Mass of a hydrated salt before and after heating, and the formula masses; find how many water molecules go with each formula unit.',
+    approachText: 'Mass of a hydrated salt before and after heating; find how many water molecules go with each formula unit.',
     explanation:
       'The mass lost is water. Divide the mass of water by 18 and the mass of anhydrous salt by its $M_\\mathrm{r}$. Then $x$ is the water value divided by the salt value, which should be close to a whole number.',
     levels: ['gcse'],

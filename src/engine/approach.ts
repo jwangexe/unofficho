@@ -5,6 +5,7 @@
  */
 import { formulaInScope } from '@/data/levels';
 import { CONSTANTS } from './constants';
+import { prettyFormula } from './elements';
 import { formulaById, FORMULAS } from './formulas';
 import { isFormulaNode, nodeLabel, type GraphNode, type Ref } from './graph';
 import { nameSpecies, reactionIn, speciesIn, type Place } from './species';
@@ -37,7 +38,11 @@ const OP_VERB: Record<string, string> = {
 };
 
 function refLabel(t: CalcTemplate, ref: Ref): string {
-  if (ref.startsWith('g.')) return t.given.find((g) => `g.${g.key}` === ref)?.label ?? ref;
+  if (ref.startsWith('g.')) {
+    const key = ref.slice(2);
+    const formula = t.masses?.[key];
+    return t.given.find((g) => g.key === key)?.label ?? (formula ? `M(${prettyFormula(formula)})` : 'the relative mass');
+  }
   if (ref.startsWith('c.')) return CONSTANTS.find((c) => `c.${c.id}` === ref)?.label ?? ref;
   if (ref.startsWith('#')) return ref.slice(1);
   const id = ref.slice(2);

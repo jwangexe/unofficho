@@ -13,14 +13,9 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     difficulty: 1,
     params: {
       m: { unit: 'g', min: 10, max: 500, sig: 3 },
-      Mox: { unit: 'g/mol', choices: [159.6], decimals: 1 },
-      MFe: { unit: 'g/mol', choices: [55.8], decimals: 1 },
     },
-    given: [
-      { key: 'm', label: 'm(Fe₂O₃)', from: 'p.m' },
-      { key: 'Mox', label: 'M(Fe₂O₃)', from: 'p.Mox' },
-      { key: 'MFe', label: 'M(Fe)', from: 'p.MFe' },
-    ],
+    masses: { Mox: 'Fe2O3', MFe: 'Fe' },
+    given: [{ key: 'm', label: 'm(Fe₂O₃)', from: 'p.m' }],
     reference: [
       { id: 'nox', label: 'n(Fe₂O₃)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.Mox' } },
       { id: 'nFe', label: 'n(Fe)', formula: 'mole-ratio', solveFor: 'nB', inputs: { nA: 'n.nox', a: '#1', b: '#2' } },
@@ -38,8 +33,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'In a blast furnace, $\\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}$. Calculate the maximum mass of iron that can be made from {m} of iron(III) oxide. $M(\\ce{Fe2O3}) = {Mox}$, $M(\\ce{Fe}) = {MFe}$.',
-      'Iron(III) oxide is reduced by carbon monoxide: $\\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}$. What mass of iron forms from {m} of $\\ce{Fe2O3}$? Use $M(\\ce{Fe2O3}) = {Mox}$ and $M(\\ce{Fe}) = {MFe}$.',
+      'In a blast furnace, $\\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}$. Calculate the maximum mass of iron that can be made from {m} of iron(III) oxide.',
+      'Iron(III) oxide is reduced by carbon monoxide: $\\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}$. What mass of iron forms from {m} of $\\ce{Fe2O3}$?',
     ],
     approachText: 'Mass of a reactant known; find the mass of product from the balanced equation.',
     explanation:
@@ -54,10 +49,9 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       m: { unit: 'g', min: 5, max: 30, sig: 3 },
-      Ma: { unit: 'g/mol', choices: [60.0], decimals: 1 },
-      Me: { unit: 'g/mol', choices: [88.0], decimals: 1 },
       Y: { unit: '%', min: 40, max: 85 },
     },
+    masses: { Ma: 'CH3COOH', Me: 'CH3COOC2H5' },
     setup: [
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.m', M: 'p.Ma' } },
       { id: 'theo', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.n', M: 'p.Me' } },
@@ -66,8 +60,6 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     given: [
       { key: 'm', label: 'm(acid)', from: 'p.m' },
       { key: 'act', label: 'm(ester) obtained', from: 'n.act', unit: 'g', sig: 3 },
-      { key: 'Ma', label: 'M(CH₃COOH)', from: 'p.Ma' },
-      { key: 'Me', label: 'M(CH₃COOC₂H₅)', from: 'p.Me' },
     ],
     reference: [
       { id: 'n', label: 'n(acid)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.Ma' } },
@@ -83,8 +75,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Ethyl ethanoate is made from ethanoic acid and excess ethanol: $\\ce{CH3COOH + C2H5OH <=> CH3COOC2H5 + H2O}$. {m} of ethanoic acid gave {act} of ester. Calculate the percentage yield. $M(\\ce{CH3COOH}) = {Ma}$, $M(\\ce{CH3COOC2H5}) = {Me}$.',
-      'A student reacted {m} of ethanoic acid ($M = {Ma}$) with excess ethanol and collected {act} of ethyl ethanoate ($M = {Me}$). What was the percentage yield?',
+      'Ethyl ethanoate is made from ethanoic acid and excess ethanol: $\\ce{CH3COOH + C2H5OH <=> CH3COOC2H5 + H2O}$. {m} of ethanoic acid gave {act} of ester. Calculate the percentage yield.',
+      'A student reacted {m} of ethanoic acid, $\\ce{CH3COOH}$, with excess ethanol and collected {act} of ethyl ethanoate, $\\ce{CH3COOC2H5}$. What was the percentage yield?',
     ],
     approachText: 'Esterification with the acid limiting; mass of ester obtained known.',
     explanation:
@@ -97,23 +89,31 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Atom economy',
     difficulty: 1,
-    params: {
-      MA: { unit: 'g/mol', min: 60, max: 200, decimals: 1 },
-      MB: { unit: 'g/mol', min: 20, max: 100, decimals: 1 },
-      MC: { unit: 'g/mol', min: 30, max: 150, decimals: 1 },
-    },
-    setup: [
-      // Mass is conserved: M(A) + 2M(B) = 2M(C) + M(D).
-      { id: 'MD', op: 'sum', inputs: ['p.MA', 'p.MB', 'p.MC'], coefs: [1, 2, -2] },
+    params: {},
+    variants: [
+      { words: { name: 'iron', equation: '$\\ce{Fe2O3 + 2Al -> 2Fe + Al2O3}$' }, masses: { MA: 'Fe2O3', MB: 'Al', MC: 'Fe', MD: 'Al2O3' } },
+      {
+        words: { name: 'chromium', equation: '$\\ce{Cr2O3 + 2Al -> 2Cr + Al2O3}$' },
+        masses: { MA: 'Cr2O3', MB: 'Al', MC: 'Cr', MD: 'Al2O3' },
+      },
+      {
+        words: { name: 'manganese', equation: '$\\ce{Mn2O3 + 2Al -> 2Mn + Al2O3}$' },
+        masses: { MA: 'Mn2O3', MB: 'Al', MC: 'Mn', MD: 'Al2O3' },
+      },
+      {
+        words: { name: 'hydrogen chloride', equation: '$\\ce{H2SO4 + 2NaCl -> 2HCl + Na2SO4}$' },
+        masses: { MA: 'H2SO4', MB: 'NaCl', MC: 'HCl', MD: 'Na2SO4' },
+      },
+      {
+        words: { name: 'silver', equation: '$\\ce{Cu + 2AgNO3 -> 2Ag + Cu(NO3)2}$' },
+        masses: { MA: 'Cu', MB: 'AgNO3', MC: 'Ag', MD: 'Cu(NO3)2' },
+      },
+      {
+        words: { name: 'potassium nitrate', equation: '$\\ce{Ca(NO3)2 + 2KCl -> 2KNO3 + CaCl2}$' },
+        masses: { MA: 'Ca(NO3)2', MB: 'KCl', MC: 'KNO3', MD: 'CaCl2' },
+      },
     ],
-    given: [
-      { key: 'MA', label: 'Mr(A)', from: 'p.MA' },
-      { key: 'MB', label: 'Mr(B)', from: 'p.MB' },
-      { key: 'MC', label: 'Mr(C)', from: 'p.MC' },
-      { key: 'MD', label: 'Mr(D)', from: 'n.MD', unit: 'g/mol', decimals: 1 },
-    ],
-    // D must be a real substance, and C a sizeable share of the products.
-    constraint: (v) => v.MD! > 0.015 && v.answer! > 0.2 && v.answer! < 0.95,
+    given: [],
     reference: [
       { id: 'want', label: 'Mass of desired product', op: 'scale', inputs: ['g.MC'], coef: 2 },
       { id: 'all', label: 'Total mass of reactants', op: 'sum', inputs: ['g.MA', 'g.MB'], coefs: [1, 2] },
@@ -127,7 +127,7 @@ export const alevelAmountTemplates: CalcTemplate[] = [
           { id: 'AE', op: 'div', inputs: ['g.MC', 'n.all'] },
         ],
         answer: 'AE',
-        message: 'Use the equation’s coefficients: 2 × Mr(C) over Mr(A) + 2 × Mr(B).',
+        message: 'Use the equation’s coefficients: two of the desired product over one of the first reactant plus two of the second.',
       },
       {
         reference: [
@@ -140,12 +140,12 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Product C is made by the reaction $\\ce{A + 2B -> 2C + D}$. The relative formula masses are A {MA}, B {MB}, C {MC} and D {MD}. Calculate the percentage atom economy for making C.',
-      'For $\\ce{A + 2B -> 2C + D}$ ($M_\\mathrm{r}$: A {MA}, B {MB}, C {MC}, D {MD}), what is the atom economy of the process if C is the only useful product?',
+      'For the reaction {equation}, calculate the percentage atom economy for making {name}.',
+      'What is the atom economy of {equation} if {name} is the only useful product?',
     ],
-    approachText: 'Balanced equation with relative formula masses of every species; C is the desired product.',
+    approachText: 'Balanced equation with one desired product.',
     explanation:
-      '$\\text{Atom economy} = (\\text{mass of desired product} \\div \\text{total mass of reactants}) \\times 100$, using the coefficients: $2M_\\mathrm{r}(\\mathrm{C}) \\div [M_\\mathrm{r}(\\mathrm{A}) + 2M_\\mathrm{r}(\\mathrm{B})]$. Because mass is conserved, the bottom line also equals $2M_\\mathrm{r}(\\mathrm{C}) + M_\\mathrm{r}(\\mathrm{D})$.',
+      '$\\text{Atom economy} = (\\text{mass of desired product} \\div \\text{total mass of reactants}) \\times 100$, using the coefficients. For $\\ce{A + 2B -> 2C + D}$, with C the desired product, that is $2M_\\mathrm{r}(\\mathrm{C}) \\div [M_\\mathrm{r}(\\mathrm{A}) + 2M_\\mathrm{r}(\\mathrm{B})]$. Because mass is conserved, the bottom line also equals $2M_\\mathrm{r}(\\mathrm{C}) + M_\\mathrm{r}(\\mathrm{D})$.',
     levels: ['alevel'],
     reviewed: false,
   },
@@ -202,8 +202,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       cH: { unit: 'mol/dm3', choices: [1.0], decimals: 2 },
       // 1.00 mol dm⁻³ keeps the titre between about 20 and 40 cm³: it must fit in one 50 cm³ burette.
       cN: { unit: 'mol/dm3', choices: [1.0], decimals: 2 },
-      M: { unit: 'g/mol', choices: [100.1], decimals: 1 },
     },
+    masses: { M: 'CaCO3' },
     setup: [
       { id: 'mC', op: 'mul', inputs: ['p.mS', 'p.purity'] },
       { id: 'nC', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'n.mC', M: 'p.M' } },
@@ -218,7 +218,6 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       { key: 'cH', label: 'c(HCl)', from: 'p.cH' },
       { key: 'cN', label: 'c(NaOH)', from: 'p.cN' },
       { key: 'VN', label: 'titre of NaOH', from: 'n.VN', unit: 'cm3', decimals: 2 },
-      { key: 'M', label: 'M(CaCO₃)', from: 'p.M' },
     ],
     reference: [
       { id: 'n0', label: 'n(HCl) added', formula: 'concentration', solveFor: 'n', inputs: { c: 'g.cH', V: 'g.VH' } },
@@ -254,8 +253,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A {mS} sample of impure calcium carbonate was added to {VH} of {cH} hydrochloric acid (an excess). When the reaction was complete, the remaining acid needed {VN} of {cN} sodium hydroxide for neutralisation. Calculate the percentage purity of the calcium carbonate. $M(\\ce{CaCO3}) = {M}$.',
-      'Limestone ({mS}) was dissolved in {VH} of {cH} HCl. The excess HCl was titrated with {cN} NaOH, needing {VN}. Assuming the impurities do not react with acid, find the percentage by mass of $\\ce{CaCO3}$ in the limestone ($M = {M}$).',
+      'A {mS} sample of impure calcium carbonate was added to {VH} of {cH} hydrochloric acid (an excess). When the reaction was complete, the remaining acid needed {VN} of {cN} sodium hydroxide for neutralisation. Calculate the percentage purity of the calcium carbonate.',
+      'Limestone ({mS}) was dissolved in {VH} of {cH} HCl. The excess HCl was titrated with {cN} NaOH, needing {VN}. Assuming the impurities do not react with acid, find the percentage by mass of $\\ce{CaCO3}$ in the limestone.',
     ],
     approachText: 'Back titration: excess acid added to a carbonate, then the leftover acid titrated with alkali.',
     explanation:
@@ -270,13 +269,12 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       m: { unit: 'g', min: 0.5, max: 5, sig: 3 },
-      M: { unit: 'g/mol', choices: [100.1], decimals: 1 },
       T: { unit: 'K', min: 290, max: 305, decimals: 0 },
       p: { unit: 'Pa', min: 98000, max: 103000, sig: 3 },
     },
+    masses: { M: 'CaCO3' },
     given: [
       { key: 'm', label: 'm(CaCO₃)', from: 'p.m' },
-      { key: 'M', label: 'M(CaCO₃)', from: 'p.M' },
       { key: 'T', label: 'T', from: 'p.T' },
       { key: 'p', label: 'p', from: 'p.p' },
     ],
@@ -286,8 +284,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     ],
     answer: { node: 'V', label: 'V(CO₂)', unit: 'cm3' },
     wordings: [
-      'Calcium carbonate decomposes on heating: $\\ce{CaCO3 -> CaO + CO2}$. Calculate the volume, in $\\mathrm{cm^3}$, of carbon dioxide formed from {m} of $\\ce{CaCO3}$ ($M = {M}$), measured at {T} and {p}.',
-      'What volume of $\\ce{CO2}$ is released when {m} of calcium carbonate ($M = {M}$) is heated strongly? Measure the gas at {p} and {T}.',
+      'Calcium carbonate decomposes on heating: $\\ce{CaCO3 -> CaO + CO2}$. Calculate the volume, in $\\mathrm{cm^3}$, of carbon dioxide formed from {m} of $\\ce{CaCO3}$, measured at {T} and {p}.',
+      'What volume of $\\ce{CO2}$ is released when {m} of calcium carbonate is heated strongly? Measure the gas at {p} and {T}.',
     ],
     approachText: 'Mass of a carbonate decomposed; find the volume of gas at a stated temperature and pressure.',
     explanation:
@@ -338,10 +336,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       mh: { unit: 'g', min: 2, max: 6, decimals: 2 },
-      Mh: { unit: 'g/mol', choices: [246.4], decimals: 1 },
-      Ma: { unit: 'g/mol', choices: [120.4], decimals: 1 },
-      Mw: { unit: 'g/mol', choices: [18.0], decimals: 1 },
     },
+    masses: { Mh: 'MgSO4(H2O)7', Ma: 'MgSO4', Mw: 'H2O' },
     setup: [
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.mh', M: 'p.Mh' } },
       { id: 'ma', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.n', M: 'p.Ma' } },
@@ -349,8 +345,6 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     given: [
       { key: 'mh', label: 'm(hydrated salt)', from: 'p.mh' },
       { key: 'ma', label: 'm(after heating)', from: 'n.ma', unit: 'g', decimals: 2 },
-      { key: 'Ma', label: 'M(MgSO₄)', from: 'p.Ma' },
-      { key: 'Mw', label: 'M(H₂O)', from: 'p.Mw' },
     ],
     reference: [
       { id: 'mw', label: 'm(water lost)', op: 'sub', inputs: ['g.mh', 'g.ma'] },
@@ -373,8 +367,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'A student heated {mh} of hydrated magnesium sulfate, $\\ce{MgSO4}{\\cdot}x\\ce{H2O}$, to constant mass. The anhydrous $\\ce{MgSO4}$ left weighed {ma}. Calculate $x$. $M(\\ce{MgSO4}) = {Ma}$, $M(\\ce{H2O}) = {Mw}$.',
-      'Heating {mh} of $\\ce{MgSO4}{\\cdot}x\\ce{H2O}$ drove off all the water, leaving {ma} of $\\ce{MgSO4}$. Using $M(\\ce{MgSO4}) = {Ma}$ and $M(\\ce{H2O}) = {Mw}$, find the value of $x$.',
+      'A student heated {mh} of hydrated magnesium sulfate, $\\ce{MgSO4}{\\cdot}x\\ce{H2O}$, to constant mass. The anhydrous $\\ce{MgSO4}$ left weighed {ma}. Calculate $x$.',
+      'Heating {mh} of $\\ce{MgSO4}{\\cdot}x\\ce{H2O}$ drove off all the water, leaving {ma} of $\\ce{MgSO4}$. Find the value of $x$.',
     ],
     approachText: 'Mass of a hydrated salt before and after heating to constant mass.',
     explanation:
@@ -389,14 +383,13 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       m: { unit: 'g', min: 1, max: 3, decimals: 3 },
-      M: { unit: 'g/mol', choices: [106.0], decimals: 1 },
       Vf: { unit: 'cm3', choices: [250], decimals: 1 },
       V1: { unit: 'cm3', choices: [10, 25], decimals: 1 },
       V2: { unit: 'cm3', choices: [100, 250], decimals: 1 },
     },
+    masses: { M: 'Na2CO3' },
     given: [
       { key: 'm', label: 'm(Na₂CO₃)', from: 'p.m' },
-      { key: 'M', label: 'M(Na₂CO₃)', from: 'p.M' },
       { key: 'Vf', label: 'volumetric flask', from: 'p.Vf' },
       { key: 'V1', label: 'portion taken', from: 'p.V1' },
       { key: 'V2', label: 'diluted to', from: 'p.V2' },
@@ -418,8 +411,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      '{m} of anhydrous sodium carbonate ($M = {M}$) was dissolved and made up to {Vf} in a volumetric flask. A {V1} portion was then diluted to {V2} with distilled water. Calculate the concentration of the diluted solution.',
-      'A standard solution was made by dissolving {m} of $\\ce{Na2CO3}$ ($M = {M}$) in water and making it up to {Vf}. {V1} of it was transferred to another volumetric flask and made up to {V2}. What is the final concentration?',
+      '{m} of anhydrous sodium carbonate was dissolved and made up to {Vf} in a volumetric flask. A {V1} portion was then diluted to {V2} with distilled water. Calculate the concentration of the diluted solution.',
+      'A standard solution was made by dissolving {m} of $\\ce{Na2CO3}$ in water and making it up to {Vf}. {V1} of it was transferred to another volumetric flask and made up to {V2}. What is the final concentration?',
     ],
     approachText: 'Standard solution made from a weighed solid, then a portion diluted.',
     explanation:
@@ -434,12 +427,9 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     difficulty: 1,
     params: {
       m: { unit: 'g', min: 0.5, max: 50, sig: 3, log: true },
-      M: { unit: 'g/mol', choices: [30.0], decimals: 1 },
     },
-    given: [
-      { key: 'm', label: 'm(C₂H₆)', from: 'p.m' },
-      { key: 'M', label: 'M(C₂H₆)', from: 'p.M' },
-    ],
+    masses: { M: 'C2H6' },
+    given: [{ key: 'm', label: 'm(C₂H₆)', from: 'p.m' }],
     reference: [
       { id: 'n', label: 'n(C₂H₆)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.M' } },
       { id: 'N', label: 'Molecules', formula: 'particles', solveFor: 'N', inputs: { n: 'n.n' } },
@@ -457,8 +447,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Calculate the number of hydrogen atoms in {m} of ethane, $\\ce{C2H6}$ ($M = {M}$). Use the Avogadro constant, $6.022 \\times 10^{23}\\,\\mathrm{mol^{-1}}$.',
-      'How many hydrogen atoms are there in {m} of ethane ($\\ce{C2H6}$, $M = {M}$)?',
+      'Calculate the number of hydrogen atoms in {m} of ethane, $\\ce{C2H6}$. Use the Avogadro constant, $6.022 \\times 10^{23}\\,\\mathrm{mol^{-1}}$.',
+      'How many hydrogen atoms are there in {m} of ethane, $\\ce{C2H6}$?',
     ],
     approachText: 'Mass of a molecular compound; count the atoms of one element in it.',
     explanation: '$n = m/M$, then $\\text{molecules} = n \\times N_\\mathrm{A}$. Each ethane molecule has six H atoms, so multiply by 6.',
@@ -474,10 +464,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       x: { unit: '1', choices: [1, 2, 3, 4, 5] },
       y: { unit: '1', choices: [2, 4, 6, 8, 10, 12] },
       s: { unit: 'g', min: 1, max: 10, sig: 3 },
-      MC: { unit: 'g/mol', choices: [12.0], decimals: 1 },
-      MH: { unit: 'g/mol', choices: [1.0], decimals: 1 },
-      MO: { unit: 'g/mol', choices: [16.0], decimals: 1 },
     },
+    masses: { MC: 'C', MH: 'H', MO: 'O' },
     setup: [
       // A compound CxHyO: the mass of each element in a sample of mass s.
       { id: 'cx', op: 'mul', inputs: ['p.x', 'p.MC'] },
@@ -492,9 +480,6 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       { key: 'mC', label: 'm(C)', from: 'n.mC', unit: 'g', sig: 3 },
       { key: 'mH', label: 'm(H)', from: 'n.mH', unit: 'g', sig: 3 },
       { key: 'mO', label: 'm(O)', from: 'n.mO', unit: 'g', sig: 3 },
-      { key: 'MC', label: 'M(C)', from: 'p.MC' },
-      { key: 'MH', label: 'M(H)', from: 'p.MH' },
-      { key: 'MO', label: 'M(O)', from: 'p.MO' },
     ],
     // A plausible compound: at least one H per C (like phenol), and no more than a saturated CxH(2x+2)O.
     constraint: (v) => {
@@ -527,8 +512,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'An organic compound contains only carbon, hydrogen and oxygen. A sample contains {mC} of carbon, {mH} of hydrogen and {mO} of oxygen. Its empirical formula has one oxygen atom. How many hydrogen atoms does the empirical formula contain? $M(\\ce{C}) = {MC}$, $M(\\ce{H}) = {MH}$, $M(\\ce{O}) = {MO}$.',
-      'Analysis of a compound of C, H and O found {mC} C, {mH} H and {mO} O. Work out its empirical formula, $\\mathrm{C}_x\\mathrm{H}_y\\mathrm{O}$, and give $y$. Use $M(\\ce{C}) = {MC}$, $M(\\ce{H}) = {MH}$ and $M(\\ce{O}) = {MO}$.',
+      'An organic compound contains only carbon, hydrogen and oxygen. A sample contains {mC} of carbon, {mH} of hydrogen and {mO} of oxygen. Its empirical formula has one oxygen atom. How many hydrogen atoms does the empirical formula contain?',
+      'Analysis of a compound of C, H and O found {mC} C, {mH} H and {mO} O. Work out its empirical formula, $\\mathrm{C}_x\\mathrm{H}_y\\mathrm{O}$, and give $y$.',
     ],
     approachText: 'Mass of each element in a compound of C, H and O; find its empirical formula.',
     explanation:

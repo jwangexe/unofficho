@@ -260,12 +260,16 @@ A template draws random but realistic parameters and shows them as **givens**, r
 | `answer` | `{ node, label, unit }` |
 | `tolerance` | relative (default 0.01) or `{ abs: 0.02 }`, e.g. for pH |
 | `misconceptions` | wrong-route graphs with a message, shown when the student's answer matches one |
+| `masses` | relative masses the student finds from the periodic table: key → formula, e.g. `{ M: 'CaCO3' }`. Used in the graphs as `g.M` (`p.M` in the setup). The app works them out from the table shown with the question. |
+| `variants` | optional real substances to choose from, one per instance: `{ words, masses, set }`. `words` fill `{word}` placeholders in the wordings, `masses` are that substance's own, and `set` fixes a param. |
 | `wordings` | question text variants, with maths in `$…$` (see below); `{key}` is replaced by the formatted given |
 | `approachText` | number-free summary, used as the lead on practice pages |
 | `standardK` | for a question whose $K_\mathrm{c}$ or $K_\mathrm{p}$ has units: its wordings and explanation at UKChO Round 2 and IChO, where K is relative to c° or p° and has none. The formulas and the answer's unit are swapped for you (`src/engine/standardK.ts`). |
 | `constraint` | optional `(v) => boolean` on SI values to reject unrealistic instances |
 | `difficulty` | 1–3; the Exam switch uses 2 and 3 |
 | `explanation` | shown after answering, with maths in `$…$` |
+
+**No Ar or Mr in questions.** Never state a relative mass that the periodic table gives: list it in `masses` and give the formula in the wording. A mass may be stated only when it is the clue to an unknown (add the question to `CLUES` in `tests/elements.test.ts`). The table is rounded for the level (`massTableOf` in `src/engine/elements.ts`): whole numbers at GCSE, one decimal place at A-Level and C3L6, two for the olympiads.
 
 **Maths in question text.** Wordings, explanations and case-study stems put every non-word part in `$…$` LaTeX: symbols (`$\Delta H$`, `$K_\mathrm{c}$`, `$t_{1/2}$`), equations and expressions, and chemical formulas and equations with mhchem (`$\ce{H2 + I2 <=> 2HI}$`). A `{key}` in the prose becomes its own maths; inside `$…$` it goes in as LaTeX, as in `$\Delta H = {dH}$`. Never put a `{key}` inside `\ce{…}`. In a TS string each backslash is doubled: `'$\\Delta H = {dH}$'`. `tests/engine/wording-tex.test.ts` fails on maths left in the prose (Δ, subscripts, `=`, `→` and so on) or LaTeX that KaTeX cannot render.
 

@@ -5,11 +5,13 @@ import { formatQuantity } from '@/engine/quantity';
 import type { CalcInstance, CalcTemplate } from '@/engine/template';
 import { Tex } from '@/ui/Tex';
 import { ARITH } from './ArithPanel';
+import { MassesUsed } from './MassesUsed';
 
 /** The reference chain of operations, optionally marking which steps you also reached. */
 export function RouteList({ template, inst, matched }: { template: CalcTemplate; inst: CalcInstance; matched?: string[] }) {
   return (
     <ol className="space-y-2">
+      <MassesUsed template={template} inst={inst} />
       {template.reference.map((n, i) => {
         const value = inst.referenceValues[n.id]!;
         const hit = matched?.includes(n.id);

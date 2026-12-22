@@ -545,6 +545,25 @@ test('blocks view: a weighted sum, with a sign and a number for each term', asyn
   await expect(sum).toContainText('= −11');
 });
 
+test('blocks view: an arrow crossing another block leaves its dot free', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.goto('/calc?ids=calc%3Acalc-al-reacting-mass');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const node = (name: string) => card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name, exact: true }) });
+  for (const name of ['Natural log', 'Constant'])
+    await card.getByRole('region', { name: 'Blocks' }).getByRole('button', { name, exact: true }).click();
+  await card.getByRole('textbox', { name: 'Constant' }).fill('2');
+  await wire(page, node('Constant'), 'a', node('Natural log'));
+  // Selecting a block lifts it, but not its arrows.
+  await node('Natural log').click({ position: { x: 60, y: 20 } });
+  await expect(card.locator('.react-flow__node.selected')).toHaveCount(1);
+  const layers = await card.evaluate((el) =>
+    [...el.querySelectorAll<SVGElement>('.react-flow__edges > svg')].map((svg) => getComputedStyle(svg).zIndex),
+  );
+  expect(new Set(layers)).toEqual(new Set(['0']));
+});
+
 test('GCSE blocks: bond energies in one weighted sum, and it fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => {
@@ -576,6 +595,128 @@ test('GCSE blocks: bond energies in one weighted sum, and it fits a phone', asyn
   await sum.getByRole('button', { name: '+ Add term' }).click();
   await expect.poll(async () => (await sum.boundingBox())!.x + (await sum.boundingBox())!.width).toBeLessThanOrEqual(375);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sum-phone.png` });
+});
+
+test('periodic table: opens from the corner, and elements make a formula mass, in both views', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'gcse'));
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/calc?ids=calc%3Acalc-gc-moles-from-mass');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await expect(card).not.toContainText('100');
+  const map = card.getByRole('button', { name: 'Periodic table', exact: true });
+  const table = card.getByRole('region', { name: 'Periodic table' });
+  const axe = async () =>
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  const shot = async (name: string) => {
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pt-${name}.png` });
+  };
+  const element = (name: string) => table.getByRole('button', { name: new RegExp(`\\b${name}\\b`) });
+  await onScreen(map);
+  await axe();
+  await shot('chips-map');
+  await map.click();
+  await expect(table.getByRole('button', { name: /\[?\d/ })).toHaveCount(118);
+  const [panel, tile] = [(await table.boundingBox())!, (await element('Hydrogen').boundingBox())!];
+  expect(panel.x).toBeGreaterThanOrEqual(0);
+  expect(panel.x + panel.width).toBeLessThanOrEqual(375);
+  expect(Math.min(tile.width, tile.height)).toBeGreaterThanOrEqual(44);
+  await axe();
+  await shot('chips-open');
+
+  // Tapped once it is added, tapped again it goes.
+  await element('Calcium').click();
+  await expect(table.getByRole('status')).toHaveText('Calcium added');
+  await element('Iron').click();
+  await element('Iron').click();
+  await expect(table.getByRole('status')).toHaveText('Iron taken off');
+  await element('Carbon').click();
+  await element('Oxygen').click();
+  await page.keyboard.press('Escape');
+  await expect(table).toHaveCount(0);
+  await expect(map).toBeFocused();
+  const chips = card.getByLabel('Givens and results');
+  const ca = chips.getByRole('button', { name: /^Ca = 40/ });
+  await expect(ca).toBeVisible();
+  await expect(chips.getByRole('button', { name: /^Fe/ })).toHaveCount(0);
+  await shot('chips-added');
+
+  // Straight into a waiting slot: 40 × 1 + 12 × 1.
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  await sheet.getByRole('tab', { name: 'maths' }).click();
+  await sheet.getByRole('button', { name: /^(Weighted sum|Hess)/ }).click();
+  const sum = card.getByRole('region', { name: /^(Weighted sum|Hess)/ });
+  await map.click();
+  await element('Calcium').click();
+  await element('Carbon').click();
+  await shot('chips-slot');
+  await page.keyboard.press('Escape');
+  await sum.getByRole('button', { name: 'Compute' }).click();
+  await expect(chips.getByRole('button', { name: /52/ })).toBeVisible();
+
+  // Blocks: the element's own box, with its mass as the output.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await card.getByRole('button', { name: 'Blocks' }).click();
+  await map.click();
+  await expect(element('Oganesson')).toBeVisible();
+  await shot('blocks-open');
+  for (const e of ['Calcium', 'Carbon', 'Oxygen']) await element(e).click();
+  await table.getByRole('button', { name: 'Close periodic table' }).click();
+  const block = (name: string) => card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name, exact: true }) });
+  await expect(block('Calcium')).toContainText('40 g mol');
+  const tools = card.getByRole('region', { name: 'Blocks' });
+  await tools.getByRole('button', { name: 'Weighted sum', exact: true }).click();
+  const sigma = block('Weighted sum');
+  await sigma.getByRole('button', { name: '+ Add term' }).click();
+  await sigma.getByRole('textbox', { name: 'Coefficient 3' }).fill('3');
+  await tools.getByRole('button', { name: 'Divide', exact: true }).click();
+  await expectApart(card.locator('.react-flow__node'));
+  await wire(page, block('Calcium'), 't1', sigma);
+  await wire(page, block('Carbon'), 't2', sigma);
+  await wire(page, block('Oxygen'), 't3', sigma);
+  await expect(sigma).toContainText('= 100');
+  const divide = block('Divide');
+  await wire(page, card.locator('.react-flow__node[data-id="g.m"]'), 'a', divide);
+  await wire(page, sigma, 'b', divide);
+  await wire(page, divide, 'in', card.locator('.react-flow__node[data-id="answer"]'));
+  await axe();
+  await shot('blocks-built');
+  await card.getByRole('button', { name: 'Submit' }).click();
+  await expect(card.getByText('From the periodic table')).toBeVisible();
+  await expect(card).toContainText('Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100 g mol⁻¹');
+  // Answered: nothing more to look up.
+  await expect(map).toHaveCount(0);
+  await shot('blocks-solved');
+});
+
+test('periodic table: at every level, and clear of the zoom buttons on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  for (const [level, hydrogen] of [
+    ['gcse', '1'],
+    ['alevel', '1.0'],
+    ['c3l6', '1.0'],
+    ['ukcho2', '1.008'],
+    ['icho', '1.008'],
+  ] as const) {
+    await page.goto('/about');
+    await page.evaluate((l) => localStorage.setItem('unofficho.level', l), level);
+    // A question of that level’s own.
+    const ids = { gcse: 'calc-gc-moles-from-mass', alevel: 'calc-al-gas-volume', ukcho2: 'calc-r2-edta-hardness' } as Record<
+      string,
+      string
+    >;
+    // One with no masses of its own shows the student's level's table.
+    await page.goto(`/calc?ids=calc%3A${ids[level] ?? 'ms-methanol-k'}`);
+    const card = page.getByRole('region', { name: 'Question 1' });
+    const map = card.getByRole('button', { name: 'Periodic table', exact: true });
+    await expect(map).toBeVisible();
+    const [m, zoom] = [(await map.boundingBox())!, (await card.locator('.react-flow__controls').boundingBox())!];
+    expect(m.y + m.height).toBeLessThanOrEqual(zoom.y);
+    await map.click();
+    await expect(card.getByRole('region', { name: 'Periodic table' }).getByRole('button', { name: /Hydrogen/ })).toContainText(hydrogen);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pt-320-${level}.png` });
+  }
 });
 
 test('mechanism canvas: undo and redo go back as far as the last Check', async ({ page }) => {
@@ -799,7 +940,7 @@ for (const [width, height] of [
         await read.click();
         await onScreen(card.getByRole('button', { name: /^Close/ }));
         expect(await pane.boundingBox()).toEqual(before);
-        await page.mouse.click(before.x + before.width - 20, before.y + before.height - 70);
+        await page.mouse.click(before.x + before.width / 2, before.y + before.height - 70);
         await expect(read).toBeVisible();
       }
 
@@ -1468,6 +1609,9 @@ test('GCSE Exam: no formulas, only arithmetic, with numbers to type in', async (
   await expect(sheet.getByRole('listitem')).toHaveCount(6);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
+
+  // The periodic table is there, as it is in the exam.
+  await expect(card.getByRole('button', { name: 'Periodic table', exact: true })).toBeAttached();
 
   // Two typed numbers: 1 ÷ 4.
   await sheet.getByRole('button', { name: 'Divide', exact: true }).click();

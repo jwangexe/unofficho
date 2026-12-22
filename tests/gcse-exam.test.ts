@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { gcseTemplates } from '@/data/templates/gcse';
 import { checkAnswer } from '@/engine/check';
-import { constantQuantity, isFormulaNode, runOp, type OpParams, type Ref } from '@/engine/graph';
+import { constantQuantity, isFormulaNode, runOp, type OpParams } from '@/engine/graph';
 import { qty, type Quantity } from '@/engine/quantity';
-import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
+import { instantiate, startingValues, type CalcInstance, type CalcTemplate } from '@/engine/template';
 
 /**
  * Exam at GCSE offers no formulas, only arithmetic, so every question must work out that way: each formula below is
@@ -43,7 +43,7 @@ const must = (r: ReturnType<typeof runOp>): Quantity => {
 };
 
 function onPaper(t: CalcTemplate, i: CalcInstance): Quantity {
-  const env: Record<Ref, Quantity> = Object.fromEntries(i.givens.map((g) => [`g.${g.key}`, g.q]));
+  const env = startingValues(i);
   const get = (r: string): Quantity => {
     const q = r.startsWith('#') ? qty(Number(r.slice(1)), '1') : r.startsWith('c.') ? constantQuantity(r.slice(2)) : env[r];
     if (!q) throw new Error(`${t.id}: ${r} is not on the card`);

@@ -7,7 +7,7 @@ import { LEVEL_IDS, levelRank, type LevelId } from '@/data/levels';
 import { CALC_TEMPLATES } from '@/data/templates';
 import { convert, displayValue, formatQuantity, toSI, type Quantity } from '@/engine/quantity';
 import { getUnit } from '@/engine/units';
-import { instantiate, rng, type CalcInstance, type CalcTemplate } from '@/engine/template';
+import { instantiate, rng, usesMasses, type CalcInstance, type CalcTemplate } from '@/engine/template';
 
 export interface PlacementQuestion {
   level: LevelId;
@@ -17,9 +17,12 @@ export interface PlacementQuestion {
   answer: number;
 }
 
-/** Templates whose easiest level is `level`: answering one right says something about that level. */
+/**
+ * Templates whose easiest level is `level`: answering one right says something about that level.
+ * The quiz shows no periodic table, so none may need one.
+ */
 export function placementCandidates(level: LevelId): CalcTemplate[] {
-  return CALC_TEMPLATES.filter((t) => Math.min(...t.levels.map(levelRank)) === levelRank(level));
+  return CALC_TEMPLATES.filter((t) => !usesMasses(t) && Math.min(...t.levels.map(levelRank)) === levelRank(level));
 }
 
 /** Near-miss values in the answer's display unit. */

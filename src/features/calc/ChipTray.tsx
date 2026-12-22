@@ -75,7 +75,7 @@ export function ChipTray({
 }) {
   const [showConstants, setShowConstants] = useState(false);
   const routed = useChipPicks(onPick);
-  const given = chips.filter((c) => c.source === 'given');
+  const given = chips.filter((c) => c.source === 'given' || c.source === 'element');
   const steps = chips.filter((c) => c.source === 'step');
   return (
     <div>

@@ -12,6 +12,7 @@ import { TITLES } from '@/app/seo';
 import { DerivationLink } from '../book/DerivationLink';
 import { TOPIC_TAG } from '../calc/topics';
 import { levelNames, PRACTICE, practiceBySlug, practiceLead, practicePath, practiseHref, workedExample } from './practice';
+import { MassesUsed } from '@/features/calc/MassesUsed';
 import { MathText } from '@/ui/MathText';
 
 const topicName = (topic: string) => TOPIC_TAG[topic] ?? topic;
@@ -95,6 +96,7 @@ export function PracticeView({ t }: { t: CalcTemplate }) {
           <MathText>{inst.text}</MathText>
         </p>
         <ol className="mt-3 space-y-2">
+          <MassesUsed template={t} inst={inst} />
           {t.reference.map((n, i) => {
             const step = describeNode(t, n);
             const value = inst.referenceValues[n.id];
