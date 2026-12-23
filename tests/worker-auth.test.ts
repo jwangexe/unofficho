@@ -95,7 +95,7 @@ describe('sign up, confirm the email, sign in and out', () => {
     expect((await call('POST', '/api/auth/signup', { email: 'nope', password: 'longenough', name: 'A', country: 'GB' })).status).toBe(400);
     expect((await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'short', name: 'A', country: 'GB' })).status).toBe(400);
     expect((await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'longenough', name: '', country: 'GB' })).status).toBe(400);
-    for (const country of [undefined, '', 'Ireland']) {
+    for (const country of [undefined, '', 'Ireland', 'ZZ', 'xx']) {
       const r = await call('POST', '/api/auth/signup', { email: 'a@b.co', password: 'longenough', name: 'A', country });
       expect(r).toMatchObject({ status: 400, body: { error: 'Choose a country from the list.' } });
     }
@@ -269,11 +269,20 @@ describe("country, time in the app and the owner's stats", () => {
   const usage = (userId: string, days: unknown) =>
     handleUsage(new Request(`${ORIGIN}/api/usage`, { method: 'POST', body: JSON.stringify({ days }) }), env.DB, userId, NOW);
 
+  it('keeps a country on record that is no longer offered, until another is chosen', async () => {
+    const { sid } = await signup();
+    await env.DB.prepare("UPDATE users SET country = 'ZZ'").bind().run();
+    for (const body of [{ name: 'Samuel' }, { name: 'Samuel', country: 'ZZ' }])
+      expect((await call('PATCH', '/api/auth/me', body, sid)).body.user).toMatchObject({ name: 'Samuel', country: 'ZZ' });
+    expect((await call('PATCH', '/api/auth/me', { country: 'IE' }, sid)).body.user.country).toBe('IE');
+    expect((await call('PATCH', '/api/auth/me', { country: 'ZZ' }, sid)).status).toBe(400);
+  });
+
   it('keeps the country chosen at sign-up, and changes it but does not clear it from Settings', async () => {
     const r = await call('POST', '/api/auth/signup', { email: 'ana@example.com', password: 'correct horse', name: 'Ana', country: 'gb' });
     expect(r.body.user.country).toBe('GB');
     expect((await call('PATCH', '/api/auth/me', { country: 'IE' }, r.sid)).body.user).toMatchObject({ country: 'IE', name: 'Ana' });
-    expect((await call('PATCH', '/api/auth/me', { country: 'Ireland' }, r.sid)).status).toBe(400);
+    for (const country of ['Ireland', 'ZZ']) expect((await call('PATCH', '/api/auth/me', { country }, r.sid)).status).toBe(400);
     expect((await call('PATCH', '/api/auth/me', { country: '' }, r.sid)).status).toBe(400);
     expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.country).toBe('IE');
   });

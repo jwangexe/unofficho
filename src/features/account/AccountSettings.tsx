@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, OFFLINE, type User } from './api';
 import { countryName } from './countries';
+import { COUNTRY_CODES } from './countryCodes';
 import { CountrySelect, Field, field } from './SignInForm';
 import { useAccount } from './store';
 import { syncNow, useSync } from './sync';
@@ -15,14 +16,16 @@ export function AccountSettings() {
   const { update, signOut, deleteAccount } = useAccount.getState();
   const sync = useSync();
   const [name, setName] = useState(user.name);
-  const [country, setCountry] = useState(user.country ?? '');
+  // An old record may hold a country no longer offered: it stays until the student chooses another.
+  const listed = user.country && COUNTRY_CODES.includes(user.country) ? user.country : '';
+  const [country, setCountry] = useState(listed);
   const [note, setNote] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const rename = async (e: FormEvent) => {
     e.preventDefault();
-    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { name, country });
+    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { name, ...(country && { country }) });
     if (r.data) update(r.data.user);
     setNote(r.data ? tr('Saved.') : r.status === 0 ? OFFLINE : r.error);
   };
@@ -56,9 +59,9 @@ export function AccountSettings() {
           {(id) => <input id={id} className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />}
         </Field>
         <Field label={tr('Country (only counted in totals)')}>
-          {(id) => <CountrySelect id={id} value={country} onChange={setCountry} required={!!user.country} />}
+          {(id) => <CountrySelect id={id} value={country} onChange={setCountry} required={!!listed} />}
         </Field>
-        <button type="submit" className={`${btn} min-h-12`} disabled={name.trim() === user.name && country === (user.country ?? '')}>
+        <button type="submit" className={`${btn} min-h-12`} disabled={name.trim() === user.name && country === listed}>
           {tr('Save')}
         </button>
       </form>

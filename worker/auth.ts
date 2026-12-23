@@ -15,6 +15,7 @@
  *   GET    /api/auth/google?next=/calc    start Google sign-in
  *   GET    /api/auth/google/callback      Google sends the student back here
  */
+import { COUNTRY_CODES } from '../src/features/account/countryCodes';
 import { randomToken, sha256, hashPassword, verifyPassword, fromBase64 } from './crypto';
 import { ensureSchema, publicUser, type Db, type UserRow } from './db';
 import { sendLinkEmail, type EmailEnv } from './email';
@@ -42,8 +43,11 @@ const goodPassword = (v: unknown): v is string => typeof v === 'string' && v.len
 // eslint-disable-next-line no-control-regex
 const cleanName = (v: unknown) => (typeof v === 'string' && /^[^\u0000-\u001f\u007f]{1,40}$/.test(v.trim()) ? v.trim() : null);
 
-/** A two-letter ISO 3166 country code, or null for none given. */
-export const cleanCountry = (v: unknown) => (typeof v === 'string' && /^[A-Za-z]{2}$/.test(v) ? v.toUpperCase() : null);
+/** The code of a country on the list (src/features/account/countryCodes.ts), or null for anything else. */
+export const cleanCountry = (v: unknown) => {
+  const code = typeof v === 'string' ? v.toUpperCase() : '';
+  return COUNTRY_CODES.includes(code) ? code : null;
+};
 
 const err = (message: string, status: number) => json({ error: message }, status);
 
@@ -237,7 +241,8 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     const name = b && 'name' in b ? cleanName(b.name) : user.name;
     if (!name) return err('Choose a name of 1 to 40 characters.', 400);
     // A country can be changed but not cleared. An account without one can still save its name with the country empty.
-    const country = b && 'country' in b ? cleanCountry(b.country) : user.country;
+    // An old record may hold a code that is no longer accepted: sending it back unchanged keeps it.
+    const country = b && 'country' in b && b.country !== user.country ? cleanCountry(b.country) : user.country;
     const empty = b?.country === '' || b?.country === null;
     if (b && 'country' in b && !country && (!empty || user.country)) return err('Choose a country from the list.', 400);
     const asked = country ? 1 : user.country_asked;

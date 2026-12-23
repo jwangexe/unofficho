@@ -37,7 +37,7 @@ export function CountrySelect({
 }) {
   return (
     <select id={id} className={field} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="country" required={required}>
-      <option value="" disabled={required}>
+      <option value="" disabled>
         {tr('Choose a country')}
       </option>
       {countries().map((c) => (

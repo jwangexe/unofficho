@@ -206,6 +206,25 @@ test('the country popup cannot be skipped, but does not get in the way offline',
   await expect(popup).toBeVisible();
 });
 
+test('Settings: a country no longer offered stays on record, and neither it nor a blank can be chosen', async ({ page }) => {
+  const user = { ...TEST_USER, country: 'ZZ', countryAsked: true };
+  await page.addInitScript((u) => localStorage.setItem('unofficho.account', JSON.stringify(u)), user);
+  let sent: unknown = null;
+  await page.route('**/api/auth/me', (route) => {
+    if (route.request().method() === 'PATCH') sent = route.request().postDataJSON();
+    return route.fulfill({ json: { user } });
+  });
+  await page.goto('/settings');
+  const country = page.getByLabel(/^Country/);
+  await expect(country).toHaveValue('');
+  await expect(country.locator('option:checked')).toHaveText('Choose a country');
+  await expect(country.locator('option[value=""]')).toBeDisabled();
+  await expect(country.locator('option', { hasText: /unknown/i })).toHaveCount(0);
+  await page.getByLabel('Your name').fill('Sam');
+  await page.locator('form').getByRole('button', { name: 'Save' }).click();
+  await expect.poll(() => sent).toEqual({ name: 'Sam' });
+});
+
 test('creating an account needs a country', async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem('unofficho.account'));
   let sent: unknown = null;
