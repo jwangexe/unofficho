@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reactItems, reagents } from '@/data';
+import { conversions, reactItems, reagents } from '@/data';
 import { bookPages } from '@/data/book';
 import { MECHANISMS } from '@/data/mechanisms';
 import { ALL_TEMPLATES, CASE_PARTS } from '@/data/templates';
@@ -32,6 +32,7 @@ describe('review write-back', () => {
       ...bookPages.filter((p) => !p.reviewed).map((p) => ['book', p.id] as [ReviewKind, string]),
       ...reagents.filter((r) => !r.reviewed).map((r) => ['reagent', r.id] as [ReviewKind, string]),
       ...reactItems.filter((r) => !r.reviewed).map((r) => ['react', r.id] as [ReviewKind, string]),
+      ...conversions.filter((c) => !c.reviewed).map((c) => ['conversion', c.id] as [ReviewKind, string]),
       ...FORMULAS.filter((f) => !f.reviewed).map((f) => ['formula', f.id] as [ReviewKind, string]),
       ...[...ALL_TEMPLATES, ...CASE_PARTS].filter((t) => !t.reviewed).map((t) => ['template', t.id] as [ReviewKind, string]),
       ...MECHANISMS.filter((m) => !m.reviewed).map((m) => ['mechanism', m.id] as [ReviewKind, string]),

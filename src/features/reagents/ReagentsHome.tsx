@@ -1,24 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { reactItems, reagents } from '@/data';
-import type { ReactItem, Reagent } from '@/data/schemas';
+import { conversions, reactItems, reagents } from '@/data';
+import type { Conversion, ReactItem, Reagent } from '@/data/schemas';
 import { db } from '@/storage/db';
 import { itemId } from '@/storage/progress';
 import { Feed, type FeedHandle } from '@/ui/Feed';
 import { EmptyFocus, FocusBanner, useDueIds, useFocus, type Focus } from '../focus';
 import { useSavedMode } from '../useSavedMode';
 import { ClassifyCard, FastCard } from './ClassifyCard';
+import { ConversionCard } from './ConversionCard';
 import { nextCards } from './queue';
 import { ReactCard } from './ReactCard';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { TITLES } from '@/app/seo';
-import { LEVELS } from '@/data/levels';
+import { LEVELS, type ReagentModeId } from '@/data/levels';
 import { weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
 import { LevelChip } from '../level/LevelChip';
 import { useLevelPrefs } from '../level/store';
 import { tr } from '@/i18n';
 
-type Mode = 'classify' | 'fast' | 'react';
+type Mode = ReagentModeId;
 const MODES: { id: Mode; label: string }[] = [
+  { id: 'conversions', label: tr('Conversions') },
   { id: 'classify', label: tr('Classify') },
   { id: 'fast', label: tr('Fast') },
   { id: 'react', label: tr('Will it react?') },
@@ -27,16 +29,22 @@ const MODE_KEY = 'unofficho.reagentMode';
 
 const reagentId = (r: Reagent) => itemId.reagent(r.id);
 const reactId = (x: ReactItem) => itemId.react(x.id);
+const conversionId = (c: Conversion) => itemId.conversion(c.id);
 
-type Item = { key: string; reagent?: Reagent; react?: ReactItem };
+type Item = { key: string; reagent?: Reagent; react?: ReactItem; conversion?: Conversion };
 
 interface Deck {
   reagents: readonly Weighted<Reagent>[];
   reactItems: readonly Weighted<ReactItem>[];
+  conversions: readonly Weighted<Conversion>[];
 }
 
 /** The deck at a level: core items, plus warm-ups from easier levels if that is on. */
-const levelDeck = (prefs: LevelPrefs): Deck => ({ reagents: weightedPool(reagents, prefs), reactItems: weightedPool(reactItems, prefs) });
+const levelDeck = (prefs: LevelPrefs): Deck => ({
+  reagents: weightedPool(reagents, prefs),
+  reactItems: weightedPool(reactItems, prefs),
+  conversions: weightedPool(conversions, prefs),
+});
 
 /**
  * The part of the deck a focus selects; due ids come from the SRS store. A topic focus stays
@@ -44,16 +52,19 @@ const levelDeck = (prefs: LevelPrefs): Deck => ({ reagents: weightedPool(reagent
  */
 function focusDeck(focus: Focus, due: Set<string> | null, prefs: LevelPrefs): Deck {
   const all = <T,>(xs: readonly T[]) => xs.map((item) => ({ item, weight: 1 }));
-  const deck = focus.ids || focus.due ? { reagents: all(reagents), reactItems: all(reactItems) } : levelDeck(prefs);
+  const deck =
+    focus.ids || focus.due ? { reagents: all(reagents), reactItems: all(reactItems), conversions: all(conversions) } : levelDeck(prefs);
   const keep = (id: string, topic: string) =>
     (!focus.topic || topic === focus.topic) && (!focus.ids || focus.ids.includes(id)) && (!focus.due || !!due?.has(id));
   return {
     reagents: deck.reagents.filter(({ item: r }) => keep(itemId.reagent(r.id), r.topic)),
-    reactItems: deck.reactItems.filter(({ item: x }) => keep(itemId.react(x.id), x.topic)),
+    reactItems: deck.reactItems.filter(({ item: x }) => keep(reactId(x), x.topic)),
+    conversions: deck.conversions.filter(({ item: c }) => keep(conversionId(c), c.topic)),
   };
 }
 
-const deckSize = (deck: Deck, mode: Mode) => (mode === 'react' ? deck.reactItems.length : deck.reagents.length);
+const deckSize = (deck: Deck, mode: Mode) =>
+  (mode === 'conversions' ? deck.conversions : mode === 'react' ? deck.reactItems : deck.reagents).length;
 
 let counter = 0;
 
@@ -75,14 +86,17 @@ function ModeFeed({ mode, deck }: { mode: Mode; deck: Deck }) {
       .catch(() => []);
     const schedule = new Map(rows.map((s) => [s.itemId, s]));
     const now = Date.now();
-    const next: Item[] =
-      mode === 'react'
-        ? nextCards(deck.reactItems, reactId, schedule, dealt.current, now).map((react) => ({ key: `${react.id}#${counter++}`, react }))
-        : nextCards(deck.reagents, reagentId, schedule, dealt.current, now).map((reagent) => ({
-            key: `${reagent.id}#${counter++}`,
-            reagent,
-          }));
-    for (const x of next) dealt.current.set(x.react ? reactId(x.react) : reagentId(x.reagent!), now);
+    const cards = <T,>(pool: readonly Weighted<T>[], idOf: (item: T) => string, toItem: (item: T) => Omit<Item, 'key'>): Item[] =>
+      nextCards(pool, idOf, schedule, dealt.current, now).map((x) => {
+        dealt.current.set(idOf(x), now);
+        return { key: `${idOf(x)}#${counter++}`, ...toItem(x) };
+      });
+    const next =
+      mode === 'conversions'
+        ? cards(deck.conversions, conversionId, (conversion) => ({ conversion }))
+        : mode === 'react'
+          ? cards(deck.reactItems, reactId, (react) => ({ react }))
+          : cards(deck.reagents, reagentId, (reagent) => ({ reagent }));
     dealing.current = false;
     setItems((cur) => [...cur, ...next]);
   }, [mode, deck]);
@@ -98,9 +112,10 @@ function ModeFeed({ mode, deck }: { mode: Mode; deck: Deck }) {
       items={items}
       getKey={(x) => x.key}
       onIndexChange={onIndexChange}
-      itemLabel={mode === 'react' ? tr('Question') : tr('Reagent')}
+      itemLabel={mode === 'react' || mode === 'conversions' ? tr('Question') : tr('Reagent')}
       render={(x, i) => {
         const next = () => feed.current?.scrollTo(i + 1);
+        if (x.conversion) return <ConversionCard cardKey={x.key} c={x.conversion} onNext={next} />;
         if (x.react) return <ReactCard cardKey={x.key} item={x.react} onNext={next} />;
         return mode === 'fast' ? (
           <FastCard cardKey={x.key} r={x.reagent!} onNext={next} />
@@ -130,30 +145,29 @@ export default function ReagentsHome() {
 }
 
 function Reagents() {
-  const [chosen, pick] = useSavedMode<Mode>(
-    MODE_KEY,
-    MODES.map((m) => m.id),
-    'classify',
-  );
   const prefs = useLevelPrefs();
   const own = MODES.filter((m) => LEVELS[prefs.level].modes.reagents.includes(m.id));
   const modes = own.length ? own : MODES;
+  // Until the student picks a mode, the level's first.
+  const [chosen, pick] = useSavedMode<Mode>(
+    MODE_KEY,
+    MODES.map((m) => m.id),
+    modes[0]!.id,
+  );
   const [focus, clearFocus] = useFocus();
   const due = useDueIds('reagents', !!focus?.due);
   const deck = useMemo(() => (focus ? (focus.due && !due ? null : focusDeck(focus, due, prefs)) : levelDeck(prefs)), [focus, due, prefs]);
   // A mode the level does not have (saved from another level) falls back to the level's first.
   const levelMode = modes.some((m) => m.id === chosen) ? chosen : modes[0]!.id;
-  // A focus on "Will it react?" items alone opens that mode (and vice versa) without changing the saved choice.
+  // A focus with nothing in this mode opens one that has something, without changing the saved choice.
   const mode: Mode =
-    deck && deckSize(deck, levelMode) === 0 && focus
-      ? levelMode === 'react'
-        ? 'classify'
-        : deck.reactItems.length
-          ? 'react'
-          : levelMode
-      : levelMode;
+    (deck &&
+      focus &&
+      [levelMode, ...MODES.map((m) => m.id)].find((m) => m !== 'fast' && deckSize(deck, m) > 0 && deckSize(deck, levelMode) === 0)) ||
+    levelMode;
   return (
     <div className="flex h-full flex-col">
+      <h1 className="sr-only">{tr('Reagents')}</h1>
       <div className="mx-auto flex w-full max-w-xl items-center gap-1 px-4 pt-2">
         <nav aria-label={tr('Reagent modes')} className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
           {modes.map((m) => (
@@ -170,7 +184,9 @@ function Reagents() {
         </nav>
         <LevelChip />
       </div>
-      {focus && deck && <FocusBanner focus={focus} count={deck.reagents.length + deck.reactItems.length} onClear={clearFocus} />}
+      {focus && deck && (
+        <FocusBanner focus={focus} count={deck.reagents.length + deck.reactItems.length + deck.conversions.length} onClear={clearFocus} />
+      )}
       <div className="min-h-0 flex-1">
         {!deck ? null : deckSize(deck, mode) === 0 ? (
           <EmptyFocus
