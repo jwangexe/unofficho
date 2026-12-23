@@ -2,7 +2,7 @@ import katex from 'katex';
 import 'katex/contrib/mhchem';
 import { describe, expect, it } from 'vitest';
 import { checkAnswer } from '@/engine/check';
-import type { PaperProblem } from '@/engine/paper';
+import { OLYMPIADS, paperCredit, type PaperProblem } from '@/engine/paper';
 import { fromSI } from '@/engine/quantity';
 import { instantiate, PLACEHOLDER, relClose } from '@/engine/template';
 
@@ -32,6 +32,35 @@ describe('past IChO papers', () => {
     expect(ids.length).toBeGreaterThan(0);
     expect(new Set(ids).size).toBe(ids.length);
     for (const p of problems) for (const t of p.tasks) expect(t.id.startsWith(`${p.id}-`), t.id).toBe(true);
+  });
+
+  it('credit the volume each year is taken from', () => {
+    expect(paperCredit(1968)).toMatch(/Volume 1”.*Bratislava, 2008/);
+    expect(paperCredit(1988)).toBe(paperCredit(1968));
+    expect(paperCredit(2019)).toMatch(/Series 5”.*Bratislava, 2026/);
+    // A year from a volume whose terms nobody has checked has no credit, so it cannot be shown.
+    expect(() => paperCredit(2016)).toThrow();
+    for (const p of problems) {
+      expect(OLYMPIADS[p.year], p.id).toBeDefined();
+      expect(() => paperCredit(p.year), p.id).not.toThrow();
+    }
+  });
+
+  it('make every percentage, mass, volume and amount in a question a chip', () => {
+    // A number typed into the text cannot be used, and a student may need it for a route other than ours.
+    const NOT_DATA: Record<string, string> = {
+      'icho-1978-2-1': 'the definition of a degree of hardness',
+      'icho-2019-4-1a': 'a limit on the impurities, which the question says to neglect',
+    };
+    const typed = problems
+      .flatMap((p) => p.tasks)
+      .filter((t) => !NOT_DATA[t.id])
+      .flatMap((t) => {
+        const text = t.wordings[0]!.replace(/\\ce\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
+        const found = text.match(/\d[\d.]*(?:\\?%| percent|\\[ ,]\\mathrm\{(?:[mk]?g|[cd]?m\^3|m?mol)\})/g);
+        return found ? [`${t.id}: ${found.join(', ')}`] : [];
+      });
+    expect(typed).toEqual([]);
   });
 
   for (const p of problems) {

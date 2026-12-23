@@ -1797,4 +1797,153 @@ test('Past papers: pick a problem, its tasks follow in order, and each shows the
   await expect(page.getByRole('region', { name: 'Question 2' }).getByText(/task 5\.4/)).toBeVisible();
   await page.reload();
   await expect(problem.locator('option:checked')).toHaveText(/2022 Problem 5/);
+  // The old papers come from another volume, with its own credit.
+  await problem.selectOption({ label: await problem.locator('option', { hasText: /^1988 Problem 2:/ }).innerText() });
+  await expect(page.getByRole('region', { name: 'Question 1' }).getByText(/Olympiads, Volume 1”/)).toBeVisible();
+});
+
+/** Solve IChO 1981 task 2.1a in Blocks: [H⁺] from the pH, in one block. */
+async function solvePastPaper(page: Page, card: Locator) {
+  const nodes = card.locator('.react-flow__node');
+  const named = (name: string) => nodes.filter({ has: page.getByRole('group', { name, exact: true }) });
+  const given = named('pH').first();
+  const answer = named('Answer');
+  await expect(given).toBeVisible();
+  const before = await nodes.count();
+  await card.getByRole('region', { name: 'Blocks' }).first().getByRole('button', { name: 'pH', exact: true }).click();
+  await expect(nodes).toHaveCount(before + 1);
+  const block = card.locator(`.react-flow__node[data-id="${await nodes.last().getAttribute('data-id')}"]`);
+  await block.getByRole('combobox').selectOption('H');
+  await given.locator('.react-flow__handle.source').dispatchEvent('click');
+  await block.locator('.react-flow__handle[data-handleid="pH"]').dispatchEvent('click');
+  await block.locator('.react-flow__handle.source').dispatchEvent('click');
+  await answer.locator('.react-flow__handle[data-handleid="in"]').dispatchEvent('click');
+  await answer.getByRole('button', { name: 'Submit' }).dispatchEvent('click');
+  await expect(card.getByText('✓ Correct').first()).toBeVisible();
+  return before;
+}
+
+test('a past question met in a focused feed also starts again with a clean canvas', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/calc?ids=calc%3Aicho-1981-2-1a');
+  const card = page.getByRole('region', { name: 'Question 1', exact: true });
+  const before = await solvePastPaper(page, card);
+  await card.getByRole('button', { name: 'Try again' }).click();
+  await expect(card.getByText('✓ Correct')).toHaveCount(0);
+  await expect(card.locator('.react-flow__node')).toHaveCount(before);
+});
+
+test('Past papers with Exam on: a done question keeps its mark but not its solution until it is answered', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    localStorage.setItem('unofficho.paperProblem', 'icho-1981-2');
+  });
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/calc?mode=papers');
+  await page.getByRole('button', { name: /Exam/ }).first().click();
+  const card = page.getByRole('region', { name: 'Question 1', exact: true });
+  await expect(card.getByRole('timer')).toBeVisible();
+  await solvePastPaper(page, card);
+  await card.getByRole('button', { name: 'Try again' }).click();
+  const bar = card.getByRole('group', { name: 'Your progress on this question' });
+  await expect(bar.getByText('✓ Done')).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Mark as not done' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Show solution' })).toHaveCount(0);
+});
+
+test('Past papers: a right answer marks the question done; it can be tried again, solved or unmarked', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('started')) localStorage.setItem('unofficho.calcView', 'blocks');
+    sessionStorage.setItem('started', '1');
+    localStorage.setItem('unofficho.paperProblem', 'icho-1981-2');
+  });
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('/calc?mode=papers');
+  const card = page.getByRole('region', { name: 'Question 1', exact: true });
+  const bar = card.getByRole('group', { name: 'Your progress on this question' });
+  const chosen = page.getByRole('combobox', { name: 'Problem', exact: true }).locator('option:checked');
+  await expect(card.getByText(/task 2\.1a/).first()).toBeVisible();
+  await expect(bar).toHaveCount(0);
+
+  // [H+] from the pH, in one block.
+  const nodes = card.locator('.react-flow__node');
+  const given = nodes.filter({ has: page.getByRole('group', { name: 'pH', exact: true }) }).first();
+  const answer = nodes.filter({ has: page.getByRole('group', { name: 'Answer', exact: true }) });
+  await expect(given).toBeVisible();
+  const before = await nodes.count();
+  await card.getByRole('region', { name: 'Blocks' }).first().getByRole('button', { name: 'pH', exact: true }).click();
+  await expect(nodes).toHaveCount(before + 1);
+  const block = card.locator(`.react-flow__node[data-id="${await nodes.last().getAttribute('data-id')}"]`);
+  await block.getByRole('combobox').selectOption('H');
+  const join = async (from: Locator, to: Locator, gap: string) => {
+    await from.locator('.react-flow__handle.source').dispatchEvent('click');
+    await to.locator(`.react-flow__handle[data-handleid="${gap}"]`).dispatchEvent('click');
+  };
+
+  // A wrong answer leaves it as it was.
+  await join(given, answer, 'in');
+  await answer.getByRole('button', { name: 'Submit' }).dispatchEvent('click');
+  await expect(card.getByText('✗ Not quite').first()).toBeVisible();
+  await expect(bar).toHaveCount(0);
+  await card.getByRole('button', { name: 'Try again' }).click();
+
+  // The right one marks it, though it was not the first try.
+  await join(given, block, 'pH');
+  await join(block, answer, 'in');
+  await answer.getByRole('button', { name: 'Submit' }).dispatchEvent('click');
+  await expect(card.getByText('✓ Correct').first()).toBeVisible();
+  await expect(bar.getByText('✓ Done')).toBeVisible();
+  await expect(chosen).toHaveText(/^1\/\d+ done · 1981 Problem 2:/);
+
+  // Try again: a clean canvas, still done.
+  await card.getByRole('button', { name: 'Try again' }).click();
+  await expect(card.getByText('✓ Correct')).toHaveCount(0);
+  await expect(nodes).toHaveCount(before);
+  await expect(bar.getByText('✓ Done')).toBeVisible();
+
+  // It is still done after a reload, here in the chips view on a phone, where the solution comes into view.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.evaluate(() => localStorage.setItem('unofficho.calcView', 'chips'));
+  await page.reload();
+  await expect(bar.getByText('✓ Done')).toBeVisible();
+  for (const b of await bar.getByRole('button').all()) {
+    const box = (await b.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+  }
+  await bar.getByRole('button', { name: 'Show solution' }).click();
+  await expect(card.getByRole('region', { name: 'Explanation' })).toBeInViewport();
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/paper-done.png` });
+  await bar.getByRole('button', { name: 'Hide solution' }).click();
+  await expect(card.getByRole('region', { name: 'Explanation' })).toHaveCount(0);
+
+  // Unmarked, with a way back; and it stays unmarked.
+  await bar.getByRole('button', { name: 'Mark as not done' }).click();
+  await expect(chosen).toHaveText(/^1981 Problem 2:/);
+  await bar.getByRole('button', { name: 'Undo' }).click();
+  await expect(bar.getByText('✓ Done')).toBeVisible();
+  await bar.getByRole('button', { name: 'Mark as not done' }).click();
+  // Saved in the background: wait for it, as a reload at the very same moment would cut it off.
+  const saved = () =>
+    page.evaluate(
+      () =>
+        new Promise<boolean | undefined>((resolve) => {
+          const open = indexedDB.open('unofficho');
+          open.onsuccess = () => {
+            const get = open.result.transaction('settings').objectStore('settings').get('paperMarks');
+            get.onsuccess = () => {
+              open.result.close();
+              resolve(get.result?.value['icho-1981-2-1a']?.done);
+            };
+          };
+        }),
+    );
+  await expect.poll(saved).toBe(false);
+  await page.reload();
+  await expect(card.getByText(/task 2\.1a/).first()).toBeVisible();
+  await expect(chosen).toHaveText(/^1981 Problem 2:/);
+  await expect(bar).toHaveCount(0);
 });

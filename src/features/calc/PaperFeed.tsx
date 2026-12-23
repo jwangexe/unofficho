@@ -1,8 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ComponentProps } from 'react';
 import { calcTemplateById, PAPERS } from '@/data/templates';
 import { instantiate, type CalcInstance } from '@/engine/template';
 import { Feed, type FeedHandle } from '@/ui/Feed';
 import { QuestionCard } from './QuestionCard';
+import { usePaperMarks } from './paperMarks';
 import { useCalcStore } from './store';
 
 const PROBLEM_KEY = 'unofficho.paperProblem';
@@ -36,6 +37,10 @@ function dealProblem(index: number): CalcInstance[] {
 const problemOf = (i: CalcInstance) => PAPERS.findIndex((p) => p.id === calcTemplateById.get(i.templateId)?.caseStudy?.id);
 const after = (index: number) => (index + 1) % PAPERS.length;
 
+/** A tick once every question is done, and before that how many are. In front, as a phone cuts long titles short. */
+const withDone = (name: string, { done, of }: { done: number; of: number }) =>
+  done === 0 ? name : done === of ? `✓ ${name}` : `${done}/${of} done · ${name}`;
+
 const YEARS = [...new Set(PAPERS.map((p) => p.year))];
 
 /** Past papers: a list of problems to pick from, and a feed that runs on from the one picked. */
@@ -43,6 +48,11 @@ export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeco
   // `at` is the problem on screen; `start` restarts the feed when one is picked.
   const [at, setAt] = useState(savedProblem);
   const [start, setStart] = useState(0);
+  const marks = usePaperMarks((s) => s.marks);
+  const doneIn = (problems: typeof PAPERS) => {
+    const tasks = problems.flatMap((p) => p.tasks);
+    return { done: tasks.filter((t) => marks[t.id]?.done).length, of: tasks.length };
+  };
 
   const show = useCallback((index: number) => {
     setAt(index);
@@ -68,12 +78,12 @@ export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeco
             className="min-h-11 w-full max-w-xl truncate rounded-md border border-border bg-surface-2 px-2 text-base"
           >
             {YEARS.map((year) => (
-              <optgroup key={year} label={`IChO ${year}`}>
+              <optgroup key={year} label={withDone(`IChO ${year}`, doneIn(PAPERS.filter((p) => p.year === year)))}>
                 {PAPERS.map((p, i) => ({ p, i }))
                   .filter(({ p }) => p.year === year)
                   .map(({ p, i }) => (
                     <option key={p.id} value={i}>
-                      {p.year} Problem {p.number}: {p.title}
+                      {withDone(`${p.year} Problem ${p.number}: ${p.title}`, doneIn([p]))}
                     </option>
                   ))}
               </optgroup>
@@ -118,7 +128,7 @@ function ProblemFeed({
       itemLabel="Question"
       onIndexChange={onIndexChange}
       render={(inst, i, active) => (
-        <QuestionCard
+        <PaperCard
           inst={inst}
           template={calcTemplateById.get(inst.templateId)!}
           mode={exam ? 'exam' : 'papers'}
@@ -131,4 +141,10 @@ function ProblemFeed({
       )}
     />
   );
+}
+
+/** A question that remounts when it is started again, so its canvas and timer start again too. */
+export function PaperCard(props: ComponentProps<typeof QuestionCard>) {
+  const tries = useCalcStore((s) => s.cards[props.inst.key]?.tries ?? 0);
+  return <QuestionCard key={tries} {...props} />;
 }

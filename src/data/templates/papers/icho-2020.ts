@@ -820,6 +820,8 @@ const papers: PaperProblem[] = [
         topic: 'kinetics',
         difficulty: 2,
         data: {
+          Vw: { label: 'V(water)', value: 10, unit: 'cm3', sig: 3 },
+          nB: { label: 'n(BNH₆)', value: 100, unit: 'mmol', sig: 4 },
           mcat: { label: 'm(CuPt/C)', value: 5, unit: 'mg', sig: 2 },
           w: { label: 'Pt content', value: 8.2, unit: '%', sig: 2 },
           V: { label: 'V(H₂)', value: 67.25, unit: 'cm3', sig: 4 },
@@ -828,7 +830,7 @@ const papers: PaperProblem[] = [
           T: { label: 'T', value: 273.15, unit: 'K', sig: 5 },
         },
         masses: { M: 'Pt' },
-        text: 'The catalytic activity of catalysts is generally determined by the turnover frequency (TOF), the molar amount of the product divided by the amount of active catalyst (in moles) and the time. A typical hydrolysis of $\\ce{BNH6}$ was carried out in $10.0\\ \\mathrm{cm^3}$ of water by using $100.0\\ \\mathrm{mmol}$ of $\\ce{BNH6}$ and {mcat} of CuPt/C catalyst containing {w} Pt by mass. The volume of hydrogen gas generated in {t} was {V}. Assuming that the catalytic reaction is performed under standard conditions ({p} and {T}), calculate the TOF ($\\mathrm{min^{-1}}$) of the CuPt/C catalyst in terms of only Pt atoms by considering the volume of the hydrogen gas generated.',
+        text: 'The catalytic activity of catalysts is generally determined by the turnover frequency (TOF), the molar amount of the product divided by the amount of active catalyst (in moles) and the time. A typical hydrolysis of $\\ce{BNH6}$ was carried out in {Vw} of water by using {nB} of $\\ce{BNH6}$ and {mcat} of CuPt/C catalyst containing {w} Pt by mass. The volume of hydrogen gas generated in {t} was {V}. Assuming that the catalytic reaction is performed under standard conditions ({p} and {T}), calculate the TOF ($\\mathrm{min^{-1}}$) of the CuPt/C catalyst in terms of only Pt atoms by considering the volume of the hydrogen gas generated.',
         reference: [
           { id: 'nH', label: 'n(H₂)', formula: 'ideal-gas', solveFor: 'n', inputs: { p: 'g.p', V: 'g.V', T: 'g.T' } },
           { id: 'mPt', label: 'm(Pt)', op: 'mul', inputs: ['g.mcat', 'g.w'] },
@@ -1007,6 +1009,8 @@ const papers: PaperProblem[] = [
         topic: 'equilibrium',
         difficulty: 3,
         data: {
+          Vw: { label: 'V(wastewater)', value: 10, unit: 'cm3', sig: 2 },
+          Va: { label: 'V(H₂SO₄)', value: 10, unit: 'cm3', sig: 2 },
           rho: { label: 'ρ(Ni²⁺)', value: 12.33, unit: 'mg/dm3', sig: 4 },
           cS: { label: '[H₂S]', value: 0.1, unit: 'mol/dm3', sig: 1 },
           Ksp: { label: 'Ksp(NiS)', value: 4e-20, unit: '1', sig: 2 },
@@ -1014,7 +1018,7 @@ const papers: PaperProblem[] = [
           Ka2: { label: 'Ka2(H₂S)', value: 1.3e-14, unit: '1', sig: 2 },
         },
         masses: { M: 'Ni' },
-        text: 'The nickel deposited from $10\\ \\mathrm{cm^3}$ of the wastewater was dissolved in $10\\ \\mathrm{cm^3}$ of $\\ce{H2SO4}$ solution. For this task take the mass concentration of $\\ce{Ni^2+}$ in this solution as {rho}. Calculate the minimum pH value for starting the precipitation of $\\ce{Ni^2+}$ ions by passing $\\ce{H2S}$ gas into the solution until saturation. In water saturated with $\\ce{H2S}$, the equilibrium concentration of $\\ce{H2S}$ is {cS}. $K_\\mathrm{sp}(\\ce{NiS}) = {Ksp}$; $K_\\mathrm{a1}(\\ce{H2S}) = {Ka1}$; $K_\\mathrm{a2}(\\ce{H2S}) = {Ka2}$.',
+        text: 'The nickel deposited from {Vw} of the wastewater was dissolved in {Va} of $\\ce{H2SO4}$ solution. For this task take the mass concentration of $\\ce{Ni^2+}$ in this solution as {rho}. Calculate the minimum pH value for starting the precipitation of $\\ce{Ni^2+}$ ions by passing $\\ce{H2S}$ gas into the solution until saturation. In water saturated with $\\ce{H2S}$, the equilibrium concentration of $\\ce{H2S}$ is {cS}. $K_\\mathrm{sp}(\\ce{NiS}) = {Ksp}$; $K_\\mathrm{a1}(\\ce{H2S}) = {Ka1}$; $K_\\mathrm{a2}(\\ce{H2S}) = {Ka2}$.',
         reference: [
           { id: 'c', label: 'c(Ni²⁺)', formula: 'mass-concentration', solveFor: 'c', inputs: { rho: 'g.rho', M: 'g.M' } },
           { id: 'x', label: '[Ni²⁺]/c°', op: 'div', inputs: ['n.c', 'c.cstd'] },

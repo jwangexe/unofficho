@@ -43,6 +43,8 @@ export interface CardState {
   /** Recorded once per card: the first submission is what counts for progress. */
   recorded: boolean;
   revealed: boolean;
+  /** Times the question was started again. */
+  tries?: number;
   /** The working table, if one has been started. Kept apart from the steps; Undo does not touch it. */
   table?: CalcTable;
   /** The Blocks view's canvas: blocks and the wires between them. Separate from the Chips view's steps. */
@@ -65,7 +67,10 @@ interface Store {
   toggleElement: (key: string, chip: Chip) => void;
   setResult: (key: string, result: CheckResult | undefined, flowAnswered?: boolean) => void;
   markRecorded: (key: string) => void;
-  reveal: (key: string) => void;
+  /** Show the explanation, or hide it again. */
+  reveal: (key: string, on?: boolean) => void;
+  /** Start the question again, with a clean card. */
+  restart: (inst: CalcInstance) => void;
   setTable: (key: string, table: CalcTable | undefined) => void;
   setFlow: (key: string, flow: FlowState) => void;
 }
@@ -117,7 +122,8 @@ export const useCalcStore = create<Store>((set) => ({
   setResult: (key, result, flowAnswered = false) =>
     set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, result, flowAnswered } } })),
   markRecorded: (key) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, recorded: true } } })),
-  reveal: (key) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, revealed: true } } })),
+  reveal: (key, on = true) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, revealed: on } } })),
+  restart: (inst) => set((s) => ({ cards: { ...s.cards, [inst.key]: { ...fresh(inst), tries: (s.cards[inst.key]?.tries ?? 0) + 1 } } })),
   setTable: (key, table) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, table } } })),
   setFlow: (key, flow) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, flow } } })),
 }));

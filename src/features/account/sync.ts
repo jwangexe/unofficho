@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { db } from '@/storage/db';
 import { exportAll, importAll, type ExportFile } from '@/storage/exportImport';
 import { useOnboarding } from '../calc/onboarding';
+import { usePaperMarks } from '../calc/paperMarks';
 import { useLevelStore } from '../level/store';
 import { api } from './api';
 import { useAccount } from './store';
@@ -33,6 +34,7 @@ const tables = () => [db.srs, db.attempts, db.flags, db.settings];
 function reloadStores() {
   void useLevelStore.getState().load();
   void useOnboarding.getState().load();
+  void usePaperMarks.getState().load();
 }
 
 async function quietly(write: () => Promise<unknown>) {

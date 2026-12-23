@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { UnoffIChODB } from '@/storage/db';
 import { exportAll, importAll } from '@/storage/exportImport';
 import { normaliseAttemptId } from '@/storage/itemIds';
+import { mergeMarks, PAPERS_KEY, readMarks, saveMark } from '@/storage/paperMarks';
 import { recordAttempt } from '@/storage/progress';
 import { DAY, endOfDay, newState, quality, RELEARN_MS, review } from '@/storage/srs';
 
@@ -71,8 +72,49 @@ describe('export/import', () => {
     expect(await db.attempts.count()).toBe(2);
   });
 
+  it('merges past-paper marks question by question, and the latest mark wins', async () => {
+    await saveMark('icho-1988-3-1', true, 100, db);
+    await saveMark('icho-1988-3-2a', true, 100, db);
+    const file = await exportAll(db);
+    file.data.settings = [
+      {
+        key: PAPERS_KEY,
+        value: {
+          'icho-1988-3-1': { done: false, at: 200 },
+          'icho-1988-3-2a': { done: false, at: 50 },
+          'icho-1968-1-1': { done: true, at: 60 },
+        },
+      },
+    ];
+    await importAll(file, 'merge', db);
+    expect(readMarks((await db.settings.get(PAPERS_KEY))?.value)).toEqual({
+      'icho-1988-3-1': { done: false, at: 200 },
+      'icho-1988-3-2a': { done: true, at: 100 },
+      'icho-1968-1-1': { done: true, at: 60 },
+    });
+  });
+
   it('rejects files that are not progress exports', async () => {
     await expect(importAll({ hello: 1 }, 'merge', db)).rejects.toThrow(/Not a valid/);
+  });
+});
+
+describe('past-paper marks', () => {
+  it('ignores anything that is not a mark', () => {
+    expect(readMarks(undefined)).toEqual({});
+    expect(readMarks('x')).toEqual({});
+    expect(readMarks({ a: { done: true, at: 1 }, b: true, c: { done: 1, at: 1 }, d: null })).toEqual({ a: { done: true, at: 1 } });
+  });
+
+  it('keeps both marks when two are saved at once', async () => {
+    await Promise.all([saveMark('a', true, 1, db), saveMark('b', true, 2, db)]);
+    expect(Object.keys(readMarks((await db.settings.get(PAPERS_KEY))?.value)).sort()).toEqual(['a', 'b']);
+  });
+
+  it('gives the same answer whichever way round two devices merge', () => {
+    const x = { a: { done: true, at: 5 } };
+    const y = { a: { done: false, at: 5 } };
+    expect(mergeMarks(x, y)).toEqual(mergeMarks(y, x));
   });
 });
 
@@ -139,7 +181,12 @@ describe('database upgrade', () => {
   it('namespaces attempt ids recorded before version 2', async () => {
     const name = `test-upgrade-${n++}`;
     const v1 = new Dexie(name);
-    v1.version(1).stores({ srs: 'itemId, section, topic, due', attempts: '++id, itemId, section, topic, ts, [itemId+ts]', flags: '++id, itemId, createdAt', settings: 'key' });
+    v1.version(1).stores({
+      srs: 'itemId, section, topic, due',
+      attempts: '++id, itemId, section, topic, ts, [itemId+ts]',
+      flags: '++id, itemId, createdAt',
+      settings: 'key',
+    });
     await v1.table('attempts').bulkAdd([
       { itemId: 'nabh4', section: 'reagents', topic: 't', ts: 1, score: 1, mode: 'classify' },
       { itemId: 'wir-x', section: 'reagents', topic: 't', ts: 2, score: 1, mode: 'react' },

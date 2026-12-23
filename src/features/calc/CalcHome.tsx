@@ -10,7 +10,7 @@ import { MECHANISMS } from '@/data/mechanisms';
 import type { Mechanism } from '@/engine/mechanism';
 import { MechanismCard, type MechanismItem } from '../mechanisms/MechanismCard';
 import { QuestionCard } from './QuestionCard';
-import { PaperFeed } from './PaperFeed';
+import { PaperCard, PaperFeed } from './PaperFeed';
 import { useCalcStore } from './store';
 import { useCalcView, useFullScreen } from './view';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
@@ -18,6 +18,7 @@ import { TITLES } from '@/app/seo';
 import { useSavedMode } from '../useSavedMode';
 import { markTutorialSeen, Tutorial, tutorialSeen } from '@/ui/Tutorial';
 import { MECHANISMS_TOUR } from './tours';
+import { usePaperMarks } from './paperMarks';
 import { useOnboarding } from './onboarding';
 import { LEVELS, type CalcModeId } from '@/data/levels';
 import { inLevel, pickWeighted, weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
@@ -228,7 +229,8 @@ function ModeFeed({
           const t = templateAt(calcTemplateById.get(inst.templateId)!, level);
           const next = () => feed.current?.scrollTo(i + 1);
           return (
-            <QuestionCard
+            // A focused feed can deal past-paper questions, which can be started again.
+            <PaperCard
               inst={inst}
               template={t}
               mode={exam ? 'exam' : mode}
@@ -295,6 +297,8 @@ export default function CalcHome() {
   const levelChosen = useLevelStore((s) => s.level !== null);
   const loadOnboarding = useOnboarding((s) => s.load);
   useEffect(() => void loadOnboarding(), [loadOnboarding]);
+  const loadPaperMarks = usePaperMarks((s) => s.load);
+  useEffect(() => void loadPaperMarks(), [loadPaperMarks]);
   const [tour, setTour] = useState(false);
   useEffect(() => {
     if (mode !== 'mechanisms' || !levelChosen || tutorialSeen('mechanisms')) return;

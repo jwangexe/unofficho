@@ -348,12 +348,14 @@ A multi-step problem is the same type, a question template, written by hand at o
 
 ## Past IChO papers
 
-The Past papers mode (IChO level) holds the calculation tasks of the 2019 to 2023 theoretical papers. Their text is adapted from Volume 5 of *The Competition Problems from the International Chemistry Olympiads* (IChO International Information Center, Bratislava, 2026), which allows copying and adapting for teaching if it is credited. The volume is marked "Not for sale", so these problems must stay free to use.
+The Past papers mode (IChO level) holds the calculation tasks of the 1968 to 1988 and 2019 to 2023 theoretical papers (there was no olympiad in 1971). Their text is adapted from Volumes 1 and 5 of *The Competition Problems from the International Chemistry Olympiads* (IChO International Information Centre, Bratislava, 2008 and 2026), which allow copying and adapting for teaching if they are credited. Both are marked "Not for sale", so these problems must stay free to use.
 
-- Take the text and numbers from Volume 5 only, never from an organiser's own PDF. **Other years are not covered:** do not add them without permission.
-- The app shows the credit (`PAPER_CREDIT` in `src/engine/paper.ts`) with every task. Keep it there.
+- Take the text and numbers from those volumes only, never from an organiser's own PDF. **Other years are not covered:** do not add them without permission.
+- The app shows the volume's credit (`paperCredit` in `src/engine/paper.ts`) with every task. Keep it there. It throws for a year no volume covers.
+- The old papers use normality and older units: turn them into mol dm⁻³ and the app's units. Where the book's own answer is wrong, say so in the explanation.
 - Each problem is a `definePaperProblem({ year, number, title, topic, intro, tasks })` in that year's file. `intro` is the stem. Each task's `text` must make sense with the stem alone, so give any earlier answer it needs in `data`.
 - Tasks have the paper's own numbers in `data`, not random ones. Leave out tasks that need a drawing, a choice or a reading from a graph.
+- Put every percentage, mass, volume and amount in the text in `data`, even if your own route does not use it: a number typed into the text gets no chip, and a student may need it for another route.
 - `official` is the answer in the official solution. `tests/papers.test.ts` checks that the app's own route agrees to within 2%. If it does not, find out why; set a wider `within` only with a `note` that gives the reason.
 - `PAPER=2022 npx vitest run tests/papers.test.ts` checks one year.
 

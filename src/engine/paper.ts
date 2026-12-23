@@ -71,6 +71,26 @@ export interface PaperRef {
 }
 
 export const OLYMPIADS: Record<number, { ordinal: string; place: string }> = {
+  1968: { ordinal: '1st', place: 'Prague, Czechoslovakia' },
+  1969: { ordinal: '2nd', place: 'Katowice, Poland' },
+  1970: { ordinal: '3rd', place: 'Budapest, Hungary' },
+  1972: { ordinal: '4th', place: 'Moscow, Soviet Union' },
+  1973: { ordinal: '5th', place: 'Sofia, Bulgaria' },
+  1974: { ordinal: '6th', place: 'Bucharest, Romania' },
+  1975: { ordinal: '7th', place: 'Veszprém, Hungary' },
+  1976: { ordinal: '8th', place: 'Halle, East Germany' },
+  1977: { ordinal: '9th', place: 'Bratislava, Czechoslovakia' },
+  1978: { ordinal: '10th', place: 'Toruń, Poland' },
+  1979: { ordinal: '11th', place: 'Leningrad, Soviet Union' },
+  1980: { ordinal: '12th', place: 'Linz, Austria' },
+  1981: { ordinal: '13th', place: 'Burgas, Bulgaria' },
+  1982: { ordinal: '14th', place: 'Stockholm, Sweden' },
+  1983: { ordinal: '15th', place: 'Timișoara, Romania' },
+  1984: { ordinal: '16th', place: 'Frankfurt am Main, West Germany' },
+  1985: { ordinal: '17th', place: 'Bratislava, Czechoslovakia' },
+  1986: { ordinal: '18th', place: 'Leiden, Netherlands' },
+  1987: { ordinal: '19th', place: 'Veszprém and Budapest, Hungary' },
+  1988: { ordinal: '20th', place: 'Espoo, Finland' },
   2019: { ordinal: '51st', place: 'Paris, France' },
   2020: { ordinal: '52nd', place: 'Istanbul, Turkey (remote)' },
   2021: { ordinal: '53rd', place: 'Osaka, Japan (remote)' },
@@ -78,9 +98,18 @@ export const OLYMPIADS: Record<number, { ordinal: string; place: string }> = {
   2023: { ordinal: '55th', place: 'Zurich, Switzerland' },
 };
 
-/** The credit Volume 5 asks for, shown with every task. */
-export const PAPER_CREDIT =
-  'Adapted from “The Competition Problems from the International Chemistry Olympiads, Series 5”, IChO International Information Center, Bratislava, 2026.';
+/** The volumes the papers are adapted from. Each asks for its own title in the credit; see CONTENT.md for their terms. */
+const VOLUMES = [
+  { from: 1968, to: 1988, title: 'Volume 1', source: 'IChO International Information Centre, Bratislava, 2008' },
+  { from: 2019, to: 2023, title: 'Series 5', source: 'IChO International Information Center, Bratislava, 2026' },
+];
+
+/** The credit a paper's volume asks for, shown with every task. */
+export function paperCredit(year: number): string {
+  const v = VOLUMES.find((x) => year >= x.from && year <= x.to);
+  if (!v) throw new Error(`No volume covers IChO ${year}`);
+  return `Adapted from “The Competition Problems from the International Chemistry Olympiads, ${v.title}”, ${v.source}.`;
+}
 
 /** The line above a question's stem: which problem or case it belongs to. */
 export function stemHeading(t: CalcTemplate): string {
