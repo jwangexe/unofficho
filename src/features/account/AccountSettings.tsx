@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { api, OFFLINE, type User } from './api';
 import { countryName } from './countries';
+import { COUNTRY_CODES } from './countryCodes';
 import { CountrySelect, Field, field } from './SignInForm';
 import { useAccount } from './store';
 import { syncNow, useSync } from './sync';
+import { localeTag, tr } from '@/i18n';
 
 const btn = 'min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium active:opacity-70 disabled:opacity-50';
-const time = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const time = (ms: number) => new Date(ms).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' });
 
 /** The Account section of Settings: name, email confirmation, sync, sign out and delete. */
 export function AccountSettings() {
@@ -14,20 +16,22 @@ export function AccountSettings() {
   const { update, signOut, deleteAccount } = useAccount.getState();
   const sync = useSync();
   const [name, setName] = useState(user.name);
-  const [country, setCountry] = useState(user.country ?? '');
+  // An old record may hold a country no longer offered: it stays until the student chooses another.
+  const listed = user.country && COUNTRY_CODES.includes(user.country) ? user.country : '';
+  const [country, setCountry] = useState(listed);
   const [note, setNote] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const rename = async (e: FormEvent) => {
     e.preventDefault();
-    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { name, country });
+    const r = await api<{ user: User }>('PATCH', '/api/auth/me', { name, ...(country && { country }) });
     if (r.data) update(r.data.user);
-    setNote(r.data ? 'Saved.' : r.status === 0 ? OFFLINE : r.error);
+    setNote(r.data ? tr('Saved.') : r.status === 0 ? OFFLINE : r.error);
   };
   const resend = async () => {
     const r = await api('POST', '/api/auth/resend-verification');
-    setNote(r.status === 200 ? `Sent to ${user.email}. Check your spam folder too.` : r.status === 0 ? OFFLINE : r.error);
+    setNote(r.status === 200 ? tr('Sent to {0}. Check your spam folder too.', user.email) : r.status === 0 ? OFFLINE : r.error);
   };
 
   return (
@@ -38,12 +42,12 @@ export function AccountSettings() {
         {user.country && <p className="text-sm text-muted">{countryName(user.country)}</p>}
         <p className="mt-1 text-sm">
           {user.emailVerified ? (
-            <span className="text-good">Email confirmed</span>
+            <span className="text-good">{tr('Email confirmed')}</span>
           ) : (
             <>
-              <span className="text-warn">Email not confirmed yet.</span>{' '}
+              <span className="text-warn">{tr('Email not confirmed yet.')}</span>{' '}
               <button type="button" onClick={resend} className="text-accent underline underline-offset-4">
-                Send the link again
+                {tr('Send the link again')}
               </button>
             </>
           )}
@@ -51,14 +55,14 @@ export function AccountSettings() {
       </div>
 
       <form onSubmit={rename} className="space-y-3">
-        <Field label="Your name (only shown to you)">
+        <Field label={tr('Your name (only shown to you)')}>
           {(id) => <input id={id} className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />}
         </Field>
-        <Field label="Country (only counted in totals)">
-          {(id) => <CountrySelect id={id} value={country} onChange={setCountry} required={!!user.country} />}
+        <Field label={tr('Country (only counted in totals)')}>
+          {(id) => <CountrySelect id={id} value={country} onChange={setCountry} required={!!listed} />}
         </Field>
-        <button type="submit" className={`${btn} min-h-12`} disabled={name.trim() === user.name && country === (user.country ?? '')}>
-          Save
+        <button type="submit" className={`${btn} min-h-12`} disabled={name.trim() === user.name && country === listed}>
+          {tr('Save')}
         </button>
       </form>
       {note && (
@@ -70,17 +74,17 @@ export function AccountSettings() {
       <div className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3">
         <p className="min-w-0 flex-1 text-sm text-muted" role="status">
           {sync.status === 'saving'
-            ? 'Saving your progress…'
+            ? tr('Saving your progress…')
             : sync.status === 'offline'
-              ? 'Offline: your progress is kept on this device and saved when you reconnect.'
+              ? tr('Offline: your progress is kept on this device and saved when you reconnect.')
               : sync.status === 'error'
-                ? 'Could not save your progress just now; it is kept on this device.'
+                ? tr('Could not save your progress just now; it is kept on this device.')
                 : sync.at
-                  ? `Progress saved to your account at ${time(sync.at)}.`
-                  : 'Your progress is saved to your account as you go.'}
+                  ? tr('Progress saved to your account at {0}.', time(sync.at))
+                  : tr('Your progress is saved to your account as you go.')}
         </p>
         <button type="button" className={btn} onClick={() => void syncNow()} disabled={sync.status === 'saving'}>
-          Sync now
+          {tr('Sync now')}
         </button>
       </div>
 
@@ -94,18 +98,18 @@ export function AccountSettings() {
             await signOut();
           }}
         >
-          Sign out
+          {tr('Sign out')}
         </button>
         {!confirming && (
           <button type="button" className={`${btn} text-bad`} onClick={() => setConfirming(true)}>
-            Delete account
+            {tr('Delete account')}
           </button>
         )}
       </div>
       {confirming && (
         <div className="rounded-2xl border border-bad/40 p-4" role="alert">
           <p className="text-sm leading-relaxed">
-            This deletes your account and all the progress saved to it, on every device. It cannot be undone.
+            {tr('This deletes your account and all the progress saved to it, on every device. It cannot be undone.')}
           </p>
           <div className="mt-3 flex gap-2">
             <button
@@ -119,10 +123,10 @@ export function AccountSettings() {
                 if (problem) setNote(problem);
               }}
             >
-              Delete permanently
+              {tr('Delete permanently')}
             </button>
             <button type="button" className={btn} onClick={() => setConfirming(false)}>
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         </div>

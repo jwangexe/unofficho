@@ -2,6 +2,7 @@ import { D, type Dim, eqDim } from './dims';
 import { fail, ok, type Result } from './result';
 import { getUnit } from './units';
 import { formatNumber, formatNumberTex } from './format';
+import { tr } from '@/i18n';
 
 /** Temperatures need a kind: absolute (T) and differences (ΔT) convert differently from °C. */
 export type QKind = 'abs-temp' | 'delta-temp';
@@ -45,7 +46,7 @@ export function convert(q: Quantity, unitId: string): Result<Quantity> {
   if (!eqDim(unit.dim, q.dim)) {
     return fail(
       'dimension',
-      `Cannot express ${getUnit(q.unit).symbol || 'a dimensionless number'} in ${unit.symbol || 'dimensionless form'}`,
+      tr('Cannot express {0} in {1}', getUnit(q.unit).symbol || tr('a dimensionless number'), unit.symbol || tr('dimensionless form')),
     );
   }
   return ok({ ...q, unit: unitId });

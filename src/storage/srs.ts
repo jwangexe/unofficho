@@ -1,5 +1,5 @@
 /**
- * SM-2 spaced repetition, adapted for scores in 0–1 (partial credit) and for a feed where
+ * SM-2 spaced repetition for Calculations and the Book (Reagents use FSRS, fsrs.ts), adapted for scores in 0–1 (partial credit) and for a feed where
  * the same item can come round again before it is due.
  */
 import type { Section, SrsState } from './db';

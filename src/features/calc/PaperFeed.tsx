@@ -3,6 +3,7 @@ import { calcTemplateById, PAPERS } from '@/data/templates';
 import { instantiate, type CalcInstance } from '@/engine/template';
 import { Feed, type FeedHandle } from '@/ui/Feed';
 import { QuestionCard } from './QuestionCard';
+import { tr } from '@/i18n';
 import { usePaperMarks } from './paperMarks';
 import { useCalcStore } from './store';
 
@@ -39,7 +40,7 @@ const after = (index: number) => (index + 1) % PAPERS.length;
 
 /** A tick once every question is done, and before that how many are. In front, as a phone cuts long titles short. */
 const withDone = (name: string, { done, of }: { done: number; of: number }) =>
-  done === 0 ? name : done === of ? `✓ ${name}` : `${done}/${of} done · ${name}`;
+  done === 0 ? name : done === of ? `✓ ${name}` : `${tr('{0}/{1} done', done, of)} · ${name}`;
 
 const YEARS = [...new Set(PAPERS.map((p) => p.year))];
 
@@ -67,7 +68,7 @@ export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeco
     <div className="flex h-full flex-col">
       <div className={`mx-auto w-full max-w-(--w-app) px-4 pt-2 ${full ? 'hidden' : ''}`}>
         <label>
-          <span className="sr-only">Problem</span>
+          <span className="sr-only">{tr('Problem')}</span>
           <select
             value={at}
             onChange={(e) => {
@@ -83,7 +84,7 @@ export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeco
                   .filter(({ p }) => p.year === year)
                   .map(({ p, i }) => (
                     <option key={p.id} value={i}>
-                      {withDone(`${p.year} Problem ${p.number}: ${p.title}`, doneIn([p]))}
+                      {withDone(tr('{0} Problem {1}: {2}', p.year, p.number, p.title), doneIn([p]))}
                     </option>
                   ))}
               </optgroup>
@@ -125,7 +126,7 @@ function ProblemFeed({
       items={items}
       getKey={(i) => i.key}
       locked={locked}
-      itemLabel="Question"
+      itemLabel={tr('Question')}
       onIndexChange={onIndexChange}
       render={(inst, i, active) => (
         <PaperCard

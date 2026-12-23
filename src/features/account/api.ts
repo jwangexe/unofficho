@@ -1,4 +1,5 @@
 /** Calls to the Worker's account and progress routes (worker/auth.ts, worker/progress.ts). */
+import { tr } from '@/i18n';
 
 export interface User {
   id: string;
@@ -30,10 +31,10 @@ export async function api<T = Record<string, unknown>>(method: string, path: str
     });
     if (!(res.headers.get('Content-Type') ?? '').includes('application/json')) return { status: 0, data: null, error: null };
     const data = (await res.json()) as T & { error?: string };
-    return { status: res.status, data: res.ok ? data : null, error: res.ok ? null : (data.error ?? 'Something went wrong.') };
+    return { status: res.status, data: res.ok ? data : null, error: res.ok ? null : tr(data.error ?? 'Something went wrong.') };
   } catch {
     return { status: 0, data: null, error: null };
   }
 }
 
-export const OFFLINE = 'Could not reach UnoffIChO. Check your connection and try again.';
+export const OFFLINE = tr('Could not reach UnoffIChO. Check your connection and try again.');

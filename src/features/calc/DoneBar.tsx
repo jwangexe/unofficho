@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tr } from '@/i18n';
 import { useDone, usePaperMarks } from './paperMarks';
 
 const btn = 'min-h-11 shrink-0 px-1 text-sm text-accent sm:px-2';
@@ -20,13 +21,13 @@ export function DoneBar({
   const [removed, setRemoved] = useState(false);
   if (!done && !removed) return null;
   return (
-    <div role="group" aria-label="Your progress on this question" className="flex items-center gap-2 px-4">
+    <div role="group" aria-label={tr('Your progress on this question')} className="flex items-center gap-2 px-4">
       <p role="status" className={`min-w-0 flex-1 truncate text-sm ${done ? 'font-semibold text-good' : 'text-muted'}`}>
-        {done ? '✓ Done' : 'Marked as not done'}
+        {done ? tr('✓ Done') : tr('Marked as not done')}
       </p>
       {done && solution !== undefined && (
         <button type="button" className={btn} onClick={() => onSolution(!solution)}>
-          {solution ? 'Hide solution' : 'Show solution'}
+          {solution ? tr('Hide solution') : tr('Show solution')}
         </button>
       )}
       <button
@@ -37,7 +38,7 @@ export function DoneBar({
           mark(id, !done);
         }}
       >
-        {done ? 'Mark as not done' : 'Undo'}
+        {done ? tr('Mark as not done') : tr('Undo')}
       </button>
     </div>
   );

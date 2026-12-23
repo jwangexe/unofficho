@@ -6,6 +6,7 @@ import { ChipButton } from './ChipButton';
 import { ChipTray, flipSign } from './ChipTray';
 import type { ComputeOutput } from './FormulaPanel';
 import type { Chip } from './store';
+import { tr } from '@/i18n';
 
 export interface ArithDef {
   op: ArithOp;
@@ -15,18 +16,18 @@ export interface ArithDef {
 }
 
 export const ARITH: ArithDef[] = [
-  { op: 'add', symbol: '+', name: 'Add', arity: 2 },
-  { op: 'sub', symbol: '−', name: 'Subtract', arity: 2 },
-  { op: 'mul', symbol: '×', name: 'Multiply', arity: 2 },
-  { op: 'div', symbol: '÷', name: 'Divide', arity: 2 },
-  { op: 'ln', symbol: 'ln', name: 'Natural log', arity: 1 },
-  { op: 'log10', symbol: 'log₁₀', name: 'Log base 10', arity: 1 },
-  { op: 'exp', symbol: 'eˣ', name: 'Exponential', arity: 1 },
-  { op: 'pow10', symbol: '10ˣ', name: 'Ten to the power', arity: 1 },
-  { op: 'pow', symbol: 'xⁿ', name: 'Power / root', arity: 1 },
-  { op: 'scale', symbol: '×ν', name: 'Multiply by a coefficient', arity: 1 },
-  { op: 'sum', symbol: 'Σνx', name: "Weighted sum (Hess's law)", arity: 'n' },
-  { op: 'convert', symbol: '⇄', name: 'Convert units', arity: 1 },
+  { op: 'add', symbol: '+', name: tr('Add'), arity: 2 },
+  { op: 'sub', symbol: '−', name: tr('Subtract'), arity: 2 },
+  { op: 'mul', symbol: '×', name: tr('Multiply'), arity: 2 },
+  { op: 'div', symbol: '÷', name: tr('Divide'), arity: 2 },
+  { op: 'ln', symbol: 'ln', name: tr('Natural log'), arity: 1 },
+  { op: 'log10', symbol: 'log₁₀', name: tr('Log base 10'), arity: 1 },
+  { op: 'exp', symbol: 'eˣ', name: tr('Exponential'), arity: 1 },
+  { op: 'pow10', symbol: '10ˣ', name: tr('Ten to the power'), arity: 1 },
+  { op: 'pow', symbol: 'xⁿ', name: tr('Power / root'), arity: 1 },
+  { op: 'scale', symbol: '×ν', name: tr('Multiply by a coefficient'), arity: 1 },
+  { op: 'sum', symbol: 'Σνx', name: tr("Weighted sum (Hess's law)"), arity: 'n' },
+  { op: 'convert', symbol: '⇄', name: tr('Convert units'), arity: 1 },
 ];
 
 const short = (s: string) => (s.length > 14 ? `${s.slice(0, 13)}…` : s);
@@ -113,7 +114,7 @@ export function ArithPanel({
     const used = def.arity === 'n' ? slots.map((s, i) => [s, i] as const).filter(([s]) => s) : slots.map((s, i) => [s, i] as const);
     const qs = used.map(([s]) => s!.q);
     if (strictUnits && ['add', 'sub', 'sum'].includes(def.op) && new Set(qs.map((q) => q.unit)).size > 1) {
-      setError('Exam mode: convert these to the same units first.');
+      setError(tr('Exam mode: convert these to the same units first.'));
       return;
     }
     const p = Number.isFinite(num(param)) ? num(param) : 1;
@@ -144,7 +145,7 @@ export function ArithPanel({
               <>
                 <button
                   type="button"
-                  aria-label={`Subtract term ${i + 1}`}
+                  aria-label={tr('Subtract term {0}', i + 1)}
                   aria-pressed={/^\s*[-−]/.test(coefs[i]!)}
                   onClick={() => setCoefs((c) => c.map((x, j) => (j === i ? flipSign(x) : x)))}
                   className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-2 text-lg"
@@ -155,7 +156,7 @@ export function ArithPanel({
                   className={`${field} max-w-16`}
                   inputMode="decimal"
                   value={coefs[i]}
-                  aria-label={`Coefficient ${i + 1}`}
+                  aria-label={tr('Coefficient {0}', i + 1)}
                   onChange={(e) => setCoefs((c) => c.map((x, j) => (j === i ? e.target.value : x)))}
                 />
               </>
@@ -167,8 +168,12 @@ export function ArithPanel({
               className={`flex min-h-12 min-w-0 flex-1 items-center rounded-xl border px-3 text-left ${active === i ? 'border-accent bg-accent/10' : 'border-border'}`}
             >
               {/* Named by its own text ("Input 1: Tap a chip", "Input 1: V = 2.50 dm³"), so what is read matches what is shown. */}
-              {(s || active === i) && <span className="sr-only">Input {i + 1}: </span>}
-              {s ? <ChipButton chip={s} /> : <span className="text-sm text-muted">{active === i ? 'Tap a chip' : `Input ${i + 1}`}</span>}
+              {(s || active === i) && <span className="sr-only">{tr('Input {0}: ', i + 1)}</span>}
+              {s ? (
+                <ChipButton chip={s} />
+              ) : (
+                <span className="text-sm text-muted">{active === i ? tr('Tap a chip') : tr('Input {0}', i + 1)}</span>
+              )}
             </button>
             {def.arity === 2 && i === 0 && <span className="w-6 text-center text-lg">{def.symbol}</span>}
           </li>
@@ -185,20 +190,20 @@ export function ArithPanel({
             setActive(slots.length);
           }}
         >
-          + Add term
+          {tr('+ Add term')}
         </button>
       )}
 
       {(def.op === 'pow' || def.op === 'scale') && (
         <label className="flex items-center gap-3 text-sm">
-          {def.op === 'pow' ? 'Exponent n (0.5 for a square root)' : 'Coefficient ν'}
+          {def.op === 'pow' ? tr('Exponent n (0.5 for a square root)') : tr('Coefficient ν')}
           <input className={field} inputMode="decimal" value={param} onChange={(e) => setParam(e.target.value)} />
         </label>
       )}
 
       {def.op === 'convert' && slots[0] && (
         <div>
-          <p className="mb-1 text-xs text-muted">Convert to</p>
+          <p className="mb-1 text-xs text-muted">{tr('Convert to')}</p>
           <div className="flex flex-wrap gap-2">
             {unitChoices(slots[0].q.dim)
               .filter((u) => u.symbol)
@@ -230,7 +235,7 @@ export function ArithPanel({
         onClick={compute}
         className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
       >
-        Compute
+        {tr('Compute')}
       </button>
     </div>
   );

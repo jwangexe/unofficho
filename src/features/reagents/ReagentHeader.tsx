@@ -3,6 +3,7 @@ import type { Reagent } from '@/data/schemas';
 import type { Section } from '@/storage/db';
 import { FlagButton } from '@/ui/FlagButton';
 import { Structure } from '@/ui/Structure';
+import { tr } from '@/i18n';
 
 export const topicLabel = (t: string) =>
   t
@@ -34,8 +35,8 @@ export function CardTop({
     <header className="flex items-center gap-2 px-4 pt-2">
       <span className="min-w-0 truncate rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{topicLabel(topic)}</span>
       {!reviewed && (
-        <span className="text-xs text-muted" title="Not yet checked for accuracy">
-          unreviewed
+        <span className="text-xs whitespace-nowrap text-muted" title={tr('Not yet checked for accuracy')}>
+          {tr('unreviewed')}
         </span>
       )}
       <span className="flex-1" />
@@ -55,7 +56,7 @@ export function ReagentIdentity({ r, compact = false }: { r: Reagent; compact?: 
       {r.aliases.length > 0 && <p className="text-sm text-muted">{r.aliases.join(' · ')}</p>}
       {r.smiles && (
         <div className="mt-2">
-          <Structure smiles={r.smiles} label={`Structure of ${r.name}`} width={compact ? 200 : 240} height={compact ? 110 : 140} />
+          <Structure smiles={r.smiles} label={tr('Structure of {0}', r.name)} width={compact ? 200 : 240} height={compact ? 110 : 140} />
         </div>
       )}
     </div>

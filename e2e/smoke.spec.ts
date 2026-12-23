@@ -57,9 +57,10 @@ test('homepage button and sections open the right feature and mode', async ({ pa
   await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('mechanisms');
 });
 
-test('What’s new and Credits are reachable from the header and About', async ({ page }) => {
+test('What’s new and Credits are reachable from About', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: "What's new" }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
+  await page.getByRole('link', { name: "what's new" }).click();
   await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
   await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
   await page.getByRole('link', { name: 'reviewers who check the content' }).click();
@@ -95,6 +96,33 @@ test('Rad’s three Calculations hints follow the first question, hide for good,
   await expect(page.getByRole('region', { name: 'Question 1' }).getByRole('complementary', { name: 'Tip from Rad' })).toContainText(
     '1 of 3',
   );
+});
+
+test('blocks view: Rad’s three hints follow the canvas: add a block, connect it, submit', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    localStorage.removeItem('unofficho.tutorial.calc');
+  });
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const tip = card.getByRole('complementary', { name: 'Tip from Rad' });
+  await expect(tip).toContainText('1 of 3: add a block');
+  // A square root or ln has one gap, and a typed constant fills it, whatever the question gives.
+  const tools = card.getByRole('region', { name: 'Blocks' });
+  await tools.getByRole('button', { name: 'Constant', exact: true }).click();
+  await expect(tip).toContainText('2 of 3: connect it');
+  await tools.getByRole('button', { name: 'Natural log' }).click();
+  const nodes = card.locator('.react-flow__node');
+  const constant = nodes.filter({ has: page.getByRole('group', { name: 'Constant', exact: true }) });
+  await constant.getByRole('textbox').fill('2');
+  await constant.locator('.react-flow__handle.source').click();
+  await nodes.locator('[data-handleid="a"]').click();
+  await expect(tip).toContainText('3 of 3: submit');
+
+  await tip.getByRole('button', { name: 'Hide tips' }).click();
+  await expect(tip).toBeHidden();
+  await page.getByRole('button', { name: 'How Calculations works' }).click();
+  await expect(tip).toContainText('1 of 3: add a block');
 });
 
 test('signed out, practice asks you to sign in in place, and the public pages stay open', async ({ page }) => {
@@ -176,6 +204,25 @@ test('the country popup cannot be skipped, but does not get in the way offline',
   await expect(popup).toHaveCount(0);
   await page.reload();
   await expect(popup).toBeVisible();
+});
+
+test('Settings: a country no longer offered stays on record, and neither it nor a blank can be chosen', async ({ page }) => {
+  const user = { ...TEST_USER, country: 'ZZ', countryAsked: true };
+  await page.addInitScript((u) => localStorage.setItem('unofficho.account', JSON.stringify(u)), user);
+  let sent: unknown = null;
+  await page.route('**/api/auth/me', (route) => {
+    if (route.request().method() === 'PATCH') sent = route.request().postDataJSON();
+    return route.fulfill({ json: { user } });
+  });
+  await page.goto('/settings');
+  const country = page.getByLabel(/^Country/);
+  await expect(country).toHaveValue('');
+  await expect(country.locator('option:checked')).toHaveText('Choose a country');
+  await expect(country.locator('option[value=""]')).toBeDisabled();
+  await expect(country.locator('option', { hasText: /unknown/i })).toHaveCount(0);
+  await page.getByLabel('Your name').fill('Sam');
+  await page.locator('form').getByRole('button', { name: 'Save' }).click();
+  await expect.poll(() => sent).toEqual({ name: 'Sam' });
 });
 
 test('creating an account needs a country', async ({ page }) => {
@@ -992,6 +1039,52 @@ test('answering in Fast mode is recorded on the Progress screen', async ({ page 
   await expect(page.getByRole('meter', { name: 'Reagents accuracy' })).toBeAttached();
 });
 
+test('a reagent comes back at the front of the feed when it is due', async ({ page }) => {
+  await page.goto('/reagents');
+  await page.getByRole('button', { name: 'Fast' }).click();
+  const first = page.getByRole('region', { name: 'Reagent 1', exact: true });
+  const name = await first.getByRole('heading').first().innerText();
+  await first.getByRole('button', { name: 'Reducing agent' }).click();
+  await expect(first.getByRole('status')).toBeVisible();
+  await page.clock.setFixedTime(Date.now() + 10 * 86_400_000);
+  await page.reload();
+  await expect(first.getByRole('heading').first()).toHaveText(name);
+  // The feed goes on past the first few cards, without repeating the one just seen.
+  for (let i = 2; i <= 9; i++) {
+    await page.keyboard.press('ArrowDown');
+    const card = page.getByRole('region', { name: `Reagent ${i}`, exact: true });
+    await expect(card).toBeInViewport({ ratio: 0.9 });
+    await expect(card.getByRole('heading').first()).not.toHaveText(name);
+  }
+});
+
+test('A-Level Reagents open on Conversions, which mark the choice and move on', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'alevel'));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/reagents?ids=conversion:conv-1-bromobutane-butan-1-ol,conversion:conv-propan-2-ol-propanone');
+  const cards = page.getByRole('region', { name: /^Question \d+$/ });
+  await expect(page.getByRole('button', { name: 'Conversions', exact: true })).toHaveAttribute('aria-current', 'page');
+  const answers: Record<string, string> = {
+    '1-Bromobutane to Butan-1-ol': 'NaOH(aq), heat under reflux',
+    'Propan-2-ol to Propanone': 'NaBH₄ in water',
+  };
+  for (const i of [0, 1]) {
+    const card = cards.nth(i).getByRole('article');
+    const name = (await card.getAttribute('aria-label'))!;
+    await expect(card.getByRole('group', { name: 'Options' }).getByRole('button')).toHaveCount(4);
+    await card.getByRole('button', { name: answers[name]!, exact: true }).click();
+    await expect(card.getByText(name.startsWith('Propan') ? '✗ Not those' : '✓ Correct')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    if (i === 0) {
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await card.getByRole('button', { name: 'Next ↓' }).click();
+      await expect(cards.nth(1)).toBeInViewport({ ratio: 0.9 });
+    }
+  }
+  await tab(page, 'Progress').click();
+  await expect(page.getByText(/^2 answers recorded/)).toBeVisible();
+});
+
 test('Will it react: picking a product brings the explanation into view and stays on the card', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/reagents');
@@ -1081,6 +1174,33 @@ async function openMechanismBlocks(page: Page, id: string) {
   await expect(card.getByRole('button', { name: 'Blocks' })).toHaveAttribute('aria-pressed', 'true');
   return card;
 }
+
+test('the Mechanisms tour describes the blocks canvas, and the chips view its own steps', async ({ page }) => {
+  const card = await openMechanismBlocks(page, 'mech-consecutive');
+  const tour = page.getByRole('dialog', { name: 'Mechanisms tutorial' });
+  const titles = async () => {
+    await page.getByRole('button', { name: 'How Mechanisms works' }).click();
+    const seen: string[] = [];
+    for (;;) {
+      seen.push((await tour.getByRole('heading').textContent())!);
+      const next = tour.getByRole('button', { name: 'Next', exact: true });
+      if ((await next.count()) === 0) break;
+      await next.click();
+    }
+    await tour.getByRole('button', { name: 'Got it' }).click();
+    return seen;
+  };
+  expect(await titles()).toEqual([
+    'Mechanisms',
+    'The mechanism',
+    '1. Build the equations',
+    '2. Connect the rates',
+    '3. Check, then solve',
+    '4. The rate law',
+  ]);
+  await card.getByRole('button', { name: 'Blocks', exact: true }).click();
+  expect(await titles()).toContain('2. Solve by substitution');
+});
 
 test('a mechanism canvas: a wrong arrow costs a slip, then solve and pick', async ({ page }) => {
   const card = await openMechanismBlocks(page, 'mech-consecutive');

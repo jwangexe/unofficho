@@ -9,7 +9,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-export const REVIEW_KINDS = ['book', 'reagent', 'react', 'formula', 'template', 'mechanism'] as const;
+export const REVIEW_KINDS = ['book', 'reagent', 'react', 'conversion', 'formula', 'template', 'mechanism'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -38,6 +38,7 @@ const SPECS: Record<ReviewKind, KindSpec> = {
   },
   reagent: { files: [{ dir: 'src/data/reagents', match: /\.json$/ }], ...json },
   react: { files: [{ dir: 'src/data', match: /^react-items\.json$/ }], ...json },
+  conversion: { files: [{ dir: 'src/data', match: /^conversions\.json$/ }], ...json },
   formula: { files: [{ dir: 'src/engine/formulas', match: /\.ts$/ }], ...ts },
   // Case-study parts (ids "case-…") and past-paper tasks ("icho-…") sit one level deeper, inside their case or problem.
   template: {

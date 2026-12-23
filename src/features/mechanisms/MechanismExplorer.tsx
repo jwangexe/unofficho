@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { allChoices, choiceKey, derive, preEquilibriumSpecies, type Choice, type Mechanism } from '@/engine/mechanism';
 import { Tex } from '@/ui/Tex';
 import { RichText } from '../book/QuickChecks';
+import { tr } from '@/i18n';
 
 function Maths({ children }: { children: string }) {
   return (
@@ -26,8 +27,7 @@ export function MechanismExplorer({ mech, initial }: { mech: Mechanism; initial?
   const peSpecies = new Map(choice.pe.map((i) => [preEquilibriumSpecies(mech, i, choice.ss), i]));
   const reversible = mech.steps.map((s, i) => (s.back ? i : -1)).filter((i) => i >= 0);
 
-  const toggleSS = (sp: string) =>
-    setChoice((c) => ({ ...c, ss: c.ss.includes(sp) ? c.ss.filter((x) => x !== sp) : [...c.ss, sp] }));
+  const toggleSS = (sp: string) => setChoice((c) => ({ ...c, ss: c.ss.includes(sp) ? c.ss.filter((x) => x !== sp) : [...c.ss, sp] }));
   /** Turning a pre-equilibrium on takes over its intermediate from the steady state. */
   const nextPE = (c: Choice, i: number): Choice | null => {
     if (c.pe.includes(i)) return { ...c, pe: c.pe.filter((x) => x !== i) };
@@ -40,9 +40,9 @@ export function MechanismExplorer({ mech, initial }: { mech: Mechanism; initial?
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="Approximations" className="space-y-2">
+      <div role="group" aria-label={tr('Approximations')} className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted">Steady state:</span>
+          <span className="text-xs text-muted">{tr('Steady state:')}</span>
           {mech.intermediates.map((sp) => {
             const by = peSpecies.get(sp);
             return (
@@ -52,7 +52,7 @@ export function MechanismExplorer({ mech, initial }: { mech: Mechanism; initial?
                 aria-pressed={choice.ss.includes(sp)}
                 aria-label={`[${sp}]`}
                 disabled={by !== undefined}
-                title={by !== undefined ? `Set by the pre-equilibrium in step ${by + 1}` : undefined}
+                title={by !== undefined ? tr('Set by the pre-equilibrium in step {0}', by + 1) : undefined}
                 onClick={() => toggleSS(sp)}
                 className={chip(choice.ss.includes(sp))}
               >
@@ -63,12 +63,19 @@ export function MechanismExplorer({ mech, initial }: { mech: Mechanism; initial?
         </div>
         {reversible.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted">Pre-equilibrium:</span>
+            <span className="text-xs text-muted">{tr('Pre-equilibrium:')}</span>
             {reversible.map((i) => {
               const next = nextPE(choice, i);
               return (
-                <button key={i} type="button" aria-pressed={choice.pe.includes(i)} disabled={!next} onClick={() => next && setChoice(next)} className={chip(choice.pe.includes(i))}>
-                  Step {i + 1}
+                <button
+                  key={i}
+                  type="button"
+                  aria-pressed={choice.pe.includes(i)}
+                  disabled={!next}
+                  onClick={() => next && setChoice(next)}
+                  className={chip(choice.pe.includes(i))}
+                >
+                  {tr('Step {0}', i + 1)}
                 </button>
               );
             })}
@@ -76,7 +83,7 @@ export function MechanismExplorer({ mech, initial }: { mech: Mechanism; initial?
         )}
       </div>
 
-      <ol className="space-y-2" aria-label="Derivation">
+      <ol className="space-y-2" aria-label={tr('Derivation')}>
         {result.steps.map((s, i) => (
           <li key={i} className="rounded-xl bg-surface-2 px-3 py-2">
             <p className="text-xs text-muted">
@@ -90,16 +97,16 @@ export function MechanismExplorer({ mech, initial }: { mech: Mechanism; initial?
       {result.ok ? (
         <>
           <div className="rounded-xl border border-accent/60 px-3 py-2" aria-live="polite">
-            <p className="text-xs font-semibold text-accent">Rate law</p>
+            <p className="text-xs font-semibold text-accent">{tr('Rate law')}</p>
             <Maths>{`${result.lhsTex} = ${result.rateTex}`}</Maths>
           </div>
           {result.limits.length > 0 && (
             <div className="rounded-xl bg-surface-2 px-3 py-2">
-              <p className="text-xs text-muted">Limiting cases</p>
+              <p className="text-xs text-muted">{tr('Limiting cases')}</p>
               <ul className="space-y-1">
                 {result.limits.map((l) => (
                   <li key={l.when} className="text-sm">
-                    <span className="text-muted">If </span>
+                    <span className="text-muted">{tr('If')} </span>
                     <Tex>{l.when}</Tex>
                     <span className="text-muted">:</span>
                     <Maths>{`${result.lhsTex} \\approx ${l.tex}`}</Maths>

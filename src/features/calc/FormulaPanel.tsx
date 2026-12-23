@@ -8,6 +8,7 @@ import { Tex } from '@/ui/Tex';
 import { ChipButton } from './ChipButton';
 import { ChipTray } from './ChipTray';
 import type { Chip, Step } from './store';
+import { tr } from '@/i18n';
 
 export interface ComputeOutput {
   step: Omit<Step, 'id' | 'output'>;
@@ -22,7 +23,7 @@ function conversionNote(spec: VarSpec, q: Quantity, form: 'base' | 'flex'): stri
   const from = getUnit(q.unit);
   const to = getUnit(slotUnit);
   if (!from.symbol || !to.symbol || (from.factor === to.factor && !from.offset)) return undefined;
-  return `${from.symbol} → ${to.symbol}, converted for you`;
+  return tr('{0} → {1}, converted for you', from.symbol, to.symbol);
 }
 
 const SUB = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
@@ -67,7 +68,11 @@ export function FormulaPanel({
     const places = nus.map((nu, i): Place => {
       const chip = at(i).flatMap((sym) => filled[sym] ?? [])[0];
       const known = chip && speciesIn(chip.label);
-      return { nu, state: i === unknownAt || (chip && isZeroChip(chip)) ? 'bare' : chip ? 'filled' : 'empty', ...(known && { species: known }) };
+      return {
+        nu,
+        state: i === unknownAt || (chip && isZeroChip(chip)) ? 'bare' : chip ? 'filled' : 'empty',
+        ...(known && { species: known }),
+      };
     });
     return nameSpecies(places, { ...species, ...(unknownAt >= 0 && { unknown: unknownAt }) });
   }, [group, nus, unknown, filled, species]);
@@ -100,14 +105,22 @@ export function FormulaPanel({
 
   const place = (target: string, chip: Chip) => {
     const spec = f.vars.find((v) => v.sym === target)!;
-    const others = Object.fromEntries(Object.entries(filled).filter(([k]) => k !== target).map(([k, c]) => [k, c.q]));
+    const others = Object.fromEntries(
+      Object.entries(filled)
+        .filter(([k]) => k !== target)
+        .map(([k, c]) => [k, c.q]),
+    );
     const res = checkAssignment(f, target, chip.q, others);
     let error = res.ok ? undefined : res.error.message;
     let note: string | undefined;
     if (res.ok) {
       note = conversionNote(spec, chip.q, res.value.form);
       if (note && strictUnits) {
-        error = `${spec.label} must be in ${getUnit(res.value.form === 'flex' ? spec.flexUnit! : spec.unit).symbol}. Convert the chip first.`;
+        error = tr(
+          '{0} must be in {1}. Convert the chip first.',
+          spec.label,
+          getUnit(res.value.form === 'flex' ? spec.flexUnit! : spec.unit).symbol,
+        );
         note = undefined;
       }
     }
@@ -129,7 +142,11 @@ export function FormulaPanel({
 
   const compute = () => {
     if (!unknown) return;
-    const given = Object.fromEntries(Object.entries(filled).filter(([k]) => inputs.some((v) => v.sym === k)).map(([k, c]) => [k, c.q]));
+    const given = Object.fromEntries(
+      Object.entries(filled)
+        .filter(([k]) => inputs.some((v) => v.sym === k))
+        .map(([k, c]) => [k, c.q]),
+    );
     const res = solveFormula(f, unknown, { ...given, ...coefficients });
     if (!res.ok) {
       setSolveError(res.error.message);
@@ -139,7 +156,11 @@ export function FormulaPanel({
     onCompute({
       step: {
         title: f.name,
-        latex: group ? (unknown === 'xi' ? `\\text{Solve } ${group.latexFor(nus, names)} \\text{ for } \\xi` : group.latexFor(nus, names)) : f.rearranged[unknown],
+        latex: group
+          ? unknown === 'xi'
+            ? `\\text{Solve } ${group.latexFor(nus, names)} \\text{ for } \\xi`
+            : group.latexFor(nus, names)
+          : f.rearranged[unknown],
         inputs: Object.values(filled)
           .filter((c) => !isZeroChip(c))
           .map((c) => c.id),
@@ -179,29 +200,41 @@ export function FormulaPanel({
 
       {group && (
         <div>
-          <p className="mb-1 text-xs text-muted">Species in K: ν is negative for reactants, positive for products. Leave out solids, pure liquids and the solvent.</p>
-          <ul className="space-y-1.5" aria-label="Species">
+          <p className="mb-1 text-xs text-muted">
+            {tr('Species in K: ν is negative for reactants, positive for products. Leave out solids, pure liquids and the solvent.')}
+          </p>
+          <ul className="space-y-1.5" aria-label={tr('Species')}>
             {nus.map((nu, i) => (
               <li key={i} className="flex items-center gap-2">
                 <span className="w-14 shrink-0">
                   <Tex>{names[i]?.tex ?? `\\mathrm{X}_{${i + 1}}`}</Tex>
                 </span>
-                <span className="text-xs text-muted">{nu < 0 ? 'reactant' : 'product'}</span>
+                <span className="text-xs text-muted">{nu < 0 ? tr('reactant') : tr('product')}</span>
                 <span className="flex-1" />
-                <div className="flex items-center gap-1" role="group" aria-label={`Coefficient ν${SUB[i + 1]}`}>
-                  <button type="button" aria-label="Decrease" onClick={() => setNus(nus.map((x, j) => (j === i ? stepNu(x, -1) : x)))} className="min-h-10 min-w-10 rounded-lg bg-surface-2">
+                <div className="flex items-center gap-1" role="group" aria-label={tr('Coefficient ν{0}', SUB[i + 1]!)}>
+                  <button
+                    type="button"
+                    aria-label={tr('Decrease')}
+                    onClick={() => setNus(nus.map((x, j) => (j === i ? stepNu(x, -1) : x)))}
+                    className="min-h-10 min-w-10 rounded-lg bg-surface-2"
+                  >
                     −
                   </button>
                   <span className="w-9 text-center tabular-nums" aria-live="polite">
                     {nu > 0 ? `+${nu}` : `−${-nu}`}
                   </span>
-                  <button type="button" aria-label="Increase" onClick={() => setNus(nus.map((x, j) => (j === i ? stepNu(x, 1) : x)))} className="min-h-10 min-w-10 rounded-lg bg-surface-2">
+                  <button
+                    type="button"
+                    aria-label={tr('Increase')}
+                    onClick={() => setNus(nus.map((x, j) => (j === i ? stepNu(x, 1) : x)))}
+                    className="min-h-10 min-w-10 rounded-lg bg-surface-2"
+                  >
                     +
                   </button>
                 </div>
                 <button
                   type="button"
-                  aria-label={`Remove X${SUB[i + 1]}`}
+                  aria-label={tr('Remove X{0}', SUB[i + 1]!)}
                   disabled={nus.length <= group.min}
                   onClick={() => removeSpecies(i + 1)}
                   className="grid min-h-10 min-w-10 place-items-center text-muted disabled:opacity-30"
@@ -213,15 +246,15 @@ export function FormulaPanel({
           </ul>
           {nus.length < group.max && (
             <button type="button" onClick={() => setNus([...nus, 1])} className="mt-2 min-h-10 rounded-md bg-surface-2 px-3 text-sm">
-              + Add species
+              {tr('+ Add species')}
             </button>
           )}
         </div>
       )}
 
       <div>
-        <p className="mb-1 text-xs text-muted">Solve for</p>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Solve for">
+        <p className="mb-1 text-xs text-muted">{tr('Solve for')}</p>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr('Solve for')}>
           {f.vars
             .filter((v) => v.solvable !== false)
             .map((v) => (
@@ -230,7 +263,7 @@ export function FormulaPanel({
                 type="button"
                 role="radio"
                 aria-checked={unknown === v.sym}
-                aria-label={`Solve for ${v.name}`}
+                aria-label={tr('Solve for {0}', v.name)}
                 onClick={() => chooseUnknown(v.sym)}
                 className={`min-h-11 min-w-11 rounded-md px-3 ${unknown === v.sym ? 'bg-accent text-accent-ink' : 'bg-surface-2'}`}
               >
@@ -241,7 +274,7 @@ export function FormulaPanel({
       </div>
 
       {unknown && stepperVars.length > 0 && (
-        <ul className="space-y-2" aria-label="Coefficients">
+        <ul className="space-y-2" aria-label={tr('Coefficients')}>
           {stepperVars.map((v) => {
             const n = steps[v.sym] ?? v.stepper!.initial;
             const set = (x: number) => setSteps((s) => ({ ...s, [v.sym]: Math.min(v.stepper!.max, Math.max(v.stepper!.min, x)) }));
@@ -252,13 +285,25 @@ export function FormulaPanel({
                 </span>
                 <span className="min-w-0 flex-1 text-sm text-muted">{v.name}</span>
                 <div className="flex items-center gap-1" role="group" aria-label={v.name}>
-                  <button type="button" aria-label={`Decrease ${v.name}`} disabled={n <= v.stepper!.min} onClick={() => set(n - 1)} className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40">
+                  <button
+                    type="button"
+                    aria-label={tr('Decrease {0}', v.name)}
+                    disabled={n <= v.stepper!.min}
+                    onClick={() => set(n - 1)}
+                    className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                  >
                     −
                   </button>
                   <span className="w-7 text-center tabular-nums" aria-live="polite">
                     {n}
                   </span>
-                  <button type="button" aria-label={`Increase ${v.name}`} disabled={n >= v.stepper!.max} onClick={() => set(n + 1)} className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40">
+                  <button
+                    type="button"
+                    aria-label={tr('Increase {0}', v.name)}
+                    disabled={n >= v.stepper!.max}
+                    onClick={() => set(n + 1)}
+                    className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                  >
                     +
                   </button>
                 </div>
@@ -269,7 +314,7 @@ export function FormulaPanel({
       )}
 
       {unknown && (
-        <ul className="space-y-2" aria-label="Inputs">
+        <ul className="space-y-2" aria-label={tr('Inputs')}>
           {inputs.map((v) => {
             const chip = filled[v.sym];
             const isActive = active === v.sym;
@@ -289,20 +334,18 @@ export function FormulaPanel({
                   </span>
                   <span className="min-w-0 flex-1">
                     {(chip || isActive) && <span className="sr-only">{v.name}: </span>}
-                    {chip ? (
-                      <ChipButton chip={chip} />
-                    ) : (
-                      <span className="text-sm text-muted">{isActive ? 'Tap a chip' : v.name}</span>
-                    )}
+                    {chip ? <ChipButton chip={chip} /> : <span className="text-sm text-muted">{isActive ? tr('Tap a chip') : v.name}</span>}
                   </span>
                 </button>
                 {!chip && (v.sign === 'nonneg' || v.sym === 'xi') && (
                   <button
                     type="button"
-                    onClick={() => place(v.sym, { id: `zero:${v.sym}`, label: v.label, q: qty(0, v.unit, v.kind), sig: 1, source: 'const' })}
+                    onClick={() =>
+                      place(v.sym, { id: `zero:${v.sym}`, label: v.label, q: qty(0, v.unit, v.kind), sig: 1, source: 'const' })
+                    }
                     className="mt-1 ml-1 min-h-9 rounded-md bg-surface-2 px-3 text-xs text-muted"
                   >
-                    {v.sign === 'nonneg' ? 'Starts at 0' : 'Use 0'}
+                    {v.sign === 'nonneg' ? tr('Starts at 0') : tr('Use 0')}
                   </button>
                 )}
                 {errors[v.sym] && (
@@ -317,7 +360,7 @@ export function FormulaPanel({
         </ul>
       )}
 
-      {unknown && <ChipTray chips={chips} onPick={fill} hint={active ? undefined : 'Tap a slot, then a chip'} />}
+      {unknown && <ChipTray chips={chips} onPick={fill} hint={active ? undefined : tr('Tap a slot, then a chip')} />}
 
       {solveError && (
         <p className="text-sm text-bad" role="alert">
@@ -330,7 +373,7 @@ export function FormulaPanel({
         onClick={compute}
         className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
       >
-        {unknown ? 'Compute' : 'Choose what to solve for'}
+        {unknown ? tr('Compute') : tr('Choose what to solve for')}
       </button>
     </div>
   );

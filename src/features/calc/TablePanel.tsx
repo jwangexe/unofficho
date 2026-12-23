@@ -25,6 +25,7 @@ import { ChipButton } from './ChipButton';
 import { ChipTray } from './ChipTray';
 import type { ComputeOutput } from './FormulaPanel';
 import type { Chip } from './store';
+import { tr } from '@/i18n';
 
 type Adding = 'chips' | 'formula' | 'arith';
 /** Steps on the last row that need nothing else, so they add a row in one tap. */
@@ -34,7 +35,7 @@ const QUICK_BUTTONS: { kind: Quick; label: string }[] = [
   { kind: 'smallest', label: '÷ smallest' },
   { kind: 'x2', label: '× 2' },
   { kind: 'x3', label: '× 3' },
-  { kind: 'round', label: 'Round' },
+  { kind: 'round', label: tr('Round') },
 ];
 
 const OPS: { op: RowOp; symbol: string }[] = [
@@ -53,7 +54,8 @@ const short = (s: string) => (s.length > 14 ? `${s.slice(0, 13)}…` : s);
 const rowUnit = (row: TableRow) => row.cells[0]!.q.unit;
 /** A rounded ratio (unitless, every value whole) reads 5 : 10 : 1; anything else keeps 3 s.f. (12.0 g mol⁻¹, 4.00). */
 const isWholeRow = (row: TableRow) => row.cells.every((c) => isDimensionless(c.q.dim) && Number.isInteger(c.q.value));
-const cellText = (c: Cell, unit: string, whole: boolean) => (whole ? String(c.q.value) : formatNumber(fromSI(c.q.value, unit, c.q.kind), 3));
+const cellText = (c: Cell, unit: string, whole: boolean) =>
+  whole ? String(c.q.value) : formatNumber(fromSI(c.q.value, unit, c.q.kind), 3);
 
 /** "m(C)" → "m": a row label from the first chip's label. */
 const stem = (label: string) => label.replace(/\s*\(.*\)\s*$/, '').trim() || label;
@@ -98,13 +100,30 @@ function guessUnknown(f: Formula, sources: Record<string, Source>): string | nul
   return open.length === 1 && open[0]!.solvable !== false ? open[0]!.sym : null;
 }
 
-function RowPicker({ rows, value, onChange, label }: { rows: TableRow[]; value: string | null; onChange: (id: string) => void; label: string }) {
+function RowPicker({
+  rows,
+  value,
+  onChange,
+  label,
+}: {
+  rows: TableRow[];
+  value: string | null;
+  onChange: (id: string) => void;
+  label: string;
+}) {
   return (
     <div>
       <p className="mb-1 text-xs text-muted">{label}</p>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
         {rows.map((r) => (
-          <button key={r.id} type="button" role="radio" aria-checked={value === r.id} onClick={() => onChange(r.id)} className={pill(value === r.id)}>
+          <button
+            key={r.id}
+            type="button"
+            role="radio"
+            aria-checked={value === r.id}
+            onClick={() => onChange(r.id)}
+            className={pill(value === r.id)}
+          >
             {r.label}
           </button>
         ))}
@@ -132,7 +151,7 @@ function SourcePicker({
   return (
     <div className="space-y-2 rounded-xl border border-border p-3">
       <p className="text-sm">{label}</p>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={`${label}: source`}>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr('{0}: source', label)}>
         {rows.map((r) => (
           <button
             key={r.id}
@@ -145,21 +164,21 @@ function SourcePicker({
             }}
             className={pill(rowId === r.id)}
           >
-            Row {r.label}
+            {tr('Row {0}', r.label)}
           </button>
         ))}
         <button type="button" role="radio" aria-checked={chipMode} onClick={() => setChipMode(true)} className={pill(chipMode)}>
-          One chip
+          {tr('One chip')}
         </button>
       </div>
       {chipMode && (
         <>
           {value && 'chip' in value && (
             <p className="text-xs text-muted">
-              Every column uses <ChipButton chip={value.chip as Chip} />
+              {tr('Every column uses')} <ChipButton chip={value.chip as Chip} />
             </p>
           )}
-          <ChipTray chips={chips} onPick={(c) => onChange({ chip: c })} hint="The same chip is used in every column" />
+          <ChipTray chips={chips} onPick={(c) => onChange({ chip: c })} hint={tr('The same chip is used in every column')} />
         </>
       )}
     </div>
@@ -214,7 +233,7 @@ export function TablePanel({
   const groups = chipGroups(chips);
   const newRow = (cells: Cell[], rowLabel: string, latex?: string, n = table?.rows.length ?? 0): TableRow => ({
     id: `r${n + 1}-${Date.now().toString(36)}`,
-    label: short(rowLabel.trim() || `Row ${n + 1}`),
+    label: short(rowLabel.trim() || tr('Row {0}', n + 1)),
     latex,
     cells,
   });
@@ -223,12 +242,13 @@ export function TablePanel({
     return (
       <div className="space-y-4">
         <p className="text-sm leading-relaxed text-muted">
-          Put like quantities side by side, such as the masses of each element or each titration, then make each new row from the
-          ones above: mass → moles → ÷ smallest.
+          {tr(
+            'Put like quantities side by side, such as the masses of each element or each titration, then make each new row from the ones above: mass → moles → ÷ smallest.',
+          )}
         </p>
         {groups.length > 0 && (
           <div>
-            <p className="mb-1 text-xs text-muted">Start from the question</p>
+            <p className="mb-1 text-xs text-muted">{tr('Start from the question')}</p>
             <div className="flex flex-wrap gap-2">
               {groups.map((g) => {
                 const cols = g.chips.map((c) => part(c.label)!);
@@ -250,7 +270,7 @@ export function TablePanel({
           </div>
         )}
         <div>
-          <p className="mb-1 text-xs text-muted">Columns</p>
+          <p className="mb-1 text-xs text-muted">{tr('Columns')}</p>
           {/* The table's own header row, ready to fill in from left to right. */}
           <div className="flex items-stretch gap-1 overflow-x-auto rounded-xl border border-border bg-surface-2 p-1">
             {columns.map((c, i) => (
@@ -258,13 +278,13 @@ export function TablePanel({
                 <input
                   className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-1 text-center text-base font-semibold"
                   value={c}
-                  aria-label={`Column ${i + 1} name`}
+                  aria-label={tr('Column {0} name', i + 1)}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => setColumns(columns.map((x, j) => (j === i ? e.target.value : x)))}
                 />
                 <button
                   type="button"
-                  aria-label={`Remove column ${i + 1}`}
+                  aria-label={tr('Remove column {0}', i + 1)}
                   disabled={columns.length <= 2}
                   onClick={() => setColumns(columns.filter((_, j) => j !== i))}
                   className="min-h-11 text-muted disabled:opacity-30"
@@ -276,7 +296,7 @@ export function TablePanel({
             {columns.length < MAX_COLUMNS && (
               <button
                 type="button"
-                aria-label="Add column"
+                aria-label={tr('Add column')}
                 onClick={() => setColumns([...columns, String(columns.length + 1)])}
                 className="min-h-11 min-w-11 self-start rounded-lg text-xl text-accent"
               >
@@ -284,7 +304,7 @@ export function TablePanel({
               </button>
             )}
           </div>
-          <p className="mt-1 text-xs text-muted">Name them after what they hold, e.g. C, H, O or Rough, 1, 2.</p>
+          <p className="mt-1 text-xs text-muted">{tr('Name them after what they hold, e.g. C, H, O or Rough, 1, 2.')}</p>
         </div>
         <button
           type="button"
@@ -294,7 +314,7 @@ export function TablePanel({
             startAdding('chips', columns.length);
           }}
         >
-          {groups.length > 0 ? 'Or start with these columns' : 'Start with a row of chips'}
+          {groups.length > 0 ? tr('Or start with these columns') : tr('Start with a row of chips')}
         </button>
       </div>
     );
@@ -321,24 +341,31 @@ export function TablePanel({
     switch (adding) {
       case 'chips': {
         const filled = slots.filter((s): s is Chip => !!s);
-        if (filled.length < slots.length) return setError('Fill every column first');
+        if (filled.length < slots.length) return setError(tr('Fill every column first'));
         return addRow(rowFromChips(filled), label || stem(filled[0]!.label));
       }
       case 'arith': {
-        if (!a || !source) return setError('Choose both inputs');
+        if (!a || !source) return setError(tr('Choose both inputs'));
         const sym = OPS.find((o) => o.op === op)!.symbol;
         const other = 'row' in source ? source.row.label : (source.chip as Chip).label;
         return addRow(arithmeticRow(op, a, source), label || `${a.label}${sym}${other}`, `\\text{${a.label}} ${sym} \\text{${other}}`);
       }
       case 'formula': {
-        if (!formula || !unknown) return setError('Choose a formula and what to solve for');
+        if (!formula || !unknown) return setError(tr('Choose a formula and what to solve for'));
         const needed = formula.vars.filter((v) => v.sym !== unknown && !v.stepper);
         const missing = needed.find((v) => !inputs[v.sym]);
-        if (missing) return setError(`Choose where ${missing.label} comes from`);
-        const fixed = Object.fromEntries(formula.vars.filter((v) => v.stepper).map((v) => [v.sym, qty(steps[v.sym] ?? v.stepper!.initial, '1')]));
+        if (missing) return setError(tr('Choose where {0} comes from', missing.label));
+        const fixed = Object.fromEntries(
+          formula.vars.filter((v) => v.stepper).map((v) => [v.sym, qty(steps[v.sym] ?? v.stepper!.initial, '1')]),
+        );
         const r = formulaRow(formula, unknown, inputs, table.columns.length, fixed);
         const spec = formula.vars.find((v) => v.sym === unknown)!;
-        return addRow(r.ok ? { ok: true, value: r.value.cells } : r, label || stem(spec.label), formula.rearranged[unknown], r.ok ? r.value.warnings : []);
+        return addRow(
+          r.ok ? { ok: true, value: r.value.cells } : r,
+          label || stem(spec.label),
+          formula.rearranged[unknown],
+          r.ok ? r.value.warnings : [],
+        );
       }
     }
   };
@@ -367,7 +394,10 @@ export function TablePanel({
     setInputs(u ? Object.fromEntries(Object.entries(sources).filter(([k]) => k !== u)) : {});
   };
   // Formulas the table can feed straight away come first.
-  const sortedFormulas = adding === 'formula' ? [...formulas].sort((x, y) => +!guessUnknown(x, guessSources(x, rows, chips)) - +!guessUnknown(y, guessSources(y, rows, chips))) : formulas;
+  const sortedFormulas =
+    adding === 'formula'
+      ? [...formulas].sort((x, y) => +!guessUnknown(x, guessSources(x, rows, chips)) - +!guessUnknown(y, guessSources(y, rows, chips)))
+      : formulas;
 
   const tap = (rowId: string, col: number) => {
     setError(null);
@@ -384,7 +414,7 @@ export function TablePanel({
     if (selected.cols.length === 1) {
       const cell = row.cells[selected.cols[0]!]!;
       onCompute({
-        step: { title: `Table: ${row.label}, ${names[0]}`, latex: row.latex, inputs: cell.deps, warnings: [] },
+        step: { title: tr('Table: {0}, {1}', row.label, names[0]!), latex: row.latex, inputs: cell.deps, warnings: [] },
         chip: { label: short(`${row.label}(${names[0]})`), q: cell.q, sig: 4 },
       });
       return;
@@ -392,8 +422,8 @@ export function TablePanel({
     const mean = meanOf(selected.cols.map((c) => row.cells[c]!));
     if (!mean.ok) return setError(mean.error.message);
     onCompute({
-      step: { title: `Table: mean ${row.label} of ${names.join(', ')}`, inputs: mean.value.deps, warnings: [] },
-      chip: { label: short(`mean ${row.label}`), q: mean.value.q, sig: 4 },
+      step: { title: tr('Table: mean {0} of {1}', row.label, names.join(', ')), inputs: mean.value.deps, warnings: [] },
+      chip: { label: short(tr('mean {0}', row.label)), q: mean.value.q, sig: 4 },
     });
   };
 
@@ -406,7 +436,7 @@ export function TablePanel({
           <thead>
             <tr className="bg-surface-2">
               <th scope="col" className="px-2 py-2 text-left font-normal text-muted">
-                <span className="sr-only">Row</span>
+                <span className="sr-only">{tr('Row')}</span>
               </th>
               {table.columns.map((c, i) => (
                 <th key={i} scope="col" className="px-2 py-2 text-right font-semibold">
@@ -419,7 +449,7 @@ export function TablePanel({
             {rows.length === 0 && (
               <tr>
                 <td colSpan={table.columns.length + 1} className="px-3 py-3 text-center text-muted">
-                  No rows yet
+                  {tr('No rows yet')}
                 </td>
               </tr>
             )}
@@ -458,16 +488,25 @@ export function TablePanel({
 
       {selectedRow && selected && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={exportSelection} className="min-h-11 flex-1 rounded-xl bg-accent px-3 font-semibold text-accent-ink">
-            {selected.cols.length === 1 ? 'Use as a chip' : `Use the mean of ${selected.cols.length} as a chip`}
+          <button
+            type="button"
+            onClick={exportSelection}
+            className="min-h-11 flex-1 rounded-xl bg-accent px-3 font-semibold text-accent-ink"
+          >
+            {selected.cols.length === 1 ? tr('Use as a chip') : tr('Use the mean of {0} as a chip', selected.cols.length)}
           </button>
-          <button type="button" onClick={() => setSelected(null)} className="min-h-11 rounded-xl bg-surface-2 px-3" aria-label="Clear selection">
+          <button
+            type="button"
+            onClick={() => setSelected(null)}
+            className="min-h-11 rounded-xl bg-surface-2 px-3"
+            aria-label={tr('Clear selection')}
+          >
             ✕
           </button>
         </div>
       )}
       {!selected && rows.length > 0 && !adding && (
-        <p className="text-xs text-muted">Tap a value to use it as a chip; tap several in one row for their mean.</p>
+        <p className="text-xs text-muted">{tr('Tap a value to use it as a chip; tap several in one row for their mean.')}</p>
       )}
       {warnings.map((w) => (
         <p key={w} className="text-xs text-warn">
@@ -477,7 +516,7 @@ export function TablePanel({
 
       {!adding && (
         <div>
-          <p className="mb-1 text-xs text-muted">Add a row</p>
+          <p className="mb-1 text-xs text-muted">{tr('Add a row')}</p>
           <div className="flex flex-wrap gap-2">
             {readyRows.map((g) => (
               <button
@@ -489,12 +528,12 @@ export function TablePanel({
                 }}
                 className="min-h-11 rounded-md bg-accent px-3 text-sm font-semibold text-accent-ink"
               >
-                Row {g.stem}
+                {tr('Row {0}', g.stem)}
               </button>
             ))}
             {rows.length > 0 && (
               <button type="button" onClick={() => startAdding('formula')} className="min-h-11 rounded-md bg-surface-2 px-3 text-sm">
-                Formula
+                {tr('Formula')}
               </button>
             )}
             {rows.length > 0 && (
@@ -508,17 +547,17 @@ export function TablePanel({
                   key={b.kind}
                   type="button"
                   onClick={() => quick(b.kind)}
-                  aria-label={`${b.label} on row ${rows.at(-1)!.label}`}
+                  aria-label={tr('{0} on row {1}', b.label, rows.at(-1)!.label)}
                   className="min-h-11 rounded-md bg-surface-2 px-3 text-sm"
                 >
                   {b.label}
                 </button>
               ))}
             <button type="button" onClick={() => startAdding('chips')} className="min-h-11 rounded-md bg-surface-2 px-3 text-sm">
-              Row of chips
+              {tr('Row of chips')}
             </button>
           </div>
-          {rows.length > 0 && <p className="mt-1 text-xs text-muted">÷ smallest, × and Round act on the last row.</p>}
+          {rows.length > 0 && <p className="mt-1 text-xs text-muted">{tr('÷ smallest, × and Round act on the last row.')}</p>}
           <div className="mt-3 flex gap-4 text-sm">
             {rows.length > 0 && (
               <button
@@ -529,27 +568,31 @@ export function TablePanel({
                   onChange({ ...table, rows: rows.slice(0, -1) });
                 }}
               >
-                Delete last row
+                {tr('Delete last row')}
               </button>
             )}
             <button type="button" className="min-h-11 text-muted" onClick={() => onChange(undefined)}>
-              Start again
+              {tr('Start again')}
             </button>
           </div>
         </div>
       )}
 
       {adding && (
-        <section className="space-y-3 rounded-2xl bg-surface p-3" aria-label="New row">
+        <section className="space-y-3 rounded-2xl bg-surface p-3" aria-label={tr('New row')}>
           {adding === 'chips' && (
             <>
-              <p className="text-sm">One chip per column, all with the same kind of units.</p>
+              <p className="text-sm">{tr('One chip per column, all with the same kind of units.')}</p>
               <ul className="space-y-2">
                 {slots.map((s, i) => (
                   <li key={i} className="flex items-center gap-2">
                     <span className="w-14 shrink-0 truncate text-right text-sm text-muted">{table.columns[i]}</span>
                     <span className="flex min-h-11 min-w-0 flex-1 items-center rounded-xl border border-border px-2">
-                      {s ? <ChipButton chip={s} onClick={() => setSlots(slots.map((x, j) => (j === i ? null : x)))} /> : <span className="text-sm text-muted">Empty</span>}
+                      {s ? (
+                        <ChipButton chip={s} onClick={() => setSlots(slots.map((x, j) => (j === i ? null : x)))} />
+                      ) : (
+                        <span className="text-sm text-muted">{tr('Empty')}</span>
+                      )}
                     </span>
                   </li>
                 ))}
@@ -560,27 +603,34 @@ export function TablePanel({
                   const i = slots.findIndex((x) => !x);
                   if (i >= 0) setSlots(slots.map((x, j) => (j === i ? c : x)));
                 }}
-                hint="Tap chips in column order; tap a placed chip to remove it"
+                hint={tr('Tap chips in column order; tap a placed chip to remove it')}
               />
             </>
           )}
 
           {adding === 'arith' && (
             <>
-              <RowPicker rows={rows} value={rowA} onChange={setRowA} label="Start from row" />
-              <div className="flex gap-2" role="radiogroup" aria-label="Operation">
+              <RowPicker rows={rows} value={rowA} onChange={setRowA} label={tr('Start from row')} />
+              <div className="flex gap-2" role="radiogroup" aria-label={tr('Operation')}>
                 {OPS.map((o) => (
-                  <button key={o.op} type="button" role="radio" aria-checked={op === o.op} onClick={() => setOp(o.op)} className={`${pill(op === o.op)} min-w-11 text-lg`}>
+                  <button
+                    key={o.op}
+                    type="button"
+                    role="radio"
+                    aria-checked={op === o.op}
+                    onClick={() => setOp(o.op)}
+                    className={`${pill(op === o.op)} min-w-11 text-lg`}
+                  >
                     {o.symbol}
                   </button>
                 ))}
               </div>
-              <SourcePicker rows={rows} chips={chips} value={source} onChange={setSource} label="By" />
+              <SourcePicker rows={rows} chips={chips} value={source} onChange={setSource} label={tr('By')} />
             </>
           )}
 
           {adding === 'formula' && !formula && (
-            <ul className="max-h-72 space-y-2 overflow-y-auto" aria-label="Formulas">
+            <ul className="max-h-72 space-y-2 overflow-y-auto" aria-label={tr('Formulas')}>
               {sortedFormulas.map((f) => (
                 <li key={f.id}>
                   <button
@@ -604,12 +654,12 @@ export function TablePanel({
                   <Tex>{unknown ? (formula.rearranged[unknown] ?? formula.latex) : formula.latex}</Tex>
                 </div>
                 <button type="button" onClick={() => setFormulaId(null)} className="min-h-11 px-2 text-sm text-muted">
-                  Change
+                  {tr('Change')}
                 </button>
               </div>
               <div>
-                <p className="mb-1 text-xs text-muted">Solve for</p>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Solve for">
+                <p className="mb-1 text-xs text-muted">{tr('Solve for')}</p>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr('Solve for')}>
                   {formula.vars
                     .filter((v) => v.solvable !== false && !v.stepper)
                     .map((v) => (
@@ -618,7 +668,7 @@ export function TablePanel({
                         type="button"
                         role="radio"
                         aria-checked={unknown === v.sym}
-                        aria-label={`Solve for ${v.name}`}
+                        aria-label={tr('Solve for {0}', v.name)}
                         onClick={() => {
                           setUnknown(v.sym);
                           // Keep inputs already chosen; guess the rest.
@@ -642,11 +692,23 @@ export function TablePanel({
                       <div key={v.sym} className="flex items-center gap-2" role="group" aria-label={v.name}>
                         <Tex>{v.latex}</Tex>
                         <span className="min-w-0 flex-1 text-sm text-muted">{v.name}</span>
-                        <button type="button" aria-label={`Decrease ${v.name}`} disabled={n <= v.stepper!.min} onClick={() => set(n - 1)} className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40">
+                        <button
+                          type="button"
+                          aria-label={tr('Decrease {0}', v.name)}
+                          disabled={n <= v.stepper!.min}
+                          onClick={() => set(n - 1)}
+                          className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                        >
                           −
                         </button>
                         <span className="w-6 text-center tabular-nums">{n}</span>
-                        <button type="button" aria-label={`Increase ${v.name}`} disabled={n >= v.stepper!.max} onClick={() => set(n + 1)} className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40">
+                        <button
+                          type="button"
+                          aria-label={tr('Increase {0}', v.name)}
+                          disabled={n >= v.stepper!.max}
+                          onClick={() => set(n + 1)}
+                          className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                        >
                           +
                         </button>
                       </div>
@@ -669,8 +731,13 @@ export function TablePanel({
           )}
 
           <label className="flex items-center gap-2 text-sm">
-            Row name
-            <input className={`${field} min-w-0 flex-1`} value={label} placeholder="Automatic" onChange={(e) => setLabel(e.target.value)} />
+            {tr('Row name')}
+            <input
+              className={`${field} min-w-0 flex-1`}
+              value={label}
+              placeholder={tr('Automatic')}
+              onChange={(e) => setLabel(e.target.value)}
+            />
           </label>
           {error && (
             <p className="text-sm text-bad" role="alert">
@@ -679,11 +746,11 @@ export function TablePanel({
           )}
           <div className="flex gap-2">
             <button type="button" onClick={build} className={primary}>
-              Add row
+              {tr('Add row')}
             </button>
             {rows.length > 0 && (
               <button type="button" onClick={() => setAdding(null)} className="min-h-12 rounded-xl bg-surface-2 px-4">
-                Cancel
+                {tr('Cancel')}
               </button>
             )}
           </div>

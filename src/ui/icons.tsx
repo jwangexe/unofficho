@@ -20,6 +20,12 @@ export const BookIcon = (p: P) => (
     <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
   </svg>
 );
+export const GlobeIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+  </svg>
+);
 export const FlaskIcon = (p: P) => (
   <svg {...base} {...p}>
     <path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3" />

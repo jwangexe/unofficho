@@ -6,6 +6,7 @@ import { HEADER_BUTTON } from '@/app/headerButton';
 import { SuggestIcon } from '@/ui/icons';
 import { Rad } from '@/ui/Rad';
 import { Sheet } from '@/ui/Sheet';
+import { tr } from '@/i18n';
 
 /** Open state for the one suggestion sheet, so any link in the app can open it. */
 export const useSuggest = create<{ open: boolean; setOpen: (open: boolean) => void }>((set) => ({
@@ -20,7 +21,7 @@ export function SuggestButton() {
   return (
     <button type="button" onClick={() => useSuggest.getState().setOpen(true)} className={HEADER_BUTTON}>
       <SuggestIcon width={20} height={20} />
-      Suggest
+      {tr('Suggest')}
     </button>
   );
 }
@@ -45,7 +46,7 @@ export function SuggestSheet() {
 
   const send = async () => {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      setStatus({ kind: 'error', message: 'You are offline. Your message is kept here: send it when you are back online.' });
+      setStatus({ kind: 'error', message: tr('You are offline. Your message is kept here: send it when you are back online.') });
       return;
     }
     setStatus({ kind: 'sending' });
@@ -57,11 +58,14 @@ export function SuggestSheet() {
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(body?.error ?? `The server said ${res.status}.`);
+        throw new Error((body?.error && tr(body.error)) || tr('The server said {0}.', res.status));
       }
       setStatus({ kind: 'sent' });
     } catch (e) {
-      setStatus({ kind: 'error', message: `Could not send: ${e instanceof Error ? e.message : String(e)} Your message is kept here.` });
+      setStatus({
+        kind: 'error',
+        message: tr('Could not send: {0} Your message is kept here.', e instanceof Error ? e.message : String(e)),
+      });
     }
   };
 
@@ -71,11 +75,11 @@ export function SuggestSheet() {
     <Sheet
       open={open}
       onClose={close}
-      title="Send a suggestion"
+      title={tr('Send a suggestion')}
       footer={
         status.kind === 'sent' ? (
           <button type="button" onClick={close} className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink">
-            Done
+            {tr('Done')}
           </button>
         ) : (
           <button
@@ -84,7 +88,7 @@ export function SuggestSheet() {
             disabled={tooShort || status.kind === 'sending'}
             className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
           >
-            {status.kind === 'sending' ? 'Sending…' : 'Send'}
+            {status.kind === 'sending' ? tr('Sending…') : tr('Send')}
           </button>
         )
       }
@@ -92,13 +96,13 @@ export function SuggestSheet() {
       {status.kind === 'sent' ? (
         <div className="flex flex-col items-center py-4 text-center" role="status">
           <Rad pose="celebrating" size={120} />
-          <p className="mt-2 text-lg font-semibold">Thank you!</p>
-          <p className="mt-1 text-sm text-muted">Your suggestion has been sent. It really helps.</p>
+          <p className="mt-2 text-lg font-semibold">{tr('Thank you!')}</p>
+          <p className="mt-1 text-sm text-muted">{tr('Your suggestion has been sent. It really helps.')}</p>
         </div>
       ) : (
         <div className="space-y-4 pb-2">
-          <p className="text-sm text-muted">Spotted a mistake, have an idea, or found something confusing? Tell me here.</p>
-          <div role="radiogroup" aria-label="What is it about?" className="grid grid-cols-2 gap-2">
+          <p className="text-sm text-muted">{tr('Spotted a mistake, have an idea, or found something confusing? Tell me here.')}</p>
+          <div role="radiogroup" aria-label={tr('What is it about?')} className="grid grid-cols-2 gap-2">
             {SUGGESTION_KINDS.map((k) => (
               <button
                 key={k}
@@ -108,12 +112,12 @@ export function SuggestSheet() {
                 onClick={() => setKind(k)}
                 className={`min-h-11 rounded-xl border text-sm ${kind === k ? 'border-accent bg-accent/15 font-semibold' : 'border-border bg-surface-2'}`}
               >
-                {SUGGESTION_KIND_LABEL[k]}
+                {tr(SUGGESTION_KIND_LABEL[k])}
               </button>
             ))}
           </div>
           <label className="block text-sm">
-            <span className="text-muted">Your suggestion</span>
+            <span className="text-muted">{tr('Your suggestion')}</span>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value.slice(0, LIMITS.message))}
@@ -126,7 +130,7 @@ export function SuggestSheet() {
             </span>
           </label>
           <label className="block text-sm">
-            <span className="text-muted">Name or contact (optional, if you'd like a reply)</span>
+            <span className="text-muted">{tr("Name or contact (optional, if you'd like a reply)")}</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value.slice(0, LIMITS.name))}
@@ -145,7 +149,9 @@ export function SuggestSheet() {
             className="absolute -left-[9999px] size-px opacity-0"
             name="website"
           />
-          <p className="text-xs text-muted">Sent with it: the page you are on ({pathname}). Nothing else, and no progress data.</p>
+          <p className="text-xs text-muted">
+            {tr('Sent with it: the page you are on ({0}). Nothing else, and no progress data.', pathname)}
+          </p>
           {status.kind === 'error' && (
             <p className="text-sm text-bad" role="alert">
               {status.message}

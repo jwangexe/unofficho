@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { derivationFor } from '@/data/book/derivations';
 import { formulaById } from '@/engine/formulas';
 import { Sheet } from '@/ui/Sheet';
+import { tr } from '@/i18n';
 
 const DerivationContent = lazy(() => import('./DerivationContent'));
 
@@ -16,11 +17,15 @@ export function DerivationLink({ formula, className = '' }: { formula: string; c
   const name = formulaById.get(formula)?.name ?? formula;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`text-left text-sm text-accent underline underline-offset-4 ${className}`}>
-        Derivation: {name}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`text-left text-sm text-accent underline underline-offset-4 ${className}`}
+      >
+        {tr('Derivation: {0}', name)}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={ref.title}>
-        <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+        <Suspense fallback={<p className="text-sm text-muted">{tr('Loading…')}</p>}>
           <DerivationContent pageId={ref.pageId} />
         </Suspense>
       </Sheet>

@@ -6,6 +6,7 @@ import type { CalcInstance, CalcTemplate } from '@/engine/template';
 import { Tex } from '@/ui/Tex';
 import { ARITH } from './ArithPanel';
 import { MassesUsed } from './MassesUsed';
+import { tr } from '@/i18n';
 
 /** The reference chain of operations, optionally marking which steps you also reached. */
 export function RouteList({ template, inst, matched }: { template: CalcTemplate; inst: CalcInstance; matched?: string[] }) {
@@ -32,7 +33,10 @@ export function RouteList({ template, inst, matched }: { template: CalcTemplate;
                 {i + 1}. {title}
               </span>
               {matched && (
-                <span className={hit ? 'text-good' : 'text-muted'} aria-label={hit ? 'You reached this step' : 'You did not reach this step'}>
+                <span
+                  className={hit ? 'text-good' : 'text-muted'}
+                  aria-label={hit ? tr('You reached this step') : tr('You did not reach this step')}
+                >
                   {hit ? '✓' : '·'}
                 </span>
               )}

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { tr } from '@/i18n';
 
 const isLaptop = () => window.matchMedia?.('(width >= 64rem)').matches ?? false;
 
@@ -85,7 +86,7 @@ export function Workspace({
               <div className="flex items-center justify-between gap-3">
                 {ask && <p className="min-w-0 truncate text-sm text-muted">{ask}</p>}
                 <button type="button" aria-expanded={false} onClick={() => setOpen(true)} className={`shrink-0 ${foldButton}`}>
-                  {onCanvas ? 'Read the question' : 'Read the whole question'} ▾
+                  {onCanvas ? tr('Read the question') : tr('Read the whole question')} ▾
                 </button>
               </div>
             </div>
@@ -93,7 +94,7 @@ export function Workspace({
               <div className="absolute inset-x-0 top-0 z-20 -mx-2 max-h-[70dvh] overflow-y-auto rounded-2xl border border-border bg-surface px-2 pt-1 shadow-lg">
                 <div className="space-y-2">{question}</div>
                 <button type="button" aria-expanded onClick={() => setOpen(false)} className={foldButton}>
-                  Close ▴
+                  {tr('Close ▴')}
                 </button>
               </div>
             )}

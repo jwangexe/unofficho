@@ -80,6 +80,7 @@ import {
   useMechCanvas,
   wireEditable,
 } from './store';
+import { tr } from '@/i18n';
 
 type BlockNode = Node<Record<string, never>, 'block'>;
 type WireEdge = Edge<Record<string, never>, 'wire'>;
@@ -104,7 +105,12 @@ const MechCtx = createContext<Ctx | null>(null);
 const useMech = () => useContext(MechCtx)!;
 
 const TERM_GAPS = new Set<Gap>(['formed', 'used', 'forward', 'backward']);
-const PALETTE: Record<PaletteBlock, string> = { ss: 'Steady state', pe: 'Pre-equilibrium', mb: 'Mass balance', solve: 'Solve' };
+const PALETTE: Record<PaletteBlock, string> = {
+  ss: tr('Steady state'),
+  pe: tr('Pre-equilibrium'),
+  mb: tr('Mass balance'),
+  solve: tr('Solve'),
+};
 const ARROWHEAD = { type: MarkerType.ArrowClosed, width: 18, height: 18 } as const;
 const EDGE_DEFAULTS = { type: 'wire', markerEnd: ARROWHEAD } as const;
 /** Fit every block in view, with clear of the row of zoom buttons along the bottom and with room for the dots at the sides. */
@@ -294,7 +300,7 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
   return (
     <MechCtx.Provider value={ctx}>
       <div className="flex gap-2">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label="Add a block">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label={tr('Add a block')} data-tour="mech-blocks">
           {paletteFor(mech).map((b) => (
             <button
               key={b}
@@ -313,15 +319,17 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
         <button
           type="button"
           onClick={check}
+          data-tour="mech-check"
           disabled={st.finalPick !== undefined}
           className="min-h-11 shrink-0 rounded-xl border border-accent px-3 text-sm font-medium sm:px-6 disabled:opacity-40"
         >
-          Check
+          {tr('Check')}
         </button>
       </div>
       <div
         ref={paneRef}
         data-mech-pane
+        data-tour="mech-canvas"
         className={`${solved ? 'flow-tidy ' : ''}flow-canvas min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface-2/40`}
       >
         <ReactFlow<BlockNode, WireEdge>
@@ -406,11 +414,7 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
           )}
         </ReactFlow>
       </div>
-      {st.slips > 0 && (
-        <p className="text-sm text-muted">
-          {st.slips} {st.slips === 1 ? 'slip' : 'slips'}
-        </p>
-      )}
+      {st.slips > 0 && <p className="text-sm text-muted">{st.slips === 1 ? tr('1 slip') : tr('{0} slips', st.slips)}</p>}
       <div ref={statusRef} role="status" className="text-sm">
         {(arrowNotes.length > 0 || !!st.notes?.length) && (
           <ul className="list-disc space-y-0.5 pl-5">
@@ -445,11 +449,11 @@ function gapShown(mech: Mechanism, choice: Choice, st: CanvasState, w: MechWire)
 /** A block's name in a message: "Steady state on I", "Pre-equilibrium in step 1", "step 2 forward". */
 function blockName(mech: Mechanism, node: MechNode | undefined): string {
   const b = node?.block;
-  if (!b) return 'Block';
+  if (!b) return tr('Block');
   if (b.kind === 'term') return stepTerms(mech)[b.index]!.label;
-  if (b.kind === 'ss') return b.species ? `Steady state on ${speciesMath(mech, b.species)}` : 'Steady state';
-  if (b.kind === 'pe') return b.step === null ? 'Pre-equilibrium' : `Pre-equilibrium in step ${b.step + 1}`;
-  return b.kind === 'mb' ? 'Mass balance' : b.kind === 'solve' ? 'Solve' : 'Rate';
+  if (b.kind === 'ss') return b.species ? tr('Steady state on {0}', speciesMath(mech, b.species)) : tr('Steady state');
+  if (b.kind === 'pe') return b.step === null ? tr('Pre-equilibrium') : tr('Pre-equilibrium in step {0}', b.step + 1);
+  return b.kind === 'mb' ? tr('Mass balance') : b.kind === 'solve' ? tr('Solve') : tr('Rate');
 }
 
 /** "Steady state on I: Step 1 backward uses up I…", or with "arrow from …" when the message doesn't name the arrow. */
@@ -457,7 +461,7 @@ function arrowNote(mech: Mechanism, st: CanvasState, w: MechWire, message: strin
   const node = (id: string) => st.nodes.find((n) => n.id === id);
   const from = blockName(mech, node(w.source));
   const named = message.toLowerCase().startsWith(from.toLowerCase());
-  return `${blockName(mech, node(w.target))}${named ? '' : `, arrow from ${from}`}: ${message}`;
+  return `${blockName(mech, node(w.target))}${named ? '' : tr(', arrow from {0}', from)}: ${message}`;
 }
 
 /** Room left of a gap's dot: the dot's touch area, then each coefficient button into that gap, side by side. */
@@ -481,7 +485,7 @@ function WireView(props: EdgeProps<WireEdge>) {
         <EdgeLabelRenderer>
           <button
             type="button"
-            aria-label={`Coefficient ×${wire.coef}, change`}
+            aria-label={tr('Coefficient ×{0}, change', wire.coef)}
             disabled={!wireEditable(st, wire)}
             onClick={() => apply((s) => setCoef(s, wire.id))}
             // Its border follows the arrow: red once a Check found it wrong, accent while the arrow is selected.
@@ -574,7 +578,7 @@ function Frame({
       <div className="flex items-center gap-2 py-1 pr-1 pl-3">
         <div className="min-w-0 flex-1 font-semibold">{title}</div>
         {st.locked.includes(id) && (
-          <span role="img" aria-label="Checked" className="text-good">
+          <span role="img" aria-label={tr('Checked')} className="text-good">
             ✓
           </span>
         )}
@@ -585,7 +589,7 @@ function Frame({
               unselect();
               apply((s) => deleteNode(s, id));
             }}
-            aria-label={`Delete ${label}`}
+            aria-label={tr('Delete {0}', label)}
             className="nodrag grid size-11 shrink-0 place-items-center text-muted"
           >
             ✕
@@ -666,21 +670,21 @@ function EquationBlock({ id, block }: { id: string; block: Extract<MechBlock, { 
   return (
     <Frame
       id={id}
-      label={ss ? 'Steady state' : 'Pre-equilibrium'}
+      label={ss ? tr('Steady state') : tr('Pre-equilibrium')}
       colour="border-l-accent"
       title={
         !solved ? (
           ss ? (
-            'Steady state on'
+            tr('Steady state on')
           ) : (
-            'Pre-equilibrium in step'
+            tr('Pre-equilibrium in step')
           )
         ) : ss ? (
           <>
-            Steady state on <RichText>{speciesMath(mech, block.species!)}</RichText>
+            {tr('Steady state on')} <RichText>{speciesMath(mech, block.species!)}</RichText>
           </>
         ) : (
-          `Pre-equilibrium in step ${(block.step ?? 0) + 1}`
+          tr('Pre-equilibrium in step {0}', (block.step ?? 0) + 1)
         )
       }
     >
@@ -688,13 +692,13 @@ function EquationBlock({ id, block }: { id: string; block: Extract<MechBlock, { 
         <div className="px-3 pb-1">
           {ss ? (
             <select
-              aria-label="Species"
+              aria-label={tr('Species')}
               value={block.species ?? ''}
               disabled={locked}
               onChange={(e) => apply((s) => setBlock(s, id, { kind: 'ss', species: e.target.value || null }))}
               className={small}
             >
-              <option value="">Choose…</option>
+              <option value="">{tr('Choose…')}</option>
               {mech.intermediates.map((sp) => (
                 <option key={sp} value={sp}>
                   {plain(mech.species[sp] ?? sp)}
@@ -703,13 +707,13 @@ function EquationBlock({ id, block }: { id: string; block: Extract<MechBlock, { 
             </select>
           ) : (
             <select
-              aria-label="Step"
+              aria-label={tr('Step')}
               value={block.step ?? ''}
               disabled={locked}
               onChange={(e) => apply((s) => setBlock(s, id, { kind: 'pe', step: e.target.value === '' ? null : Number(e.target.value) }))}
               className={small}
             >
-              <option value="">Choose…</option>
+              <option value="">{tr('Choose…')}</option>
               {mech.steps.map((step, i) =>
                 step.back ? (
                   <option key={i} value={i}>
@@ -721,13 +725,13 @@ function EquationBlock({ id, block }: { id: string; block: Extract<MechBlock, { 
           )}
         </div>
       )}
-      <GapRow gap={ss ? 'formed' : 'forward'}>{ss ? 'Formed by' : 'Forward'}</GapRow>
-      <GapRow gap={ss ? 'used' : 'backward'}>{ss ? 'Used up by' : 'Backward'}</GapRow>
+      <GapRow gap={ss ? 'formed' : 'forward'}>{ss ? tr('Formed by') : tr('Forward')}</GapRow>
+      <GapRow gap={ss ? 'used' : 'backward'}>{ss ? tr('Used up by') : tr('Backward')}</GapRow>
       {equation && (
         <div
           className="nodrag nopan nowheel mx-3 mb-2 max-w-[17rem] overflow-x-auto rounded-md bg-surface-2 px-2 py-1 text-sm"
           role="group"
-          aria-label="Equation so far"
+          aria-label={tr('Equation so far')}
         >
           <Tex>{equation}</Tex>
         </div>
@@ -745,7 +749,7 @@ function MassBalanceBlock({ id, coefficients }: { id: string; coefficients: numb
   const set = (i: number, c: number) =>
     apply((s) => setBlock(s, id, { kind: 'mb', coefficients: coefficients.map((x, j) => (j === i ? c : x)) }));
   return (
-    <Frame id={id} label="Mass balance" colour="border-l-warn" title="Mass balance">
+    <Frame id={id} label={tr('Mass balance')} colour="border-l-warn" title={tr('Mass balance')}>
       {!solved && (
         <ul className="space-y-1 px-3 pb-1">
           {mb.parts.map((p, i) => (
@@ -753,7 +757,7 @@ function MassBalanceBlock({ id, coefficients }: { id: string; coefficients: numb
               <span className="flex-1">
                 <Tex>{tex(p)}</Tex>
               </span>
-              <div className="flex gap-1" role="group" aria-label={`Coefficient of ${texToSpeech(tex(p))}`}>
+              <div className="flex gap-1" role="group" aria-label={tr('Coefficient of {0}', texToSpeech(tex(p)))}>
                 {([-1, 0, 1] as const).map((c) => (
                   <button
                     key={c}
@@ -779,7 +783,7 @@ function MassBalanceBlock({ id, coefficients }: { id: string; coefficients: numb
   );
 }
 
-const NEXT_LABEL: Record<Place, string> = { none: 'not used', top: 'numerator', bottom: 'denominator' };
+const NEXT_LABEL: Record<Place, string> = { none: tr('not used'), top: tr('numerator'), bottom: tr('denominator') };
 
 function SolveBlock({ id }: { id: string }) {
   const { mech, choice, seed, st, apply, tex, done, solved } = useMech();
@@ -787,8 +791,8 @@ function SolveBlock({ id }: { id: string }) {
   const placed = st.placed[id] ?? {};
   const xTex = (x: string, power: number) => `${tex(x)}${power === 1 ? '' : `^{${power}}`}`;
   let body: ReactNode;
-  if (view.state === 'waiting') body = <p className="px-3 pb-1 text-xs text-muted">Connect a checked equation</p>;
-  else if (view.state === 'duplicate') body = <p className="px-3 pb-1 text-xs text-muted">This equation is already solved</p>;
+  if (view.state === 'waiting') body = <p className="px-3 pb-1 text-xs text-muted">{tr('Connect a checked equation')}</p>;
+  else if (view.state === 'duplicate') body = <p className="px-3 pb-1 text-xs text-muted">{tr('This equation is already solved')}</p>;
   else {
     const part = (p: Place) => view.step.chips.filter((c) => placed[c.key] === p).map((c) => ({ c: Math.sign(c.term.c), tex: c.tex }));
     const top = part('top');
@@ -799,7 +803,7 @@ function SolveBlock({ id }: { id: string }) {
         <Maths>{`${xTex(view.species, view.step.power)} = \\dfrac{${top.length ? signed(top) : '\\square'}}{${bottom.length ? signed(bottom) : '1'}}`}</Maths>
         {!solved && (
           <>
-            <p className="text-xs text-muted">Tap a term: top, underneath, or left out.</p>
+            <p className="text-xs text-muted">{tr('Tap a term: top, underneath, or left out.')}</p>
             <div className="flex flex-wrap gap-1.5">
               {view.step.chips.map((c) => {
                 const at = placed[c.key] ?? 'none';
@@ -821,13 +825,13 @@ function SolveBlock({ id }: { id: string }) {
             </div>
           </>
         )}
-        {misplaced && <p className="text-xs text-bad">The circled terms are in the wrong place.</p>}
+        {misplaced && <p className="text-xs text-bad">{tr('The circled terms are in the wrong place.')}</p>}
       </div>
     );
   }
   return (
-    <Frame id={id} label="Solve" colour="border-l-good" title="Solve">
-      <GapRow gap="eq">Equation</GapRow>
+    <Frame id={id} label={tr('Solve')} colour="border-l-good" title={tr('Solve')}>
+      <GapRow gap="eq">{tr('Equation')}</GapRow>
       {body}
       <Out />
     </Frame>
@@ -840,9 +844,9 @@ function RateBlock() {
   const lhs = `${mech.rate.sign === -1 ? '-' : ''}\\frac{\\mathrm{d}${tex(`[${mech.rate.species}]`)}}{\\mathrm{d}t}`;
   const rate = polyTex(scale(netRate(mech, mech.rate.species), mech.rate.sign ?? 1), tex, order);
   return (
-    <div className={`${shell} border-l-good`} role="group" aria-label="Rate">
+    <div className={`${shell} border-l-good`} role="group" aria-label={tr('Rate')}>
       <div className="flex items-center gap-2 py-1 pr-2 pl-3">
-        <span className="font-semibold">Rate</span>
+        <span className="font-semibold">{tr('Rate')}</span>
       </div>
       <div className="px-3">
         <Maths>{`${lhs} = ${rate}`}</Maths>
@@ -851,15 +855,15 @@ function RateBlock() {
       {solved && (
         <div className="flex items-center gap-2 border-t border-border px-3 py-1">
           <Maths>{`${lhs} = ${options[st.finalPick!]!.tex}`}</Maths>
-          <span role="img" aria-label="Correct" className="text-good">
+          <span role="img" aria-label={tr('Correct')} className="text-good">
             ✓
           </span>
         </div>
       )}
       {!solved && (done || rateReady(mech, choice, st)) && (
         <div className="space-y-1.5 border-t border-border p-3">
-          <p className="text-xs text-muted">Substitute and simplify. Which is it?</p>
-          <div className="grid gap-1.5" role="group" aria-label="Rate laws">
+          <p className="text-xs text-muted">{tr('Substitute and simplify. Which is it?')}</p>
+          <div className="grid gap-1.5" role="group" aria-label={tr('Rate laws')}>
             {options.map((o, i) => {
               const tone = !done
                 ? 'border-border bg-surface-2'
@@ -873,7 +877,7 @@ function RateBlock() {
                   key={i}
                   type="button"
                   disabled={done}
-                  aria-label={`${texToSpeech(`${lhs} = ${o.tex}`)}${done && o.correct ? ' (correct)' : done && st.finalPick === i ? ' (your answer, incorrect)' : ''}`}
+                  aria-label={`${texToSpeech(`${lhs} = ${o.tex}`)}${done && o.correct ? tr(' (correct)') : done && st.finalPick === i ? tr(' (your answer, incorrect)') : ''}`}
                   onClick={() => pick(i)}
                   className={`nodrag min-h-11 overflow-x-auto rounded-xl border px-3 py-2 text-left ${tone}`}
                 >

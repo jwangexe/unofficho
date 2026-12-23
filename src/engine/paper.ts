@@ -3,6 +3,7 @@
  * template with the paper's own fixed numbers, so it works on the Blocks canvas, in progress and in review like any other.
  * Unlike a case study, every task carries only the data it needs, and an earlier result it relies on is given as data.
  */
+import { tr } from '@/i18n';
 import { partLetter } from './caseStudy';
 import type { GraphNode } from './graph';
 import type { CalcTemplate, GivenSpec, Misconception, ParamSpec, Tolerance } from './template';
@@ -113,8 +114,11 @@ export function paperCredit(year: number): string {
 
 /** The line above a question's stem: which problem or case it belongs to. */
 export function stemHeading(t: CalcTemplate): string {
-  if (t.paper) return `IChO ${t.paper.year}, Problem ${t.paper.problem}: ${t.caseStudy!.title} · task ${t.paper.task}`;
-  return t.caseStudy ? `Case study: ${t.caseStudy.title} · part (${partLetter(t.caseStudy.part)}) of ${t.caseStudy.parts}` : '';
+  if (t.paper) {
+    return tr('IChO {0}, Problem {1}: {2} · task {3}', t.paper.year, t.paper.problem, t.caseStudy!.title, t.paper.task);
+  }
+  if (!t.caseStudy) return '';
+  return tr('Case study: {0} · part ({1}) of {2}', t.caseStudy.title, partLetter(t.caseStudy.part), t.caseStudy.parts);
 }
 
 /** Turn a problem from a paper into its question templates. */

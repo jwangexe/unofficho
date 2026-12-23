@@ -8,6 +8,7 @@ import { overStandard, standardPowers } from './ops';
 import { standardOf } from './standardK';
 import { getUnit } from './units';
 import { relClose, startingValues, type CalcInstance, type CalcTemplate, type Tolerance } from './template';
+import { tr } from '@/i18n';
 
 export interface CheckResult {
   correct: boolean;
@@ -25,7 +26,7 @@ export function withinTolerance(submitted: number, expected: number, tol: Tolera
   return Math.abs(submitted - expected) <= tol.abs;
 }
 
-const unitName = (q: Quantity) => getUnit(q.unit).symbol || 'no units';
+const unitName = (q: Quantity) => getUnit(q.unit).symbol || tr('no units');
 
 /**
  * Compare the user's computed chips with the reference graph by value, not by order:
@@ -54,46 +55,46 @@ const PERTURBATIONS: Perturbation[] = [
   {
     applies: (q) => isTemp(q) && q.kind !== 'delta-temp',
     apply: (q) => ({ ...q, value: q.value - 273.15 }),
-    message: (l) => `${l} looks like it was used in °C. Temperatures in these formulas must be in kelvin`,
+    message: (l) => tr('{0} looks like it was used in °C. Temperatures in these formulas must be in kelvin', l),
   },
   {
     applies: (q) => !isTemp(q) && !isDimensionless(q.dim),
     apply: (q) => ({ ...q, value: q.value * 1000 }),
-    message: (l) => `${l} is out by a factor of 1000: check the unit prefix (kJ vs J, kPa vs Pa, dm³ vs cm³)`,
+    message: (l) => tr('{0} is out by a factor of 1000: check the unit prefix (kJ vs J, kPa vs Pa, dm³ vs cm³)', l),
   },
   {
     applies: (q) => !isTemp(q) && !isDimensionless(q.dim),
     apply: (q) => ({ ...q, value: q.value / 1000 }),
-    message: (l) => `${l} is out by a factor of 1000: check the unit prefix (kJ vs J, kPa vs Pa, dm³ vs cm³)`,
+    message: (l) => tr('{0} is out by a factor of 1000: check the unit prefix (kJ vs J, kPa vs Pa, dm³ vs cm³)', l),
   },
   {
     applies: isTimeLike,
     apply: (q) => ({ ...q, value: eqDim(q.dim, D.time) ? q.value / 60 : q.value * 60 }),
-    message: (l) => `${l} seems to have been used in minutes instead of seconds (or vice versa)`,
+    message: (l) => tr('{0} seems to have been used in minutes instead of seconds (or vice versa)', l),
   },
   {
     applies: (q) => !isTemp(q) && q.value !== 0,
     apply: (q) => ({ ...q, value: -q.value }),
-    message: (l) => `${l} seems to have been used with the wrong sign`,
+    message: (l) => tr('{0} seems to have been used with the wrong sign', l),
   },
 ];
 
 const RATIOS: { r: number; message: string }[] = [
-  { r: -1, message: 'Right size, wrong sign. Check the sign convention.' },
-  { r: 1000, message: 'Out by a factor of 1000: J vs kJ (or another unit prefix)?' },
-  { r: 1 / 1000, message: 'Out by a factor of 1000: J vs kJ (or another unit prefix)?' },
-  { r: Math.LN10, message: 'Out by ln 10 ≈ 2.303: ln and log₁₀ mixed up?' },
-  { r: 1 / Math.LN10, message: 'Out by ln 10 ≈ 2.303: ln and log₁₀ mixed up?' },
+  { r: -1, message: tr('Right size, wrong sign. Check the sign convention.') },
+  { r: 1000, message: tr('Out by a factor of 1000: J vs kJ (or another unit prefix)?') },
+  { r: 1 / 1000, message: tr('Out by a factor of 1000: J vs kJ (or another unit prefix)?') },
+  { r: Math.LN10, message: tr('Out by ln 10 ≈ 2.303: ln and log₁₀ mixed up?') },
+  { r: 1 / Math.LN10, message: tr('Out by ln 10 ≈ 2.303: ln and log₁₀ mixed up?') },
   ...[2, 3, 4, 6].flatMap((k) => [
-    { r: k, message: `Out by a factor of ${k}: check stoichiometric coefficients or the number of electrons.` },
-    { r: 1 / k, message: `Out by a factor of ${k}: check stoichiometric coefficients or the number of electrons.` },
+    { r: k, message: tr('Out by a factor of {0}: check stoichiometric coefficients or the number of electrons.', k) },
+    { r: 1 / k, message: tr('Out by a factor of {0}: check stoichiometric coefficients or the number of electrons.', k) },
   ]),
 ];
 
 /** Explain a wrong answer, most specific first. */
 export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantity): string[] {
   if (!eqDim(submitted.dim, inst.expected.dim)) {
-    return [`Your answer has units of ${unitName(submitted)}, but the question asks for ${unitName(inst.expected)}.`];
+    return [tr('Your answer has units of {0}, but the question asks for {1}.', unitName(submitted), unitName(inst.expected))];
   }
   const tol = t.tolerance ?? 0.01;
   const near = (v: number) => withinTolerance(v, submitted.value, typeof tol === 'number' ? Math.max(tol, 0.01) : tol);
@@ -118,7 +119,7 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
     const hit = RATIOS.find((x) => relClose(ratio, x.r, 0.02));
     if (hit) return [hit.message];
   }
-  return ['No common slip detected. Compare your steps with the reference route.'];
+  return [tr('No common slip detected. Compare your steps with the reference route.')];
 }
 
 /**
@@ -148,12 +149,7 @@ function asPercent(t: CalcTemplate, inst: CalcInstance, q: Quantity): Quantity {
   return best === q.value ? q : { ...like, value: best };
 }
 
-export function checkAnswer(
-  t: CalcTemplate,
-  inst: CalcInstance,
-  given: Quantity,
-  computed: readonly Quantity[],
-): CheckResult {
+export function checkAnswer(t: CalcTemplate, inst: CalcInstance, given: Quantity, computed: readonly Quantity[]): CheckResult {
   const submitted = asPercent(t, inst, withStandard(t, given, inst.expected));
   const dimOk = eqDim(submitted.dim, inst.expected.dim);
   const correct = dimOk && withinTolerance(submitted.value, inst.expected.value, t.tolerance);

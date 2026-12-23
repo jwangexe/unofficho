@@ -3,7 +3,7 @@
  * ("−56.3 kJ mol⁻¹"), comparison with the reference, sampling instances for outliers, and
  * the markdown export of notes.
  */
-import { reactItems, reagents } from '@/data';
+import { conversions, reactItems, reagents } from '@/data';
 import { bookPages } from '@/data/book';
 import { MECHANISMS } from '@/data/mechanisms';
 import { CALC_TEMPLATES, CASE_PARTS, PAPER_TASKS, PROBLEMS } from '@/data/templates';
@@ -65,6 +65,7 @@ export function allItems(): QueueItem[] {
     ...MECHANISMS.map((m) => item('mechanism', m.id, 'mechanisms', m.title, m.topic, m.reviewed)),
     ...reagents.map((r) => item('reagent', r.id, 'reagents', r.name, r.topic, r.reviewed)),
     ...reactItems.map((x) => item('react', x.id, 'reagents', `Will it react? ${x.substrate.name}`, x.topic, x.reviewed)),
+    ...conversions.map((c) => item('conversion', c.id, 'reagents', `${c.from.name} → ${c.to.name}`, c.topic, c.reviewed)),
     ...bookPages.filter((p) => !p.stub).map((p) => item('book', p.id, 'book', p.title, `${p.chapter}/${p.section}`, p.reviewed)),
     ...FORMULAS.map((f) => item('formula', f.id, 'formulas', f.name, f.topic, f.reviewed)),
   ];

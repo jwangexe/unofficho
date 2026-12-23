@@ -11,12 +11,15 @@ export function Structure({
   width = 260,
   height = 160,
   className = '',
+  everyBond = false,
 }: {
   smiles: string;
   label: string;
   width?: number;
   height?: number;
   className?: string;
+  /** Draw small groups in full: the drawer otherwise writes COCl as "OClC" and ethanoic acid as "COOHCH₃". */
+  everyBond?: boolean;
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const theme = useTheme((s) => s.theme);
@@ -27,7 +30,7 @@ export function Structure({
     setFailed(false);
     void import('smiles-drawer').then(({ default: SD }) => {
       if (cancelled || !ref.current) return;
-      const drawer = new SD.SvgDrawer({ width, height, bondThickness: 1.1, fontSizeLarge: 11, fontSizeSmall: 7, padding: 12 });
+      const drawer = new SD.SvgDrawer({ width, height, bondThickness: 1.1, fontSizeLarge: 11, fontSizeSmall: 7, padding: 12, compactDrawing: !everyBond });
       SD.parse(
         smiles,
         (tree) => {
@@ -41,7 +44,7 @@ export function Structure({
     return () => {
       cancelled = true;
     };
-  }, [smiles, theme, width, height]);
+  }, [smiles, theme, width, height, everyBond]);
 
   if (failed) return <code className="text-xs text-muted">{smiles}</code>;
   return (

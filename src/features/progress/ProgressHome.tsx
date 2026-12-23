@@ -12,6 +12,7 @@ import { dueToday, recent, RECENT_DAYS, streaks, tallyBy, weakSpots, type Tally 
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { LEVEL_LIST, type LevelId } from '@/data/levels';
 import { useLevelStore } from '../level/store';
+import { tr } from '@/i18n';
 
 const SECTIONS: Section[] = ['calc', 'reagents', 'book'];
 const btn = 'min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium active:opacity-70';
@@ -41,12 +42,12 @@ function Meter({ label, tally, href }: { label: string; tally: Tally; href?: str
       <div className="flex items-baseline gap-2 text-sm">
         <span className="min-w-0 flex-1 truncate">{name}</span>
         <span className="font-semibold tabular-nums">{pct(tally.accuracy)}</span>
-        <span className="w-14 text-right text-xs text-muted tabular-nums">{tally.n} ans.</span>
+        <span className="w-14 text-right text-xs text-muted tabular-nums">{tr('{0} ans.', tally.n)}</span>
       </div>
       <div
         className="mt-1 h-1.5 rounded-full bg-accent/15"
         role="meter"
-        aria-label={`${label} accuracy`}
+        aria-label={tr('{0} accuracy', label)}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(tally.accuracy * 100)}
@@ -87,7 +88,7 @@ function useProgress(version: number) {
 }
 
 export default function ProgressHome() {
-  useDocumentTitle('Progress');
+  useDocumentTitle(tr('Progress'));
   const [version, setVersion] = useState(0);
   const data = useProgress(version);
   const [msg, setMsg] = useState('');
@@ -118,7 +119,7 @@ export default function ProgressHome() {
           key,
           kind: 'topic' as const,
           label: topicName(section, topic),
-          sub: `${SECTION_LABEL[section]} topic`,
+          sub: tr('{0} topic', SECTION_LABEL[section]),
           href: topicHref(section, topic),
           tally,
         };
@@ -127,7 +128,7 @@ export default function ProgressHome() {
         key: `f|${key}`,
         kind: 'formula' as const,
         label: formulaName(key),
-        sub: 'Formula',
+        sub: tr('Formula'),
         href: formulaHref(key),
         tally,
       })),
@@ -165,7 +166,7 @@ export default function ProgressHome() {
   async function onImport(file: File) {
     try {
       const res = await importAll(JSON.parse(await file.text()), 'merge');
-      setMsg(`Imported ${res.attempts} answers, ${res.flags} flags and ${res.srs} review states.`);
+      setMsg(tr('Imported {0} answers, {1} flags and {2} review states.', res.attempts, res.flags, res.srs));
       setVersion((v) => v + 1);
       // The file may carry a level choice.
       await useLevelStore.getState().load();
@@ -178,18 +179,18 @@ export default function ProgressHome() {
   const bookDuePages = stats ? [...new Set(stats.due.book.map((s) => parseItemId(s.itemId)?.id).filter((x): x is string => !!x))] : [];
 
   return (
-    <Page title="Progress" wide>
+    <Page title={tr('Progress')} wide>
       <label className="-mt-2 mb-4 flex items-center gap-2 text-sm text-muted">
-        Show
+        {tr('Show')}
         <select
           value={levelFilter}
           onChange={(e) => setLevelFilter(e.target.value as LevelId | 'all')}
           className="min-h-9 rounded-md border border-border bg-surface px-3 text-text"
         >
-          <option value="all">All levels</option>
+          <option value="all">{tr('All levels')}</option>
           {LEVEL_LIST.map((l) => (
             <option key={l.id} value={l.id}>
-              {l.name} items
+              {tr('{0} items', l.name)}
             </option>
           ))}
         </select>
@@ -201,20 +202,20 @@ export default function ProgressHome() {
         <>
           <div className="mb-4 grid grid-cols-3 gap-2">
             <Tile
-              label="Streak"
-              value={`${stats.streak.current} ${stats.streak.current === 1 ? 'day' : 'days'}`}
-              sub={`best ${stats.streak.best}`}
+              label={tr('Streak')}
+              value={stats.streak.current === 1 ? tr('1 day') : tr('{0} days', stats.streak.current)}
+              sub={tr('best {0}', stats.streak.best)}
             />
-            <Tile label="Due today" value={String(dueTotal)} sub="to review" />
-            <Tile label="Answered" value={String(stats.week)} sub="last 7 days" />
+            <Tile label={tr('Due today')} value={String(dueTotal)} sub={tr('to review')} />
+            <Tile label={tr('Answered')} value={String(stats.week)} sub={tr('last 7 days')} />
           </div>
           {!stats.streak.today && stats.streak.current > 0 && (
-            <p className="-mt-2 mb-4 text-xs text-muted">Answer one question today to keep your streak.</p>
+            <p className="-mt-2 mb-4 text-xs text-muted">{tr('Answer one question today to keep your streak.')}</p>
           )}
 
           {/* A column drops its last card’s margin, so the columns keep their own gap below. */}
           <div className="lg:mb-4 lg:columns-2 lg:gap-4">
-            <Card title="Due today" note="Items come back on a spaced-repetition schedule after you answer them.">
+            <Card title={tr('Due today')} note={tr('Items come back on a spaced-repetition schedule after you answer them.')}>
               <ul className="divide-y divide-border">
                 {(['calc', 'reagents'] as const).map((s) => (
                   <li key={s} className="flex min-h-12 items-center gap-3">
@@ -225,18 +226,18 @@ export default function ProgressHome() {
                         to={`${SECTION_PATH[s]}${focusQuery({ due: true })}`}
                         className="grid min-h-9 place-items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-ink"
                       >
-                        Review
+                        {tr('Review')}
                       </Link>
                     ) : (
-                      <span className="min-h-9 px-3 text-sm leading-9 text-muted">Done</span>
+                      <span className="min-h-9 px-3 text-sm leading-9 text-muted">{tr('Done')}</span>
                     )}
                   </li>
                 ))}
                 <li className="py-2">
                   <div className="flex min-h-8 items-center gap-3">
-                    <span className="flex-1">Book quick checks</span>
+                    <span className="flex-1">{tr('Book quick checks')}</span>
                     <span className="text-sm text-muted tabular-nums">{stats.due.book.length}</span>
-                    {stats.due.book.length === 0 && <span className="px-3 text-sm text-muted">Done</span>}
+                    {stats.due.book.length === 0 && <span className="px-3 text-sm text-muted">{tr('Done')}</span>}
                   </div>
                   {bookDuePages.length > 0 && (
                     <ul className="mt-1 space-y-1 text-sm">
@@ -253,9 +254,11 @@ export default function ProgressHome() {
               </ul>
             </Card>
 
-            <Card title="Weak spots" note={`Lowest accuracy over the last ${RECENT_DAYS} days. Tap one to practise just that.`}>
+            <Card title={tr('Weak spots')} note={tr('Lowest accuracy over the last {0} days. Tap one to practise just that.', RECENT_DAYS)}>
               {stats.weak.length === 0 ? (
-                <p className="py-2 text-sm text-muted">Nothing below 70% yet. Weak spots appear once a topic or item has a few answers.</p>
+                <p className="py-2 text-sm text-muted">
+                  {tr('Nothing below 70% yet. Weak spots appear once a topic or item has a few answers.')}
+                </p>
               ) : (
                 <ul className="divide-y divide-border">
                   {stats.weak.map((w) => (
@@ -263,9 +266,7 @@ export default function ProgressHome() {
                       <Link to={w.href} className="flex min-h-14 items-center gap-3 py-2">
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{w.label}</span>
-                          <span className="text-xs text-muted">
-                            {w.sub} · {w.tally.n} answers
-                          </span>
+                          <span className="text-xs text-muted">{tr('{0} · {1} answers', w.sub, w.tally.n)}</span>
                         </span>
                         <span className="font-semibold tabular-nums">{pct(w.tally.accuracy)}</span>
                         <span aria-hidden className="text-muted">
@@ -278,9 +279,9 @@ export default function ProgressHome() {
               )}
             </Card>
 
-            <Card title="Accuracy" note={`Mean score over the last ${RECENT_DAYS} days, with partial credit.`}>
+            <Card title={tr('Accuracy')} note={tr('Mean score over the last {0} days, with partial credit.', RECENT_DAYS)}>
               {stats.bySection.size === 0 ? (
-                <p className="py-2 text-sm text-muted">No answers yet. Your accuracy by section and topic will appear here.</p>
+                <p className="py-2 text-sm text-muted">{tr('No answers yet. Your accuracy by section and topic will appear here.')}</p>
               ) : (
                 SECTIONS.filter((s) => stats.bySection.has(s)).map((s) => {
                   const topics = [...stats.byTopic].filter(([k]) => k.startsWith(`${s}|`)).sort(([, a], [, b]) => a.accuracy - b.accuracy);
@@ -309,17 +310,19 @@ export default function ProgressHome() {
         </>
       )}
 
-      <Card title="Your data" note="Saved to your account, and on this device for offline use.">
-        <p className="mb-3 text-sm text-muted">{data ? `${data.attempts.length} answers recorded · ${data.flags} flagged items` : '…'}</p>
+      <Card title={tr('Your data')} note={tr('Saved to your account, and on this device for offline use.')}>
+        <p className="mb-3 text-sm text-muted">
+          {data ? tr('{0} answers recorded · {1} flagged items', data.attempts.length, data.flags) : '…'}
+        </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={btn} onClick={async () => downloadJson(await exportAll(), `unofficho-progress-${stamp()}.json`)}>
-            Export progress
+            {tr('Export progress')}
           </button>
           <button type="button" className={btn} onClick={() => fileRef.current?.click()}>
-            Import progress
+            {tr('Import progress')}
           </button>
           <button type="button" className={btn} onClick={async () => downloadJson(await exportFlags(), `unofficho-flags-${stamp()}.json`)}>
-            Export flagged list
+            {tr('Export flagged list')}
           </button>
           <input
             ref={fileRef}
@@ -333,7 +336,9 @@ export default function ProgressHome() {
             }}
           />
         </div>
-        <p className="mt-2 text-xs text-muted">Importing merges with what is here; for each item the more recent review schedule wins.</p>
+        <p className="mt-2 text-xs text-muted">
+          {tr('Importing merges with what is here; for each item the more recent review schedule wins.')}
+        </p>
         {msg && (
           <p className="mt-3 text-sm whitespace-pre-wrap" role="status">
             {msg}

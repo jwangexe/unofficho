@@ -4,6 +4,7 @@ import type { QKind, Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
 import { findRoots } from './solver';
 import type { SpeciesName } from './species';
+import { tr } from '@/i18n';
 
 export type Topic = 'stoich' | 'thermo' | 'kinetics' | 'equilibrium' | 'electro' | 'other';
 
@@ -147,45 +148,43 @@ function matchForm(spec: VarSpec, q: Quantity): Form | null {
 const describeUnit = (spec: VarSpec) =>
   [spec.unit, spec.flexUnit]
     .filter((x): x is string => !!x)
-    .map((u) => getUnit(u).symbol || 'a dimensionless number')
+    .map((u) => getUnit(u).symbol || tr('a dimensionless number'))
     .join(' or ');
 
 /**
  * Check one quantity against a slot, given the slots already filled.
  * This is the drop-time check for the chip UI.
  */
-export function checkAssignment(
-  f: Formula,
-  sym: string,
-  q: Quantity,
-  assigned: Record<string, Quantity>,
-): Result<{ form: Form }> {
+export function checkAssignment(f: Formula, sym: string, q: Quantity, assigned: Record<string, Quantity>): Result<{ form: Form }> {
   const spec = varSpec(f, sym);
 
   const form = matchForm(spec, q);
   if (!form) {
-    return fail('dimension', `${spec.label} needs ${describeUnit(spec)}, not ${getUnit(q.unit).symbol || 'a dimensionless number'}`);
+    return fail(
+      'dimension',
+      tr('{0} needs {1}, not {2}', spec.label, describeUnit(spec), getUnit(q.unit).symbol || tr('a dimensionless number')),
+    );
   }
 
   if (spec.kind === 'abs-temp' && q.kind === 'delta-temp') {
-    return fail('kind', `${spec.label} needs an absolute temperature, not a temperature change`);
+    return fail('kind', tr('{0} needs an absolute temperature, not a temperature change', spec.label));
   }
   if (spec.kind === 'delta-temp' && q.kind === 'abs-temp') {
-    return fail('kind', `${spec.label} is a temperature change: subtract two temperatures first`);
+    return fail('kind', tr('{0} is a temperature change: subtract two temperatures first', spec.label));
   }
 
   const sign = spec.sign ?? 'positive';
-  if (sign === 'positive' && !(q.value > 0)) return fail('domain', `${spec.label} must be positive`);
-  if (sign === 'nonneg' && !(q.value >= 0)) return fail('domain', `${spec.label} cannot be negative`);
+  if (sign === 'positive' && !(q.value > 0)) return fail('domain', tr('{0} must be positive', spec.label));
+  if (sign === 'nonneg' && !(q.value >= 0)) return fail('domain', tr('{0} cannot be negative', spec.label));
 
   for (const [otherSym, other] of Object.entries(assigned)) {
     if (otherSym === sym) continue;
     const o = varSpec(f, otherSym);
     if (isAny(spec.dim) && isAny(o.dim) && spec.dim.any === o.dim.any && !eqDim(q.dim, other.dim)) {
-      return fail('dimension', `${spec.label} must have the same units as ${o.label}`);
+      return fail('dimension', tr('{0} must have the same units as {1}', spec.label, o.label));
     }
     if (spec.flexUnit && o.flexUnit && matchForm(o, other) !== form) {
-      return fail('molar-mix', `${spec.label} and ${o.label} must both be per mole, or both be totals`);
+      return fail('molar-mix', tr('{0} and {1} must both be per mole, or both be totals', spec.label, o.label));
     }
   }
   return ok({ form });
@@ -217,14 +216,10 @@ export function fitZero(f: Formula, sym: string, q: Quantity, assigned: Record<s
 }
 
 /** Solve formula `f` for `unknown`, given quantities for every other variable. */
-export function solveFormula(
-  f: Formula,
-  unknown: string,
-  assigned: Record<string, Quantity>,
-): Result<Solution> {
+export function solveFormula(f: Formula, unknown: string, assigned: Record<string, Quantity>): Result<Solution> {
   const target = varSpec(f, unknown);
   if (target.solvable === false) {
-    return fail('not-solvable', `${target.label} is a fixed parameter of this formula`);
+    return fail('not-solvable', tr('{0} is a fixed parameter of this formula', target.label));
   }
 
   const known: Record<string, number> = {};
@@ -233,7 +228,7 @@ export function solveFormula(
   for (const spec of f.vars) {
     if (spec.sym === unknown) continue;
     const q = assigned[spec.sym];
-    if (!q) return fail('missing', `Fill ${spec.label} first`);
+    if (!q) return fail('missing', tr('Fill {0} first', spec.label));
     const res = checkAssignment(f, spec.sym, q, checked);
     if (!res.ok) return res;
     if (spec.flexUnit) form = res.value.form;
@@ -248,7 +243,10 @@ export function solveFormula(
       if (!isAny(spec.dim)) continue;
       const want = f.anyDim(sym, { ...checked, [sym]: q });
       if (want && !eqDim(want.dim, q.dim)) {
-        return fail('dimension', `${spec.label} needs units of ${getUnit(want.unit).symbol || 'a dimensionless number'} for these coefficients`);
+        return fail(
+          'dimension',
+          tr('{0} needs units of {1} for these coefficients', spec.label, getUnit(want.unit).symbol || tr('a dimensionless number')),
+        );
       }
     }
   }
@@ -288,7 +286,7 @@ export function solveFormula(
       .filter((r) => Math.abs(r - Math.round(r)) < 0.1)
       .map((r) => {
         if (Math.abs(r - Math.round(r)) > 1e-3) {
-          roundingNotes.push(`${target.label} = ${r.toFixed(3)}, rounded to ${Math.round(r)}`);
+          roundingNotes.push(tr('{0} = {1}, rounded to {2}', target.label, r.toFixed(3), Math.round(r)));
         }
         return Math.round(r);
       });
@@ -303,8 +301,8 @@ export function solveFormula(
   }
 
   if (roots.length === 0) {
-    const why = violation ? ` (${violation})` : target.integer ? ' (no whole-number solution)' : '';
-    return fail('no-solution', `No real solution for ${target.label} with these values${why}`);
+    const why = violation ? ` (${violation})` : target.integer ? tr(' (no whole-number solution)') : '';
+    return fail('no-solution', tr('No real solution for {0} with these values{1}', target.label, why));
   }
 
   // Several roots: prefer the one nearest the typical value (in log terms when positive).

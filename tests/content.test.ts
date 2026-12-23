@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import SmilesDrawer from 'smiles-drawer';
-import { reactItems, reagents } from '@/data';
+import { conversions, reactItems, reagents } from '@/data';
 import { ROLES, type Reagent } from '@/data/schemas';
 import { scoreClassification, scoreFast } from '@/features/reagents/scoring';
 
@@ -30,6 +30,7 @@ describe('reagent data', () => {
     const all = [
       ...reagents.filter((r) => r.smiles).map((r) => [r.id, r.smiles!] as const),
       ...reactItems.flatMap((i) => [[i.id, i.substrate.smiles] as const, ...i.products.map((p) => [i.id, p.smiles] as const)]),
+      ...conversions.flatMap((c) => [c.from, c.to].map((x) => [c.id, x.smiles] as const)),
     ];
     for (const [id, s] of all) expect(await parses(s), `${id}: ${s}`).toBe(true);
   });

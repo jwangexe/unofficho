@@ -1,0 +1,753 @@
+[
+  {
+    "id": "conv-ethane-chloroethane",
+    "from": {
+      "name": "Ethane",
+      "smiles": "CC"
+    },
+    "to": {
+      "name": "Chloroethane",
+      "smiles": "CCCl"
+    },
+    "reagents": "Cl₂, UV light",
+    "wrong": [
+      "Cl₂, in the dark",
+      "Concentrated HCl, heat under reflux",
+      "NaCl(aq), room temperature"
+    ],
+    "explanation": "Free-radical substitution. UV light splits Cl₂ into chlorine radicals, so nothing happens in the dark. Further substitution gives a mixture of products.",
+    "topic": "organic/substitution-elimination",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-propene-propane",
+    "from": {
+      "name": "Propene",
+      "smiles": "CC=C"
+    },
+    "to": {
+      "name": "Propane",
+      "smiles": "CCC"
+    },
+    "reagents": "H₂, nickel catalyst, heat",
+    "wrong": [
+      "NaBH₄ in water, room temperature",
+      "LiAlH₄ in dry ether",
+      "Steam, H₃PO₄ catalyst, heat"
+    ],
+    "explanation": "Hydrogenation: H₂ adds across the C=C. NaBH₄ and LiAlH₄ reduce polar bonds such as C=O, and leave an ordinary C=C alone.",
+    "topic": "organic/alkenes",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-ethene-ethanol",
+    "from": {
+      "name": "Ethene",
+      "smiles": "C=C"
+    },
+    "to": {
+      "name": "Ethanol",
+      "smiles": "CCO"
+    },
+    "reagents": "Steam, H₃PO₄ catalyst, 300 °C, high pressure",
+    "wrong": [
+      "H₂, nickel catalyst, 150 °C",
+      "NaOH(aq), heat under reflux",
+      "Acidified K₂Cr₂O₇, heat under reflux"
+    ],
+    "explanation": "Hydration: water adds across the C=C with an acid catalyst. NaOH(aq) turns haloalkanes into alcohols, but it does not react with alkenes.",
+    "topic": "organic/alkenes",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-cyclohexene-dibromide",
+    "from": {
+      "name": "Cyclohexene",
+      "smiles": "C1CCC=CC1"
+    },
+    "to": {
+      "name": "1,2-Dibromocyclohexane",
+      "smiles": "BrC1CCCCC1Br"
+    },
+    "reagents": "Br₂, room temperature",
+    "wrong": [
+      "HBr, room temperature",
+      "NaBr(aq), room temperature",
+      "NaBr and concentrated H₂SO₄, heat"
+    ],
+    "explanation": "Electrophilic addition. The C=C polarises Br₂ as it approaches, so no catalyst is needed. HBr would add only one bromine atom.",
+    "topic": "organic/alkenes",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-propene-2-bromopropane",
+    "from": {
+      "name": "Propene",
+      "smiles": "CC=C"
+    },
+    "to": {
+      "name": "2-Bromopropane",
+      "smiles": "CC(C)Br"
+    },
+    "reagents": "HBr, room temperature",
+    "wrong": [
+      "Br₂, room temperature",
+      "KBr(aq), heat under reflux",
+      "Br₂, UV light"
+    ],
+    "explanation": "Electrophilic addition. H⁺ adds first to give the more stable secondary carbocation, so bromine ends up on the middle carbon.",
+    "topic": "organic/alkenes",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-2-bromopropane-propene",
+    "from": {
+      "name": "2-Bromopropane",
+      "smiles": "CC(C)Br"
+    },
+    "to": {
+      "name": "Propene",
+      "smiles": "CC=C"
+    },
+    "reagents": "KOH in ethanol, heat under reflux",
+    "wrong": [
+      "KOH(aq), heat under reflux",
+      "KCN in ethanol, heat under reflux",
+      "Excess NH₃ in ethanol, heat"
+    ],
+    "explanation": "Elimination. In ethanol OH⁻ acts as a base and removes H⁺. In water it acts mainly as a nucleophile and gives propan-2-ol instead.",
+    "topic": "organic/substitution-elimination",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-1-bromobutane-butan-1-ol",
+    "from": {
+      "name": "1-Bromobutane",
+      "smiles": "CCCCBr"
+    },
+    "to": {
+      "name": "Butan-1-ol",
+      "smiles": "CCCCO"
+    },
+    "reagents": "NaOH(aq), heat under reflux",
+    "wrong": [
+      "NaOH in ethanol, heat under reflux",
+      "Steam, H₃PO₄ catalyst, heat",
+      "Acidified K₂Cr₂O₇, heat under reflux"
+    ],
+    "explanation": "Nucleophilic substitution: OH⁻ replaces Br⁻. The solvent matters, as hot ethanolic NaOH favours elimination to an alkene.",
+    "topic": "organic/substitution-elimination",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-1-bromobutane-pentanenitrile",
+    "from": {
+      "name": "1-Bromobutane",
+      "smiles": "CCCCBr"
+    },
+    "to": {
+      "name": "Pentanenitrile",
+      "smiles": "CCCCC#N"
+    },
+    "reagents": "KCN in aqueous ethanol, heat under reflux",
+    "wrong": [
+      "Excess NH₃ in ethanol, heat under pressure",
+      "NaOH(aq), heat under reflux",
+      "Concentrated HNO₃, heat"
+    ],
+    "explanation": "Nucleophilic substitution by CN⁻. It lengthens the carbon chain by one, which is why the product is a pentane derivative.",
+    "topic": "organic/substitution-elimination",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-1-bromobutane-butylamine",
+    "from": {
+      "name": "1-Bromobutane",
+      "smiles": "CCCCBr"
+    },
+    "to": {
+      "name": "Butan-1-amine",
+      "smiles": "CCCCN"
+    },
+    "reagents": "Excess NH₃ in ethanol, heat under pressure",
+    "wrong": [
+      "NH₃ with excess 1-bromobutane, heat under pressure",
+      "KCN in ethanol, heat under reflux",
+      "NH₄Cl(aq), room temperature"
+    ],
+    "explanation": "Nucleophilic substitution. Excess ammonia makes it less likely that the amine formed attacks another bromobutane, which would give secondary and tertiary amines.",
+    "topic": "organic/substitution-elimination",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-propan-1-ol-propanal",
+    "from": {
+      "name": "Propan-1-ol",
+      "smiles": "CCCO"
+    },
+    "to": {
+      "name": "Propanal",
+      "smiles": "CCC=O"
+    },
+    "reagents": "Acidified K₂Cr₂O₇, warm and distil off the product as it forms",
+    "wrong": [
+      "Excess acidified K₂Cr₂O₇, heat under reflux",
+      "NaBH₄ in water",
+      "Concentrated H₂SO₄, heat"
+    ],
+    "explanation": "Partial oxidation of a primary alcohol. Propanal boils at a lower temperature than propan-1-ol, so distilling removes it before it is oxidised further.",
+    "topic": "organic/oxidation",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-propan-1-ol-propanoic-acid",
+    "from": {
+      "name": "Propan-1-ol",
+      "smiles": "CCCO"
+    },
+    "to": {
+      "name": "Propanoic acid",
+      "smiles": "CCC(=O)O"
+    },
+    "reagents": "Excess acidified K₂Cr₂O₇, heat under reflux",
+    "wrong": [
+      "Acidified K₂Cr₂O₇, warm and distil off the product as it forms",
+      "Dilute H₂SO₄, heat under reflux",
+      "Tollens' reagent, warm"
+    ],
+    "explanation": "Full oxidation of a primary alcohol. Reflux returns the aldehyde to the flask so that it is oxidised to the acid. Tollens' reagent oxidises aldehydes, not alcohols.",
+    "topic": "organic/oxidation",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-propan-2-ol-propanone",
+    "from": {
+      "name": "Propan-2-ol",
+      "smiles": "CC(C)O"
+    },
+    "to": {
+      "name": "Propanone",
+      "smiles": "CC(C)=O"
+    },
+    "reagents": "Acidified K₂Cr₂O₇, heat under reflux",
+    "wrong": [
+      "Fehling's solution, warm",
+      "NaBH₄ in water",
+      "Concentrated H₂SO₄, heat"
+    ],
+    "explanation": "Oxidation of a secondary alcohol. It stops at the ketone, so reflux is safe here. The dichromate turns from orange to green.",
+    "topic": "organic/oxidation",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-cyclohexanol-cyclohexene",
+    "from": {
+      "name": "Cyclohexanol",
+      "smiles": "OC1CCCCC1"
+    },
+    "to": {
+      "name": "Cyclohexene",
+      "smiles": "C1CCC=CC1"
+    },
+    "reagents": "Concentrated H₃PO₄, heat and distil",
+    "wrong": [
+      "KOH in ethanol, heat under reflux",
+      "Acidified K₂Cr₂O₇, heat under reflux",
+      "H₂, nickel catalyst, heat"
+    ],
+    "explanation": "Dehydration, an elimination of water. The acid protonates the OH group so it can leave as water. Ethanolic KOH eliminates HX from haloalkanes, not water from alcohols.",
+    "topic": "organic/substitution-elimination",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-butan-1-ol-1-bromobutane",
+    "from": {
+      "name": "Butan-1-ol",
+      "smiles": "CCCCO"
+    },
+    "to": {
+      "name": "1-Bromobutane",
+      "smiles": "CCCCBr"
+    },
+    "reagents": "NaBr and concentrated H₂SO₄, heat",
+    "wrong": [
+      "NaBr(aq), room temperature",
+      "Br₂, room temperature",
+      "Br₂, UV light"
+    ],
+    "explanation": "NaBr and H₂SO₄ make HBr in the flask. The acid is needed: it protonates the OH group so it leaves as water, which Br⁻ alone cannot make happen.",
+    "topic": "organic/substitution-elimination",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ],
+    "todoVerify": [
+      "Making haloalkanes from alcohols is not on every A-Level specification."
+    ]
+  },
+  {
+    "id": "conv-tertiary-alcohol-chloride",
+    "from": {
+      "name": "2-Methylpropan-2-ol",
+      "smiles": "CC(C)(C)O"
+    },
+    "to": {
+      "name": "2-Chloro-2-methylpropane",
+      "smiles": "CC(C)(C)Cl"
+    },
+    "reagents": "Concentrated HCl, room temperature",
+    "wrong": [
+      "NaCl(aq), room temperature",
+      "Cl₂, UV light",
+      "Dilute NaOH, room temperature"
+    ],
+    "explanation": "Nucleophilic substitution. Tertiary alcohols react quickly without heating because they form a stable tertiary carbocation.",
+    "topic": "organic/substitution-elimination",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ],
+    "todoVerify": [
+      "Making haloalkanes from alcohols is not on every A-Level specification."
+    ]
+  },
+  {
+    "id": "conv-butanal-butan-1-ol",
+    "from": {
+      "name": "Butanal",
+      "smiles": "CCCC=O"
+    },
+    "to": {
+      "name": "Butan-1-ol",
+      "smiles": "CCCCO"
+    },
+    "reagents": "NaBH₄ in water",
+    "wrong": [
+      "Tollens' reagent, warm",
+      "Acidified K₂Cr₂O₇, heat under reflux",
+      "KCN, then dilute acid"
+    ],
+    "explanation": "Reduction by nucleophilic addition: BH₄⁻ supplies H⁻, which attacks the C=O carbon. Tollens' reagent and dichromate would oxidise butanal instead.",
+    "topic": "organic/reduction",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-propanone-propan-2-ol",
+    "from": {
+      "name": "Propanone",
+      "smiles": "CC(C)=O"
+    },
+    "to": {
+      "name": "Propan-2-ol",
+      "smiles": "CC(C)O"
+    },
+    "reagents": "NaBH₄ in water",
+    "wrong": [
+      "Acidified K₂Cr₂O₇, heat under reflux",
+      "KCN, then dilute acid",
+      "Steam, H₃PO₄ catalyst, heat"
+    ],
+    "explanation": "Reduction of a ketone gives a secondary alcohol. Hydration with steam is a reaction of alkenes, not ketones.",
+    "topic": "organic/reduction",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-propanal-hydroxynitrile",
+    "from": {
+      "name": "Propanal",
+      "smiles": "CCC=O"
+    },
+    "to": {
+      "name": "2-Hydroxybutanenitrile",
+      "smiles": "CCC(O)C#N"
+    },
+    "reagents": "KCN, then dilute acid",
+    "wrong": [
+      "NaBH₄ in water",
+      "Concentrated HNO₃ and concentrated H₂SO₄, 50 °C",
+      "Excess NH₃ in ethanol, heat"
+    ],
+    "explanation": "Nucleophilic addition of CN⁻ to the C=O, then protonation. CN⁻ can attack the planar C=O from either side, so a racemic mixture forms.",
+    "topic": "organic/carbonyl",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-nitrile-acid",
+    "from": {
+      "name": "Pentanenitrile",
+      "smiles": "CCCCC#N"
+    },
+    "to": {
+      "name": "Pentanoic acid",
+      "smiles": "CCCCC(=O)O"
+    },
+    "reagents": "Dilute HCl, heat under reflux",
+    "wrong": [
+      "LiAlH₄ in dry ether, then dilute acid",
+      "H₂, nickel catalyst, heat",
+      "NaBH₄ in water"
+    ],
+    "explanation": "Acid hydrolysis of a nitrile gives a carboxylic acid and an ammonium salt. LiAlH₄, or hydrogen with nickel, would reduce the nitrile to an amine.",
+    "topic": "organic/carbonyl",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ],
+    "todoVerify": [
+      "Nitrile hydrolysis is not on every A-Level specification."
+    ]
+  },
+  {
+    "id": "conv-nitrile-amine",
+    "from": {
+      "name": "Pentanenitrile",
+      "smiles": "CCCCC#N"
+    },
+    "to": {
+      "name": "Pentan-1-amine",
+      "smiles": "CCCCCN"
+    },
+    "reagents": "LiAlH₄ in dry ether, then dilute acid",
+    "wrong": [
+      "NaBH₄ in water",
+      "Dilute HCl, heat under reflux",
+      "Excess NH₃ in ethanol, heat under pressure"
+    ],
+    "explanation": "Reduction of a nitrile. NaBH₄ is too weak to do it. Making the nitrile first and then reducing it is a way to form an amine with one more carbon.",
+    "topic": "organic/reduction",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-acid-alcohol",
+    "from": {
+      "name": "Propanoic acid",
+      "smiles": "CCC(=O)O"
+    },
+    "to": {
+      "name": "Propan-1-ol",
+      "smiles": "CCCO"
+    },
+    "reagents": "LiAlH₄ in dry ether, then dilute acid",
+    "wrong": [
+      "NaBH₄ in water, warm",
+      "Acidified K₂Cr₂O₇, heat under reflux",
+      "Dilute NaOH, heat under reflux"
+    ],
+    "explanation": "Carboxylic acids need the stronger reducing agent LiAlH₄. NaBH₄ reduces aldehydes and ketones only. The ether must be dry because LiAlH₄ reacts violently with water.",
+    "topic": "organic/reduction",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-acid-ester",
+    "from": {
+      "name": "Ethanoic acid",
+      "smiles": "CC(=O)O"
+    },
+    "to": {
+      "name": "Ethyl ethanoate",
+      "smiles": "CCOC(C)=O"
+    },
+    "reagents": "Ethanol, concentrated H₂SO₄ catalyst, heat",
+    "wrong": [
+      "Ethanol, NaOH(aq), heat",
+      "Ethanal, concentrated H₂SO₄ catalyst, heat",
+      "Ethanol, acidified K₂Cr₂O₇, heat"
+    ],
+    "explanation": "Esterification, a reversible condensation reaction. The acid is a catalyst. Alkali would turn the acid into its unreactive carboxylate ion.",
+    "topic": "organic/acid-derivatives",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-acid-acyl-chloride",
+    "from": {
+      "name": "Propanoic acid",
+      "smiles": "CCC(=O)O"
+    },
+    "to": {
+      "name": "Propanoyl chloride",
+      "smiles": "CCC(=O)Cl"
+    },
+    "reagents": "SOCl₂, room temperature",
+    "wrong": [
+      "Concentrated HCl, heat under reflux",
+      "Cl₂, UV light",
+      "NaCl(aq), room temperature"
+    ],
+    "explanation": "SOCl₂ replaces the OH group with Cl. The other products, SO₂ and HCl, are gases, so they escape. HCl cannot do this because the acyl chloride would react straight back with water.",
+    "topic": "organic/acid-derivatives",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ],
+    "todoVerify": [
+      "SOCl₂ is not on every A-Level specification (PCl₅ is used on some)."
+    ]
+  },
+  {
+    "id": "conv-ester-carboxylate",
+    "from": {
+      "name": "Ethyl ethanoate",
+      "smiles": "CCOC(C)=O"
+    },
+    "to": {
+      "name": "Ethanoate ion",
+      "smiles": "CC(=O)[O-]"
+    },
+    "reagents": "NaOH(aq), heat under reflux",
+    "wrong": [
+      "Dilute H₂SO₄, heat under reflux",
+      "Ethanol, concentrated H₂SO₄ catalyst, heat",
+      "NaCl(aq), heat under reflux"
+    ],
+    "explanation": "Alkaline hydrolysis. It goes to completion because the carboxylate ion does not react with the alcohol. Dilute acid gives ethanoic acid itself, and the reaction is reversible.",
+    "topic": "organic/acid-derivatives",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-ester-acid",
+    "from": {
+      "name": "Ethyl ethanoate",
+      "smiles": "CCOC(C)=O"
+    },
+    "to": {
+      "name": "Ethanoic acid",
+      "smiles": "CC(=O)O"
+    },
+    "reagents": "Dilute H₂SO₄, heat under reflux",
+    "wrong": [
+      "NaOH(aq), heat under reflux",
+      "NaBH₄ in water",
+      "Ethanol, concentrated H₂SO₄ catalyst, heat"
+    ],
+    "explanation": "Acid hydrolysis, the reverse of esterification. The water in the dilute acid is a reactant. NaOH(aq) would give the ethanoate ion, not the acid.",
+    "topic": "organic/acid-derivatives",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-acyl-chloride-amide",
+    "from": {
+      "name": "Ethanoyl chloride",
+      "smiles": "CC(=O)Cl"
+    },
+    "to": {
+      "name": "Ethanamide",
+      "smiles": "CC(N)=O"
+    },
+    "reagents": "Concentrated NH₃, room temperature",
+    "wrong": [
+      "CH₃NH₂, room temperature",
+      "NH₄Cl(aq), room temperature",
+      "Concentrated HNO₃, room temperature"
+    ],
+    "explanation": "Nucleophilic addition–elimination. Ammonia attacks the C=O carbon and HCl is lost. In NH₄⁺ the nitrogen has no lone pair, so it is not a nucleophile.",
+    "topic": "organic/acid-derivatives",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-acyl-chloride-ester",
+    "from": {
+      "name": "Ethanoyl chloride",
+      "smiles": "CC(=O)Cl"
+    },
+    "to": {
+      "name": "Ethyl ethanoate",
+      "smiles": "CCOC(C)=O"
+    },
+    "reagents": "Ethanol, room temperature",
+    "wrong": [
+      "Methanol, room temperature",
+      "Water, room temperature",
+      "Ethanal, room temperature"
+    ],
+    "explanation": "Nucleophilic addition–elimination. No catalyst or heat is needed, unlike making the ester from ethanoic acid, and the reaction is not reversible.",
+    "topic": "organic/acid-derivatives",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-acyl-chloride-n-methylamide",
+    "from": {
+      "name": "Ethanoyl chloride",
+      "smiles": "CC(=O)Cl"
+    },
+    "to": {
+      "name": "N-Methylethanamide",
+      "smiles": "CNC(C)=O"
+    },
+    "reagents": "CH₃NH₂, room temperature",
+    "wrong": [
+      "Concentrated NH₃, room temperature",
+      "CH₃OH, room temperature",
+      "CH₃CN, room temperature"
+    ],
+    "explanation": "Nucleophilic addition–elimination with a primary amine gives an N-substituted amide. Ammonia would give ethanamide, with no methyl group on the nitrogen.",
+    "topic": "organic/acid-derivatives",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-benzene-nitrobenzene",
+    "from": {
+      "name": "Benzene",
+      "smiles": "c1ccccc1"
+    },
+    "to": {
+      "name": "Nitrobenzene",
+      "smiles": "O=[N+]([O-])c1ccccc1"
+    },
+    "reagents": "Concentrated HNO₃ and concentrated H₂SO₄, 50 °C",
+    "wrong": [
+      "Dilute HNO₃, room temperature",
+      "NaNO₂ and dilute HCl, below 10 °C",
+      "Concentrated NH₃, heat"
+    ],
+    "explanation": "Electrophilic substitution. The two acids make the electrophile, NO₂⁺. Keeping the temperature near 50 °C limits further nitration.",
+    "topic": "organic/aromatic",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-nitrobenzene-phenylamine",
+    "from": {
+      "name": "Nitrobenzene",
+      "smiles": "O=[N+]([O-])c1ccccc1"
+    },
+    "to": {
+      "name": "Phenylamine",
+      "smiles": "Nc1ccccc1"
+    },
+    "reagents": "Sn and concentrated HCl, heat under reflux, then NaOH(aq)",
+    "wrong": [
+      "NaBH₄ in water",
+      "Acidified K₂Cr₂O₇, heat under reflux",
+      "Concentrated NH₃, heat"
+    ],
+    "explanation": "Reduction of the nitro group. In acid the product is the phenylammonium ion, so NaOH is added afterwards to release the amine.",
+    "topic": "organic/aromatic",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-benzene-phenylethanone",
+    "from": {
+      "name": "Benzene",
+      "smiles": "c1ccccc1"
+    },
+    "to": {
+      "name": "Phenylethanone",
+      "smiles": "CC(=O)c1ccccc1"
+    },
+    "reagents": "Ethanoyl chloride, AlCl₃ catalyst, anhydrous",
+    "wrong": [
+      "Chloroethane, AlCl₃ catalyst, anhydrous",
+      "Ethanoic acid, concentrated H₂SO₄ catalyst",
+      "Ethanal, NaBH₄"
+    ],
+    "explanation": "Friedel–Crafts acylation, an electrophilic substitution. AlCl₃ helps to form the electrophile CH₃CO⁺. Chloroethane would give ethylbenzene.",
+    "topic": "organic/aromatic",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ]
+  },
+  {
+    "id": "conv-phenol-tribromophenol",
+    "from": {
+      "name": "Phenol",
+      "smiles": "Oc1ccccc1"
+    },
+    "to": {
+      "name": "2,4,6-Tribromophenol",
+      "smiles": "Oc1c(Br)cc(Br)cc1Br"
+    },
+    "reagents": "Bromine water, room temperature",
+    "wrong": [
+      "NaBr(aq), room temperature",
+      "HBr(aq), room temperature",
+      "Dilute HNO₃, room temperature"
+    ],
+    "explanation": "Electrophilic substitution. A lone pair on oxygen is partly delocalised into the ring, which makes phenol reactive enough to need no catalyst. Benzene needs FeBr₃ or AlBr₃.",
+    "topic": "organic/aromatic",
+    "reviewed": false,
+    "levels": [
+      "alevel"
+    ],
+    "todoVerify": [
+      "Phenol is not on every A-Level specification."
+    ]
+  }
+]

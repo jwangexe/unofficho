@@ -1,16 +1,17 @@
 import { NavLink } from 'react-router';
 import { BookIcon, CalcIcon, ChartIcon, FlaskIcon } from '@/ui/icons';
+import { tr } from '@/i18n';
 
 const tabs = [
-  { to: '/book', label: 'Book', Icon: BookIcon },
-  { to: '/reagents', label: 'Reagents', Icon: FlaskIcon },
-  { to: '/calc', label: 'Calculations', Icon: CalcIcon, badge: 'New' },
-  { to: '/progress', label: 'Progress', Icon: ChartIcon },
+  { to: '/book', label: tr('Book'), Icon: BookIcon },
+  { to: '/reagents', label: tr('Reagents'), Icon: FlaskIcon },
+  { to: '/calc', label: tr('Calculations'), Icon: CalcIcon, badge: tr('New') },
+  { to: '/progress', label: tr('Progress'), Icon: ChartIcon },
 ];
 
 export function TabBar() {
   return (
-    <nav aria-label="Main" className="border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label={tr('Main')} className="border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto grid max-w-(--w-app) grid-cols-4">
         {tabs.map(({ to, label, Icon, badge }) => (
           <li key={to}>

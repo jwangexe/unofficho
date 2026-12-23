@@ -113,6 +113,27 @@ export const ReactItem = z.object({
 });
 export type ReactItem = z.infer<typeof ReactItem>;
 
+// ---------- Conversions ----------
+
+/** One organic conversion: the student chooses the reagents and conditions. */
+export const Conversion = z
+  .object({
+    id,
+    from: z.object({ name: z.string(), smiles: z.string() }),
+    to: z.object({ name: z.string(), smiles: z.string() }),
+    /** The right reagents and conditions. */
+    reagents: z.string(),
+    /** Three that do not give the product, each a mix-up a student might make. */
+    wrong: z.array(z.string()).length(3),
+    explanation: z.string(),
+    topic: z.string(),
+    reviewed: z.boolean(),
+    levels,
+    todoVerify,
+  })
+  .refine((c) => new Set([c.reagents, ...c.wrong]).size === 4, { message: 'the four options must differ' });
+export type Conversion = z.infer<typeof Conversion>;
+
 // ---------- Book ----------
 
 export const CHAPTERS = ['physical', 'inorganic', 'organic', 'analytical'] as const;

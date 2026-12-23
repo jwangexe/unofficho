@@ -16,6 +16,7 @@ const Settings = lazy(() => import('@/features/settings/Settings'));
 const PracticePages = lazy(() => import('@/features/practice/PracticePages'));
 const GuidePages = lazy(() => import('@/features/guides/GuidePages'));
 const Inbox = lazy(() => import('@/features/feedback/Inbox'));
+const Demo = lazy(() => import('@/features/demo/Demo'));
 const Stats = lazy(() => import('@/features/stats/Stats'));
 // Dev-only route; the ternary lets the production build drop the chunk entirely.
 const Debug = import.meta.env.DEV ? lazy(() => import('@/features/debug/Debug')) : null;
@@ -50,6 +51,8 @@ export function App() {
           {/* Public worked examples, one per question type (search-engine landing pages). */}
           <Route path="practice/*" element={<PracticePages />} />
           <Route path="guides/*" element={<GuidePages />} />
+          {/* For showing people the app; not linked anywhere. */}
+          <Route path="demo" element={<Demo />} />
           {/* Private: your suggestions inbox (password-protected by the Worker). */}
           <Route path="inbox" element={<Inbox />} />
           {/* Private: user, country and usage totals (password-protected by the Worker). */}

@@ -22,11 +22,12 @@ import { ReagentIdentity } from '@/features/reagents/ReagentHeader';
 import { Sheet } from '@/ui/Sheet';
 import { Structure } from '@/ui/Structure';
 import { Tex } from '@/ui/Tex';
+import { tr } from '@/i18n';
 
 const CALLOUTS = {
-  trap: { title: 'Common trap', cls: 'border-warn/50 bg-warn/5', head: 'text-warn' },
-  tip: { title: 'Olympiad tip', cls: 'border-accent/50 bg-accent/5', head: 'text-accent' },
-  note: { title: 'Note', cls: 'border-border bg-surface', head: 'text-muted' },
+  trap: { title: tr('Common trap'), cls: 'border-warn/50 bg-warn/5', head: 'text-warn' },
+  tip: { title: tr('Olympiad tip'), cls: 'border-accent/50 bg-accent/5', head: 'text-accent' },
+  note: { title: tr('Note'), cls: 'border-border bg-surface', head: 'text-muted' },
 } as const;
 
 export function Callout({ type = 'note', title, children }: { type?: keyof typeof CALLOUTS; title?: string; children: ReactNode }) {
@@ -39,7 +40,19 @@ export function Callout({ type = 'note', title, children }: { type?: keyof typeo
   );
 }
 
-export function Smiles({ smiles, label, caption, width = 240, height = 150 }: { smiles: string; label: string; caption?: string; width?: number; height?: number }) {
+export function Smiles({
+  smiles,
+  label,
+  caption,
+  width = 240,
+  height = 150,
+}: {
+  smiles: string;
+  label: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+}) {
   return (
     <figure className="my-4 rounded-xl bg-surface p-2">
       <Structure smiles={smiles} label={label} width={width} height={height} />
@@ -68,20 +81,30 @@ export function Scheme({
 }) {
   const overText = over ?? (reagent ? reagentById.get(reagent)?.formula : undefined);
   return (
-    <figure className="my-4 rounded-xl bg-surface p-2" aria-label={`${fromLabel ?? 'Reactant'} to ${toLabel ?? 'product'} with ${overText ?? 'reagent'}`}>
+    <figure
+      className="my-4 rounded-xl bg-surface p-2"
+      aria-label={tr('{0} to {1} with {2}', fromLabel ?? tr('Reactant'), toLabel ?? tr('product'), overText ?? tr('reagent'))}
+    >
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">
-          <Structure smiles={from} label={fromLabel ?? 'Reactant'} width={150} height={120} />
+          <Structure smiles={from} label={fromLabel ?? tr('Reactant')} width={150} height={120} />
         </div>
         <div className="flex w-20 shrink-0 flex-col items-center text-center text-xs leading-tight">
           <span className="min-h-4">{reagent ? <R id={reagent}>{overText}</R> : overText}</span>
           <svg width="72" height="12" viewBox="0 0 72 12" aria-hidden className="my-1 text-text">
-            <path d="M2 6h64M60 1l7 5-7 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M2 6h64M60 1l7 5-7 5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           <span className="min-h-4 text-muted">{under}</span>
         </div>
         <div className="min-w-0 flex-1">
-          <Structure smiles={to} label={toLabel ?? 'Product'} width={150} height={120} />
+          <Structure smiles={to} label={toLabel ?? tr('Product')} width={150} height={120} />
         </div>
       </div>
       {(fromLabel || toLabel) && (
@@ -101,13 +124,18 @@ const linkCls = 'cursor-pointer rounded px-0.5 text-accent underline decoration-
 export function R({ id, children }: { id: string; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const r = reagentById.get(id);
-  if (!r) return <span className="text-bad">[unknown reagent {id}]</span>;
+  if (!r) return <span className="text-bad">{tr('[unknown reagent {0}]', id)}</span>;
   return (
     <>
-      <button type="button" className={linkCls} onClick={() => setOpen(true)} aria-label={typeof children === 'string' || !children ? undefined : r.name}>
+      <button
+        type="button"
+        className={linkCls}
+        onClick={() => setOpen(true)}
+        aria-label={typeof children === 'string' || !children ? undefined : r.name}
+      >
         {children ?? r.name}
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Reagent">
+      <Sheet open={open} onClose={() => setOpen(false)} title={tr('Reagent')}>
         <div className="space-y-3 pb-2">
           <ReagentIdentity r={r} compact />
           <ReagentExplanation r={r} />
@@ -121,10 +149,15 @@ export function R({ id, children }: { id: string; children?: ReactNode }) {
 export function F({ id, children }: { id: string; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const f = formulaById.get(id);
-  if (!f) return <span className="text-bad">[unknown formula {id}]</span>;
+  if (!f) return <span className="text-bad">{tr('[unknown formula {0}]', id)}</span>;
   return (
     <>
-      <button type="button" className={linkCls} onClick={() => setOpen(true)} aria-label={typeof children === 'string' || !children ? undefined : f.name}>
+      <button
+        type="button"
+        className={linkCls}
+        onClick={() => setOpen(true)}
+        aria-label={typeof children === 'string' || !children ? undefined : f.name}
+      >
         {children ?? f.name}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={f.name}>
@@ -159,9 +192,9 @@ export function FormulaCard({ id }: { id: string }) {
 /** A mechanism with the steady-state / pre-equilibrium derivation tool under it. */
 export function Mechanism({ id }: { id: string }) {
   const mech = mechanismById.get(id);
-  if (!mech) return <span className="text-bad">[unknown mechanism {id}]</span>;
+  if (!mech) return <span className="text-bad">{tr('[unknown mechanism {0}]', id)}</span>;
   return (
-    <figure className="my-4 space-y-3 rounded-xl bg-surface p-3" aria-label={`Derivation tool: ${mech.title}`}>
+    <figure className="my-4 space-y-3 rounded-xl bg-surface p-3" aria-label={tr('Derivation tool: {0}', mech.title)}>
       <figcaption className="text-sm font-semibold">{mech.title}</figcaption>
       <MechanismScheme mech={mech} />
       <MechanismExplorer mech={mech} />

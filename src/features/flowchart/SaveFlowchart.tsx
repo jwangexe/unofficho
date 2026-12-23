@@ -4,6 +4,7 @@ import { useAccount } from '@/features/account/store';
 import { Logo } from '@/ui/Logo';
 import { Rad } from '@/ui/Rad';
 import { elementToPng, saveImage } from './image';
+import { localeTag, tr } from '@/i18n';
 
 const PAD = 32;
 /** Wide enough for the question to read well over a small flowchart. */
@@ -13,7 +14,7 @@ const TEXT_WIDTH = 760;
 
 /** "22 December 2026, 14:05", in the student's own time zone. */
 const stamp = (d: Date) =>
-  `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+  `${d.toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' })}`;
 
 /**
  * "Save as image": the logo, the student's name, Rad and the time along the top, then the problem, then its flowchart,
@@ -44,7 +45,7 @@ export function SaveFlowchart({
     if (state !== 'making') return;
     const viewport = paneRef.current?.querySelector('.react-flow__viewport')?.cloneNode(true) as HTMLElement | undefined;
     const make = async () => {
-      if (!viewport) throw new Error('No flowchart to copy');
+      if (!viewport) throw new Error(tr('No flowchart to copy'));
       viewport.style.transform = 'none';
       chartRef.current!.replaceChildren(viewport);
       const slug = title
@@ -68,11 +69,11 @@ export function SaveFlowchart({
         onClick={() => setState('making')}
         className="min-h-11 rounded-xl bg-accent px-4 font-medium text-accent-ink shadow-sm disabled:opacity-60"
       >
-        {state === 'making' ? 'Making the image…' : 'Save as image'}
+        {state === 'making' ? tr('Making the image…') : tr('Save as image')}
       </button>
       {state === 'failed' && (
         <p role="alert" className="mt-1 max-w-56 rounded-lg bg-surface px-2 py-1 text-sm text-bad">
-          The image could not be made. Try again, or take a screenshot.
+          {tr('The image could not be made. Try again, or take a screenshot.')}
         </p>
       )}
       {state === 'making' &&

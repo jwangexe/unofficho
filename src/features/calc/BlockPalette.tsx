@@ -8,10 +8,14 @@ import { Tex } from '@/ui/Tex';
 import { ARITHMETIC_NOTE, isArithmetic, isGcseConstant } from './arithmeticOnly';
 import { FLOW_ARITH } from './flow/model';
 import { TOPIC_NAMES, useVisibleFormulas } from './OperationSheet';
+import { tr } from '@/i18n';
 
 /** A block in the palette: what is added to the canvas when it is dragged there or tapped. */
 export type PaletteItem =
-  { kind: 'formula'; id: string } | { kind: 'arith'; op: ArithOp } | { kind: 'const'; id: string } | { kind: 'number' };
+  | { kind: 'formula'; id: string }
+  | { kind: 'arith'; op: ArithOp }
+  | { kind: 'const'; id: string }
+  | { kind: 'number' };
 
 /** A stable key for a palette block, to tell which one is being dragged. */
 export const paletteKey = (m: PaletteItem) => (m.kind === 'number' ? m.kind : `${m.kind}:${m.kind === 'arith' ? m.op : m.id}`);
@@ -23,7 +27,7 @@ export const paletteName = (m: PaletteItem) =>
     : m.kind === 'arith'
       ? (FLOW_ARITH.find((d) => d.op === m.op)?.name ?? m.op)
       : m.kind === 'number'
-        ? 'Constant'
+        ? tr('Constant')
         : (CONSTANTS.find((c) => c.id === m.id)?.name ?? m.id);
 
 type DragProps = { onPointerDown: (e: PointerEvent<HTMLButtonElement>) => void };
@@ -100,14 +104,14 @@ export function BlockPalette({
     'flex min-h-14 w-28 shrink-0 items-center rounded-xl border border-dashed border-border px-3 text-left text-sm text-muted lg:mt-1 lg:min-h-11 lg:w-auto lg:border-0 lg:px-0';
 
   return (
-    <section aria-label="Blocks" className="min-w-0">
+    <section aria-label={tr('Blocks')} className="min-w-0">
       <p className="mb-2 hidden text-xs text-muted lg:block">
-        Drag a block onto the canvas, or tap it. Then drag from its dot to a gap to connect them.
+        {tr('Drag a block onto the canvas, or tap it. Then drag from its dot to a gap to connect them.')}
       </p>
       {arithmeticOnly && <p className="mb-2 text-xs text-muted">{ARITHMETIC_NOTE}</p>}
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin] lg:block lg:space-y-3 lg:overflow-visible lg:pb-0">
         <div className={group}>
-          <h3 className={heading}>Maths</h3>
+          <h3 className={heading}>{tr('Maths')}</h3>
           <ul className={list}>
             {block(
               { kind: 'number' },
@@ -115,7 +119,7 @@ export function BlockPalette({
                 <span aria-hidden className="text-base">
                   123
                 </span>
-                <span className="truncate text-xs leading-tight text-muted">Constant</span>
+                <span className="truncate text-xs leading-tight text-muted">{tr('Constant')}</span>
               </>,
               'border-l-muted',
             )}
@@ -137,13 +141,13 @@ export function BlockPalette({
           <div className={group}>
             <h3 className={heading}>
               {TOPIC_NAMES[PINNED]}
-              {topic !== PINNED && TOPIC_NAMES[topic] ? ` and ${TOPIC_NAMES[topic]}` : ''}
+              {topic !== PINNED && TOPIC_NAMES[topic] ? tr(' and {0}', TOPIC_NAMES[topic]) : ''}
             </h3>
             <ul className={list}>{first.map((f) => formulaBlock(f.id))}</ul>
             {others.length > 0 && (
               <>
                 <button type="button" onClick={() => setShowOthers((x) => !x)} aria-expanded={showOthers} className={toggle}>
-                  {showOthers ? '▾' : '▸'} Other topics
+                  {tr('{0} Other topics', showOthers ? '▾' : '▸')}
                 </button>
                 {showOthers && <ul className={list}>{others.map((f) => formulaBlock(f.id))}</ul>}
               </>
@@ -152,7 +156,7 @@ export function BlockPalette({
         )}
         <div className={group}>
           <button type="button" onClick={() => setShowConstants((x) => !x)} aria-expanded={showConstants} className={toggle}>
-            {showConstants ? '▾' : '▸'} Constants
+            {tr('{0} Constants', showConstants ? '▾' : '▸')}
           </button>
           {showConstants && (
             <ul className={list}>

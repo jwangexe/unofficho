@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import { api, type User } from './api';
 import { clearLocalProgress, adoptLocalProgress, syncNow } from './sync';
 import { clearUsage, flushUsage } from './usage';
+import { tr } from '@/i18n';
 
 const CACHE = 'unofficho.account';
 
@@ -76,7 +77,7 @@ export const useAccount = create<AccountState>((set, get) => ({
   },
   deleteAccount: async () => {
     const r = await api('DELETE', '/api/auth/me');
-    if (r.status !== 200) return r.error ?? 'Could not reach UnoffIChO. Check your connection and try again.';
+    if (r.status !== 200) return r.error ?? tr('Could not reach UnoffIChO. Check your connection and try again.');
     clearUsage();
     await clearLocalProgress();
     writeCache(null);

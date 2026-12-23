@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ELEMENTS, massText, place, type MassTable } from '@/engine/elements';
+import { tr } from '@/i18n';
 
 /** The four blocks, tinted with the theme's own colours: in the table, and more strongly on the small map. */
 const TINTS = {
@@ -63,8 +64,8 @@ export function PeriodicTable({
         ref={mapRef}
         type="button"
         data-periodic-map
-        aria-label="Periodic table"
-        title="Periodic table"
+        aria-label={tr('Periodic table')}
+        title={tr('Periodic table')}
         aria-expanded={open}
         onClick={() => {
           setSaid('');
@@ -76,7 +77,7 @@ export function PeriodicTable({
       </button>
       {open && (
         <section
-          aria-label="Periodic table"
+          aria-label={tr('Periodic table')}
           className="absolute right-2 bottom-2 z-30 flex max-h-[calc(100%-1rem)] max-w-[calc(100%-1rem)] flex-col rounded-2xl border border-border bg-surface shadow-lg"
           onKeyDown={(e) => {
             // Here, the keys are the table's own: not the feed's, nor the canvas's.
@@ -86,12 +87,12 @@ export function PeriodicTable({
         >
           <div className="flex shrink-0 items-center gap-2 pl-3">
             <p className="min-w-0 flex-1 truncate text-sm text-muted" role="status">
-              {said || 'Tap an element for its mass.'}
+              {said || tr('Tap an element for its mass.')}
             </p>
             <button
               ref={closeRef}
               type="button"
-              aria-label="Close periodic table"
+              aria-label={tr('Close periodic table')}
               onClick={() => setOpen(false)}
               className="grid size-11 shrink-0 place-items-center text-muted"
             >
@@ -108,7 +109,7 @@ export function PeriodicTable({
                     type="button"
                     aria-pressed={on}
                     title={e.name}
-                    onClick={() => setSaid(onTap(e.symbol) ? `${e.name} added` : `${e.name} taken off`)}
+                    onClick={() => setSaid(onTap(e.symbol) ? tr('{0} added', e.name) : tr('{0} taken off', e.name))}
                     style={{ gridRow: e.row, gridColumn: e.col }}
                     className={`flex h-11 flex-col items-center justify-center rounded-sm leading-none active:opacity-70 ${on ? 'bg-accent text-accent-ink' : `${e.tint} text-text`}`}
                   >

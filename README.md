@@ -19,7 +19,7 @@ Existing resources are excellent but heavy: long past papers, thick textbooks, P
 - **fits in a pocket:** one card per screen, thumb-reachable controls, offline after the first visit
 - **trains the right habits:** building a solution from formulas with units, deriving rate laws instead of memorising them, deciding what a reagent does and does not touch
 - **gives feedback that teaches:** not just "wrong", but *where* a route went wrong, the classic misconception it matches, and the limiting cases of a result
-- **brings mistakes back:** spaced repetition across every section, so missed items return before they are forgotten
+- **brings mistakes back:** spaced repetition across every section (FSRS for reagents), so missed items return before they are forgotten
 - **is useful to others:** IChO participants and national camp qualifiers, not just its author
 
 It is free, with an account that keeps your progress in step across your devices, and no adverts or tracking.
@@ -60,6 +60,7 @@ There are 10 classic mechanisms, including Lindemann, Michaelis–Menten, compet
 - A canvas answered correctly is tidied into a flowchart (`src/features/flowchart/`), which can be saved as an image, with the student's name and the time.
 
 ### Reagents
+- **Conversions** (A-Level): choose the reagents and conditions that turn one organic compound into another.
 - **Classify:** tap every role a reagent can play. Partial credit is given, and defensible extra roles are neither rewarded nor penalised.
 - **Fast:** one tap, using a two-column grid of roles.
 - **Will it react?:** decide which groups react, then pick the product from drawn structures.
@@ -86,6 +87,7 @@ Two-minute pages, written originally for this app, with:
 ### Also
 - **Rad**, the mascot (a free radical with one unpaired electron), gives a first-visit tour of Calculations and of Mechanisms.
 - **Suggestions:** a speech-bubble button on every screen sends feedback to a small database. The owner reads it on a password-protected `/inbox` page.
+- **Demo** (`/demo`, not linked anywhere): a GCSE calculation, a reagent, a Book page and the site's totals, for showing people the app. It needs no account and saves nothing. The totals show only on a device where `/stats` has been unlocked.
 - **Stats** (`/stats`, password-protected): totals of students, the countries they chose, active students, minutes in the app and answers. The app reports each signed-in student's daily minutes in use (`src/features/account/usage.ts`); the Worker adds them up (`worker/stats.ts`) and never sends names or emails.
 - **Review mode** (`/review`, password-protected) is for checking content accuracy:
   - **Calculations:** solve each question blind, then compare with the reference and its intermediate steps.

@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Logo } from '@/ui/Logo';
+import { LanguageButton } from '@/ui/LanguageSelect';
 import { GearIcon, InfoIcon, MoonIcon, SunIcon } from '@/ui/icons';
 import { LevelPicker } from '@/features/level/LevelPicker';
 import { useLevelStore } from '@/features/level/store';
@@ -14,6 +15,7 @@ import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
 import { HEADER_BUTTON } from './headerButton';
 import { TabBar } from './TabBar';
 import { useTheme } from './theme';
+import { tr } from '@/i18n';
 
 /** Pages whose content depends on the level: the picker covers them until one is chosen. Others (About, guides, a 404) read fine without. */
 const PICKER = /^\/($|calc|reagents|book|progress)/;
@@ -41,7 +43,7 @@ export function Layout() {
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink"
         >
-          Skip to content
+          {tr('Skip to content')}
         </a>
         <header
           className={`flex items-center justify-between border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top)] ${full ? 'hidden' : ''}`}
@@ -50,35 +52,33 @@ export function Layout() {
             <Link to="/" className="py-3 text-lg">
               <Logo />
             </Link>
-            {/* A phone has room for "New" beside the icons and account button, not "What's new"; a 320 px one for neither. */}
+            {/* Phones have no room for this; the About page links to it too. */}
             <Link
               to="/changelog"
-              aria-label="What's new"
-              className="rounded-md bg-accent/15 px-2 py-1 text-xs font-medium whitespace-nowrap text-accent max-[359px]:hidden"
+              className="rounded-md bg-accent/15 px-2 py-1 text-xs font-medium whitespace-nowrap text-accent max-[539px]:hidden"
             >
-              <span className="hidden min-[400px]:inline">What's new</span>
-              <span className="min-[400px]:hidden">New</span>
+              {tr("What's new")}
             </Link>
           </div>
           <div className="flex min-w-0 items-center">
+            <LanguageButton />
             <SuggestButton />
             {/* Each icon has its word under it; the word is also the button's name for screen readers. */}
             <button type="button" onClick={toggle} className={HEADER_BUTTON}>
               {theme === 'dark' ? <SunIcon width={20} height={20} /> : <MoonIcon width={20} height={20} />}
-              {/* "mode" would squeeze the student's name on a 320 px phone. */}
-              <span>
-                {theme === 'dark' ? 'Light' : 'Dark'}
-                <span className="max-[359px]:hidden"> mode</span>
-              </span>
+              {/* The full name would squeeze the student's name on a phone. */}
+              <span className="min-[540px]:hidden">{theme === 'dark' ? tr('Light') : tr('Dark')}</span>
+              <span className="max-[539px]:hidden">{theme === 'dark' ? tr('Light mode') : tr('Dark mode')}</span>
             </button>
             {/* On phones the account button stands in for Settings: both open it. */}
             <Link to="/settings" className={`${HEADER_BUTTON} max-sm:hidden`}>
               <GearIcon width={20} height={20} />
-              Settings
+              {tr('Settings')}
             </Link>
-            <Link to="/about" className={HEADER_BUTTON}>
+            {/* A 320 px phone has no room for this; the homepage links to it too. */}
+            <Link to="/about" className={`${HEADER_BUTTON} max-[359px]:hidden`}>
               <InfoIcon width={20} height={20} />
-              Info
+              {tr('Info')}
             </Link>
             <AccountButton />
           </div>

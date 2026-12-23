@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { reactItems, reagentById } from '@/data';
+import { conversionById, reactItems, reagentById } from '@/data';
 import { bookPageById } from '@/data/book';
 import { mechanismById } from '@/data/mechanisms';
 import { ROLE_LABELS } from '@/data/schemas';
@@ -9,6 +9,7 @@ import { getUnit } from '@/engine/units';
 import { RichText } from '@/features/book/QuickChecks';
 import { mdxComponents } from '@/features/book/mdx';
 import { MechanismScheme } from '@/features/mechanisms/MechanismScheme';
+import { ConversionScheme } from '@/features/reagents/ConversionCard';
 import { ReagentIdentity } from '@/features/reagents/ReagentHeader';
 import { Structure } from '@/ui/Structure';
 import { Tex } from '@/ui/Tex';
@@ -76,6 +77,21 @@ function reagentChecks(item: QueueItem): { view: ReactNode; checks: Check[] } {
       ...r.chemoselectivity.map((u, i) => ({ key: `sel-${i}`, label: `Selectivity: ${u}` })),
       ...r.pitfalls.map((u, i) => ({ key: `pit-${i}`, label: `Pitfall: ${u}` })),
       ...todo(r.todoVerify),
+    ],
+  };
+}
+
+function conversionChecks(item: QueueItem): { view: ReactNode; checks: Check[] } {
+  const c = conversionById.get(item.id)!;
+  return {
+    view: <ConversionScheme c={c} />,
+    checks: [
+      { key: 'from', label: `Structure matches its name: ${c.from.name}` },
+      { key: 'to', label: `Structure matches its name: ${c.to.name}` },
+      { key: 'right', label: `Gives the product: ${c.reagents}` },
+      ...c.wrong.map((w, i) => ({ key: `w-${i}`, label: `Does not give the product: ${w}` })),
+      ...sentences(c.explanation).map((t, i) => ({ key: `e-${i}`, label: `Explanation: ${t}` })),
+      ...todo(c.todoVerify),
     ],
   };
 }
@@ -270,7 +286,7 @@ export function ChecklistReview({ item, onDone }: { item: QueueItem; onDone: (me
   const [checked, setChecked] = useState<Set<string>>(new Set());
   if (item.kind === 'book') return <BookReview key={item.key} item={item} onDone={onDone} />;
   const { view, checks } =
-    item.kind === 'reagent' ? reagentChecks(item) : item.kind === 'react' ? reactChecks(item) : item.kind === 'mechanism' ? mechanismChecks(item) : formulaChecks(item);
+    item.kind === 'reagent' ? reagentChecks(item) : item.kind === 'react' ? reactChecks(item) : item.kind === 'conversion' ? conversionChecks(item) : item.kind === 'mechanism' ? mechanismChecks(item) : formulaChecks(item);
   const toggle = (k: string) => setChecked((s) => (s.has(k) ? new Set([...s].filter((x) => x !== k)) : new Set([...s, k])));
   return (
     <div className="space-y-3">

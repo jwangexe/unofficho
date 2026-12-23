@@ -1,5 +1,6 @@
 import { BaseEdge, Handle, Position, useUpdateNodeInternals, type Edge, type EdgeProps } from '@xyflow/react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { tr } from '@/i18n';
 
 /** The question's block on the canvas. */
 export const PROBLEM = 'problem';
@@ -69,7 +70,7 @@ export function ProblemBlock({ id, links, children }: { id: string; links: reado
     <div
       ref={ref}
       role="group"
-      aria-label="Question"
+      aria-label={tr('Question')}
       className="flow-problem w-min min-w-[340px] rounded-xl border border-l-4 border-border border-l-text bg-surface text-text shadow-sm"
     >
       {children}

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { tr } from '@/i18n';
 
 /**
  * Bottom sheet: thumb-reachable panel over the current screen. Portalled to <body> so it can
@@ -43,7 +44,7 @@ export function Sheet({
   return createPortal(
     <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       {onClose ? (
-        <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 bg-black/50" onClick={onClose} />
+        <button type="button" aria-label={tr('Close')} tabIndex={-1} className="absolute inset-0 bg-black/50" onClick={onClose} />
       ) : (
         <div className="absolute inset-0 bg-black/50" />
       )}
@@ -62,7 +63,7 @@ export function Sheet({
               type="button"
               onClick={onClose}
               className="grid size-11 place-items-center text-muted"
-              aria-label="Close"
+              aria-label={tr('Close')}
             >
               ✕
             </button>

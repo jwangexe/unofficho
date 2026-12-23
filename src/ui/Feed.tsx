@@ -1,11 +1,11 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
+import { tr } from '@/i18n';
 
 export interface FeedHandle {
   scrollTo: (index: number) => void;
 }
 
-export const prefersReducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** True when a key press belongs to a text field or an open dialog rather than the feed. */
 const keyIsTaken = (e: KeyboardEvent) => {
@@ -33,7 +33,7 @@ export const Feed = forwardRef(function Feed<T>(
     render,
     onIndexChange,
     locked = false,
-    itemLabel = 'Card',
+    itemLabel = tr('Card'),
   }: {
     items: readonly T[];
     getKey: (item: T) => string;
@@ -112,11 +112,13 @@ export const Feed = forwardRef(function Feed<T>(
       </p>
     </>
   );
-}) as <T>(p: {
-  items: readonly T[];
-  getKey: (item: T) => string;
-  render: (item: T, index: number, active: boolean) => ReactNode;
-  onIndexChange?: (index: number) => void;
-  locked?: boolean;
-  itemLabel?: string;
-} & { ref?: React.Ref<FeedHandle> }) => ReactNode;
+}) as <T>(
+  p: {
+    items: readonly T[];
+    getKey: (item: T) => string;
+    render: (item: T, index: number, active: boolean) => ReactNode;
+    onIndexChange?: (index: number) => void;
+    locked?: boolean;
+    itemLabel?: string;
+  } & { ref?: React.Ref<FeedHandle> },
+) => ReactNode;
