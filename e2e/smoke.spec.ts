@@ -97,6 +97,33 @@ test('Rad’s three Calculations hints follow the first question, hide for good,
   );
 });
 
+test('blocks view: Rad’s three hints follow the canvas: add a block, connect it, submit', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.calcView', 'blocks');
+    localStorage.removeItem('unofficho.tutorial.calc');
+  });
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const tip = card.getByRole('complementary', { name: 'Tip from Rad' });
+  await expect(tip).toContainText('1 of 3: add a block');
+  // A square root or ln has one gap, and a typed constant fills it, whatever the question gives.
+  const tools = card.getByRole('region', { name: 'Blocks' });
+  await tools.getByRole('button', { name: 'Constant', exact: true }).click();
+  await expect(tip).toContainText('2 of 3: connect it');
+  await tools.getByRole('button', { name: 'Natural log' }).click();
+  const nodes = card.locator('.react-flow__node');
+  const constant = nodes.filter({ has: page.getByRole('group', { name: 'Constant', exact: true }) });
+  await constant.getByRole('textbox').fill('2');
+  await constant.locator('.react-flow__handle.source').click();
+  await nodes.locator('[data-handleid="a"]').click();
+  await expect(tip).toContainText('3 of 3: submit');
+
+  await tip.getByRole('button', { name: 'Hide tips' }).click();
+  await expect(tip).toBeHidden();
+  await page.getByRole('button', { name: 'How Calculations works' }).click();
+  await expect(tip).toContainText('1 of 3: add a block');
+});
+
 test('signed out, practice asks you to sign in in place, and the public pages stay open', async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem('unofficho.account'));
   await page.goto('/calc');
@@ -1081,6 +1108,33 @@ async function openMechanismBlocks(page: Page, id: string) {
   await expect(card.getByRole('button', { name: 'Blocks' })).toHaveAttribute('aria-pressed', 'true');
   return card;
 }
+
+test('the Mechanisms tour describes the blocks canvas, and the chips view its own steps', async ({ page }) => {
+  const card = await openMechanismBlocks(page, 'mech-consecutive');
+  const tour = page.getByRole('dialog', { name: 'Mechanisms tutorial' });
+  const titles = async () => {
+    await page.getByRole('button', { name: 'How Mechanisms works' }).click();
+    const seen: string[] = [];
+    for (;;) {
+      seen.push((await tour.getByRole('heading').textContent())!);
+      const next = tour.getByRole('button', { name: 'Next', exact: true });
+      if ((await next.count()) === 0) break;
+      await next.click();
+    }
+    await tour.getByRole('button', { name: 'Got it' }).click();
+    return seen;
+  };
+  expect(await titles()).toEqual([
+    'Mechanisms',
+    'The mechanism',
+    '1. Build the equations',
+    '2. Connect the rates',
+    '3. Check, then solve',
+    '4. The rate law',
+  ]);
+  await card.getByRole('button', { name: 'Blocks', exact: true }).click();
+  expect(await titles()).toContain('2. Solve by substitution');
+});
 
 test('a mechanism canvas: a wrong arrow costs a slip, then solve and pick', async ({ page }) => {
   const card = await openMechanismBlocks(page, 'mech-consecutive');

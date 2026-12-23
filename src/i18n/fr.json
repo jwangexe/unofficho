@@ -747,5 +747,19 @@
   "This needs {0} from its Solve block.": "Il faut ici {0}, fourni par son bloc Résoudre.",
   "step {0}": "étape {0}",
   "step {0} forward": "étape {0}, directe",
-  "step {0} backward": "étape {0}, inverse"
+  "step {0} backward": "étape {0}, inverse",
+  "3 of 3: submit": "3 sur 3 : valide",
+  "1 of 3: add a block": "1 sur 3 : ajoute un bloc",
+  "Any values you’re given are on the canvas. Tap a formula or some maths to add it.": "Les données sont déjà en place. Touche une formule ou une opération pour l’ajouter.",
+  "2 of 3: connect it": "2 sur 3 : relie-le",
+  "Drag from a value’s dot to a gap in your block, or tap one then the other. Fill every gap.": "Tire du point d’une valeur à une case du bloc, ou touche l’un puis l’autre. Remplis chaque case.",
+  "Add more blocks if you need to. Connect your final result to Answer, then tap Submit.": "Ajoute d’autres blocs si besoin. Relie ton résultat final à Réponse, puis touche Valider.",
+  "1. Build the equations": "1. Construis les équations",
+  "Add a Steady state block for each intermediate in steady state, or a Pre-equilibrium block for a fast step, and choose which.": "Ajoute un bloc État quasi stationnaire pour chaque intermédiaire concerné, ou un bloc Prééquilibre pour une étape rapide, et choisis lequel.",
+  "2. Connect the rates": "2. Relie les vitesses",
+  "Each step’s rate is a block. Drag from its dot to a gap, such as Formed by or Used up by. Tap ×1 on the arrow to make it ×2 if two form or go at once.": "La vitesse de chaque étape est un bloc. Tire depuis son point jusqu’à une case, comme Formé par ou Consommé par. Touche ×1 sur la flèche pour passer à ×2 si deux sont formés ou consommés à la fois.",
+  "3. Check, then solve": "3. Vérifie, puis résous",
+  "Tap Check whenever you like, and I’ll mark anything wrong. Connect each correct equation to a Solve block and put its terms on the top or bottom.": "Touche Vérifier quand tu veux : je signalerai les erreurs. Relie chaque équation correcte à un bloc Résoudre et place ses termes en haut ou en bas.",
+  "4. The rate law": "4. La loi de vitesse",
+  "Connect what you’ve solved to the Rate block, check it, and choose the simplified rate law.": "Relie ce que tu as résolu au bloc Vitesse, vérifie, puis choisis la loi de vitesse simplifiée."
 }

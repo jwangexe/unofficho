@@ -300,7 +300,7 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
   return (
     <MechCtx.Provider value={ctx}>
       <div className="flex gap-2">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label={tr('Add a block')}>
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label={tr('Add a block')} data-tour="mech-blocks">
           {paletteFor(mech).map((b) => (
             <button
               key={b}
@@ -319,6 +319,7 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
         <button
           type="button"
           onClick={check}
+          data-tour="mech-check"
           disabled={st.finalPick !== undefined}
           className="min-h-11 shrink-0 rounded-xl border border-accent px-3 text-sm font-medium sm:px-6 disabled:opacity-40"
         >
@@ -328,6 +329,7 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
       <div
         ref={paneRef}
         data-mech-pane
+        data-tour="mech-canvas"
         className={`${solved ? 'flow-tidy ' : ''}flow-canvas min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface-2/40`}
       >
         <ReactFlow<BlockNode, WireEdge>

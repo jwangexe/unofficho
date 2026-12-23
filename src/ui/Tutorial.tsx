@@ -31,7 +31,7 @@ export function markTutorialSeen(id: string) {
 }
 
 /** The target on screen: in a feed, the card being shown rather than its inert neighbours. */
-function findTarget(name: string): HTMLElement | null {
+export function findTarget(name: string): HTMLElement | null {
   const all = [...document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)];
   return all.find((el) => !el.closest('[inert]') && el.getClientRects().length > 0) ?? null;
 }
@@ -118,7 +118,7 @@ export function Tutorial({ steps, label, onClose }: { steps: readonly TourStep[]
             <p className="text-xs text-muted">{tr('{0} of {1}', i + 1, steps.length)}</p>
             <h2 className="mt-0.5 font-semibold">{step.title}</h2>
             <p className="mt-1 text-[0.95rem] leading-relaxed">{step.text}</p>
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-3 flex items-center gap-2 max-[359px]:flex-wrap max-[359px]:justify-end">
               {!last && (
                 <button type="button" onClick={onClose} className="min-h-10 px-1 text-sm text-muted">
                   {tr('Skip')}
@@ -126,7 +126,11 @@ export function Tutorial({ steps, label, onClose }: { steps: readonly TourStep[]
               )}
               <span className="flex-1" />
               {i > 0 && (
-                <button type="button" onClick={() => go(-1)} className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm font-medium">
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm font-medium max-[359px]:px-2"
+                >
                   {tr('Back')}
                 </button>
               )}
@@ -134,7 +138,7 @@ export function Tutorial({ steps, label, onClose }: { steps: readonly TourStep[]
                 ref={next}
                 type="button"
                 onClick={() => (last ? onClose() : go(1))}
-                className="min-h-10 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink"
+                className="min-h-10 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink max-[359px]:px-2.5"
               >
                 {last ? tr('Got it') : tr('Next')}
               </button>

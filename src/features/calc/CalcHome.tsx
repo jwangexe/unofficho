@@ -15,8 +15,8 @@ import { useCalcView, useFullScreen } from './view';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { TITLES } from '@/app/seo';
 import { useSavedMode } from '../useSavedMode';
-import { markTutorialSeen, Tutorial, tutorialSeen } from '@/ui/Tutorial';
-import { MECHANISMS_TOUR } from './tours';
+import { findTarget, markTutorialSeen, Tutorial, tutorialSeen, type TourStep } from '@/ui/Tutorial';
+import { MECHANISMS_BLOCKS_TOUR, MECHANISMS_TOUR } from './tours';
 import { useOnboarding } from './onboarding';
 import { LEVELS, type CalcModeId } from '@/data/levels';
 import { inLevel, pickWeighted, weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
@@ -294,11 +294,13 @@ export default function CalcHome() {
   const levelChosen = useLevelStore((s) => s.level !== null);
   const loadOnboarding = useOnboarding((s) => s.load);
   useEffect(() => void loadOnboarding(), [loadOnboarding]);
-  const [tour, setTour] = useState(false);
+  const [tour, setTour] = useState<TourStep[] | null>(null);
+  // Even in the Blocks view a few mechanisms have no canvas, so the tour goes by what the card shows.
+  const startTour = () => setTour(findTarget('mech-canvas') ? MECHANISMS_BLOCKS_TOUR : MECHANISMS_TOUR);
   useEffect(() => {
     if (mode !== 'mechanisms' || !levelChosen || tutorialSeen('mechanisms')) return;
     // Let the first card render, so the tour can point at it.
-    const t = setTimeout(() => setTour(true), 450);
+    const t = setTimeout(startTour, 450);
     return () => clearTimeout(t);
   }, [mode, levelChosen]);
 
@@ -354,7 +356,7 @@ export default function CalcHome() {
         <LevelChip />
         <button
           type="button"
-          onClick={() => (mode === 'mechanisms' ? setTour(true) : useOnboarding.getState().replayHints())}
+          onClick={() => (mode === 'mechanisms' ? startTour() : useOnboarding.getState().replayHints())}
           aria-label={mode === 'mechanisms' ? tr('How Mechanisms works') : tr('How Calculations works')}
           className="grid size-9 shrink-0 place-items-center rounded-md bg-surface-2 text-sm font-semibold text-muted"
         >
@@ -363,11 +365,11 @@ export default function CalcHome() {
       </div>
       {tour && mode === 'mechanisms' && levelChosen && (
         <Tutorial
-          steps={MECHANISMS_TOUR}
+          steps={tour}
           label={tr('Mechanisms tutorial')}
           onClose={() => {
             markTutorialSeen('mechanisms');
-            setTour(false);
+            setTour(null);
           }}
         />
       )}

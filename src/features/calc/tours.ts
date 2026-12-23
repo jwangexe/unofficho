@@ -1,8 +1,8 @@
-/** First-visit tutorial for Mechanisms, presented by Rad. Calculations uses the hints in onboarding.ts. */
+/** First-visit tutorials for Mechanisms, presented by Rad. Calculations uses the hints in onboarding.ts. */
 import type { TourStep } from '@/ui/Tutorial';
 import { tr } from '@/i18n';
 
-export const MECHANISMS_TOUR: TourStep[] = [
+const INTRO: TourStep[] = [
   {
     pose: 'idle',
     title: tr('Mechanisms'),
@@ -14,6 +14,10 @@ export const MECHANISMS_TOUR: TourStep[] = [
     title: tr('The mechanism'),
     text: tr('These are the elementary steps, with rate constants on the arrows. Each step’s rate is k times the reaction concentrations.'),
   },
+];
+
+export const MECHANISMS_TOUR: TourStep[] = [
+  ...INTRO,
   {
     pose: 'pointing',
     target: 'style',
@@ -47,5 +51,40 @@ export const MECHANISMS_TOUR: TourStep[] = [
     target: 'modes',
     title: tr('Then explore'),
     text: tr('You can switch the approximations to see how the rate law and its limiting cases change.'),
+  },
+];
+
+/** The same, for a mechanism derived with blocks on a canvas. */
+export const MECHANISMS_BLOCKS_TOUR: TourStep[] = [
+  ...INTRO,
+  {
+    pose: 'thinking',
+    target: 'mech-blocks',
+    title: tr('1. Build the equations'),
+    text: tr(
+      'Add a Steady state block for each intermediate in steady state, or a Pre-equilibrium block for a fast step, and choose which.',
+    ),
+  },
+  {
+    pose: 'pointing',
+    target: 'mech-canvas',
+    title: tr('2. Connect the rates'),
+    text: tr(
+      'Each step’s rate is a block. Drag from its dot to a gap, such as Formed by or Used up by. Tap ×1 on the arrow to make it ×2 if two form or go at once.',
+    ),
+  },
+  {
+    pose: 'thinking',
+    target: 'mech-check',
+    title: tr('3. Check, then solve'),
+    text: tr(
+      'Tap Check whenever you like, and I’ll mark anything wrong. Connect each correct equation to a Solve block and put its terms on the top or bottom.',
+    ),
+  },
+  {
+    pose: 'correct',
+    target: 'mech-canvas',
+    title: tr('4. The rate law'),
+    text: tr('Connect what you’ve solved to the Rate block, check it, and choose the simplified rate law.'),
   },
 ];

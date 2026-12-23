@@ -73,3 +73,23 @@ for (const language of ['zh-Hans', 'zh-Hant', 'es', 'fr']) {
     }
   });
 }
+
+for (const language of ['zh-Hans', 'zh-Hant', 'es', 'fr']) {
+  test(`${language}: Rad’s Mechanisms tour fits a 320 px phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await start(page, { language });
+    await page.goto('/calc?ids=mech%3Amech-consecutive');
+    const tour = page.getByRole('dialog');
+    await expect(tour).toBeVisible();
+    for (let step = 0; step < 6; step++) {
+      const inside = await tour.locator('[aria-live]').evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const buttons = [...el.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
+        return box.top >= 0 && box.bottom <= innerHeight && buttons.every((b) => b.left >= box.left && b.right <= box.right);
+      });
+      expect(inside, `step ${step + 1}`).toBe(true);
+      await tour.getByRole('button').last().click();
+    }
+    await expect(tour).toBeHidden();
+  });
+}

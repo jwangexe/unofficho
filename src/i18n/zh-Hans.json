@@ -747,5 +747,19 @@
   "This needs {0} from its Solve block.": "这里需要由 {0} 的“求解”方块提供结果。",
   "step {0}": "步骤 {0}",
   "step {0} forward": "步骤 {0} 正反应",
-  "step {0} backward": "步骤 {0} 逆反应"
+  "step {0} backward": "步骤 {0} 逆反应",
+  "3 of 3: submit": "3/3：提交",
+  "1 of 3: add a block": "1/3：添加方块",
+  "Any values you’re given are on the canvas. Tap a formula or some maths to add it.": "题目给出的数值已在画布上。点一个公式或运算来添加。",
+  "2 of 3: connect it": "2/3：连接方块",
+  "Drag from a value’s dot to a gap in your block, or tap one then the other. Fill every gap.": "从数值的圆点拖到方块的空位，或依次点两者。填满所有空位。",
+  "Add more blocks if you need to. Connect your final result to Answer, then tap Submit.": "需要时可继续添加方块。把最终结果连到“答案”，再点“提交”。",
+  "1. Build the equations": "1. 搭建方程",
+  "Add a Steady state block for each intermediate in steady state, or a Pre-equilibrium block for a fast step, and choose which.": "为每个处于稳态的中间体添加一个“稳态”方块，或为快速步骤添加一个“预平衡”方块，并选择对应的中间体或步骤。",
+  "2. Connect the rates": "2. 连接速率",
+  "Each step’s rate is a block. Drag from its dot to a gap, such as Formed by or Used up by. Tap ×1 on the arrow to make it ×2 if two form or go at once.": "每一步的速率是一个方块。从它的圆点拖到空位，例如“生成它的步骤”或“消耗它的步骤”。如果一次生成或消耗两个，点箭头上的 ×1 改为 ×2。",
+  "3. Check, then solve": "3. 检查，然后求解",
+  "Tap Check whenever you like, and I’ll mark anything wrong. Connect each correct equation to a Solve block and put its terms on the top or bottom.": "随时可以点“检查”，我会标出错误。把每个正确的方程连到“求解”方块，再把各项放到分子或分母。",
+  "4. The rate law": "4. 速率方程",
+  "Connect what you’ve solved to the Rate block, check it, and choose the simplified rate law.": "把解出的结果连到“速率”方块，检查后选出化简后的速率方程。"
 }

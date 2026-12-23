@@ -20,7 +20,7 @@ import { DerivationLinks } from '../book/DerivationLink';
 import { templateFormulas } from '@/data/templates';
 import { partLetter } from '@/engine/caseStudy';
 import { elementChip, useCalcStore, type Chip } from './store';
-import { HINT_TEXT, useOnboarding } from './onboarding';
+import { flowStage, HINT_TEXT, useOnboarding } from './onboarding';
 import { useLevelStore } from '../level/store';
 import { Rad } from '@/ui/Rad';
 import { reactionIn, speciesIn, type QuestionSpecies } from '@/engine/species';
@@ -106,8 +106,7 @@ export function QuestionCard({
   const view = useCalcView((s) => s.view);
   const setView = useCalcView((s) => s.setView);
   const blocks = view === 'blocks';
-  // Rad's hints describe the chips view.
-  const showHints = onboarding.hints && active && levelChosen && !exam && !blocks;
+  const showHints = onboarding.hints && active && levelChosen && !exam;
   const [sheet, setSheetState] = useState<SheetMode | null>(null);
   const elapsed = useCardTimer(exam && active, !!card?.result);
   const elapsedAtSubmit = useRef<number | null>(null);
@@ -434,7 +433,10 @@ export function QuestionCard({
             <FlowWorkspace
               chips={card.chips}
               initial={card.flow}
-              onChange={(flow) => setFlow(inst.key, flow)}
+              onChange={(flow) => {
+                setFlow(inst.key, flow);
+                if (active) onboarding.reach(flowStage(flow));
+              }}
               strictUnits={exam}
               table={massTable}
               species={species}
@@ -549,8 +551,8 @@ export function QuestionCard({
         >
           <Rad pose="pointing" size={44} className="shrink-0" />
           <p className="min-w-0 flex-1 text-sm leading-snug">
-            <span className="block text-xs font-semibold text-accent">{HINT_TEXT[onboarding.stage].title}</span>
-            {HINT_TEXT[onboarding.stage].text}
+            <span className="block text-xs font-semibold text-accent">{HINT_TEXT[view][onboarding.stage].title}</span>
+            {HINT_TEXT[view][onboarding.stage].text}
           </p>
           <button
             type="button"
