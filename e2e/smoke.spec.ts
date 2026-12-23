@@ -1019,6 +1019,25 @@ test('answering in Fast mode is recorded on the Progress screen', async ({ page 
   await expect(page.getByRole('meter', { name: 'Reagents accuracy' })).toBeAttached();
 });
 
+test('a reagent comes back at the front of the feed when it is due', async ({ page }) => {
+  await page.goto('/reagents');
+  await page.getByRole('button', { name: 'Fast' }).click();
+  const first = page.getByRole('region', { name: 'Reagent 1', exact: true });
+  const name = await first.getByRole('heading').first().innerText();
+  await first.getByRole('button', { name: 'Reducing agent' }).click();
+  await expect(first.getByRole('status')).toBeVisible();
+  await page.clock.setFixedTime(Date.now() + 10 * 86_400_000);
+  await page.reload();
+  await expect(first.getByRole('heading').first()).toHaveText(name);
+  // The feed goes on past the first few cards, without repeating the one just seen.
+  for (let i = 2; i <= 9; i++) {
+    await page.keyboard.press('ArrowDown');
+    const card = page.getByRole('region', { name: `Reagent ${i}`, exact: true });
+    await expect(card).toBeInViewport({ ratio: 0.9 });
+    await expect(card.getByRole('heading').first()).not.toHaveText(name);
+  }
+});
+
 test('Will it react: picking a product brings the explanation into view and stays on the card', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/reagents');

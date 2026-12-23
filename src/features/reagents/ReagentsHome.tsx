@@ -1,16 +1,18 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { reactItems, reagents } from '@/data';
 import type { ReactItem, Reagent } from '@/data/schemas';
+import { db } from '@/storage/db';
 import { itemId } from '@/storage/progress';
 import { Feed, type FeedHandle } from '@/ui/Feed';
 import { EmptyFocus, FocusBanner, useDueIds, useFocus, type Focus } from '../focus';
 import { useSavedMode } from '../useSavedMode';
 import { ClassifyCard, FastCard } from './ClassifyCard';
+import { nextCards } from './queue';
 import { ReactCard } from './ReactCard';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { TITLES } from '@/app/seo';
 import { LEVELS } from '@/data/levels';
-import { weightedPass, weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
+import { weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
 import { LevelChip } from '../level/LevelChip';
 import { useLevelPrefs } from '../level/store';
 import { tr } from '@/i18n';
@@ -22,6 +24,9 @@ const MODES: { id: Mode; label: string }[] = [
   { id: 'react', label: tr('Will it react?') },
 ];
 const MODE_KEY = 'unofficho.reagentMode';
+
+const reagentId = (r: Reagent) => itemId.reagent(r.id);
+const reactId = (x: ReactItem) => itemId.react(x.id);
 
 type Item = { key: string; reagent?: Reagent; react?: ReactItem };
 
@@ -51,20 +56,42 @@ function focusDeck(focus: Focus, due: Set<string> | null, prefs: LevelPrefs): De
 const deckSize = (deck: Deck, mode: Mode) => (mode === 'react' ? deck.reactItems.length : deck.reagents.length);
 
 let counter = 0;
-/** One shuffled pass through the deck; the feed appends another pass when it runs low. */
-function deal(mode: Mode, deck: Deck): Item[] {
-  return mode === 'react'
-    ? weightedPass(deck.reactItems, Math.random).map((react) => ({ key: `${react.id}#${counter++}`, react }))
-    : weightedPass(deck.reagents, Math.random).map((reagent) => ({ key: `${reagent.id}#${counter++}`, reagent }));
-}
 
 function ModeFeed({ mode, deck }: { mode: Mode; deck: Deck }) {
-  const [items, setItems] = useState<Item[]>(() => deal(mode, deck));
+  const [items, setItems] = useState<Item[]>([]);
   const feed = useRef<FeedHandle>(null);
-  const onIndexChange = useCallback(
-    (i: number) => setItems((cur) => (i >= cur.length - 3 ? [...cur, ...deal(mode, deck)] : cur)),
-    [mode, deck],
-  );
+  const dealt = useRef(new Map<string, number>());
+  const dealing = useRef(false);
+
+  /** Add the next few cards, going by the review schedule as it stands now. */
+  const deal = useCallback(async () => {
+    if (dealing.current) return;
+    dealing.current = true;
+    // Without the schedule (storage blocked) every card counts as new.
+    const rows = await db.srs
+      .where('section')
+      .equals('reagents')
+      .toArray()
+      .catch(() => []);
+    const schedule = new Map(rows.map((s) => [s.itemId, s]));
+    const now = Date.now();
+    const next: Item[] =
+      mode === 'react'
+        ? nextCards(deck.reactItems, reactId, schedule, dealt.current, now).map((react) => ({ key: `${react.id}#${counter++}`, react }))
+        : nextCards(deck.reagents, reagentId, schedule, dealt.current, now).map((reagent) => ({
+            key: `${reagent.id}#${counter++}`,
+            reagent,
+          }));
+    for (const x of next) dealt.current.set(x.react ? reactId(x.react) : reagentId(x.reagent!), now);
+    dealing.current = false;
+    setItems((cur) => [...cur, ...next]);
+  }, [mode, deck]);
+
+  useEffect(() => void deal(), [deal]);
+  const onIndexChange = (i: number) => {
+    if (i >= items.length - 3) void deal();
+  };
+  if (items.length === 0) return null;
   return (
     <Feed
       ref={feed}

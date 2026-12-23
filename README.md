@@ -19,7 +19,7 @@ Existing resources are excellent but heavy: long past papers, thick textbooks, P
 - **fits in a pocket:** one card per screen, thumb-reachable controls, offline after the first visit
 - **trains the right habits:** building a solution from formulas with units, deriving rate laws instead of memorising them, deciding what a reagent does and does not touch
 - **gives feedback that teaches:** not just "wrong", but *where* a route went wrong, the classic misconception it matches, and the limiting cases of a result
-- **brings mistakes back:** spaced repetition across every section, so missed items return before they are forgotten
+- **brings mistakes back:** spaced repetition across every section (FSRS for reagents), so missed items return before they are forgotten
 - **is useful to others:** IChO participants and national camp qualifiers, not just its author
 
 It is free, with an account that keeps your progress in step across your devices, and no adverts or tracking.

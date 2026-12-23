@@ -391,7 +391,11 @@ In the Blocks view a challenge is derived on a canvas, one intermediate solved a
 
 ## Progress data
 
-Progress lives only on the device, in IndexedDB, and can be exported and imported as JSON from the Progress screen. Every answer is stored against a namespaced item id: `calc:<template>`, `mech:<mechanism>`, `reagent:<id>`, `react:<id>` or `book:<page>:<check>`. Each answer also updates that item's SM-2 review schedule:
+Progress lives only on the device, in IndexedDB, and can be exported and imported as JSON from the Progress screen. Every answer is stored against a namespaced item id: `calc:<template>`, `mech:<mechanism>`, `reagent:<id>`, `react:<id>` or `book:<page>:<check>`. Each answer also updates that item's review schedule.
+
+Reagents use FSRS-6 (`src/storage/fsrs.ts`): a fully correct answer counts as Good, at least half right as Hard, and anything less as Again. A card comes back when the chance of remembering it falls to 90%, or 10 minutes after a miss. The feed shows due cards first, then new ones.
+
+Calculations and the Book use SM-2 (`src/storage/srs.ts`):
 
 - intervals of 1 day, then 6 days, then interval × ease
 - a score below 50% resets the item and brings it back 10 minutes later

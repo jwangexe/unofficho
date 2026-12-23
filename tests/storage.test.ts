@@ -122,9 +122,9 @@ describe('spaced repetition', () => {
 
 describe('recordAttempt', () => {
   it('logs the attempt and schedules the item together', async () => {
-    await recordAttempt({ itemId: 'reagent:nabh4', section: 'reagents', topic: 'reduction', score: 1, ts: 1000 }, db);
+    await recordAttempt({ itemId: 'calc:x', section: 'calc', topic: 'thermo', score: 1, ts: 1000 }, db);
     expect(await db.attempts.count()).toBe(1);
-    expect(await db.srs.get('reagent:nabh4')).toMatchObject({ reps: 1, intervalDays: 1, due: 1000 + DAY });
+    expect(await db.srs.get('calc:x')).toMatchObject({ reps: 1, intervalDays: 1, due: 1000 + DAY });
   });
 
   it('normalises bare ids from before namespacing', () => {
