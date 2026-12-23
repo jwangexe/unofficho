@@ -24,7 +24,8 @@ test('a student can change the language, and the choice is kept', async ({ page 
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Commencer' })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Langue' }).selectOption('en');
+  // The globe at the top of every page.
+  await page.getByRole('banner').getByRole('combobox', { name: 'Langue' }).selectOption('en');
   await expect(page.getByRole('link', { name: 'Start practising' })).toBeVisible();
 });
 
@@ -38,14 +39,14 @@ test.describe('with a browser set to Chinese as used in Taiwan', () => {
   });
 });
 
-for (const language of ['zh-Hans', 'zh-Hant', 'es', 'fr']) {
+for (const language of ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr']) {
   test(`${language}: the main screens fit a phone and have no serious violations`, async ({ page }) => {
     await start(page, { language });
     for (const path of ['/', '/calc', '/reagents', '/progress', '/settings']) {
       await page.goto(path);
       // The app itself, not the pre-rendered page it replaces.
       await expect(page.locator('#main[tabindex]').locator('h1, article, section').first()).toBeVisible();
-      for (const width of [320, 360, 375, 412, 480]) {
+      for (const width of [320, 360, 375, 400, 412, 480, 540]) {
         await page.setViewportSize({ width, height: 640 });
         const fits = await page.getByRole('banner').evaluate((el) => el.scrollWidth <= el.clientWidth);
         expect(fits, `header on ${path} at ${width} px`).toBe(true);
@@ -61,12 +62,12 @@ for (const language of ['zh-Hans', 'zh-Hant', 'es', 'fr']) {
   });
 }
 
-for (const language of ['zh-Hans', 'zh-Hant', 'es', 'fr']) {
+for (const language of ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr']) {
   test(`${language}: the signed-out header fits a phone`, async ({ page }) => {
     await start(page, { language, signedIn: false });
     await page.goto('/signin');
     await expect(page.locator('#main[tabindex] h1')).toBeVisible();
-    for (const width of [320, 360, 375, 412, 480]) {
+    for (const width of [320, 360, 375, 400, 412, 480, 540]) {
       await page.setViewportSize({ width, height: 640 });
       const fits = await page.getByRole('banner').evaluate((el) => el.scrollWidth <= el.clientWidth);
       expect(fits, `${width} px`).toBe(true);

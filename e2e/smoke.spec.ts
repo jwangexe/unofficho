@@ -57,9 +57,10 @@ test('homepage button and sections open the right feature and mode', async ({ pa
   await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('mechanisms');
 });
 
-test('What’s new and Credits are reachable from the header and About', async ({ page }) => {
+test('What’s new and Credits are reachable from About', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: "What's new" }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
+  await page.getByRole('link', { name: "what's new" }).click();
   await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
   await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
   await page.getByRole('link', { name: 'reviewers who check the content' }).click();
