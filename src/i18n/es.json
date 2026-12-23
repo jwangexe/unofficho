@@ -761,5 +761,20 @@
   "3. Check, then solve": "3. Comprueba y resuelve",
   "Tap Check whenever you like, and I’ll mark anything wrong. Connect each correct equation to a Solve block and put its terms on the top or bottom.": "Toca Comprobar cuando quieras y marcaré los errores. Conecta cada ecuación correcta a un bloque Resolver y pon sus términos arriba o abajo.",
   "4. The rate law": "4. La ley de velocidad",
-  "Connect what you’ve solved to the Rate block, check it, and choose the simplified rate law.": "Conecta lo que has resuelto al bloque Velocidad, compruébalo y elige la ley de velocidad simplificada."
+  "Connect what you’ve solved to the Rate block, check it, and choose the simplified rate law.": "Conecta lo que has resuelto al bloque Velocidad, compruébalo y elige la ley de velocidad simplificada.",
+  "Demo": "Demostración",
+  "Stats": "Estadísticas",
+  "Build the answer from blocks.": "Construye la respuesta con bloques.",
+  "Learn what each reagent does.": "Aprende qué hace cada reactivo.",
+  "Short pages to revise from.": "Páginas breves para repasar.",
+  "UnoffIChO so far.": "UnoffIChO hasta ahora.",
+  "Next: {0}": "Siguiente: {0}",
+  "Students": "Estudiantes",
+  "{0} new this month": "{0} nuevos este mes",
+  "Countries": "Países",
+  "Active this week": "Activos esta semana",
+  "{0} this month": "{0} este mes",
+  "Questions answered": "Preguntas respondidas",
+  "Time practising": "Tiempo de práctica",
+  "Counted on {0}.": "Recuento del {0}."
 }

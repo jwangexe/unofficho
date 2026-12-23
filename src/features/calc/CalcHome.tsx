@@ -11,7 +11,7 @@ import type { Mechanism } from '@/engine/mechanism';
 import { MechanismCard, type MechanismItem } from '../mechanisms/MechanismCard';
 import { QuestionCard } from './QuestionCard';
 import { useCalcStore } from './store';
-import { useCalcView, useFullScreen } from './view';
+import { useCalcView, useFullScreenPage } from './view';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { TITLES } from '@/app/seo';
 import { useSavedMode } from '../useSavedMode';
@@ -306,17 +306,7 @@ export default function CalcHome() {
 
   // Blocks use the whole width of the screen, and at full screen its whole height too.
   const blocks = useCalcView((s) => s.view === 'blocks');
-  const { on: full, set: setFull } = useFullScreen();
-  useEffect(() => {
-    if (!full) return;
-    if (!blocks) setFull(false);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role="dialog"]')) setFull(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [full, blocks, setFull]);
-  useEffect(() => () => setFull(false), [setFull]);
+  const full = useFullScreenPage(blocks);
 
   const ready = mode === 'mechanisms' ? !waiting : mode === 'case' || !!pool;
 

@@ -761,5 +761,20 @@
   "3. Check, then solve": "3. 檢查，然後求解",
   "Tap Check whenever you like, and I’ll mark anything wrong. Connect each correct equation to a Solve block and put its terms on the top or bottom.": "隨時可以點「檢查」，我會標出錯誤。把每個正確的方程式連到「求解」方塊，再把各項放到分子或分母。",
   "4. The rate law": "4. 速率方程式",
-  "Connect what you’ve solved to the Rate block, check it, and choose the simplified rate law.": "把解出的結果連到「速率」方塊，檢查後選出化簡後的速率方程式。"
+  "Connect what you’ve solved to the Rate block, check it, and choose the simplified rate law.": "把解出的結果連到「速率」方塊，檢查後選出化簡後的速率方程式。",
+  "Demo": "示範",
+  "Stats": "統計",
+  "Build the answer from blocks.": "用方塊搭出答案。",
+  "Learn what each reagent does.": "了解每種試劑的作用。",
+  "Short pages to revise from.": "簡短的複習頁面。",
+  "UnoffIChO so far.": "UnoffIChO 目前的數據。",
+  "Next: {0}": "下一步：{0}",
+  "Students": "學生",
+  "{0} new this month": "本月新增 {0} 人",
+  "Countries": "國家和地區",
+  "Active this week": "本週活躍",
+  "{0} this month": "本月 {0}",
+  "Questions answered": "已答題數",
+  "Time practising": "練習時間",
+  "Counted on {0}.": "統計時間：{0}。"
 }

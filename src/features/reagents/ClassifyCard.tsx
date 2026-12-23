@@ -10,8 +10,8 @@ import { tr } from '@/i18n';
 const recordAttempt = (r: Reagent, score: number, mode: string, meta: Record<string, unknown>) =>
   void record({ itemId: itemId.reagent(r.id), section: 'reagents', topic: r.topic, score, mode, meta });
 
-/** Multi-select classification: tap categories, then Check. */
-export function ClassifyCard({ cardKey, r, onNext }: { cardKey: string; r: Reagent; onNext: () => void }) {
+/** Multi-select classification: tap categories, then Check. `demo`: nothing is saved to the student's progress. */
+export function ClassifyCard({ cardKey, r, demo = false, onNext }: { cardKey: string; r: Reagent; demo?: boolean; onNext: () => void }) {
   const state = useReagentStore((s) => s.cards[cardKey]) ?? emptyCard;
   const update = useReagentStore.getState().update;
   const selected = new Set(state.selected);
@@ -33,7 +33,7 @@ export function ClassifyCard({ cardKey, r, onNext }: { cardKey: string; r: Reage
   const check = () => {
     const res = scoreClassification(r, selected);
     update(cardKey, { checked: true });
-    recordAttempt(r, res.score, 'classify', { selected: [...selected] });
+    if (!demo) recordAttempt(r, res.score, 'classify', { selected: [...selected] });
   };
 
   const chipClass = (role: Role) => {

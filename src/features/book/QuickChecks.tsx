@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { quickCheckItemId, type BookPage } from '@/data/book';
 import type { QuickCheck } from '@/data/schemas';
 import { answer } from '../answer';
@@ -12,7 +12,11 @@ export function RichText({ children }: { children: string }) {
   return <>{parts.map((s, i) => (s.startsWith('$') && s.endsWith('$') && s.length > 2 ? <Tex key={i}>{s.slice(1, -1)}</Tex> : s))}</>;
 }
 
-function record(page: BookPage, q: QuickCheck, score: number) {
+/** On /demo: nothing is saved to the student's progress. */
+const Demo = createContext(false);
+
+function record(page: BookPage, q: QuickCheck, score: number, demo: boolean) {
+  if (demo) return;
   void answer({
     itemId: quickCheckItemId(page.id, q.id),
     section: 'book',
@@ -23,12 +27,13 @@ function record(page: BookPage, q: QuickCheck, score: number) {
 }
 
 function Mcq({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'mcq' }> }) {
+  const demo = useContext(Demo);
   const [picked, setPicked] = useState<number | null>(null);
   const done = picked !== null;
   const pick = (i: number) => {
     if (done) return;
     setPicked(i);
-    record(page, q, i === q.answer ? 1 : 0);
+    record(page, q, i === q.answer ? 1 : 0, demo);
   };
   return (
     <>
@@ -75,12 +80,13 @@ function Mcq({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'mcq'
 }
 
 function Reveal({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'reveal' }> }) {
+  const demo = useContext(Demo);
   const [shown, setShown] = useState(false);
   const [graded, setGraded] = useState<number | null>(null);
   const grade = (score: number) => {
     if (graded !== null) return;
     setGraded(score);
-    record(page, q, score);
+    record(page, q, score, demo);
   };
   if (!shown) {
     return (
@@ -112,24 +118,26 @@ function Reveal({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'r
   );
 }
 
-export function QuickChecks({ page }: { page: BookPage }) {
+export function QuickChecks({ page, demo = false }: { page: BookPage; demo?: boolean }) {
   if (!page.quickChecks.length) return null;
   return (
-    <section aria-labelledby="qc-heading" className="mt-8">
-      <h2 id="qc-heading" className="mb-2 text-lg font-semibold">
-        {tr('Quick check')}
-      </h2>
-      <ol className="space-y-3">
-        {page.quickChecks.map((q, i) => (
-          <li key={q.id} className="rounded-2xl bg-surface p-4">
-            <p className="text-xs text-muted">{tr('{0} of {1}', i + 1, page.quickChecks.length)}</p>
-            <p className="mt-1 leading-relaxed">
-              <RichText>{q.prompt}</RichText>
-            </p>
-            {q.type === 'mcq' ? <Mcq page={page} q={q} /> : <Reveal page={page} q={q} />}
-          </li>
-        ))}
-      </ol>
-    </section>
+    <Demo value={demo}>
+      <section aria-labelledby="qc-heading" className="mt-8">
+        <h2 id="qc-heading" className="mb-2 text-lg font-semibold">
+          {tr('Quick check')}
+        </h2>
+        <ol className="space-y-3">
+          {page.quickChecks.map((q, i) => (
+            <li key={q.id} className="rounded-2xl bg-surface p-4">
+              <p className="text-xs text-muted">{tr('{0} of {1}', i + 1, page.quickChecks.length)}</p>
+              <p className="mt-1 leading-relaxed">
+                <RichText>{q.prompt}</RichText>
+              </p>
+              {q.type === 'mcq' ? <Mcq page={page} q={q} /> : <Reveal page={page} q={q} />}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </Demo>
   );
 }

@@ -71,6 +71,7 @@ export function QuestionCard({
   exam = false,
   examSeconds,
   active = true,
+  demo = false,
   onNext,
   onSheetChange,
 }: {
@@ -82,6 +83,8 @@ export function QuestionCard({
   /** Exam mode: the target time per question at the student's level. */
   examSeconds?: number;
   active?: boolean;
+  /** On /demo: nothing is saved to the student's progress, and Rad's hints stay out of the way. */
+  demo?: boolean;
   onNext: () => void;
   onSheetChange: (open: boolean) => void;
 }) {
@@ -106,7 +109,7 @@ export function QuestionCard({
   const view = useCalcView((s) => s.view);
   const setView = useCalcView((s) => s.setView);
   const blocks = view === 'blocks';
-  const showHints = onboarding.hints && active && levelChosen && !exam;
+  const showHints = onboarding.hints && active && levelChosen && !exam && !demo;
   const [sheet, setSheetState] = useState<SheetMode | null>(null);
   const elapsed = useCardTimer(exam && active, !!card?.result);
   const elapsedAtSubmit = useRef<number | null>(null);
@@ -226,9 +229,9 @@ export function QuestionCard({
     setResult(inst.key, result, !!flowComputed);
     setSelected(null);
     setSheet(null);
-    if (onboarding.hints) onboarding.finishHints();
+    if (onboarding.hints && !demo) onboarding.finishHints();
     elapsedAtSubmit.current ??= elapsed;
-    if (!card.recorded) {
+    if (!card.recorded && !demo) {
       markRecorded(inst.key);
       void answer({
         itemId: itemId.calc(t.id),
@@ -435,7 +438,7 @@ export function QuestionCard({
               initial={card.flow}
               onChange={(flow) => {
                 setFlow(inst.key, flow);
-                if (active) onboarding.reach(flowStage(flow));
+                if (active && !demo) onboarding.reach(flowStage(flow));
               }}
               strictUnits={exam}
               table={massTable}

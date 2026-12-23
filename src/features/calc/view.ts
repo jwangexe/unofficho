@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { create } from 'zustand';
 
 /** How a question is worked: chips and a sheet of operations, or blocks dragged onto a workspace and wired up with arrows. */
@@ -33,3 +34,19 @@ export const useFullScreen = create<{ on: boolean; set: (on: boolean) => void }>
   on: false,
   set: (on) => set({ on }),
 }));
+
+/** For the page around the canvas: whether it is at full screen, which ends with Esc, the Blocks view or the page. */
+export function useFullScreenPage(blocks: boolean): boolean {
+  const { on, set } = useFullScreen();
+  useEffect(() => {
+    if (!on) return;
+    if (!blocks) set(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role="dialog"]')) set(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [on, blocks, set]);
+  useEffect(() => () => set(false), [set]);
+  return on;
+}

@@ -8,49 +8,12 @@ import { LEVELS } from '@/data/levels';
 import type { LevelId } from '@/data/levels/types';
 import { countryName } from '@/features/account/countries';
 import { Page } from '@/ui/Page';
+import { fetchStats, hours, n, readLast, readToken, type Stats } from './totals';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
-
-const TOKEN_KEY = 'unofficho.inboxToken';
-
-interface Stats {
-  generatedAt: number;
-  users: { total: number; confirmed: number; google: number; password: number; new1: number; new30: number };
-  signupsByDay: { day: string; n: number }[];
-  countries: { country: string | null; users: number; active30: number; minutes30: number }[];
-  active: { day1: number; day7: number; day30: number };
-  time: {
-    totalMinutes: number;
-    minutes7: number;
-    minutes30: number;
-    perActiveUser30: number;
-    daily: { day: string; minutes: number; users: number }[];
-  };
-  practice: { answers: number; answered7: number; sections: Record<string, number>; levels: Record<string, number> };
-}
 
 const SECTION_NAMES: Record<string, string> = { calc: 'Calculations', reagents: 'Reagents', book: 'Book' };
 const levelName = (id: string) => (id === 'none' ? 'Not chosen' : (LEVELS[id as LevelId]?.name ?? id));
-const n = (v: number) => v.toLocaleString('en-GB');
-const hours = (minutes: number) => (minutes < 120 ? `${n(minutes)} min` : `${n(Math.round(minutes / 6) / 10)} h`);
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-
-const readToken = () => {
-  try {
-    return localStorage.getItem(TOKEN_KEY) ?? '';
-  } catch {
-    return '';
-  }
-};
-
-/** The last totals seen here. Change the key if `Stats` changes shape, so that old ones are not shown. */
-const LAST_KEY = 'unofficho.stats.2';
-const readLast = (): Stats | null => {
-  try {
-    return JSON.parse(localStorage.getItem(LAST_KEY) ?? 'null') as Stats | null;
-  } catch {
-    return null;
-  }
-};
 
 type State = { kind: 'loading' } | { kind: 'locked'; error: string } | { kind: 'ready'; stats: Stats; updating: boolean; error: string };
 
@@ -66,30 +29,16 @@ export default function StatsPage() {
     setState((s) => (s.kind === 'ready' ? { ...s, updating: true, error: '' } : s));
     // Totals already on screen stay there if the server cannot be reached.
     const failed = (error: string) => setState((s) => (s.kind === 'ready' ? { ...s, updating: false, error } : { kind: 'locked', error }));
-    try {
-      const res = await fetch('/api/admin/stats', { headers: { Authorization: `Bearer ${token}` } });
-      if (res.ok) {
-        const stats = (await res.json()) as Stats;
-        try {
-          localStorage.setItem(TOKEN_KEY, token);
-          localStorage.setItem(LAST_KEY, JSON.stringify(stats));
-        } catch {
-          // Kept for this visit only.
-        }
-        return setState({ kind: 'ready', stats, updating: false, error: '' });
-      }
-      if (res.status === 401) {
-        try {
-          localStorage.removeItem(LAST_KEY);
-        } catch {
-          // Nothing was kept.
-        }
-        return setState({ kind: 'locked', error: 'Wrong password.' });
-      }
-      failed(res.status === 503 ? 'Set the ADMIN_TOKEN secret on Cloudflare first.' : 'The server could not count just now.');
-    } catch {
-      failed('Could not reach the server.');
-    }
+    const got = await fetchStats(token);
+    if (got.ok) return setState({ kind: 'ready', stats: got.stats, updating: false, error: '' });
+    if (got.status === 401) return setState({ kind: 'locked', error: 'Wrong password.' });
+    failed(
+      got.status === null
+        ? 'Could not reach the server.'
+        : got.status === 503
+          ? 'Set the ADMIN_TOKEN secret on Cloudflare first.'
+          : 'The server could not count just now.',
+    );
   }, []);
 
   useEffect(() => {
@@ -143,7 +92,7 @@ function Gate({ error, onSubmit }: { error: string; onSubmit: (token: string) =>
   );
 }
 
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+export function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="rounded-2xl bg-surface px-4 py-3">
       <p className="text-xs text-muted">{label}</p>
