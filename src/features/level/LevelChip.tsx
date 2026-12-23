@@ -3,6 +3,7 @@ import { LEVELS, type LevelId } from '@/data/levels';
 import { Sheet } from '@/ui/Sheet';
 import { LevelCards, LevelLadder } from './LevelPicker';
 import { useLevelPrefs, useLevelStore } from './store';
+import { tr } from '@/i18n';
 
 /** The "Include easier levels" switch. */
 export function EasierToggle() {
@@ -11,8 +12,8 @@ export function EasierToggle() {
   return (
     <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-surface px-4 py-3">
       <span className="min-w-0 flex-1">
-        <span className="block font-medium">Include easier levels</span>
-        <span className="block text-sm text-muted">Mix in a few warm-up items from the levels below yours.</span>
+        <span className="block font-medium">{tr('Include easier levels')}</span>
+        <span className="block text-sm text-muted">{tr('Mix in a few warm-up items from the levels below yours.')}</span>
       </span>
       <input
         type="checkbox"
@@ -32,8 +33,8 @@ export function AllFormulasToggle() {
   return (
     <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-surface px-4 py-3">
       <span className="min-w-0 flex-1">
-        <span className="block font-medium">Show all formulas</span>
-        <span className="block text-sm text-muted">List every formula in Calculations, not only the ones at your level.</span>
+        <span className="block font-medium">{tr('Show all formulas')}</span>
+        <span className="block text-sm text-muted">{tr('List every formula in Calculations, not only the ones at your level.')}</span>
       </span>
       <input
         type="checkbox"
@@ -78,7 +79,7 @@ export function LevelChip({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Level: ${LEVELS[level].name}, change level`}
+        aria-label={tr('Level: {0}, change level', LEVELS[level].name)}
         className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-muted ${className}`}
       >
         {/* No room for it beside the question filter on the narrowest phones. */}
@@ -88,7 +89,7 @@ export function LevelChip({ className = '' }: { className?: string }) {
         <span className="whitespace-nowrap">{SHORT[level]}</span>
         <span aria-hidden>▾</span>
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Your level">
+      <Sheet open={open} onClose={() => setOpen(false)} title={tr('Your level')}>
         <LevelSettings />
       </Sheet>
     </>

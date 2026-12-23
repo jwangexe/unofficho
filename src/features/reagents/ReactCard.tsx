@@ -7,6 +7,7 @@ import { prefersReducedMotion } from '@/ui/Feed';
 import { Structure } from '@/ui/Structure';
 import { CardTop } from './ReagentHeader';
 import { emptyCard, useReagentStore } from './store';
+import { tr } from '@/i18n';
 
 /** "Will it react?": which groups react, then which product forms. */
 export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: ReactItem; onNext: () => void }) {
@@ -59,11 +60,14 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
   };
 
   return (
-    <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={`Will it react: ${item.substrate.name} with ${reagent.name}`}>
-      <CardTop topic={item.topic} reviewed={item.reviewed} itemId={itemId.react(item.id)} context="will it react" />
+    <article
+      className="mx-auto flex h-full max-w-xl flex-col"
+      aria-label={tr('Will it react: {0} with {1}', item.substrate.name, reagent.name)}
+    >
+      <CardTop topic={item.topic} reviewed={item.reviewed} itemId={itemId.react(item.id)} context={'will it react'} />
       <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
         <div className="rounded-2xl bg-surface p-3 text-center">
-          <Structure smiles={item.substrate.smiles} label={`Structure of ${item.substrate.name}`} width={260} height={130} />
+          <Structure smiles={item.substrate.smiles} label={tr('Structure of {0}', item.substrate.name)} width={260} height={130} />
           <p className="font-semibold">{item.substrate.name}</p>
           <p className="mt-2 text-sm">
             + <span className="font-semibold">{reagent.name}</span> ({reagent.formula})
@@ -72,7 +76,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-semibold">1. Which group(s) react?</p>
+          <p className="mb-2 text-sm font-semibold">{tr('1. Which group(s) react?')}</p>
           <div className="flex flex-wrap gap-2">
             {item.groups.map((g) => {
               const on = picked.has(g.name);
@@ -96,21 +100,21 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
                   className={`min-h-11 rounded-md border px-3 text-sm ${tone}`}
                 >
                   {g.name}
-                  {state.groupsChecked && (g.reacts ? ' · reacts' : ' · untouched')}
+                  {state.groupsChecked && (g.reacts ? tr(' · reacts') : tr(' · untouched'))}
                 </button>
               );
             })}
           </div>
           {state.groupsChecked && (
             <p role="status" className={`animate-pop mt-2 text-sm ${groupsRight ? 'text-good' : 'text-bad'}`}>
-              {groupsRight ? '✓ Right groups' : '✗ Not quite: reacting groups are in green'}
+              {groupsRight ? tr('✓ Right groups') : tr('✗ Not quite: reacting groups are in green')}
             </p>
           )}
         </div>
 
         {state.groupsChecked && (
           <div>
-            <p className="mb-2 text-sm font-semibold">2. Which product forms?</p>
+            <p className="mb-2 text-sm font-semibold">{tr('2. Which product forms?')}</p>
             <ul className="grid grid-cols-2 gap-2">
               {item.products.map((p, i) => {
                 const tone = !done
@@ -125,7 +129,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
                     <button
                       type="button"
                       onClick={() => pickProduct(i)}
-                      aria-label={`${p.label}${done ? (p.correct ? ', correct' : '') : ''}`}
+                      aria-label={`${p.label}${done ? (p.correct ? tr(', correct') : '') : ''}`}
                       className={`flex w-full flex-col items-center rounded-xl border p-2 ${tone}`}
                     >
                       <Structure smiles={p.smiles} label={p.label} width={160} height={100} />
@@ -145,7 +149,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
             className={`animate-pop rounded-2xl border p-4 text-sm leading-relaxed ${productRight ? 'border-good/50' : 'border-bad/50'}`}
           >
             <p className={`mb-1 font-semibold ${productRight ? 'text-good' : 'text-bad'}`}>
-              {productRight ? '✓ Correct product' : '✗ Not that one'}
+              {productRight ? tr('✓ Correct product') : tr('✗ Not that one')}
             </p>
             {item.explanation}
           </section>
@@ -159,7 +163,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
             onClick={() => update(cardKey, { groupsChecked: true })}
             className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
           >
-            Check groups
+            {tr('Check groups')}
           </button>
         ) : (
           <button
@@ -168,7 +172,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
             onClick={onNext}
             className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
           >
-            {done ? 'Next ↓' : 'Pick a product'}
+            {done ? tr('Next ↓') : tr('Pick a product')}
           </button>
         )}
       </div>

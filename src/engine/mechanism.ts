@@ -35,6 +35,7 @@ import {
   type Rational,
   type SymbolOrder,
 } from './algebra';
+import { tr } from '@/i18n';
 
 export interface MechanismStep {
   /** Elementary step, e.g. "A + M -> A* + M" or "2 NO -> N2O2" (coefficient, space, species). */
@@ -90,7 +91,14 @@ export interface DerivationStep {
 }
 
 export type Derivation =
-  | { ok: true; steps: DerivationStep[]; rate: Rational; rateTex: string; lhsTex: string; limits: { when: string; tex: string; rate: Rational }[] }
+  | {
+      ok: true;
+      steps: DerivationStep[];
+      rate: Rational;
+      rateTex: string;
+      lhsTex: string;
+      limits: { when: string; tex: string; rate: Rational }[];
+    }
   | { ok: false; steps: DerivationStep[]; error: string };
 
 // ---------- Parsing and naming ----------
@@ -196,7 +204,7 @@ export function substitutePower(p: Poly, x: string, { power, value }: Solution):
   const scaled = p.map((t) => {
     const e = t.m[x];
     if (e === undefined) return t;
-    if (!Number.isInteger(e / power)) throw new Error(`${x} appears to a power that is not a multiple of ${power}`);
+    if (!Number.isInteger(e / power)) throw new Error(tr('{0} appears to a power that is not a multiple of {1}', x, power));
     return { c: t.c, m: { ...t.m, [x]: e / power } };
   });
   return substitute(scaled, x, value);
@@ -223,16 +231,17 @@ function solve(eqs: Poly[], unknowns: string[], order: SymbolOrder): { values: M
         const x = left.find((u) => symbols(single).has(u))!;
         const groups = byPowerOf(single, x);
         const powers = [...groups.keys()].sort((a, b) => a - b);
-        if (powers.length !== 2) return `The equation for ${x} cannot be solved in closed form with this choice.`;
+        if (powers.length !== 2) return tr('The equation for {0} cannot be solved in closed form with this choice.', x);
         // c_p x^p + c_q x^q = 0, with x ≠ 0: x^(p−q) = −c_q / c_p.
         const [q, p] = powers as [number, number];
         const n = p - q;
         const v = simplify(rat(neg(groups.get(q)!), groups.get(p)!), order);
         const mono = asMonomial(v.num) && asMonomial(v.den);
         if (n === 1) assign(x, { power: 1, value: v });
-        else if (mono && mono.c > 0 && asMonomial(v.num)!.c > 0) assign(x, { power: 1, value: rat(pow(mul(v.num, pow(v.den, -1)), 1 / n)) });
+        else if (mono && mono.c > 0 && asMonomial(v.num)!.c > 0)
+          assign(x, { power: 1, value: rat(pow(mul(v.num, pow(v.den, -1)), 1 / n)) });
         else if (Number.isInteger(n)) assign(x, { power: n, value: v });
-        else return `The equation for ${x} cannot be solved in closed form with this choice.`;
+        else return tr('The equation for {0} cannot be solved in closed form with this choice.', x);
         continue;
       }
       // No equation with a single unknown left: solve the rest as a linear system.
@@ -246,9 +255,9 @@ function solve(eqs: Poly[], unknowns: string[], order: SymbolOrder): { values: M
       left = [];
     }
   } catch (e) {
-    return e instanceof Error ? `This choice cannot be solved in closed form: ${e.message}.` : String(e);
+    return e instanceof Error ? tr('This choice cannot be solved in closed form: {0}.', e.message) : String(e);
   }
-  return left.length ? 'Not enough equations to find every approximated intermediate.' : { values, dens };
+  return left.length ? tr('Not enough equations to find every approximated intermediate.') : { values, dens };
 }
 
 function det(m: Poly[][]): Poly {
@@ -263,7 +272,7 @@ function det(m: Poly[][]): Poly {
 
 /** Cramer's rule for equations linear in the unknowns jointly. */
 function linearSystem(eqs: Poly[], xs: string[]): Rational[] | string {
-  if (eqs.length < xs.length) return 'Not enough equations to find every approximated intermediate.';
+  if (eqs.length < xs.length) return tr('Not enough equations to find every approximated intermediate.');
   const rows = eqs.slice(0, xs.length);
   const A: Poly[][] = [];
   const b: Poly[] = [];
@@ -278,13 +287,13 @@ function linearSystem(eqs: Poly[], xs: string[]): Rational[] | string {
         const m = { ...t.m };
         delete m[inv[0]!];
         row[j] = add(row[j]!, [{ c: t.c, m }]);
-      } else return 'These intermediates react with each other, so the steady-state equations are not linear: try a different choice.';
+      } else return tr('These intermediates react with each other, so the steady-state equations are not linear: try a different choice.');
     }
     A.push(row);
     b.push(neg(rest));
   }
   const D = det(A);
-  if (isZero(D)) return 'The steady-state equations are not independent with this choice.';
+  if (isZero(D)) return tr('The steady-state equations are not independent with this choice.');
   return xs.map((_, j) => rat(det(A.map((row, i) => row.map((a, c) => (c === j ? b[i]! : a)))), D));
 }
 
@@ -301,13 +310,13 @@ export function derive(mech: Mechanism, choice: Choice): Derivation {
   const d = (sp: string) => `\\frac{\\mathrm{d}${tex(conc(sp))}}{\\mathrm{d}t}`;
   const lhsTex = `${sign < 0 ? '-' : ''}${d(target)}`;
   let rateExpr = scale(netRate(mech, target), sign);
-  steps.push({ title: 'Rate from the elementary steps', tex: `${lhsTex} = ${netRateTex(mech, target, sign)}` });
+  steps.push({ title: tr('Rate from the elementary steps'), tex: `${lhsTex} = ${netRateTex(mech, target, sign)}` });
 
   const eqs: Poly[] = [];
   const unknowns: string[] = [];
   for (const sp of choice.ss) {
     const e = netRate(mech, sp);
-    steps.push({ title: `Steady state on ${speciesMath(mech, sp)}`, tex: `${d(sp)} = ${netRateTex(mech, sp)} = 0` });
+    steps.push({ title: tr('Steady state on {0}', speciesMath(mech, sp)), tex: `${d(sp)} = ${netRateTex(mech, sp)} = 0` });
     eqs.push(e);
     unknowns.push(conc(sp));
   }
@@ -315,8 +324,8 @@ export function derive(mech: Mechanism, choice: Choice): Derivation {
     const f = elem.find((e) => e.from === i && !e.reverse);
     const b = elem.find((e) => e.from === i && e.reverse);
     const sp = preEquilibriumSpecies(mech, i, choice.ss);
-    if (!f || !b || !sp) return { ok: false, steps, error: `Step ${i + 1} cannot be a pre-equilibrium here.` };
-    steps.push({ title: `Fast pre-equilibrium in step ${i + 1}`, tex: `${P(rateOf(f))} = ${P(rateOf(b))}` });
+    if (!f || !b || !sp) return { ok: false, steps, error: tr('Step {0} cannot be a pre-equilibrium here.', i + 1) };
+    steps.push({ title: tr('Fast pre-equilibrium in step {0}', i + 1), tex: `${P(rateOf(f))} = ${P(rateOf(b))}` });
     eqs.push(sub(rateOf(f), rateOf(b)));
     unknowns.push(conc(sp));
   }
@@ -325,7 +334,7 @@ export function derive(mech: Mechanism, choice: Choice): Derivation {
     const { total, free, species } = mech.conserve;
     const others = species.filter((s) => s !== free);
     const value = sub(sym(total), add(...others.map((s) => sym(conc(s)))));
-    steps.push({ title: 'Mass balance', tex: `${tex(conc(free))} = ${P(value)}` });
+    steps.push({ title: tr('Mass balance'), tex: `${tex(conc(free))} = ${P(value)}` });
     const sv = rat(value);
     for (let i = 0; i < eqs.length; i++) eqs[i] = substitute(eqs[i]!, conc(free), sv).num;
     rateExpr = substitute(rateExpr, conc(free), sv).num;
@@ -334,27 +343,51 @@ export function derive(mech: Mechanism, choice: Choice): Derivation {
   if (!unknowns.length) {
     const missing = mech.intermediates.filter((sp) => rateExpr.some((t) => conc(sp) in t.m));
     if (missing.length) {
-      return { ok: false, steps, error: `The rate still contains ${missing.map((s) => `[${s}]`).join(', ')}. Put ${missing.length > 1 ? 'them' : 'it'} in steady state, or mark a step that forms ${missing.length > 1 ? 'them' : 'it'} as a pre-equilibrium.` };
+      return {
+        ok: false,
+        steps,
+        error: tr(
+          'The rate still contains {0}. Put {1} in steady state, or mark a step that forms {2} as a pre-equilibrium.',
+          missing.map((s) => `[${s}]`).join(', '),
+          missing.length > 1 ? tr('them') : tr('it'),
+          missing.length > 1 ? tr('them') : tr('it'),
+        ),
+      };
     }
   }
 
   const sol = solve(eqs, unknowns, order);
   if (typeof sol === 'string') return { ok: false, steps, error: sol };
   for (const [x, v] of sol.values) {
-    steps.push({ title: `Solve for $${tex(x)}$`, tex: `${tex(x)}${v.power === 1 ? '' : `^{${v.power}}`} = ${ratTex(v.value, tex, order)}` });
+    steps.push({
+      title: tr('Solve for ${0}$', tex(x)),
+      tex: `${tex(x)}${v.power === 1 ? '' : `^{${v.power}}`} = ${ratTex(v.value, tex, order)}`,
+    });
   }
 
   let rate: Rational = rat(rateExpr);
   try {
     for (const [x, v] of sol.values) rate = rDiv(substitutePower(rate.num, x, v), substitutePower(rate.den, x, v));
   } catch (e) {
-    return { ok: false, steps, error: `The rate cannot be written in closed form with this choice (${e instanceof Error ? e.message : e}).` };
+    return {
+      ok: false,
+      steps,
+      error: tr('The rate cannot be written in closed form with this choice ({0}).', e instanceof Error ? e.message : String(e)),
+    };
   }
   rate = simplify(rate, order, sol.dens);
 
   const leftover = [...symbols(rate.num), ...symbols(rate.den)].filter((s) => mech.intermediates.some((sp) => conc(sp) === s));
   if (leftover.length) {
-    return { ok: false, steps, error: `The rate still contains ${leftover.join(', ')}. Approximate ${leftover.length > 1 ? 'those intermediates' : 'that intermediate'} too.` };
+    return {
+      ok: false,
+      steps,
+      error: tr(
+        'The rate still contains {0}. Approximate {1} too.',
+        leftover.join(', '),
+        leftover.length > 1 ? tr('those intermediates') : tr('that intermediate'),
+      ),
+    };
   }
   const rateTex = ratTex(rate, tex, order);
 
@@ -392,10 +425,10 @@ export const speciesMath = (mech: Mechanism, sp: string) => `$\\mathrm{${mech.sp
 
 export function describeChoice(mech: Mechanism, c: Choice): string {
   const parts = [
-    ...c.ss.map((s) => `${speciesMath(mech, s)} in steady state`),
-    ...c.pe.map((i) => `step ${i + 1} as a fast pre-equilibrium`),
+    ...c.ss.map((s) => tr('{0} in steady state', speciesMath(mech, s))),
+    ...c.pe.map((i) => tr('step {0} as a fast pre-equilibrium', i + 1)),
   ];
-  return parts.length ? parts.join(' and ') : 'no approximation';
+  return parts.length ? parts.join(tr(' and ')) : tr('no approximation');
 }
 
 export interface ChallengeOption {
@@ -420,20 +453,23 @@ export function challengeOptions(mech: Mechanism, choice: Choice, rnd: () => num
   const candidates: ChallengeOption[] = [];
   const push = (rate: Rational, why: string) => candidates.push({ rate, tex: ratTex(rate, tex, order), correct: false, why });
 
-  for (const l of res.limits) push(l.rate, `That is only the limit where $${l.when}$.`);
+  for (const l of res.limits) push(l.rate, tr('That is only the limit where ${0}$.', l.when));
   for (const s of mech.steps) {
     if (!s.back) continue;
     const r = substituteR(res.rate, s.back, rat(ZERO));
-    if (!isZero(r.num) && !isZero(r.den)) push(simplify(r, order), `That ignores the reverse of the step with $${kTex(s.k)}$.`);
+    if (!isZero(r.num) && !isZero(r.den)) push(simplify(r, order), tr('That ignores the reverse of the step with ${0}$.', kTex(s.k)));
   }
   for (const c of allChoices(mech)) {
     if (choiceKey(c) === choiceKey(choice)) continue;
     const o = derive(mech, c);
-    if (o.ok) push(o.rate, `That follows from ${describeChoice(mech, c)}.`);
+    if (o.ok) push(o.rate, tr('That follows from {0}.', describeChoice(mech, c)));
   }
   // Typical slips: a sign error in the steady-state equation, and a concentration dropped.
   for (const t of res.rate.den.slice(1)) {
-    push(simplify(rat(res.rate.num, sub(res.rate.den, scale([t], 2))), order), 'Check the signs when you collect the terms of the steady-state equation.');
+    push(
+      simplify(rat(res.rate.num, sub(res.rate.den, scale([t], 2))), order),
+      tr('Check the signs when you collect the terms of the steady-state equation.'),
+    );
   }
   const numMono = asMonomial(res.rate.num);
   if (numMono) {
@@ -441,21 +477,31 @@ export function challengeOptions(mech: Mechanism, choice: Choice, rnd: () => num
       if (!s.startsWith('[') || e !== 1) continue;
       const m = { ...numMono.m };
       delete m[s];
-      push(simplify(rat([{ c: numMono.c, m }], res.rate.den), order), `Check the order in $${tex(s)}$: every rate term carries the concentrations of its reactants.`);
+      push(
+        simplify(rat([{ c: numMono.c, m }], res.rate.den), order),
+        tr('Check the order in ${0}$: every rate term carries the concentrations of its reactants.', tex(s)),
+      );
     }
   }
-  const hasTwo = elementarySteps(mech).some((e) => Object.values(e.reactants).some((n) => n > 1) || Object.values(e.products).some((n) => n > 1));
+  const hasTwo = elementarySteps(mech).some(
+    (e) => Object.values(e.reactants).some((n) => n > 1) || Object.values(e.products).some((n) => n > 1),
+  );
   if (hasTwo) {
-    push(simplify(rMul(res.rate, rat(constant(2))), order), 'Check the stoichiometric factor of 2.');
-    push(simplify(rMul(res.rate, rat(constant(0.5))), order), 'Check the stoichiometric factor of 2.');
+    push(simplify(rMul(res.rate, rat(constant(2))), order), tr('Check the stoichiometric factor of 2.'));
+    push(simplify(rMul(res.rate, rat(constant(0.5))), order), tr('Check the stoichiometric factor of 2.'));
   }
 
   const chosen: ChallengeOption[] = [{ rate: res.rate, tex: res.rateTex, correct: true }];
-  const shuffled = candidates.map((c) => ({ c, r: rnd() })).sort((a, b) => a.r - b.r).map((x) => x.c);
+  const shuffled = candidates
+    .map((c) => ({ c, r: rnd() }))
+    .sort((a, b) => a.r - b.r)
+    .map((x) => x.c);
   for (const c of shuffled) {
     if (chosen.length >= count) break;
     if (!chosen.some((o) => sameValue(o.rate, c.rate, syms))) chosen.push(c);
   }
-  return chosen.map((c) => ({ c, r: rnd() })).sort((a, b) => a.r - b.r).map((x) => x.c);
+  return chosen
+    .map((c) => ({ c, r: rnd() }))
+    .sort((a, b) => a.r - b.r)
+    .map((x) => x.c);
 }
-

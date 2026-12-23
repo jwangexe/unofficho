@@ -32,6 +32,9 @@ Before saying a change is done, run `npm test`, `npm run typecheck`, and `npm ru
 
 ## Things that are easy to break
 
+- **Languages:** wrap interface text in `tr('…')` (`rich` if it has elements in it) and add it to all four files in `src/i18n/`;
+  `tests/i18n.test.ts` fails otherwise. The English is the key, so rewording it means changing the key there too.
+  Content in `src/data` and the author's own pages stay in English.
 - **Theme:** tokens are CSS variables in `src/index.css`. The light block (`:root, [data-theme='light']`) must stay
   before the dark one, or dark mode stops working. The first visit follows the system theme; `src/app/theme.ts` and
   the boot script in `index.html` must agree, including the `theme-color` values.

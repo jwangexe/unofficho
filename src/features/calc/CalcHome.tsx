@@ -24,6 +24,7 @@ import { LevelChip } from '../level/LevelChip';
 import { useLevelPrefs, useLevelStore } from '../level/store';
 import { FILTERS, filterPool } from './filters';
 import { create } from 'zustand';
+import { tr } from '@/i18n';
 
 type Mode = CalcModeId;
 /** The filters dealt from a pool of templates (Case studies and Mechanisms deal their own cards). */
@@ -93,7 +94,7 @@ function MechanismFeed({ pool }: { pool: readonly Mechanism[] }) {
       ref={feed}
       items={items}
       getKey={(x) => x.key}
-      itemLabel="Mechanism"
+      itemLabel={tr('Mechanism')}
       onIndexChange={onIndexChange}
       render={(x, i) => <MechanismCard item={x} onNext={() => feed.current?.scrollTo(i + 1)} />}
     />
@@ -172,7 +173,7 @@ function CaseFeed({ pool, exam, examSeconds }: { pool: readonly Weighted<CaseStu
       items={items}
       getKey={(i) => i.key}
       locked={locked}
-      itemLabel="Question"
+      itemLabel={tr('Question')}
       onIndexChange={onIndexChange}
       render={(inst, i, active) => (
         <QuestionCard
@@ -221,7 +222,7 @@ function ModeFeed({
         items={items}
         getKey={(i) => i.key}
         locked={locked}
-        itemLabel="Question"
+        itemLabel={tr('Question')}
         onIndexChange={onIndexChange}
         render={(inst, i, active) => {
           const t = templateAt(calcTemplateById.get(inst.templateId)!, level);
@@ -324,7 +325,7 @@ export default function CalcHome() {
       <div className={`mx-auto flex w-full max-w-(--w-app) items-center gap-1 px-4 pt-2 ${full ? 'hidden' : ''}`} data-tour="modes">
         {/* One feed: which questions it deals, and whether they are timed. */}
         <label className="min-w-0 shrink">
-          <span className="sr-only">Questions</span>
+          <span className="sr-only">{tr('Questions')}</span>
           <select
             value={mode}
             onChange={(e) => pick(e.target.value as Mode)}
@@ -345,7 +346,8 @@ export default function CalcHome() {
             onClick={() => useExam.getState().set(!examOn)}
             className={`min-h-11 shrink-0 rounded-md px-2.5 text-sm ${examOn ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
           >
-            <span aria-hidden>⏱ </span>Exam
+            <span aria-hidden>⏱ </span>
+            {tr('Exam')}
           </button>
         )}
         <span className="flex-1" />
@@ -353,7 +355,7 @@ export default function CalcHome() {
         <button
           type="button"
           onClick={() => (mode === 'mechanisms' ? setTour(true) : useOnboarding.getState().replayHints())}
-          aria-label={mode === 'mechanisms' ? 'How Mechanisms works' : 'How Calculations works'}
+          aria-label={mode === 'mechanisms' ? tr('How Mechanisms works') : tr('How Calculations works')}
           className="grid size-9 shrink-0 place-items-center rounded-md bg-surface-2 text-sm font-semibold text-muted"
         >
           ?
@@ -362,7 +364,7 @@ export default function CalcHome() {
       {tour && mode === 'mechanisms' && levelChosen && (
         <Tutorial
           steps={MECHANISMS_TOUR}
-          label="Mechanisms tutorial"
+          label={tr('Mechanisms tutorial')}
           onClose={() => {
             markTutorialSeen('mechanisms');
             setTour(false);
@@ -375,8 +377,8 @@ export default function CalcHome() {
           <EmptyFocus
             message={
               focus?.due
-                ? 'Nothing is due for review in Calculations today.'
-                : 'No questions in this filter match the focus. Try another filter.'
+                ? tr('Nothing is due for review in Calculations today.')
+                : tr('No questions in this filter match the focus. Try another filter.')
             }
             onClear={clearFocus}
           />

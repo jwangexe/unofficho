@@ -27,6 +27,7 @@ import {
   type Mechanism,
 } from '@/engine/mechanism';
 import { rng } from '@/engine/template';
+import { tr } from '@/i18n';
 
 /** What an arrow stands for: a term formed or used in an equation, or a value wired into a gap. */
 export type Gap = 'formed' | 'used' | 'forward' | 'backward' | 'eq' | `sub:${string}`; // sub: + a conc, e.g. 'sub:[I]'
@@ -238,9 +239,9 @@ export function signature(s: CanvasState): string {
   });
 }
 
-const EMPTY_NOTE = 'Some gaps are still empty.';
-const MISSING_NOTE = 'You need an equation for each approximation in the question.';
-const LATER_NOTE = 'An arrow from a Solve block is checked once that block shows its terms.';
+const EMPTY_NOTE = tr('Some gaps are still empty.');
+const MISSING_NOTE = tr('You need an equation for each approximation in the question.');
+const LATER_NOTE = tr('An arrow from a Solve block is checked once that block shows its terms.');
 
 /**
  * Is `source` the right block to feed `x` (a conc) into a substitution gap? 'later' for a Solve block not yet
@@ -317,7 +318,7 @@ export function checkCanvas(
     if (n.block.kind === 'ss' ? n.block.species === null : n.block.step === null) continue;
     const target = targetOf(mech, choice, n.block);
     if (!target) {
-      say(n.id, `The question asks for ${describeChoice(mech, choice)}.`);
+      say(n.id, tr('The question asks for {0}.', describeChoice(mech, choice)));
       wrongKeys.push(equationKey(s, n));
       continue;
     }
@@ -328,7 +329,7 @@ export function checkCanvas(
       continue;
     }
     if (claimed.has(target.species)) {
-      const note = `There is already an equation for ${speciesMath(mech, target.species)}.`;
+      const note = tr('There is already an equation for {0}.', speciesMath(mech, target.species));
       say(n.id, note);
       notes.add(note);
       continue;
@@ -385,7 +386,7 @@ export function checkCanvas(
         const verdict = judgeFeed(mech, choice, seen, w.source, x);
         if (verdict === 'later') notes.add(LATER_NOTE);
         if (verdict !== 'wrong') continue;
-        say(w.id, `This needs ${x} from its Solve block.`);
+        say(w.id, tr('This needs {0} from its Solve block.', x));
         wrongKeys.push(`wire:${w.id}:${w.source}>${w.target}:${w.gap}`);
       }
     }

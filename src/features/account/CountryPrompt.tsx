@@ -3,6 +3,7 @@ import { Sheet } from '@/ui/Sheet';
 import { api, type User } from './api';
 import { CountrySelect, Field, primary } from './SignInForm';
 import { useAccount } from './store';
+import { tr } from '@/i18n';
 
 /**
  * The country question for a signed-in student who has not been asked yet: after a first Google sign-in, or for an
@@ -26,17 +27,17 @@ export function CountryPrompt() {
   return (
     <Sheet
       open={open}
-      title="Where are you studying?"
+      title={tr('Where are you studying?')}
       footer={
         <button type="submit" form="country-prompt" className={primary}>
-          Save
+          {tr('Save')}
         </button>
       }
     >
       <form id="country-prompt" onSubmit={submit} className="space-y-3 pb-1">
-        <p className="leading-relaxed">One question, then you're all set.</p>
-        <Field label="Country">{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
-        <p className="text-xs text-muted">Only counted in totals, to see where UnoffIChO is used. You can change it in Settings.</p>
+        <p className="leading-relaxed">{tr("One question, then you're all set.")}</p>
+        <Field label={tr('Country')}>{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
+        <p className="text-xs text-muted">{tr('Only counted in totals, to see where UnoffIChO is used. You can change it in Settings.')}</p>
       </form>
     </Sheet>
   );

@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { db } from '@/storage/db';
 import { markTutorialSeen, tutorialSeen } from '@/ui/Tutorial';
+import { tr } from '@/i18n';
 
 /** Kept in the Dexie `settings` table, so it travels with progress export/import. */
 export const FIRST_OP_KEY = 'firstOpDone';
@@ -61,13 +62,13 @@ export const useOnboarding = create<Onboarding>((set, get) => ({
 }));
 
 export const HINT_TEXT: Record<HintStage, { title: string; text: string }> = {
-  select: { title: '1 of 3: your data', text: 'Each given value is a chip with its unit. Tap one to select it.' },
+  select: { title: tr('1 of 3: your data'), text: tr('Each given value is a chip with its unit. Tap one to select it.') },
   operate: {
-    title: '2 of 3: apply an operation',
-    text: 'Tap + Operation and pick a formula or some maths, then fill it with chips. (Tap ✕ first if a chip is selected.)',
+    title: tr('2 of 3: apply an operation'),
+    text: tr('Tap + Operation and pick a formula or some maths, then fill it with chips. (Tap ✕ first if a chip is selected.)'),
   },
   submit: {
     title: '3 of 3: submit',
-    text: 'Your result is a new chip. Drag the one with the answer into the answer box, or tap it and then Submit.',
+    text: tr('Your result is a new chip. Drag the one with the answer into the answer box, or tap it and then Submit.'),
   },
 };

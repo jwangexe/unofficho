@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api, OFFLINE, type User } from './api';
 import { countries } from './countries';
 import { useAccount } from './store';
+import { tr } from '@/i18n';
 
 export const field = 'min-h-12 w-full rounded-xl border border-border bg-surface px-3 text-base';
 export const primary = 'min-h-12 w-full rounded-xl bg-accent px-4 font-semibold text-accent-ink active:opacity-80 disabled:opacity-50';
@@ -37,7 +38,7 @@ export function CountrySelect({
   return (
     <select id={id} className={field} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="country" required={required}>
       <option value="" disabled={required}>
-        Choose a country
+        {tr('Choose a country')}
       </option>
       {countries().map((c) => (
         <option key={c.code} value={c.code}>
@@ -106,7 +107,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
   return (
     <div className="space-y-4">
       {mode !== 'forgot' && (
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label="Account">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label={tr('Account')}>
           {(['signin', 'signup'] as const).map((m) => (
             <button
               key={m}
@@ -115,7 +116,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
               onClick={() => switchTo(m)}
               className={`min-h-11 rounded-lg text-sm font-medium ${mode === m ? 'bg-surface shadow-sm' : 'text-muted'}`}
             >
-              {m === 'signin' ? 'Sign in' : 'Create account'}
+              {m === 'signin' ? tr('Sign in') : tr('Create account')}
             </button>
           ))}
         </div>
@@ -128,11 +129,11 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
             className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-surface font-medium"
           >
             <GoogleMark />
-            Continue with Google
+            {tr('Continue with Google')}
           </a>
           <p className="flex items-center gap-3 text-xs text-muted" aria-hidden>
             <span className="h-px flex-1 bg-border" />
-            or with your email
+            {tr('or with your email')}
             <span className="h-px flex-1 bg-border" />
           </p>
         </>
@@ -140,14 +141,16 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
 
       {sent ? (
         <p className="rounded-xl bg-surface p-4 text-sm leading-relaxed" role="status">
-          If there is an account for {email}, a link to choose a new password is on its way. It works for an hour; check your spam folder
-          too.
+          {tr(
+            'If there is an account for {0}, a link to choose a new password is on its way. It works for an hour; check your spam folder too.',
+            email,
+          )}
         </p>
       ) : (
         <form onSubmit={submit} className="space-y-3">
-          {mode === 'forgot' && <p className="text-sm text-muted">We'll email you a link to choose a new password.</p>}
+          {mode === 'forgot' && <p className="text-sm text-muted">{tr("We'll email you a link to choose a new password.")}</p>}
           {mode === 'signup' && (
-            <Field label="Your name">
+            <Field label={tr('Your name')}>
               {(id) => (
                 <input
                   id={id}
@@ -161,7 +164,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
               )}
             </Field>
           )}
-          <Field label="Email">
+          <Field label={tr('Email')}>
             {(id) => (
               <input
                 id={id}
@@ -176,7 +179,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
             )}
           </Field>
           {mode !== 'forgot' && (
-            <Field label="Password">
+            <Field label={tr('Password')}>
               {(id) => (
                 <input
                   id={id}
@@ -193,9 +196,9 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
           )}
           {mode === 'signup' && (
             <>
-              <p className="text-xs text-muted">At least 8 characters. Your name is only shown to you.</p>
-              <Field label="Country">{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
-              <p className="text-xs text-muted">Only counted in totals, to see where UnoffIChO is used.</p>
+              <p className="text-xs text-muted">{tr('At least 8 characters. Your name is only shown to you.')}</p>
+              <Field label={tr('Country')}>{(id) => <CountrySelect id={id} value={country} onChange={setCountry} />}</Field>
+              <p className="text-xs text-muted">{tr('Only counted in totals, to see where UnoffIChO is used.')}</p>
             </>
           )}
           {error && (
@@ -204,7 +207,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
             </p>
           )}
           <button type="submit" className={primary} disabled={busy}>
-            {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Email me a link'}
+            {mode === 'signin' ? tr('Sign in') : mode === 'signup' ? tr('Create account') : tr('Email me a link')}
           </button>
         </form>
       )}
@@ -212,20 +215,20 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
       <p className="text-center text-sm">
         {mode === 'forgot' ? (
           <button type="button" className={linkBtn} onClick={() => switchTo('signin')}>
-            Back to sign in
+            {tr('Back to sign in')}
           </button>
         ) : (
           mode === 'signin' && (
             <button type="button" className={linkBtn} onClick={() => switchTo('forgot')}>
-              Forgotten your password?
+              {tr('Forgotten your password?')}
             </button>
           )
         )}
       </p>
       <p className="text-center text-xs text-muted">
-        Your account keeps your progress in step across devices.{' '}
+        {tr('Your account keeps your progress in step across devices.')}{' '}
         <Link to="/privacy" className={linkBtn}>
-          What we store
+          {tr('What we store')}
         </Link>
       </p>
     </div>

@@ -5,6 +5,7 @@ import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { api, OFFLINE, type User } from './api';
 import { Field, field, primary, SignInForm } from './SignInForm';
 import { useAccount } from './store';
+import { tr } from '@/i18n';
 
 const link = 'text-accent underline underline-offset-4';
 const nextOf = (params: URLSearchParams) => {
@@ -14,16 +15,16 @@ const nextOf = (params: URLSearchParams) => {
 
 /** /signin: where Google sign-in returns on failure, and a page to link to. */
 export function SignInPage() {
-  useDocumentTitle('Sign in');
+  useDocumentTitle(tr('Sign in'));
   const [params] = useSearchParams();
   const user = useAccount((s) => s.user);
   const next = nextOf(params);
   if (user) return <Navigate to={next} replace />;
   return (
-    <Page title="Sign in">
+    <Page title={tr('Sign in')}>
       <SignInForm
         next={next}
-        initialError={params.get('error') === 'google' ? 'Google sign-in did not finish. Try again, or use your email.' : undefined}
+        initialError={params.get('error') === 'google' ? tr('Google sign-in did not finish. Try again, or use your email.') : undefined}
       />
     </Page>
   );
@@ -31,7 +32,7 @@ export function SignInPage() {
 
 /** /verify?token=…: the link in the confirmation email. */
 export function VerifyPage() {
-  useDocumentTitle('Confirm your email');
+  useDocumentTitle(tr('Confirm your email'));
   const [params] = useSearchParams();
   const [state, setState] = useState<'working' | 'done' | string>('working');
   const once = useRef(false);
@@ -39,19 +40,19 @@ export function VerifyPage() {
     if (once.current) return;
     once.current = true;
     void api('POST', '/api/auth/verify', { token: params.get('token') }).then((r) => {
-      setState(r.status === 200 ? 'done' : r.status === 0 ? OFFLINE : (r.error ?? 'Something went wrong.'));
+      setState(r.status === 200 ? 'done' : r.status === 0 ? OFFLINE : (r.error ?? tr('Something went wrong.')));
       if (r.status === 200) void useAccount.getState().refresh();
     });
   }, [params]);
   return (
-    <Page title="Confirm your email">
+    <Page title={tr('Confirm your email')}>
       <p className="leading-relaxed" role="status">
-        {state === 'working' ? 'Confirming…' : state === 'done' ? 'Thanks, your email is confirmed.' : state}
+        {state === 'working' ? tr('Confirming…') : state === 'done' ? tr('Thanks, your email is confirmed.') : state}
       </p>
       {state !== 'working' && (
         <p className="mt-4">
           <Link to="/calc" className={link}>
-            Start practising
+            {tr('Start practising')}
           </Link>
         </p>
       )}
@@ -61,7 +62,7 @@ export function VerifyPage() {
 
 /** /reset?token=…: the link in the password-reset email. */
 export function ResetPage() {
-  useDocumentTitle('Choose a new password');
+  useDocumentTitle(tr('Choose a new password'));
   const [params] = useSearchParams();
   const signedIn = useAccount((s) => s.signedIn);
   const [password, setPassword] = useState('');
@@ -81,9 +82,9 @@ export function ResetPage() {
 
   if (done) return <Navigate to="/calc" replace />;
   return (
-    <Page title="Choose a new password">
+    <Page title={tr('Choose a new password')}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label="New password">
+        <Field label={tr('New password')}>
           {(id) => (
             <input
               id={id}
@@ -97,17 +98,17 @@ export function ResetPage() {
             />
           )}
         </Field>
-        <p className="text-xs text-muted">At least 8 characters. You'll be signed out everywhere else.</p>
+        <p className="text-xs text-muted">{tr("At least 8 characters. You'll be signed out everywhere else.")}</p>
         {error && (
           <p className="text-sm text-bad" role="alert">
             {error}{' '}
             <Link to="/signin" className={link}>
-              Ask for a new link
+              {tr('Ask for a new link')}
             </Link>
           </p>
         )}
         <button type="submit" className={primary} disabled={busy}>
-          Save and sign in
+          {tr('Save and sign in')}
         </button>
       </form>
     </Page>

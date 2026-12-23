@@ -6,6 +6,8 @@ import { buildPlacement, recommend } from './placement';
 import { DEFAULT_LEVEL, useLevelStore } from './store';
 import { MathText } from '@/ui/MathText';
 import { CourseControls } from './CourseControls';
+import { LanguageSelect } from '@/ui/LanguageSelect';
+import { tr } from '@/i18n';
 
 /** One step per level, filled up to the level: how hard it is relative to the others. */
 export function LevelLadder({ level, className = '' }: { level: LevelId; className?: string }) {
@@ -19,12 +21,12 @@ export function LevelLadder({ level, className = '' }: { level: LevelId; classNa
   );
 }
 
-const ladderText = (l: LevelId) => `difficulty ${levelRank(l) + 1} of ${LEVEL_IDS.length}`;
+const ladderText = (l: LevelId) => tr('difficulty {0} of {1}', levelRank(l) + 1, LEVEL_IDS.length);
 
 /** The level cards; one is selected at a time. GCSE opens the choice of course under its card. */
 export function LevelCards({ selected, onSelect }: { selected: LevelId | null; onSelect: (l: LevelId) => void }) {
   return (
-    <ul className="space-y-2" aria-label="Levels">
+    <ul className="space-y-2" aria-label={tr('Levels')}>
       {LEVEL_LIST.map((s) => {
         const on = s.id === selected;
         return (
@@ -84,9 +86,7 @@ function Placement({ onDone, onCancel }: { onDone: (l: LevelId) => void; onCance
       <div className="flex items-center gap-3">
         <Rad pose={pose} size={64} />
         <div className="min-w-0">
-          <p className="text-xs text-muted">
-            Question {i + 1} of {questions.length}
-          </p>
+          <p className="text-xs text-muted">{tr('Question {0} of {1}', i + 1, questions.length)}</p>
           <h2 ref={heading} tabIndex={-1} className="font-semibold outline-none">
             {q.template.title}
           </h2>
@@ -95,8 +95,8 @@ function Placement({ onDone, onCancel }: { onDone: (l: LevelId) => void; onCance
       <p className="leading-relaxed">
         <MathText>{q.inst.text}</MathText>
       </p>
-      <p className="text-sm text-muted">Find {q.template.answer.label}. A rough estimate is fine.</p>
-      <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2" aria-label="Options">
+      <p className="text-sm text-muted">{tr('Find {0}. A rough estimate is fine.', q.template.answer.label)}</p>
+      <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2" aria-label={tr('Options')}>
         {q.options.map((o, k) => {
           const state = !answered ? '' : k === q.answer ? 'border-good bg-good/15' : k === picked ? 'border-bad' : 'opacity-60';
           return (
@@ -115,18 +115,18 @@ function Placement({ onDone, onCancel }: { onDone: (l: LevelId) => void; onCance
         })}
       </ul>
       <p role="status" className="min-h-6 text-sm">
-        {answered && (picked === q.answer ? 'Right.' : `Not quite: it is ${q.options[q.answer]}.`)}
+        {answered && (picked === q.answer ? tr('Right.') : tr('Not quite: it is {0}.', q.options[q.answer]!))}
       </p>
       <div className="flex gap-2">
         <button type="button" onClick={onCancel} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium">
-          Back to levels
+          {tr('Back to levels')}
         </button>
         <button
           type="button"
           onClick={answered ? next : () => setPicked(-1)}
           className="min-h-11 flex-1 rounded-xl bg-accent px-4 font-semibold text-accent-ink"
         >
-          {answered ? (i === questions.length - 1 ? 'See my level' : 'Next') : 'I don’t know'}
+          {answered ? (i === questions.length - 1 ? tr('See my level') : tr('Next')) : tr('I don’t know')}
         </button>
       </div>
     </div>
@@ -154,28 +154,26 @@ function PlacementResult({
       <div className="flex items-center gap-3">
         <Rad pose="celebrating" size={64} />
         <div>
-          <p className="text-xs text-muted">
-            {score} of {total} right
-          </p>
+          <p className="text-xs text-muted">{tr('{0} of {1} right', score, total)}</p>
           <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
-            I’d start you on {LEVELS[recommended].name}
+            {tr('I’d start you on {0}', LEVELS[recommended].name)}
           </h2>
         </div>
       </div>
       <p className="text-sm text-muted">
-        That is the hardest level you answered correctly. Keep it, or pick another; you can change it any time in Settings.
+        {tr('That is the hardest level you answered correctly. Keep it, or pick another; you can change it any time in Settings.')}
       </p>
       <LevelCards selected={choice} onSelect={setChoice} />
       <div className="flex gap-2">
         <button type="button" onClick={onCancel} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium">
-          Back
+          {tr('Back')}
         </button>
         <button
           type="button"
           onClick={() => onAccept(choice)}
           className="min-h-11 flex-1 rounded-xl bg-accent px-4 font-semibold text-accent-ink"
         >
-          Start with {LEVELS[choice].name}
+          {tr('Start with {0}', LEVELS[choice].name)}
         </button>
       </div>
     </div>
@@ -198,7 +196,7 @@ export function LevelPicker() {
         {quiz ? (
           <>
             <h1 id="level-picker-title" className="sr-only">
-              Placement quiz
+              {tr('Placement quiz')}
             </h1>
             <Placement onDone={(l) => void setLevel(l)} onCancel={() => setQuiz(false)} />
           </>
@@ -208,9 +206,9 @@ export function LevelPicker() {
               <Rad pose="pointing" size={72} />
               <div>
                 <h1 id="level-picker-title" ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
-                  What are you preparing for?
+                  {tr('What are you preparing for?')}
                 </h1>
-                <p className="text-sm text-muted">I’ll pick questions, reagents and pages to match.</p>
+                <p className="text-sm text-muted">{tr('I’ll pick questions, reagents and pages to match.')}</p>
               </div>
             </div>
             <LevelCards selected={selected} onSelect={setSelected} />
@@ -220,18 +218,19 @@ export function LevelPicker() {
               onClick={() => selected && void setLevel(selected)}
               className="min-h-12 rounded-xl bg-accent px-4 font-semibold text-accent-ink disabled:opacity-50"
             >
-              {selected ? `Start with ${LEVELS[selected].name}` : 'Choose a level to start'}
+              {selected ? tr('Start with {0}', LEVELS[selected].name) : tr('Choose a level to start')}
             </button>
             <button type="button" onClick={() => setQuiz(true)} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-medium">
-              Not sure? Take a {LEVEL_IDS.length}-question placement quiz
+              {tr('Not sure? Take a {0}-question placement quiz', LEVEL_IDS.length)}
             </button>
             <button
               type="button"
               onClick={() => void setLevel(DEFAULT_LEVEL)}
               className="mx-auto min-h-11 px-3 text-sm text-muted underline underline-offset-4"
             >
-              Skip for now ({LEVELS[DEFAULT_LEVEL].name})
+              {tr('Skip for now ({0})', LEVELS[DEFAULT_LEVEL].name)}
             </button>
+            <LanguageSelect className="mx-auto" />
           </>
         )}
       </div>

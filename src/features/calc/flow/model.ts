@@ -13,6 +13,7 @@ import { getUnit } from '@/engine/units';
 import { ARITH, resultLabel } from '../ArithPanel';
 import { CONSTANT_CHIPS } from '../ChipTray';
 import type { Chip } from '../store';
+import { tr } from '@/i18n';
 
 export type BlockData =
   /** The question itself: fixed arrows run from its numbers to the givens. */
@@ -72,7 +73,7 @@ export interface BlockValue {
 /** Maths blocks offered on the canvas. Multiplying by a coefficient is a constant block wired into Multiply. */
 export const FLOW_ARITH = ARITH.filter((d) => d.op !== 'scale').map((d) =>
   // Short enough for a block, and without Hess's law, which GCSE students have not met.
-  d.op === 'sum' ? { ...d, symbol: 'Σ', name: 'Weighted sum' } : d,
+  d.op === 'sum' ? { ...d, symbol: 'Σ', name: tr('Weighted sum') } : d,
 );
 
 /** The number typed in a box; NaN if it is not one. */
@@ -169,15 +170,15 @@ export function gapsOf(d: BlockData): Gap[] {
     case 'number':
       return [];
     case 'answer':
-      return [{ id: 'in', label: 'Answer' }];
+      return [{ id: 'in', label: tr('Answer') }];
     case 'arith':
-      if (d.op === 'sum') return (d.coefs ?? []).map((_, i) => ({ id: `t${i + 1}`, label: `Term ${i + 1}` }));
+      if (d.op === 'sum') return (d.coefs ?? []).map((_, i) => ({ id: `t${i + 1}`, label: tr('Term {0}', i + 1) }));
       return arithDef(d.op).arity === 2
         ? [
-            { id: 'a', label: 'Input 1' },
-            { id: 'b', label: 'Input 2' },
+            { id: 'a', label: tr('Input 1') },
+            { id: 'b', label: tr('Input 2') },
           ]
-        : [{ id: 'a', label: 'Input' }];
+        : [{ id: 'a', label: tr('Input') }];
     case 'formula': {
       const f = flowFormula(d);
       if (!f) return [];
@@ -275,7 +276,7 @@ export function evaluateBlocks(
     if (out[id]) return out[id];
     const block = byId.get(id);
     const base: BlockValue = { label: '', gapErrors: {}, gapNotes: {}, warnings: [] };
-    if (!block || visiting.has(id)) return { ...base, error: 'This block feeds into itself' };
+    if (!block || visiting.has(id)) return { ...base, error: tr('This block feeds into itself') };
     visiting.add(id);
     const res = compute(block.data, id, base);
     visiting.delete(id);
@@ -289,23 +290,23 @@ export function evaluateBlocks(
         return v;
       case 'given': {
         const chip = chips.find((c) => c.id === d.chipId);
-        return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: 'Unknown value' };
+        return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: tr('Unknown value') };
       }
       case 'const': {
         const chip = CONSTANT_CHIPS.find((c) => c.id === `c.${d.constId}`);
-        return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: 'Unknown constant' };
+        return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: tr('Unknown constant') };
       }
       case 'element':
         return { ...v, value: qty(atomicMass(d.symbol, d.table), 'g/mol'), label: d.symbol };
       case 'number': {
         if (!d.text.trim()) return v;
         const x = typedNumber(d.text);
-        return Number.isFinite(x) ? { ...v, value: qty(x, '1'), label: d.text.trim() } : { ...v, error: 'Type a number' };
+        return Number.isFinite(x) ? { ...v, value: qty(x, '1'), label: d.text.trim() } : { ...v, error: tr('Type a number') };
       }
       case 'answer': {
         const q = inputOf(id, 'in');
         const src = wires.find((w) => w.target === id);
-        return { ...v, value: q, label: src ? valueOf(src.source).label : 'Answer' };
+        return { ...v, value: q, label: src ? valueOf(src.source).label : tr('Answer') };
       }
       case 'arith': {
         const gaps = gapsOf(d);
@@ -316,14 +317,14 @@ export function evaluateBlocks(
         });
         const label = resultLabel(d.op, labels, String(d.param));
         const coefs = d.coefs?.map(typedNumber) ?? [];
-        if (coefs.some(Number.isNaN)) return { ...v, label, error: 'Type a number for each term' };
+        if (coefs.some(Number.isNaN)) return { ...v, label, error: tr('Type a number for each term') };
         if (qs.some((q) => !q)) return { ...v, label };
-        if (d.op === 'convert' && !d.unit) return { ...v, label, error: 'Choose a unit to convert to' };
+        if (d.op === 'convert' && !d.unit) return { ...v, label, error: tr('Choose a unit to convert to') };
         // A plain 0 has no unit of its own.
         const isZero = (q: Quantity | undefined) => q!.value === 0 && q!.unit === '1';
         const units = new Set(qs.filter((q) => !isZero(q)).map((q) => q!.unit));
         if (strictUnits && ['add', 'sub', 'sum'].includes(d.op) && units.size > 1) {
-          return { ...v, label, error: 'Exam mode: convert these to the same units first' };
+          return { ...v, label, error: tr('Exam mode: convert these to the same units first') };
         }
         const terms = qs.map((_, i) => i).filter((i) => d.op !== 'sum' || units.size === 0 || !isZero(qs[i]));
         const res = runOp(
@@ -341,7 +342,7 @@ export function evaluateBlocks(
       }
       case 'formula': {
         const plain = flowFormula(d);
-        if (!plain) return { ...v, error: 'Unknown formula' };
+        if (!plain) return { ...v, error: tr('Unknown formula') };
         const names = plain.species && namesOf(id, d);
         const f = names ? withNames(plain, names) : plain;
         const label = varSpec(f, d.solveFor).label;
@@ -369,10 +370,10 @@ export function evaluateBlocks(
             !!to.symbol &&
             (from.factor !== to.factor || !!from.offset);
           if (converts && strictUnits) {
-            gapErrors[g.id] = `${varSpec(f, g.id).label} must be in ${to.symbol}. Convert it first.`;
+            gapErrors[g.id] = tr('{0} must be in {1}. Convert it first.', varSpec(f, g.id).label, to.symbol);
             continue;
           }
-          if (converts) gapNotes[g.id] = `${from.symbol} → ${to.symbol}, converted for you`;
+          if (converts) gapNotes[g.id] = tr('{0} → {1}, converted for you', from.symbol, to.symbol);
           assigned[g.id] = q;
         }
         const next = { ...v, label, gapErrors, gapNotes, ...(names && { names }) };

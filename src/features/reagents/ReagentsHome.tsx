@@ -13,12 +13,13 @@ import { LEVELS } from '@/data/levels';
 import { weightedPass, weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
 import { LevelChip } from '../level/LevelChip';
 import { useLevelPrefs } from '../level/store';
+import { tr } from '@/i18n';
 
 type Mode = 'classify' | 'fast' | 'react';
 const MODES: { id: Mode; label: string }[] = [
-  { id: 'classify', label: 'Classify' },
-  { id: 'fast', label: 'Fast' },
-  { id: 'react', label: 'Will it react?' },
+  { id: 'classify', label: tr('Classify') },
+  { id: 'fast', label: tr('Fast') },
+  { id: 'react', label: tr('Will it react?') },
 ];
 const MODE_KEY = 'unofficho.reagentMode';
 
@@ -70,7 +71,7 @@ function ModeFeed({ mode, deck }: { mode: Mode; deck: Deck }) {
       items={items}
       getKey={(x) => x.key}
       onIndexChange={onIndexChange}
-      itemLabel={mode === 'react' ? 'Question' : 'Reagent'}
+      itemLabel={mode === 'react' ? tr('Question') : tr('Reagent')}
       render={(x, i) => {
         const next = () => feed.current?.scrollTo(i + 1);
         if (x.react) return <ReactCard cardKey={x.key} item={x.react} onNext={next} />;
@@ -95,14 +96,18 @@ export default function ReagentsHome() {
       <div className="flex justify-end">
         <LevelChip />
       </div>
-      <h1 className="mt-6 text-xl font-semibold">Reagents start at A-Level</h1>
-      <p className="mt-2 text-muted">There are none to learn for {LEVELS[level].name} here. Change your level to try them.</p>
+      <h1 className="mt-6 text-xl font-semibold">{tr('Reagents start at A-Level')}</h1>
+      <p className="mt-2 text-muted">{tr('There are none to learn for {0} here. Change your level to try them.', LEVELS[level].name)}</p>
     </div>
   );
 }
 
 function Reagents() {
-  const [chosen, pick] = useSavedMode<Mode>(MODE_KEY, MODES.map((m) => m.id), 'classify');
+  const [chosen, pick] = useSavedMode<Mode>(
+    MODE_KEY,
+    MODES.map((m) => m.id),
+    'classify',
+  );
   const prefs = useLevelPrefs();
   const own = MODES.filter((m) => LEVELS[prefs.level].modes.reagents.includes(m.id));
   const modes = own.length ? own : MODES;
@@ -123,7 +128,7 @@ function Reagents() {
   return (
     <div className="flex h-full flex-col">
       <div className="mx-auto flex w-full max-w-xl items-center gap-1 px-4 pt-2">
-        <nav aria-label="Reagent modes" className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+        <nav aria-label={tr('Reagent modes')} className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
           {modes.map((m) => (
             <button
               key={m.id}
@@ -142,11 +147,15 @@ function Reagents() {
       <div className="min-h-0 flex-1">
         {!deck ? null : deckSize(deck, mode) === 0 ? (
           <EmptyFocus
-            message={focus?.due ? 'Nothing is due for review in Reagents today.' : 'Nothing in this mode matches the focus.'}
+            message={focus?.due ? tr('Nothing is due for review in Reagents today.') : tr('Nothing in this mode matches the focus.')}
             onClear={clearFocus}
           />
         ) : (
-          <ModeFeed key={`${mode}|${prefs.level}|${prefs.includeEasier}|${focus ? JSON.stringify(focus) : ''}|${due?.size ?? ''}`} mode={mode} deck={deck} />
+          <ModeFeed
+            key={`${mode}|${prefs.level}|${prefs.includeEasier}|${focus ? JSON.stringify(focus) : ''}|${due?.size ?? ''}`}
+            mode={mode}
+            deck={deck}
+          />
         )}
       </div>
     </div>

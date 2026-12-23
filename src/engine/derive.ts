@@ -9,7 +9,24 @@
  *    denominator of its solution. The app then substitutes it into the remaining equations.
  * 4. The rate law (chosen from options, since it may need simplifying or a square root).
  */
-import { add, asMonomial, byPowerOf, mul, neg, polyTex, pow, rat, rDiv, scale, simplify, sub, sym, type Poly, type Rational, type Term } from './algebra';
+import {
+  add,
+  asMonomial,
+  byPowerOf,
+  mul,
+  neg,
+  polyTex,
+  pow,
+  rat,
+  rDiv,
+  scale,
+  simplify,
+  sub,
+  sym,
+  type Poly,
+  type Rational,
+  type Term,
+} from './algebra';
 import {
   conc,
   elementarySteps,
@@ -24,6 +41,7 @@ import {
   type Mechanism,
   type Solution,
 } from './mechanism';
+import { tr } from '@/i18n';
 
 export interface EquationTarget {
   /** The intermediate this equation determines. */
@@ -42,7 +60,7 @@ export function stepTerms(mech: Mechanism): { tex: string; poly: Poly; label: st
   return elementarySteps(mech).map((e) => ({
     tex: polyTex(rateOf(e), tex, order),
     poly: rateOf(e),
-    label: `step ${e.from + 1}${mech.steps[e.from]!.back ? (e.reverse ? ' backward' : ' forward') : ''}`,
+    label: tr(mech.steps[e.from]!.back ? (e.reverse ? 'step {0} backward' : 'step {0} forward') : 'step {0}', e.from + 1),
   }));
 }
 
@@ -82,10 +100,14 @@ export function checkEquation(mech: Mechanism, target: EquationTarget, given: re
     const what = terms[i]!.label;
     let message: string;
     if (target.kind === 'pe') {
-      message = w === 0 ? `Only step ${target.step! + 1} belongs in this pre-equilibrium.` : 'Forward rate on one side, backward rate on the other: one is +, the other −.';
+      message =
+        w === 0
+          ? `Only step ${target.step! + 1} belongs in this pre-equilibrium.`
+          : 'Forward rate on one side, backward rate on the other: one is +, the other −.';
     } else if (w === 0) message = `${capital(what)} neither forms nor uses ${sp}.`;
     else if (g === 0) message = `${capital(what)} ${w > 0 ? 'forms' : 'uses up'} ${sp}: it belongs in the equation.`;
-    else if (Math.sign(g) !== Math.sign(w)) message = `${capital(what)} ${w > 0 ? 'forms' : 'uses up'} ${sp}, so its term is ${w > 0 ? 'positive' : 'negative'}.`;
+    else if (Math.sign(g) !== Math.sign(w))
+      message = `${capital(what)} ${w > 0 ? 'forms' : 'uses up'} ${sp}, so its term is ${w > 0 ? 'positive' : 'negative'}.`;
     else message = `${capital(what)} ${w > 0 ? 'forms' : 'uses up'} ${Math.abs(w)} ${sp} per event: its coefficient is ${Math.abs(w)}.`;
     issues.push({ index: i, message });
   });
@@ -154,7 +176,9 @@ export function solveStep(mech: Mechanism, work: WorkState, x: string, rnd: () =
   const termTex = (t: Term) => polyTex([t], tex, order);
   const chips: Chip[] = [
     ...truth.num.map((t) => ({ term: t, place: 'top' as const })),
-    ...(asMonomial(truth.den) && Object.keys(truth.den[0]!.m).length === 0 && truth.den[0]!.c === 1 ? [] : truth.den.map((t) => ({ term: t, place: 'bottom' as const }))),
+    ...(asMonomial(truth.den) && Object.keys(truth.den[0]!.m).length === 0 && truth.den[0]!.c === 1
+      ? []
+      : truth.den.map((t) => ({ term: t, place: 'bottom' as const }))),
   ].map((c, i) => ({ ...c, key: `t${i}`, tex: termTex(c.term) }));
 
   // Distractors: a term with one concentration dropped (a typical slip), up to two.
@@ -172,7 +196,10 @@ export function solveStep(mech: Mechanism, work: WorkState, x: string, rnd: () =
       chips.push({ key: `d${chips.length}`, term: t, tex: tx, place: 'none' });
     }
   }
-  const shuffled = chips.map((c) => ({ c, r: rnd() })).sort((a, b) => a.r - b.r).map((x) => x.c);
+  const shuffled = chips
+    .map((c) => ({ c, r: rnd() }))
+    .sort((a, b) => a.r - b.r)
+    .map((x) => x.c);
   return { species: x, power: p - q, truth, chips: shuffled };
 }
 

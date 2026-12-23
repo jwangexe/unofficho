@@ -35,6 +35,7 @@ import { FlowWorkspace, type FlowApi } from './flow/FlowWorkspace';
 import type { Quantity } from '@/engine/quantity';
 import { Workspace } from './flow/Workspace';
 import { useCalcView } from './view';
+import { rich, tr } from '@/i18n';
 
 /** What can be dragged: a chip (to the answer zone) or a block from the palette (onto the Blocks canvas). */
 type DragItem = { kind: 'chip'; chip: Chip } | { kind: 'block'; item: PaletteItem };
@@ -279,8 +280,11 @@ export function QuestionCard({
 
   const ask = (
     <>
-      Find <span className="font-semibold text-text">{t.answer.label}</span>
-      {getUnit(t.answer.unit).symbol && <> ({getUnit(t.answer.unit).symbol})</>}.
+      {rich(
+        'Find {0}{1}.',
+        <span className="font-semibold text-text">{t.answer.label}</span>,
+        getUnit(t.answer.unit).symbol && <> ({getUnit(t.answer.unit).symbol})</>,
+      )}
     </>
   );
   const question = (
@@ -290,7 +294,7 @@ export function QuestionCard({
         <details open={t.caseStudy.part === 1} className="group rounded-xl border border-border bg-surface p-3">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-accent [&::-webkit-details-marker]:hidden">
             <span className="min-w-0 flex-1">
-              Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
+              {tr('Case study: {0} · part ({1}) of {2}', t.caseStudy.title, partLetter(t.caseStudy.part), t.caseStudy.parts)}
             </span>
             <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
               ›
@@ -307,16 +311,16 @@ export function QuestionCard({
       <p className="text-sm text-muted">
         {ask}{' '}
         {picking
-          ? 'Tap a chip to put it in the empty slot.'
+          ? tr('Tap a chip to put it in the empty slot.')
           : exam
-            ? 'Exam mode: units are not converted for you.'
+            ? tr('Exam mode: units are not converted for you.')
             : blocks
               ? card.result
                 ? ''
-                : 'Drag from a block’s dot to a gap to connect them.'
+                : tr('Drag from a block’s dot to a gap to connect them.')
               : onboarding.firstOpDone
                 ? ''
-                : 'Tap a chip to select it, or start an operation.'}
+                : tr('Tap a chip to select it, or start an operation.')}
       </p>
     </>
   );
@@ -344,7 +348,7 @@ export function QuestionCard({
       {card.result && <ResultPanel result={card.result} template={t} inst={inst} />}
 
       {card.revealed && !card.result && (
-        <section className="rounded-2xl bg-surface p-4" aria-label="Explanation">
+        <section className="rounded-2xl bg-surface p-4" aria-label={tr('Explanation')}>
           <p className="mb-3 text-sm leading-relaxed">
             <MathText>{t.explanation}</MathText>
           </p>
@@ -374,8 +378,8 @@ export function QuestionCard({
       <header className="flex items-center gap-1 px-4 pt-2 sm:gap-2">
         <span className="min-w-0 truncate rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{TOPIC_TAG[t.topic] ?? t.topic}</span>
         {!t.reviewed && (
-          <span className="text-xs text-muted" title="Not yet checked for accuracy">
-            unreviewed
+          <span className="text-xs whitespace-nowrap text-muted" title={tr('Not yet checked for accuracy')}>
+            {tr('unreviewed')}
           </span>
         )}
         <span className="flex-1" />
@@ -385,12 +389,12 @@ export function QuestionCard({
           onClick={() => setView(blocks ? 'chips' : 'blocks')}
           className={`min-h-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
         >
-          Blocks
+          {tr('Blocks')}
         </button>
         {exam ? (
           <span
             className={`shrink-0 whitespace-nowrap tabular-nums text-sm ${examSeconds && elapsed > examSeconds * 1000 && !card.result ? 'text-warn' : 'text-muted'}`}
-            aria-label={examSeconds ? `Time on this question, target ${mmss(examSeconds * 1000)}` : 'Time on this question'}
+            aria-label={examSeconds ? tr('Time on this question, target {0}', mmss(examSeconds * 1000)) : tr('Time on this question')}
             role="timer"
           >
             ⏱ {mmss(card.result ? (elapsedAtSubmit.current ?? elapsed) : elapsed)}
@@ -404,12 +408,17 @@ export function QuestionCard({
             data-tour="explain"
             className="min-h-11 px-1 text-sm text-muted disabled:opacity-50 sm:px-2"
           >
-            Explain
+            {tr('Explain')}
           </button>
         )}
         <FlagButton itemId={itemId.calc(t.id)} section="calc" context={`seed ${inst.seed}: ${inst.text}`} />
         {blocks && !card.result && (
-          <button type="button" className="min-h-11 min-w-11 rounded-xl bg-surface-2" onClick={onNext} aria-label="Skip to next question">
+          <button
+            type="button"
+            className="min-h-11 min-w-11 rounded-xl bg-surface-2"
+            onClick={onNext}
+            aria-label={tr('Skip to next question')}
+          >
             ↓
           </button>
         )}
@@ -437,7 +446,7 @@ export function QuestionCard({
                   {inst.tagged.intro && t.caseStudy && (
                     <div data-problem-stem className="text-[13px] leading-loose">
                       <p className="text-xs font-semibold text-accent">
-                        Case study: {t.caseStudy.title} · part ({partLetter(t.caseStudy.part)}) of {t.caseStudy.parts}
+                        {tr('Case study: {0} · part ({1}) of {2}', t.caseStudy.title, partLetter(t.caseStudy.part), t.caseStudy.parts)}
                       </p>
                       <p>
                         <MathText>{inst.tagged.intro}</MathText>
@@ -454,7 +463,7 @@ export function QuestionCard({
                   ))}
                   <p className="text-sm text-muted">
                     {ask}
-                    {exam && !card.result && ' Exam mode: units are not converted for you.'}
+                    {exam && !card.result && tr(' Exam mode: units are not converted for you.')}
                   </p>
                 </div>
               }
@@ -471,7 +480,7 @@ export function QuestionCard({
             <div
               ref={stripRef}
               className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto border-b border-border bg-bg px-4 py-2 [scrollbar-width:none] [&>*]:shrink-0"
-              aria-label="Pinned chips"
+              aria-label={tr('Pinned chips')}
             >
               {chipButtons}
             </div>
@@ -481,12 +490,12 @@ export function QuestionCard({
             <div className={`space-y-4 lg:grid lg:items-start lg:gap-6 lg:space-y-0 ${twoColumns ? 'lg:grid-cols-2' : ''}`}>
               <div className="min-w-0 space-y-4">
                 {question}
-                <div ref={chipsRef} role="group" className="flex flex-wrap gap-2" aria-label="Givens and results" data-tour="givens">
+                <div ref={chipsRef} role="group" className="flex flex-wrap gap-2" aria-label={tr('Givens and results')} data-tour="givens">
                   {chipButtons}
                 </div>
 
                 {card.steps.length > 0 && (
-                  <ol className="space-y-2" aria-label="Your steps">
+                  <ol className="space-y-2" aria-label={tr('Your steps')}>
                     {card.steps.map((s) => {
                       const chip = card.chips.find((c) => c.id === s.output)!;
                       return (
@@ -533,7 +542,11 @@ export function QuestionCard({
       )}
 
       {showHints && !card.result && (
-        <aside aria-label="Tip from Rad" aria-live="polite" className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2">
+        <aside
+          aria-label={tr('Tip from Rad')}
+          aria-live="polite"
+          className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2"
+        >
           <Rad pose="pointing" size={44} className="shrink-0" />
           <p className="min-w-0 flex-1 text-sm leading-snug">
             <span className="block text-xs font-semibold text-accent">{HINT_TEXT[onboarding.stage].title}</span>
@@ -542,7 +555,7 @@ export function QuestionCard({
           <button
             type="button"
             onClick={onboarding.finishHints}
-            aria-label="Hide tips"
+            aria-label={tr('Hide tips')}
             className="grid size-11 shrink-0 place-items-center text-muted"
           >
             ✕
@@ -572,15 +585,15 @@ export function QuestionCard({
                 className="min-h-11 w-full rounded-xl bg-accent px-4 font-medium text-accent-ink active:opacity-70"
                 onClick={() => submit()}
               >
-                Submit {selectedChip.label}
+                {tr('Submit {0}', selectedChip.label)}
               </button>
             ) : (
               <p className="px-3 text-center text-sm text-muted">
                 {drag?.item.kind === 'chip'
-                  ? `Drop to submit ${drag.item.chip.label}`
+                  ? tr('Drop to submit {0}', drag.item.chip.label)
                   : picking
-                    ? 'Finish the operation first, then answer here'
-                    : 'Answer: drag a chip here, or tap one'}
+                    ? tr('Finish the operation first, then answer here')
+                    : tr('Answer: drag a chip here, or tap one')}
               </p>
             )}
           </div>
@@ -592,7 +605,7 @@ export function QuestionCard({
           <>
             {!card.result.correct && (
               <button type="button" className={`${barBtn} bg-surface-2`} onClick={() => setResult(inst.key, undefined)}>
-                Try again
+                {tr('Try again')}
               </button>
             )}
             <button
@@ -600,7 +613,7 @@ export function QuestionCard({
               className={`${barBtn} flex-1 bg-accent text-accent-ink ${blocks ? 'lg:max-w-[22rem]' : ''}`}
               onClick={onNext}
             >
-              Next ↓
+              {tr('Next ↓')}
             </button>
           </>
         ) : selectedChip ? (
@@ -616,21 +629,25 @@ export function QuestionCard({
                 })
               }
             >
-              Convert
+              {tr('Convert')}
             </button>
-            <button type="button" className={`${barBtn} bg-surface-2`} aria-label="Deselect" onClick={() => setSelected(null)}>
+            <button type="button" className={`${barBtn} bg-surface-2`} aria-label={tr('Deselect')} onClick={() => setSelected(null)}>
               ✕
             </button>
           </>
         ) : (
           <>
             <button type="button" className={`${barBtn} bg-surface-2`} disabled={card.steps.length === 0} onClick={() => undo(inst.key)}>
-              Undo
+              {tr('Undo')}
             </button>
-            <button type="button" className={`${barBtn} flex-1 bg-accent text-accent-ink`} onClick={() => setSheet({ kind: 'pick' })}>
-              + Operation
+            <button
+              type="button"
+              className={`${barBtn} flex-1 bg-accent whitespace-nowrap text-accent-ink max-[359px]:px-2`}
+              onClick={() => setSheet({ kind: 'pick' })}
+            >
+              {tr('+ Operation')}
             </button>
-            <button type="button" className={`${barBtn} bg-surface-2`} onClick={onNext} aria-label="Skip to next question">
+            <button type="button" className={`${barBtn} bg-surface-2`} onClick={onNext} aria-label={tr('Skip to next question')}>
               ↓
             </button>
           </>

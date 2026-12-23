@@ -4,15 +4,12 @@ import type { QuickCheck } from '@/data/schemas';
 import { answer } from '../answer';
 import { Tex } from '@/ui/Tex';
 import { richTextSpeech } from '@/ui/texSpeech';
+import { tr } from '@/i18n';
 
 /** Text from YAML with optional inline $…$ maths. */
 export function RichText({ children }: { children: string }) {
   const parts = children.split(/(\$[^$]+\$)/g);
-  return (
-    <>
-      {parts.map((s, i) => (s.startsWith('$') && s.endsWith('$') && s.length > 2 ? <Tex key={i}>{s.slice(1, -1)}</Tex> : s))}
-    </>
-  );
+  return <>{parts.map((s, i) => (s.startsWith('$') && s.endsWith('$') && s.length > 2 ? <Tex key={i}>{s.slice(1, -1)}</Tex> : s))}</>;
 }
 
 function record(page: BookPage, q: QuickCheck, score: number) {
@@ -35,7 +32,7 @@ function Mcq({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'mcq'
   };
   return (
     <>
-      <div className="mt-3 grid gap-2" role="group" aria-label="Options">
+      <div className="mt-3 grid gap-2" role="group" aria-label={tr('Options')}>
         {q.options.map((o, i) => {
           const state = !done ? 'idle' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'other';
           const cls = {
@@ -50,12 +47,17 @@ function Mcq({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'mcq'
               type="button"
               onClick={() => pick(i)}
               aria-disabled={done}
-              aria-label={o.includes('$') ? richTextSpeech(o) + (state === 'right' ? ' (correct answer)' : state === 'wrong' ? ' (your answer, incorrect)' : '') : undefined}
+              aria-label={
+                o.includes('$')
+                  ? richTextSpeech(o) +
+                    (state === 'right' ? tr(' (correct answer)') : state === 'wrong' ? tr(' (your answer, incorrect)') : '')
+                  : undefined
+              }
               className={`min-h-12 rounded-xl border px-3 py-2 text-left text-[0.95rem] ${cls}`}
             >
               <RichText>{o}</RichText>
-              {state === 'right' && <span className="sr-only"> (correct answer)</span>}
-              {state === 'wrong' && <span className="sr-only"> (your answer, incorrect)</span>}
+              {state === 'right' && <span className="sr-only">{tr('(correct answer)')}</span>}
+              {state === 'wrong' && <span className="sr-only">{tr('(your answer, incorrect)')}</span>}
             </button>
           );
         })}
@@ -63,7 +65,7 @@ function Mcq({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'mcq'
       {done && (
         <p className="animate-pop mt-3 text-sm leading-relaxed" aria-live="polite">
           <span className={`font-semibold ${picked === q.answer ? 'text-good' : 'text-bad'}`}>
-            {picked === q.answer ? 'Correct. ' : 'Not quite. '}
+            {picked === q.answer ? tr('Correct. ') : tr('Not quite. ')}
           </span>
           <RichText>{q.explanation}</RichText>
         </p>
@@ -83,7 +85,7 @@ function Reveal({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'r
   if (!shown) {
     return (
       <button type="button" onClick={() => setShown(true)} className="mt-3 min-h-12 w-full rounded-xl bg-surface-2 font-medium">
-        Think, then show answer
+        {tr('Think, then show answer')}
       </button>
     );
   }
@@ -95,15 +97,15 @@ function Reveal({ page, q }: { page: BookPage; q: Extract<QuickCheck, { type: 'r
       {graded === null ? (
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => grade(0)} className="min-h-12 rounded-xl border border-bad/60 font-medium">
-            Missed it
+            {tr('Missed it')}
           </button>
           <button type="button" onClick={() => grade(1)} className="min-h-12 rounded-xl border border-good/60 font-medium">
-            Got it
+            {tr('Got it')}
           </button>
         </div>
       ) : (
         <p className="mt-2 text-sm text-muted" aria-live="polite">
-          Recorded as {graded ? 'got it' : 'missed'}.
+          {tr('Recorded as {0}.', graded ? tr('got it') : tr('missed'))}
         </p>
       )}
     </>
@@ -115,14 +117,12 @@ export function QuickChecks({ page }: { page: BookPage }) {
   return (
     <section aria-labelledby="qc-heading" className="mt-8">
       <h2 id="qc-heading" className="mb-2 text-lg font-semibold">
-        Quick check
+        {tr('Quick check')}
       </h2>
       <ol className="space-y-3">
         {page.quickChecks.map((q, i) => (
           <li key={q.id} className="rounded-2xl bg-surface p-4">
-            <p className="text-xs text-muted">
-              {i + 1} of {page.quickChecks.length}
-            </p>
+            <p className="text-xs text-muted">{tr('{0} of {1}', i + 1, page.quickChecks.length)}</p>
             <p className="mt-1 leading-relaxed">
               <RichText>{q.prompt}</RichText>
             </p>

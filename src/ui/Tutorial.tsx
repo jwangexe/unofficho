@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Rad, type RadPose } from './Rad';
+import { tr } from '@/i18n';
 
 export interface TourStep {
   pose: RadPose;
@@ -114,21 +115,19 @@ export function Tutorial({ steps, label, onClose }: { steps: readonly TourStep[]
           <div className="animate-pop relative mb-4 min-w-0 flex-1 rounded-2xl bg-surface p-4 shadow-2xl" aria-live="polite">
             {/* speech-bubble tail pointing at Rad */}
             <span aria-hidden className="absolute bottom-5 -left-2 size-4 rotate-45 bg-surface" />
-            <p className="text-xs text-muted">
-              {i + 1} of {steps.length}
-            </p>
+            <p className="text-xs text-muted">{tr('{0} of {1}', i + 1, steps.length)}</p>
             <h2 className="mt-0.5 font-semibold">{step.title}</h2>
             <p className="mt-1 text-[0.95rem] leading-relaxed">{step.text}</p>
             <div className="mt-3 flex items-center gap-2">
               {!last && (
                 <button type="button" onClick={onClose} className="min-h-10 px-1 text-sm text-muted">
-                  Skip
+                  {tr('Skip')}
                 </button>
               )}
               <span className="flex-1" />
               {i > 0 && (
                 <button type="button" onClick={() => go(-1)} className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm font-medium">
-                  Back
+                  {tr('Back')}
                 </button>
               )}
               <button
@@ -137,7 +136,7 @@ export function Tutorial({ steps, label, onClose }: { steps: readonly TourStep[]
                 onClick={() => (last ? onClose() : go(1))}
                 className="min-h-10 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink"
               >
-                {last ? 'Got it' : 'Next'}
+                {last ? tr('Got it') : tr('Next')}
               </button>
             </div>
           </div>

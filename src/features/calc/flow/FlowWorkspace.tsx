@@ -74,6 +74,7 @@ import {
   type BlockValue,
   type FormulaData,
 } from './model';
+import { rich, tr } from '@/i18n';
 
 type BlockNode = Node<BlockData, 'block'>;
 
@@ -270,21 +271,23 @@ function Canvas({
   }, [nodes, wires, solved]);
   const linkEdges = useMemo(
     () =>
-      links.map(({ id, key, side }, order): LinkEdge => ({
-        id: `link-${key}`,
-        type: 'link',
-        className: 'flow-link',
-        source: PROBLEM,
-        sourceHandle: problemHandle(key, side),
-        target: id,
-        targetHandle: FROM_PROBLEM,
-        data: { side, order },
-        markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: 'var(--accent)' },
-        selectable: false,
-        deletable: false,
-        reconnectable: false,
-        focusable: false,
-      })),
+      links.map(
+        ({ id, key, side }, order): LinkEdge => ({
+          id: `link-${key}`,
+          type: 'link',
+          className: 'flow-link',
+          source: PROBLEM,
+          sourceHandle: problemHandle(key, side),
+          target: id,
+          targetHandle: FROM_PROBLEM,
+          data: { side, order },
+          markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: 'var(--accent)' },
+          selectable: false,
+          deletable: false,
+          reconnectable: false,
+          focusable: false,
+        }),
+      ),
     [links],
   );
   const drawn = useMemo<Edge[]>(() => [...linkEdges, ...edges], [linkEdges, edges]);
@@ -536,7 +539,7 @@ function BlockView({ id, data }: NodeProps<BlockNode>) {
         <button
           type="button"
           onClick={() => remove(id)}
-          aria-label="Delete block"
+          aria-label={tr('Delete block')}
           className="nodrag grid size-11 shrink-0 place-items-center text-muted"
         >
           ✕
@@ -607,7 +610,7 @@ function BlockView({ id, data }: NodeProps<BlockNode>) {
     }
     case 'number':
       return (
-        <div className={`${shell} border-l-muted pr-3`} role="group" aria-label="Constant">
+        <div className={`${shell} border-l-muted pr-3`} role="group" aria-label={tr('Constant')}>
           {header(
             solved ? (
               <span className="block py-2 font-mono text-base">{data.text}</span>
@@ -617,8 +620,8 @@ function BlockView({ id, data }: NodeProps<BlockNode>) {
                 // No numeric keypad: on a phone it has no minus sign or e.
                 autoCapitalize="none"
                 autoComplete="off"
-                aria-label="Constant"
-                placeholder="Number"
+                aria-label={tr('Constant')}
+                placeholder={tr('Number')}
                 block={id}
                 value={typedText(data)}
                 disabled={locked}
@@ -688,7 +691,7 @@ function Output({ id, label, short = false }: { id: string; label: string; short
           {v.error}
         </span>
       ) : (
-        <span className="text-xs text-muted">Connect every gap</span>
+        <span className="text-xs text-muted">{tr('Connect every gap')}</span>
       )}
       <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
     </div>
@@ -742,7 +745,7 @@ function FormulaBlock({
   const rearranged = whole ?? f.rearranged[data.solveFor] ?? f.latex;
   const optionName = (v: VarSpec) => {
     const i = f.species && placeOf(f, nus.length, v.sym);
-    return i !== undefined && names[i] === BLANK ? `Species ${i + 1}` : v.label;
+    return i !== undefined && names[i] === BLANK ? tr('Species {0}', i + 1) : v.label;
   };
   const solvesWhole = whole !== undefined && data.solveFor !== 'K';
   // "p = \dfrac{nRT}{V}": the unknown becomes the dropdown, the rest stays as the equation.
@@ -759,7 +762,7 @@ function FormulaBlock({
               value={data.solveFor}
               disabled={locked}
               onChange={(e) => update(id, { ...data, solveFor: e.target.value })}
-              aria-label={`${f.name}: solve for`}
+              aria-label={tr('{0}: solve for', f.name)}
               className={`${small} font-semibold`}
             >
               {solvableVars(f).map((v) => (
@@ -769,7 +772,7 @@ function FormulaBlock({
               ))}
             </select>
           )}
-          {solvesWhole && <span className="text-xs text-muted">from</span>}
+          {solvesWhole && <span className="text-xs text-muted">{tr('from')}</span>}
           <span
             aria-hidden
             className={whole ? 'nodrag nopan nowheel max-w-full overflow-x-auto py-1 whitespace-nowrap' : 'whitespace-nowrap'}
@@ -798,7 +801,7 @@ function FormulaBlock({
             <button
               type="button"
               className={small}
-              aria-label={`Decrease ${s.name}`}
+              aria-label={tr('Decrease {0}', s.name)}
               disabled={n <= s.stepper!.min}
               onClick={() => set(n - 1)}
             >
@@ -808,7 +811,7 @@ function FormulaBlock({
             <button
               type="button"
               className={small}
-              aria-label={`Increase ${s.name}`}
+              aria-label={tr('Increase {0}', s.name)}
               disabled={n >= s.stepper!.max}
               onClick={() => set(n + 1)}
             >
@@ -831,6 +834,13 @@ function FormulaBlock({
       ))}
     </div>
   );
+}
+
+/** What to connect for a species with no name yet, from the gap's own label ("Initial concentration of A"). */
+function connectLabel(label: string) {
+  const pressure = /pressure/.test(label);
+  if (/^Initial/.test(label)) return pressure ? tr('Connect an initial pressure') : tr('Connect an initial concentration');
+  return pressure ? tr('Connect an equilibrium pressure') : tr('Connect an equilibrium concentration');
 }
 
 /** The species of Kc, Kp or an ICE formula: each one's gap, with its coefficient (− for a reactant) under it. */
@@ -858,7 +868,7 @@ function SpeciesRows({
         const set = (x: number) => update(id, { ...data, steps: { ...data.steps, [group.coefficient(i + 1)]: x } });
         const gap = gaps.find((g) => placeOf(f, nus.length, g.id) === i);
         const known = names[i];
-        const name = known && known !== BLANK ? known.text : `species ${i + 1}`;
+        const name = known && known !== BLANK ? known.text : tr('species {0}', i + 1);
         const remove = () => {
           const next = removeSpecies(data, i + 1);
           update(id, next.data, next.gap);
@@ -870,26 +880,23 @@ function SpeciesRows({
                 id={id}
                 gap={{
                   ...gap,
-                  label:
-                    known === BLANK
-                      ? `Connect ${/^Initial/.test(gap.label) ? 'an initial' : 'an equilibrium'} ${/pressure/.test(gap.label) ? 'pressure' : 'concentration'}`
-                      : gap.label,
+                  label: known === BLANK ? connectLabel(gap.label) : gap.label,
                 }}
                 symbol={<Tex>{varSpec(f, gap.id).latex}</Tex>}
               />
             ) : (
               <p className="py-1 pr-3 pl-4 text-xs text-muted">
-                <Tex>{varSpec(f, data.solveFor).latex}</Tex> is the unknown
+                <Tex>{varSpec(f, data.solveFor).latex}</Tex> {tr('is the unknown')}
               </p>
             )}
             {/* Once solved, the coefficients are in the equation. */}
             {!solved && (
               <div className="flex items-center gap-1 pb-1 pl-4">
-                <span className="min-w-0 flex-1 text-xs text-muted">{nu < 0 ? 'Reactant' : 'Product'}</span>
+                <span className="min-w-0 flex-1 text-xs text-muted">{nu < 0 ? tr('Reactant') : tr('Product')}</span>
                 <button
                   type="button"
                   className={`${button} bg-surface-2`}
-                  aria-label={`Decrease coefficient of ${name}`}
+                  aria-label={tr('Decrease coefficient of {0}', name)}
                   disabled={locked || nu <= -6}
                   onClick={() => set(stepNu(nu, -1))}
                 >
@@ -901,7 +908,7 @@ function SpeciesRows({
                 <button
                   type="button"
                   className={`${button} bg-surface-2`}
-                  aria-label={`Increase coefficient of ${name}`}
+                  aria-label={tr('Increase coefficient of {0}', name)}
                   disabled={locked || nu >= 6}
                   onClick={() => set(stepNu(nu, 1))}
                 >
@@ -910,7 +917,7 @@ function SpeciesRows({
                 <button
                   type="button"
                   className={`${button} text-muted`}
-                  aria-label={`Remove ${name}`}
+                  aria-label={tr('Remove {0}', name)}
                   disabled={locked || nus.length <= group.min}
                   onClick={remove}
                 >
@@ -923,7 +930,7 @@ function SpeciesRows({
       })}
       {!solved && (
         <div className="px-3 pb-2">
-          {startsAtNone && <p className="pb-1 text-xs text-muted">None at the start? Connect a constant of 0.</p>}
+          {startsAtNone && <p className="pb-1 text-xs text-muted">{tr('None at the start? Connect a constant of 0.')}</p>}
           {nus.length < group.max && (
             <button
               type="button"
@@ -931,7 +938,7 @@ function SpeciesRows({
               onClick={() => update(id, addSpecies(data))}
               className="nodrag nopan min-h-11 w-full rounded-md bg-surface-2 px-3 text-sm"
             >
-              + Add species
+              {tr('+ Add species')}
             </button>
           )}
         </div>
@@ -961,7 +968,7 @@ function TermRows({ id, data, gaps }: { id: string; data: ArithData; gaps: Retur
                 <button
                   type="button"
                   className={`${button} bg-surface-2 text-lg`}
-                  aria-label={`Subtract term ${i + 1}`}
+                  aria-label={tr('Subtract term {0}', i + 1)}
                   aria-pressed={negative}
                   disabled={locked}
                   onClick={(e) => {
@@ -976,7 +983,7 @@ function TermRows({ id, data, gaps }: { id: string; data: ArithData; gaps: Retur
                   type="text"
                   inputMode="decimal"
                   autoComplete="off"
-                  aria-label={`Coefficient ${i + 1}`}
+                  aria-label={tr('Coefficient {0}', i + 1)}
                   block={id}
                   term={i}
                   value={coefs[i]!}
@@ -995,7 +1002,7 @@ function TermRows({ id, data, gaps }: { id: string; data: ArithData; gaps: Retur
               <button
                 type="button"
                 className={`${button} text-muted`}
-                aria-label={`Remove term ${i + 1}`}
+                aria-label={tr('Remove term {0}', i + 1)}
                 disabled={locked}
                 onClick={() => {
                   const next = removeTerm(data, i + 1);
@@ -1016,7 +1023,7 @@ function TermRows({ id, data, gaps }: { id: string; data: ArithData; gaps: Retur
             onClick={() => update(id, addTerm(data))}
             className="nodrag nopan min-h-11 w-full rounded-md bg-surface-2 px-3 text-sm"
           >
-            + Add term
+            {tr('+ Add term')}
           </button>
         </div>
       )}
@@ -1039,7 +1046,7 @@ function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: Ret
           <button
             type="button"
             onClick={() => remove(id)}
-            aria-label="Delete block"
+            aria-label={tr('Delete block')}
             className="nodrag grid size-11 shrink-0 place-items-center text-muted"
           >
             ✕
@@ -1056,7 +1063,7 @@ function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: Ret
       {solved && data.op === 'pow' && <p className="py-0.5 pl-4 text-xs text-muted">n = {data.param}</p>}
       {!solved && data.op === 'pow' && (
         <label className="flex items-center gap-2 py-1 pr-3 pl-4 text-xs text-muted">
-          n (0.5 for √)
+          {tr('n (0.5 for √)')}
           <TypedInput
             className={`${small} w-20 text-text`}
             inputMode="decimal"
@@ -1071,14 +1078,14 @@ function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: Ret
       )}
       {!solved && data.op === 'convert' && (
         <label className="flex items-center gap-2 py-1 pr-3 pl-4 text-xs text-muted">
-          To
+          {tr('To')}
           <select
             className={`${small} text-text`}
             value={data.unit ?? ''}
             disabled={!input}
             onChange={(e) => update(id, { ...data, unit: e.target.value || undefined })}
           >
-            <option value="">{input ? 'Choose' : 'Connect a value first'}</option>
+            <option value="">{input ? tr('Choose') : tr('Connect a value first')}</option>
             {input &&
               unitChoices(input.dim).map((u) => (
                 <option key={u.id} value={u.id}>
@@ -1098,17 +1105,16 @@ function AnswerBlock({ id }: { id: string }) {
   const v = values[id];
   const unit = getUnit(answer.unit).symbol;
   return (
-    <div className={`${shell} border-l-good`} role="group" aria-label="Answer">
+    <div className={`${shell} border-l-good`} role="group" aria-label={tr('Answer')}>
       <p className="px-3 pt-2 text-xs text-muted">
-        Answer: <span className="font-semibold text-text">{answer.label}</span>
-        {unit && ` (${unit})`}
+        {rich('Answer: {0}{1}', <span className="font-semibold text-text">{answer.label}</span>, unit && ` (${unit})`)}
         {solved && (
-          <span role="img" aria-label="Correct" className="ml-1 text-good">
+          <span role="img" aria-label={tr('Correct')} className="ml-1 text-good">
             ✓
           </span>
         )}
       </p>
-      <GapRow id={id} gap={{ id: 'in', label: 'Connect your result' }} symbol={<span className="text-muted">=</span>} />
+      <GapRow id={id} gap={{ id: 'in', label: tr('Connect your result') }} symbol={<span className="text-muted">=</span>} />
       {!solved && (
         <div className="px-3 pb-3">
           <button
@@ -1117,7 +1123,7 @@ function AnswerBlock({ id }: { id: string }) {
             onClick={submit}
             className="nodrag min-h-11 w-full rounded-xl bg-accent px-3 font-semibold text-accent-ink disabled:opacity-40"
           >
-            Submit
+            {tr('Submit')}
           </button>
         </div>
       )}

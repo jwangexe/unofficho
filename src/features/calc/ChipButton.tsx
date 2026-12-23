@@ -1,6 +1,7 @@
 import type { PointerEvent } from 'react';
 import { formatQuantity } from '@/engine/quantity';
 import type { Chip } from './store';
+import { tr } from '@/i18n';
 
 const styles: Record<Chip['source'], string> = {
   given: 'bg-surface border-border',
@@ -44,11 +45,11 @@ export function ChipButton({
   const text = formatQuantity(chip.q, chip.sig);
   const note =
     chip.source === 'step'
-      ? ' (your result)'
+      ? tr(' (your result)')
       : chip.source === 'const'
-        ? ' (constant)'
+        ? tr(' (constant)')
         : chip.source === 'element'
-          ? ' (relative atomic mass)'
+          ? tr(' (relative atomic mass)')
           : '';
   // Exactly 44 px tall (two lines plus padding), which the pinned strip's height assumes.
   const className = `inline-flex h-11 max-w-full flex-col items-start justify-center rounded-md border px-2.5 text-left leading-tight transition-colors disabled:opacity-40 ${styles[chip.source]} ${

@@ -2,6 +2,7 @@ import { ControlButton, useNodesInitialized, useReactFlow, type FitViewOptions }
 import { useEffect, useRef } from 'react';
 import type { PaneSize } from '../../flowchart/usePaneSize';
 import { useFullScreen } from '../view';
+import { tr } from '@/i18n';
 
 /** Fit the blocks to the canvas once they are measured, and again when the canvas itself changes size (full screen, a rotated phone). */
 export function useFitToPane({ width, height }: PaneSize, options: FitViewOptions, on: boolean) {
@@ -26,7 +27,7 @@ export function useFitToPane({ width, height }: PaneSize, options: FitViewOption
 /** Beside the zoom buttons: give the card the whole screen, without the app's bars. */
 export function FullScreenControl() {
   const { on, set } = useFullScreen();
-  const label = on ? 'Exit full screen' : 'Full screen';
+  const label = on ? tr('Exit full screen') : tr('Full screen');
   return (
     <ControlButton onClick={() => set(!on)} aria-label={label} title={label}>
       <svg viewBox="0 0 14 14" aria-hidden>

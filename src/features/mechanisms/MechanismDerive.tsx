@@ -19,6 +19,7 @@ import { rng } from '@/engine/template';
 import { Tex } from '@/ui/Tex';
 import { texToSpeech } from '@/ui/texSpeech';
 import { RichText } from '../book/QuickChecks';
+import { rich, tr } from '@/i18n';
 
 type Place = Chip['place'];
 
@@ -73,13 +74,19 @@ function Coefficient({ value, onChange, label }: { value: number; onChange: (v: 
   const sign = Math.sign(value);
   const two = Math.abs(value) === 2;
   return (
-    <div className="flex shrink-0 gap-1" role="group" aria-label={`Coefficient of ${label}`}>
+    <div className="flex shrink-0 gap-1" role="group" aria-label={tr('Coefficient of {0}', label)}>
       {([-1, 0, 1] as const).map((s) => (
         <button key={s} type="button" aria-pressed={sign === s} onClick={() => onChange(s * (two ? 2 : 1))} className={seg(sign === s)}>
           {s < 0 ? '−' : s > 0 ? '+' : '0'}
         </button>
       ))}
-      <button type="button" aria-pressed={two} disabled={sign === 0} onClick={() => onChange(sign * (two ? 1 : 2))} className={`${seg(two)} disabled:opacity-40`}>
+      <button
+        type="button"
+        aria-pressed={two}
+        disabled={sign === 0}
+        onClick={() => onChange(sign * (two ? 1 : 2))}
+        className={`${seg(two)} disabled:opacity-40`}
+      >
         ×2
       </button>
     </div>
@@ -116,7 +123,12 @@ export function MechanismDerive({
   const tex = symbolTex(mech);
   const order = symbolOrder(mech);
   const saved = useDerive((s) => s.cards[cardKey]);
-  const initial = () => empty(terms.length, targets.map((t) => t.species), mbTarget?.parts.length ?? 0);
+  const initial = () =>
+    empty(
+      terms.length,
+      targets.map((t) => t.species),
+      mbTarget?.parts.length ?? 0,
+    );
   const st = saved ?? initial();
   // Merge into the latest stored state, not this render's copy, so quick taps never overwrite each other.
   const save = (patch: Partial<DeriveState> | ((s: DeriveState) => Partial<DeriveState>)) => {
@@ -173,8 +185,8 @@ export function MechanismDerive({
   return (
     <div className="space-y-4">
       {/* 1. Equations */}
-      <section aria-label="Write the equations" className="space-y-3" data-tour="equations">
-        <h3 className="font-semibold">1. Write the equations</h3>
+      <section aria-label={tr('Write the equations')} className="space-y-3" data-tour="equations">
+        <h3 className="font-semibold">{tr('1. Write the equations')}</h3>
         {targets.map((t) => {
           const coeffs = st.coeffs[t.species]!;
           const issues = st.issues[t.species] ?? [];
@@ -184,9 +196,11 @@ export function MechanismDerive({
             <div key={t.species} className="rounded-xl bg-surface-2 p-3">
               <p className="text-sm">
                 {t.kind === 'ss' ? (
-                  <RichText>{`Steady state on ${speciesMath(mech, t.species)}: give each step's rate term its coefficient.`}</RichText>
+                  <RichText>
+                    {tr("Steady state on {0}: give each step's rate term its coefficient.", speciesMath(mech, t.species))}
+                  </RichText>
                 ) : (
-                  <RichText>{`Pre-equilibrium in step ${t.step! + 1}: forward rate = backward rate.`}</RichText>
+                  <RichText>{tr('Pre-equilibrium in step {0}: forward rate = backward rate.', t.step! + 1)}</RichText>
                 )}
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -228,31 +242,35 @@ export function MechanismDerive({
         })}
         {!st.equationsDone ? (
           <button type="button" onClick={checkEquations} className="min-h-11 w-full rounded-xl border border-accent font-medium">
-            Check equations
+            {tr('Check equations')}
           </button>
         ) : (
           <p className="animate-pop text-sm text-good" role="status">
-            ✓ Equations right
+            {tr('✓ Equations right')}
           </p>
         )}
       </section>
 
       {/* 2. Mass balance */}
       {st.equationsDone && mbTarget && (
-        <section aria-label="Mass balance" className="space-y-2">
-          <h3 className="font-semibold">2. Mass balance</h3>
-          <p className="text-sm">
-            Free <Tex>{tex(mbTarget.free)}</Tex> is unknown. Write it in terms of the total:
-          </p>
+        <section aria-label={tr('Mass balance')} className="space-y-2">
+          <h3 className="font-semibold">{tr('2. Mass balance')}</h3>
+          <p className="text-sm">{rich('Free {0} is unknown. Write it in terms of the total:', <Tex>{tex(mbTarget.free)}</Tex>)}</p>
           <ul className="space-y-1.5 rounded-xl bg-surface-2 p-3">
             {mbTarget.parts.map((p, i) => (
               <li key={p} className="flex items-center gap-2">
                 <span className="flex-1">
                   <Tex>{tex(p)}</Tex>
                 </span>
-                <div className="flex gap-1" role="group" aria-label={`Coefficient of ${texToSpeech(tex(p))}`}>
+                <div className="flex gap-1" role="group" aria-label={tr('Coefficient of {0}', texToSpeech(tex(p)))}>
                   {([-1, 0, 1] as const).map((s) => (
-                    <button key={s} type="button" aria-pressed={st.mb[i] === s} onClick={() => !st.mbDone && save((x) => ({ mb: x.mb.map((c, j) => (j === i ? s : c)), mbWrong: false }))} className={seg(st.mb[i] === s)}>
+                    <button
+                      key={s}
+                      type="button"
+                      aria-pressed={st.mb[i] === s}
+                      onClick={() => !st.mbDone && save((x) => ({ mb: x.mb.map((c, j) => (j === i ? s : c)), mbWrong: false }))}
+                      className={seg(st.mb[i] === s)}
+                    >
                       {s < 0 ? '−' : s > 0 ? '+' : '0'}
                     </button>
                   ))}
@@ -263,14 +281,16 @@ export function MechanismDerive({
               <Maths>{`${tex(mbTarget.free)} = ${signed(mbTarget.parts.map((p, i) => ({ c: st.mb[i]!, tex: tex(p) })))}`}</Maths>
             </li>
           </ul>
-          {st.mbWrong && <p className="text-sm text-bad">The total is shared between the free species and every complex it forms.</p>}
+          {st.mbWrong && (
+            <p className="text-sm text-bad">{tr('The total is shared between the free species and every complex it forms.')}</p>
+          )}
           {!st.mbDone ? (
             <button type="button" onClick={checkMassBalance} className="min-h-11 w-full rounded-xl border border-accent font-medium">
-              Check mass balance
+              {tr('Check mass balance')}
             </button>
           ) : (
             <p className="animate-pop text-sm text-good" role="status">
-              ✓ Substituted into the equations
+              {tr('✓ Substituted into the equations')}
             </p>
           )}
         </section>
@@ -278,8 +298,8 @@ export function MechanismDerive({
 
       {/* 3. Solve by substitution */}
       {solving && (
-        <section aria-label="Solve by substitution" className="space-y-2">
-          <h3 className="font-semibold">{mbTarget ? '3' : '2'}. Solve by substitution</h3>
+        <section aria-label={tr('Solve by substitution')} className="space-y-2">
+          <h3 className="font-semibold">{tr('{0}. Solve by substitution', mbTarget ? '3' : '2')}</h3>
           {steps.map((s) => (
             <div key={s.species} className="rounded-xl border border-good/50 px-3 py-1">
               <Maths>{`${xTex(s.species, s.power)} = ${ratTex(s.truth, tex, order)}`}</Maths>
@@ -287,7 +307,7 @@ export function MechanismDerive({
           ))}
           {work.equations.size > 0 && (
             <>
-              <p className="text-sm text-muted">{steps.length ? 'Substituted into what is left:' : 'Equations to solve:'}</p>
+              <p className="text-sm text-muted">{steps.length ? tr('Substituted into what is left:') : tr('Equations to solve:')}</p>
               {[...work.equations].map(([x, eq]) => (
                 <div key={x} className="rounded-xl bg-surface-2 px-3 py-1">
                   <Maths>{`0 = ${polyTex(eq, tex, order)}`}</Maths>
@@ -298,8 +318,14 @@ export function MechanismDerive({
                   {[...work.equations.keys()].map((x) => {
                     const can = !!solveStep(mech, work, x, rng(0));
                     return (
-                      <button key={x} type="button" disabled={!can} onClick={() => save({ current: x, placed: {}, misplaced: [] })} className="min-h-11 rounded-xl border border-accent px-3 text-sm disabled:opacity-40">
-                        Solve for <Tex>{tex(x)}</Tex>
+                      <button
+                        key={x}
+                        type="button"
+                        disabled={!can}
+                        onClick={() => save({ current: x, placed: {}, misplaced: [] })}
+                        className="min-h-11 rounded-xl border border-accent px-3 text-sm disabled:opacity-40"
+                      >
+                        {tr('Solve for')} <Tex>{tex(x)}</Tex>
                       </button>
                     );
                   })}
@@ -307,7 +333,9 @@ export function MechanismDerive({
               ) : (
                 <div className="space-y-2 rounded-xl bg-surface-2 p-3">
                   <p className="text-sm">
-                    Tap each term to put it on top, underneath, or leave it out (tap again to cycle). Common factors have already been cancelled.
+                    {tr(
+                      'Tap each term to put it on top, underneath, or leave it out (tap again to cycle). Common factors have already been cancelled.',
+                    )}
                   </p>
                   <Maths>{`${xTex(current.species, current.power)} = \\dfrac{${fraction('top').length ? signed(fraction('top')) : '\\square'}}{${fraction('bottom').length ? signed(fraction('bottom')) : '1'}}`}</Maths>
                   <div className="flex flex-wrap gap-2">
@@ -319,8 +347,13 @@ export function MechanismDerive({
                         <button
                           key={c.key}
                           type="button"
-                          aria-label={`${texToSpeech(c.tex)}: ${place === 'none' ? 'not used' : place === 'top' ? 'numerator' : 'denominator'}`}
-                          onClick={() => save((s) => ({ placed: { ...s.placed, [c.key]: next[s.placed[c.key] ?? 'none'] }, misplaced: s.misplaced.filter((k) => k !== c.key) }))}
+                          aria-label={`${texToSpeech(c.tex)}: ${place === 'none' ? tr('not used') : place === 'top' ? tr('numerator') : tr('denominator')}`}
+                          onClick={() =>
+                            save((s) => ({
+                              placed: { ...s.placed, [c.key]: next[s.placed[c.key] ?? 'none'] },
+                              misplaced: s.misplaced.filter((k) => k !== c.key),
+                            }))
+                          }
                           className={`min-h-11 rounded-md border px-3 text-sm ${wrong ? 'border-bad ring-2 ring-bad' : place === 'none' ? 'border-border bg-surface' : 'border-accent bg-accent/15'}`}
                         >
                           <span className="mr-1 text-xs text-muted">{place === 'top' ? '↑' : place === 'bottom' ? '↓' : '·'}</span>
@@ -331,15 +364,22 @@ export function MechanismDerive({
                   </div>
                   {st.misplaced.length > 0 && (
                     <p className="text-sm text-bad">
-                      Not quite: the circled terms are in the wrong place. Terms without <Tex>{tex(current.species)}</Tex> go on top; its coefficient goes underneath.
+                      {rich(
+                        'Not quite: the circled terms are in the wrong place. Terms without {0} go on top; its coefficient goes underneath.',
+                        <Tex>{tex(current.species)}</Tex>,
+                      )}
                     </p>
                   )}
                   <div className="grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => save({ current: undefined, placed: {}, misplaced: [] })} className="min-h-11 rounded-xl bg-surface font-medium">
-                      Back
+                    <button
+                      type="button"
+                      onClick={() => save({ current: undefined, placed: {}, misplaced: [] })}
+                      className="min-h-11 rounded-xl bg-surface font-medium"
+                    >
+                      {tr('Back')}
                     </button>
                     <button type="button" onClick={checkChips} className="min-h-11 rounded-xl border border-accent font-medium">
-                      Check
+                      {tr('Check')}
                     </button>
                   </div>
                 </div>
@@ -351,27 +391,52 @@ export function MechanismDerive({
 
       {/* 4. The rate law */}
       {allSolved && (
-        <section aria-label="The rate law" className="space-y-2">
-          <h3 className="font-semibold">{mbTarget ? '4' : '3'}. Substitute into the rate</h3>
+        <section aria-label={tr('The rate law')} className="space-y-2">
+          <h3 className="font-semibold">{tr('{0}. Substitute into the rate', mbTarget ? '4' : '3')}</h3>
           <p className="text-sm">
-            Put {steps.length > 1 ? 'these' : 'this'} into <Tex>{`${lhs} = ${polyTex(work.rate.num, tex, order)}`}</Tex> and simplify. Which is it?
+            {rich(
+              'Put {0} into {1} and simplify. Which is it?',
+              steps.length > 1 ? tr('these') : tr('this'),
+              <Tex>{`${lhs} = ${polyTex(work.rate.num, tex, order)}`}</Tex>,
+            )}
           </p>
-          <div className="grid gap-2" role="group" aria-label="Rate laws">
+          <div className="grid gap-2" role="group" aria-label={tr('Rate laws')}>
             {options.map((o, i) => {
               const done = st.finalPick !== undefined;
-              const tone = !done ? 'border-border bg-surface-2' : o.correct ? 'border-good bg-good/10' : st.finalPick === i ? 'border-bad bg-bad/10' : 'border-border bg-surface-2 text-muted';
+              const tone = !done
+                ? 'border-border bg-surface-2'
+                : o.correct
+                  ? 'border-good bg-good/10'
+                  : st.finalPick === i
+                    ? 'border-bad bg-bad/10'
+                    : 'border-border bg-surface-2 text-muted';
               return (
-                <button key={i} type="button" aria-disabled={done} aria-label={texToSpeech(`${lhs} = ${o.tex}`)} onClick={() => pickFinal(i)} className={`min-h-14 overflow-x-auto rounded-xl border px-3 py-2 text-left ${tone}`}>
+                <button
+                  key={i}
+                  type="button"
+                  aria-disabled={done}
+                  aria-label={texToSpeech(`${lhs} = ${o.tex}`)}
+                  onClick={() => pickFinal(i)}
+                  className={`min-h-14 overflow-x-auto rounded-xl border px-3 py-2 text-left ${tone}`}
+                >
                   <Tex>{`${lhs} = ${o.tex.replace(/\\dfrac/g, '\\frac')}`}</Tex>
                 </button>
               );
             })}
           </div>
           {st.finalPick !== undefined && (
-            <div className={`animate-pop rounded-xl border p-3 text-sm ${options[st.finalPick]!.correct ? 'border-good/50' : 'border-bad/50'}`} role="status">
+            <div
+              className={`animate-pop rounded-xl border p-3 text-sm ${options[st.finalPick]!.correct ? 'border-good/50' : 'border-bad/50'}`}
+              role="status"
+            >
               <p className={`font-semibold ${options[st.finalPick]!.correct ? 'text-good' : 'text-bad'}`}>
-                {options[st.finalPick]!.correct ? '✓ Derived' : '✗ Not quite: the highlighted one is right'}
-                {st.mistakes > 0 && <span className="font-normal text-muted"> · {st.mistakes} {st.mistakes === 1 ? 'slip' : 'slips'} on the way</span>}
+                {options[st.finalPick]!.correct ? tr('✓ Derived') : tr('✗ Not quite: the highlighted one is right')}
+                {st.mistakes > 0 && (
+                  <span className="font-normal text-muted">
+                    {' '}
+                    {st.mistakes === 1 ? tr('· 1 slip on the way') : tr('· {0} slips on the way', st.mistakes)}
+                  </span>
+                )}
               </p>
               <Maths>{`${lhs} = ${ratTex(finalRate(mech, work), tex, order)}`}</Maths>
               <p>
@@ -384,4 +449,3 @@ export function MechanismDerive({
     </div>
   );
 }
-

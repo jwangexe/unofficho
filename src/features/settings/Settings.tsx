@@ -5,34 +5,36 @@ import { useOnboarding } from '@/features/calc/onboarding';
 import { AccountSettings } from '@/features/account/AccountSettings';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
+import { LanguageSelect } from '@/ui/LanguageSelect';
+import { tr } from '@/i18n';
 
 export default function Settings() {
-  useDocumentTitle('Settings');
+  useDocumentTitle(tr('Settings'));
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   return (
-    <Page title="Settings">
+    <Page title={tr('Settings')}>
       <section aria-labelledby="settings-account" className="mb-6">
         <h2 id="settings-account" className="mb-3 font-semibold">
-          Account
+          {tr('Account')}
         </h2>
         <AccountSettings />
       </section>
       <section aria-labelledby="settings-level" className="mb-6">
         <h2 id="settings-level" className="mb-1 font-semibold">
-          Level
+          {tr('Level')}
         </h2>
         <p className="mb-3 text-sm text-muted">
-          Questions, reagents and Book pages are chosen to match. Your progress on each item is kept whichever level you pick.
+          {tr('Questions, reagents and Book pages are chosen to match. Your progress on each item is kept whichever level you pick.')}
         </p>
         <LevelSettings />
       </section>
       <section aria-labelledby="settings-calc" className="mb-6">
         <h2 id="settings-calc" className="mb-1 font-semibold">
-          Calculations
+          {tr('Calculations')}
         </h2>
         <p className="mb-3 text-sm text-muted">
-          Formulas beyond your level are hidden to keep the list short. UKChO Round 2 and IChO show them all anyway.
+          {tr('Formulas beyond your level are hidden to keep the list short. UKChO Round 2 and IChO show them all anyway.')}
         </p>
         <AllFormulasToggle />
         <button
@@ -43,16 +45,25 @@ export default function Settings() {
           }}
           className="mt-3 min-h-12 w-full rounded-2xl bg-surface px-4 text-left font-medium"
         >
-          Replay tutorial
-          <span className="block text-sm font-normal text-muted">Rad's three tips on your next question, and the Mechanisms tour.</span>
+          {tr('Replay tutorial')}
+          <span className="block text-sm font-normal text-muted">
+            {tr("Rad's three tips on your next question, and the Mechanisms tour.")}
+          </span>
         </button>
+      </section>
+      <section aria-labelledby="settings-language" className="mb-6">
+        <h2 id="settings-language" className="mb-1 font-semibold">
+          {tr('Language')}
+        </h2>
+        <p className="mb-3 text-sm text-muted">{tr('Menus and buttons change. Questions, reagents and Book pages are in English.')}</p>
+        <LanguageSelect className="w-full" />
       </section>
       <section aria-labelledby="settings-look">
         <h2 id="settings-look" className="mb-3 font-semibold">
-          Appearance
+          {tr('Appearance')}
         </h2>
         <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-surface px-4 py-3">
-          <span className="flex-1 font-medium">Dark mode</span>
+          <span className="flex-1 font-medium">{tr('Dark mode')}</span>
           <input type="checkbox" role="switch" checked={theme === 'dark'} onChange={toggle} className="size-5 shrink-0 accent-accent" />
         </label>
       </section>

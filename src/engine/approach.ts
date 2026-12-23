@@ -10,6 +10,7 @@ import { formulaById, FORMULAS } from './formulas';
 import { isFormulaNode, nodeLabel, type GraphNode, type Ref } from './graph';
 import { nameSpecies, reactionIn, speciesIn, type Place } from './species';
 import type { CalcTemplate } from './template';
+import { tr } from '@/i18n';
 
 export interface ApproachOption {
   /** Identity for de-duplication: formula + solved variable, or op + inputs. */
@@ -23,25 +24,25 @@ export interface ApproachOption {
 export type ChoiceVerdict = 'correct' | 'not-yet' | 'not-needed';
 
 const OP_VERB: Record<string, string> = {
-  add: 'Add',
-  sub: 'Subtract',
-  mul: 'Multiply',
-  div: 'Divide',
-  ln: 'Take ln of',
-  log10: 'Take log₁₀ of',
-  exp: 'Exponentiate',
-  pow10: 'Raise 10 to',
-  pow: 'Raise to a power:',
-  scale: 'Multiply by a coefficient:',
-  sum: 'Weighted sum of',
-  convert: 'Convert',
+  add: tr('Add'),
+  sub: tr('Subtract'),
+  mul: tr('Multiply'),
+  div: tr('Divide'),
+  ln: tr('Take ln of'),
+  log10: tr('Take log₁₀ of'),
+  exp: tr('Exponentiate'),
+  pow10: tr('Raise 10 to'),
+  pow: tr('Raise to a power:'),
+  scale: tr('Multiply by a coefficient:'),
+  sum: tr('Weighted sum of'),
+  convert: tr('Convert'),
 };
 
 function refLabel(t: CalcTemplate, ref: Ref): string {
   if (ref.startsWith('g.')) {
     const key = ref.slice(2);
     const formula = t.masses?.[key];
-    return t.given.find((g) => g.key === key)?.label ?? (formula ? `M(${prettyFormula(formula)})` : 'the relative mass');
+    return t.given.find((g) => g.key === key)?.label ?? (formula ? `M(${prettyFormula(formula)})` : tr('the relative mass'));
   }
   if (ref.startsWith('c.')) return CONSTANTS.find((c) => `c.${c.id}` === ref)?.label ?? ref;
   if (ref.startsWith('#')) return ref.slice(1);
@@ -75,7 +76,7 @@ export function nodeLatex(t: CalcTemplate, n: GraphNode): string | undefined {
 export function describeNode(t: CalcTemplate, n: GraphNode): ApproachOption {
   if (isFormulaNode(n)) {
     const f = formulaById.get(n.formula)!;
-    return { key: nodeKey(n), caption: `${f.name}: solve for ${nodeLabel(n)}`, latex: nodeLatex(t, n) };
+    return { key: nodeKey(n), caption: tr('{0}: solve for {1}', f.name, nodeLabel(n)), latex: nodeLatex(t, n) };
   }
   // Bracket compound labels such as "k₋₁ + k₂" so "(k₋₁ + k₂) ÷ k₁" reads correctly.
   const labels = n.inputs.map((r) => {
@@ -84,15 +85,35 @@ export function describeNode(t: CalcTemplate, n: GraphNode): ApproachOption {
   });
   let detail: string;
   switch (n.op) {
-    case 'add': detail = `${labels[0]} + ${labels[1]}`; break;
-    case 'sub': detail = `${labels[0]} − ${labels[1]}`; break;
-    case 'mul': detail = `${labels[0]} × ${labels[1]}`; break;
-    case 'div': detail = `${labels[0]} ÷ ${labels[1]}`; break;
-    case 'pow': detail = `(${labels[0]})^${n.exponent}`; break;
-    case 'scale': detail = `${n.coef} × ${labels[0]}`; break;
-    case 'sum': detail = n.inputs.map((_, i) => `${n.coefs[i]}·${labels[i]}`).join(' + ').replace(/\+ -/g, '− '); break;
-    case 'convert': detail = `${labels[0]} to new units`; break;
-    default: detail = labels[0] ?? '';
+    case 'add':
+      detail = `${labels[0]} + ${labels[1]}`;
+      break;
+    case 'sub':
+      detail = `${labels[0]} − ${labels[1]}`;
+      break;
+    case 'mul':
+      detail = `${labels[0]} × ${labels[1]}`;
+      break;
+    case 'div':
+      detail = `${labels[0]} ÷ ${labels[1]}`;
+      break;
+    case 'pow':
+      detail = `(${labels[0]})^${n.exponent}`;
+      break;
+    case 'scale':
+      detail = `${n.coef} × ${labels[0]}`;
+      break;
+    case 'sum':
+      detail = n.inputs
+        .map((_, i) => `${n.coefs[i]}·${labels[i]}`)
+        .join(' + ')
+        .replace(/\+ -/g, '− ');
+      break;
+    case 'convert':
+      detail = tr('{0} to new units', labels[0]!);
+      break;
+    default:
+      detail = labels[0] ?? '';
   }
   const result = n.label && n.label.replace(/\s/g, '') !== detail.replace(/\s/g, '') ? ` → ${n.label}` : '';
   return { key: nodeKey(n), caption: `${OP_VERB[n.op]} ${detail}${result}` };
@@ -145,8 +166,13 @@ export function buildOptions(t: CalcTemplate, done: ReadonlySet<string>, r: () =
   const misconceptionSteps = (t.misconceptions ?? []).flatMap((m) => m.reference);
   const refKeys = new Set(t.reference.map(nodeKey));
   const pool: ApproachOption[] = [
-    ...shuffle(later, r).slice(0, 1).map((n) => ({ ...describeNode(t, n), nodeId: n.id })),
-    ...shuffle(misconceptionSteps.filter((n) => !refKeys.has(nodeKey(n))), r).map((n) => describeNode(t, n)),
+    ...shuffle(later, r)
+      .slice(0, 1)
+      .map((n) => ({ ...describeNode(t, n), nodeId: n.id })),
+    ...shuffle(
+      misconceptionSteps.filter((n) => !refKeys.has(nodeKey(n))),
+      r,
+    ).map((n) => describeNode(t, n)),
   ];
   for (const o of pool) add(o);
 

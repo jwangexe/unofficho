@@ -7,32 +7,19 @@ import { C_STD, P_STD } from './constants';
 import { convert as convertQ, type QKind, type Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
 import { combinedUnit, getUnit, isComfortable, powUnit, unitForDim } from './units';
+import { tr } from '@/i18n';
 
-export type OpId =
-  | 'add'
-  | 'sub'
-  | 'mul'
-  | 'div'
-  | 'pow'
-  | 'ln'
-  | 'log10'
-  | 'exp'
-  | 'pow10'
-  | 'sum'
-  | 'scale'
-  | 'convert';
+export type OpId = 'add' | 'sub' | 'mul' | 'div' | 'pow' | 'ln' | 'log10' | 'exp' | 'pow10' | 'sum' | 'scale' | 'convert';
 
 const isTemp = (d: Dim) => eqDim(d, D.temperature);
-const unitLabel = (q: Quantity) => getUnit(q.unit).symbol || 'dimensionless';
+const unitLabel = (q: Quantity) => getUnit(q.unit).symbol || tr('dimensionless');
 
 /** Build a result, choosing a display unit for its dimension. */
 function make(value: number, dim: Dim, preferUnit?: string, kind?: QKind): Result<Quantity> {
-  if (!Number.isFinite(value)) return fail('domain', 'The result is not a finite number');
-  if (!isIntegral(dim)) return fail('dimension', 'That gives fractional units; check the operation');
+  if (!Number.isFinite(value)) return fail('domain', tr('The result is not a finite number'));
+  if (!isIntegral(dim)) return fail('dimension', tr('That gives fractional units; check the operation'));
   const unit =
-    preferUnit && eqDim(getUnit(preferUnit).dim, dim) && getUnit(preferUnit).offset === undefined
-      ? preferUnit
-      : unitForDim(dim, value).id;
+    preferUnit && eqDim(getUnit(preferUnit).dim, dim) && getUnit(preferUnit).offset === undefined ? preferUnit : unitForDim(dim, value).id;
   const k = kind ?? (isTemp(dim) ? 'abs-temp' : undefined);
   return ok({ value, dim, unit, ...(k && { kind: k }) });
 }
@@ -46,7 +33,7 @@ const zeroLike = (q: Quantity, other: Quantity): Quantity =>
 
 export function add(x: Quantity, y: Quantity): Result<Quantity> {
   const [a, b] = [zeroLike(x, y), zeroLike(y, x)];
-  if (!eqDim(a.dim, b.dim)) return fail('dimension', `Cannot add ${unitLabel(a)} and ${unitLabel(b)}`);
+  if (!eqDim(a.dim, b.dim)) return fail('dimension', tr('Cannot add {0} and {1}', unitLabel(a), unitLabel(b)));
   if (a.kind === 'abs-temp' && b.kind === 'abs-temp') {
     return fail('kind', 'Adding two absolute temperatures is meaningless. Did you mean to subtract?');
   }
@@ -56,7 +43,7 @@ export function add(x: Quantity, y: Quantity): Result<Quantity> {
 
 export function sub(x: Quantity, y: Quantity): Result<Quantity> {
   const [a, b] = [zeroLike(x, y), zeroLike(y, x)];
-  if (!eqDim(a.dim, b.dim)) return fail('dimension', `Cannot subtract ${unitLabel(b)} from ${unitLabel(a)}`);
+  if (!eqDim(a.dim, b.dim)) return fail('dimension', tr('Cannot subtract {0} from {1}', unitLabel(b), unitLabel(a)));
   let kind: QKind | undefined;
   if (isTemp(a.dim)) {
     if (a.kind === 'delta-temp' && b.kind === 'abs-temp') {
@@ -82,11 +69,16 @@ function volumeUnit(a: Quantity, b: Quantity, sign: 1 | -1, value: number): stri
 export function mul(a: Quantity, b: Quantity): Result<Quantity> {
   const dim = mulDim(a.dim, b.dim);
   const kind = isTemp(dim) ? (scaledKind(a, b) ?? scaledKind(b, a)) : undefined;
-  return make(a.value * b.value, dim, isDimensionless(b.dim) ? a.unit : isDimensionless(a.dim) ? b.unit : volumeUnit(a, b, 1, a.value * b.value), kind);
+  return make(
+    a.value * b.value,
+    dim,
+    isDimensionless(b.dim) ? a.unit : isDimensionless(a.dim) ? b.unit : volumeUnit(a, b, 1, a.value * b.value),
+    kind,
+  );
 }
 
 export function div(a: Quantity, b: Quantity): Result<Quantity> {
-  if (b.value === 0) return fail('domain', 'Division by zero');
+  if (b.value === 0) return fail('domain', tr('Division by zero'));
   const dim = divDim(a.dim, b.dim);
   const kind = isTemp(dim) && isDimensionless(b.dim) ? a.kind : undefined;
   return make(a.value / b.value, dim, isDimensionless(b.dim) ? a.unit : volumeUnit(a, b, -1, a.value / b.value), kind);
@@ -111,7 +103,7 @@ export const overStandard = (value: number, n: number, to: Standard) => value / 
  * quantity with fractional units.
  */
 export function pow(a: Quantity, p: number, standard?: Standard): Result<Quantity> {
-  if (a.value < 0 && !Number.isInteger(p)) return fail('domain', 'A negative number cannot be raised to a fractional power');
+  if (a.value < 0 && !Number.isInteger(p)) return fail('domain', tr('A negative number cannot be raised to a fractional power'));
   if (standard && !isIntegral(powDim(a.dim, p))) {
     const like = standard === 'c°' ? D.concentration : D.pressure;
     const n = standardPowers(powDim(a.dim, p), like, standard);
@@ -121,17 +113,17 @@ export function pow(a: Quantity, p: number, standard?: Standard): Result<Quantit
 }
 
 const needsDimensionless = (name: string, a: Quantity) =>
-  fail<Quantity>('dimension', `${name} needs a pure number, but this has units of ${unitLabel(a)}. Take a ratio first.`);
+  fail<Quantity>('dimension', tr('{0} needs a pure number, but this has units of {1}. Take a ratio first.', name, unitLabel(a)));
 
 export function ln(a: Quantity): Result<Quantity> {
   if (!isDimensionless(a.dim)) return needsDimensionless('ln', a);
-  if (a.value <= 0) return fail('domain', 'ln is only defined for positive numbers');
+  if (a.value <= 0) return fail('domain', tr('ln is only defined for positive numbers'));
   return make(Math.log(a.value), D.none);
 }
 
 export function log10(a: Quantity): Result<Quantity> {
   if (!isDimensionless(a.dim)) return needsDimensionless('log₁₀', a);
-  if (a.value <= 0) return fail('domain', 'log₁₀ is only defined for positive numbers');
+  if (a.value <= 0) return fail('domain', tr('log₁₀ is only defined for positive numbers'));
   return make(Math.log10(a.value), D.none);
 }
 
@@ -148,12 +140,12 @@ export function pow10(a: Quantity): Result<Quantity> {
 /** Σ νᵢ·qᵢ, e.g. Hess's law: ΔrH = Σ ν ΔfH(products) − Σ ν ΔfH(reactants) with signed ν. */
 export function weightedSum(terms: readonly { coef: number; q: Quantity }[]): Result<Quantity> {
   const first = terms[0];
-  if (!first) return fail('missing', 'Add at least one term');
+  if (!first) return fail('missing', tr('Add at least one term'));
   for (const t of terms) {
     if (!eqDim(t.q.dim, first.q.dim)) {
-      return fail('dimension', `All terms must have the same units (${unitLabel(first.q)} vs ${unitLabel(t.q)})`);
+      return fail('dimension', tr('All terms must have the same units ({0} vs {1})', unitLabel(first.q), unitLabel(t.q)));
     }
-    if (t.q.kind === 'abs-temp') return fail('kind', 'Absolute temperatures cannot be summed');
+    if (t.q.kind === 'abs-temp') return fail('kind', tr('Absolute temperatures cannot be summed'));
   }
   const value = terms.reduce((s, t) => s + t.coef * t.q.value, 0);
   return make(value, first.q.dim, addUnit(first.q), first.q.kind);

@@ -9,6 +9,7 @@ import * as ops from './ops';
 import { qty, type Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
 import { getUnit } from './units';
+import { tr } from '@/i18n';
 
 export interface Cell {
   q: Quantity;
@@ -35,13 +36,13 @@ export type Source = { row: TableRow } | { chip: { id: string; q: Quantity } };
 
 export const MAX_COLUMNS = 6;
 
-const unitLabel = (q: Quantity) => getUnit(q.unit).symbol || 'no units';
+const unitLabel = (q: Quantity) => getUnit(q.unit).symbol || tr('no units');
 const sameDim = (cells: readonly Cell[]): Result<Cell[]> => {
   const first = cells[0];
-  if (!first) return fail('missing', 'The row is empty');
+  if (!first) return fail('missing', tr('The row is empty'));
   const odd = cells.find((c) => !eqDim(c.q.dim, first.q.dim));
   return odd
-    ? fail('dimension', `Every value in a row needs the same kind of units (${unitLabel(first.q)} vs ${unitLabel(odd.q)})`)
+    ? fail('dimension', tr('Every value in a row needs the same kind of units ({0} vs {1})', unitLabel(first.q), unitLabel(odd.q)))
     : ok([...cells]);
 };
 
@@ -79,7 +80,7 @@ export function arithmeticRow(op: RowOp, a: TableRow, b: Source): Result<Cell[]>
 /** Each value divided by the smallest in the row: the simplest whole-number ratio, before rounding. */
 export function divideBySmallest(a: TableRow): Result<Cell[]> {
   const smallest = a.cells.reduce((m, c) => (Math.abs(c.q.value) < Math.abs(m.q.value) ? c : m), a.cells[0]!);
-  if (smallest.q.value === 0) return fail('domain', 'The smallest value is zero, so there is nothing to divide by');
+  if (smallest.q.value === 0) return fail('domain', tr('The smallest value is zero, so there is nothing to divide by'));
   return eachColumn(a.cells.length, (j) => {
     const r = ops.div(a.cells[j]!.q, smallest.q);
     return r.ok ? ok({ q: r.value, deps: merge(a.cells[j], smallest) }) : r;
@@ -96,9 +97,13 @@ export function scaleRow(a: TableRow, n: number): Result<Cell[]> {
 
 /** A ratio rounded to whole numbers; refused when a value is not close to one (that needs ×2, ×3…). */
 export function roundRow(a: TableRow, tolerance = 0.1): Result<Cell[]> {
-  if (a.cells.some((c) => !eqDim(c.q.dim, D.none))) return fail('dimension', 'Round a ratio (no units), not a measured quantity');
+  if (a.cells.some((c) => !eqDim(c.q.dim, D.none))) return fail('dimension', tr('Round a ratio (no units), not a measured quantity'));
   const far = a.cells.find((c) => Math.abs(c.q.value - Math.round(c.q.value)) > tolerance);
-  if (far) return fail('domain', `${+far.q.value.toFixed(2)} is not close to a whole number. Multiply the row by a small whole number first.`);
+  if (far)
+    return fail(
+      'domain',
+      tr('{0} is not close to a whole number. Multiply the row by a small whole number first.', +far.q.value.toFixed(2)),
+    );
   return ok(a.cells.map((c) => ({ q: qty(Math.round(c.q.value), '1'), deps: c.deps })));
 }
 
@@ -118,7 +123,7 @@ export function formulaRow(
     const given: Record<string, Quantity> = { ...fixed };
     for (const [sym, s] of Object.entries(inputs)) {
       const cell = at(s, j);
-      if (!cell) return fail('missing', 'A row is shorter than the table');
+      if (!cell) return fail('missing', tr('A row is shorter than the table'));
       const check = checkAssignment(f, sym, cell.q, given);
       if (!check.ok) return check;
       given[sym] = cell.q;

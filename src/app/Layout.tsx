@@ -14,6 +14,12 @@ import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
 import { HEADER_BUTTON } from './headerButton';
 import { TabBar } from './TabBar';
 import { useTheme } from './theme';
+import { currentLocale, tr } from '@/i18n';
+
+/** The header's words are longer in Spanish and French, so there the optional ones wait for a wider screen. */
+const WIDE = ['es', 'fr'].includes(currentLocale())
+  ? { newBadge: 'max-[479px]:hidden', shortTheme: 'min-[480px]:hidden', fullTheme: 'max-[479px]:hidden' }
+  : { newBadge: 'max-[359px]:hidden', shortTheme: 'min-[360px]:hidden', fullTheme: 'max-[359px]:hidden' };
 
 /** Pages whose content depends on the level: the picker covers them until one is chosen. Others (About, guides, a 404) read fine without. */
 const PICKER = /^\/($|calc|reagents|book|progress)/;
@@ -41,7 +47,7 @@ export function Layout() {
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink"
         >
-          Skip to content
+          {tr('Skip to content')}
         </a>
         <header
           className={`flex items-center justify-between border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top)] ${full ? 'hidden' : ''}`}
@@ -53,11 +59,11 @@ export function Layout() {
             {/* A phone has room for "New" beside the icons and account button, not "What's new"; a 320 px one for neither. */}
             <Link
               to="/changelog"
-              aria-label="What's new"
-              className="rounded-md bg-accent/15 px-2 py-1 text-xs font-medium whitespace-nowrap text-accent max-[359px]:hidden"
+              aria-label={tr("What's new")}
+              className={`rounded-md bg-accent/15 px-2 py-1 text-xs font-medium whitespace-nowrap text-accent ${WIDE.newBadge}`}
             >
-              <span className="hidden min-[400px]:inline">What's new</span>
-              <span className="min-[400px]:hidden">New</span>
+              <span className="hidden min-[400px]:inline">{tr("What's new")}</span>
+              <span className="min-[400px]:hidden">{tr('New')}</span>
             </Link>
           </div>
           <div className="flex min-w-0 items-center">
@@ -65,20 +71,18 @@ export function Layout() {
             {/* Each icon has its word under it; the word is also the button's name for screen readers. */}
             <button type="button" onClick={toggle} className={HEADER_BUTTON}>
               {theme === 'dark' ? <SunIcon width={20} height={20} /> : <MoonIcon width={20} height={20} />}
-              {/* "mode" would squeeze the student's name on a 320 px phone. */}
-              <span>
-                {theme === 'dark' ? 'Light' : 'Dark'}
-                <span className="max-[359px]:hidden"> mode</span>
-              </span>
+              {/* The full name would squeeze the student's name on a 320 px phone. */}
+              <span className={WIDE.shortTheme}>{theme === 'dark' ? tr('Light') : tr('Dark')}</span>
+              <span className={WIDE.fullTheme}>{theme === 'dark' ? tr('Light mode') : tr('Dark mode')}</span>
             </button>
             {/* On phones the account button stands in for Settings: both open it. */}
             <Link to="/settings" className={`${HEADER_BUTTON} max-sm:hidden`}>
               <GearIcon width={20} height={20} />
-              Settings
+              {tr('Settings')}
             </Link>
             <Link to="/about" className={HEADER_BUTTON}>
               <InfoIcon width={20} height={20} />
-              Info
+              {tr('Info')}
             </Link>
             <AccountButton />
           </div>

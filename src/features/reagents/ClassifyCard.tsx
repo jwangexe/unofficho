@@ -5,6 +5,7 @@ import { ReagentExplanation } from './Explanation';
 import { CardTop, ReagentIdentity } from './ReagentHeader';
 import { scoreClassification, scoreFast } from './scoring';
 import { emptyCard, useReagentStore } from './store';
+import { tr } from '@/i18n';
 
 const recordAttempt = (r: Reagent, score: number, mode: string, meta: Record<string, unknown>) =>
   void record({ itemId: itemId.reagent(r.id), section: 'reagents', topic: r.topic, score, mode, meta });
@@ -44,12 +45,20 @@ export function ClassifyCard({ cardKey, r, onNext }: { cardKey: string; r: Reage
     return 'border-border text-muted';
   };
   const chipNote = (role: Role) =>
-    !result ? '' : result.missed.includes(role) ? ' · missed' : result.wrong.includes(role) ? ' · no' : result.extra.includes(role) ? ' · also OK' : '';
+    !result
+      ? ''
+      : result.missed.includes(role)
+        ? tr(' · missed')
+        : result.wrong.includes(role)
+          ? ' · no'
+          : result.extra.includes(role)
+            ? tr(' · also OK')
+            : '';
 
   // The chip grid sits in the thumb zone while answering, then moves up into the
   // scrolling area (graded) so the explanation has room.
   const grid = (
-    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Categories">
+    <div className="grid grid-cols-2 gap-2" role="group" aria-label={tr('Categories')}>
       {ROLES.map((role) => (
         <button
           key={role}
@@ -66,14 +75,17 @@ export function ClassifyCard({ cardKey, r, onNext }: { cardKey: string; r: Reage
   );
 
   return (
-    <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={`Classify ${r.name}`}>
+    <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={tr('Classify {0}', r.name)}>
       <CardTop topic={r.topic} reviewed={r.reviewed} itemId={itemId.reagent(r.id)} context="classify" />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
         <ReagentIdentity r={r} />
         {result && (
           <>
-            <p role="status" className={`animate-pop text-center text-lg font-semibold ${result.score === 1 ? 'text-good' : result.score > 0 ? 'text-warn' : 'text-bad'}`}>
-              {result.score === 1 ? '✓ All correct' : `${Math.round(result.score * 100)}% — partial credit`}
+            <p
+              role="status"
+              className={`animate-pop text-center text-lg font-semibold ${result.score === 1 ? 'text-good' : result.score > 0 ? 'text-warn' : 'text-bad'}`}
+            >
+              {result.score === 1 ? tr('✓ All correct') : tr('{0}% — partial credit', Math.round(result.score * 100))}
             </p>
             {grid}
             <ReagentExplanation r={r} />
@@ -83,7 +95,7 @@ export function ClassifyCard({ cardKey, r, onNext }: { cardKey: string; r: Reage
       <div className="border-t border-border bg-bg px-4 pt-2 pb-2">
         {!result && (
           <>
-            <p className="mb-2 text-xs text-muted">Choose every role that fits</p>
+            <p className="mb-2 text-xs text-muted">{tr('Choose every role that fits')}</p>
             {grid}
           </>
         )}
@@ -93,7 +105,7 @@ export function ClassifyCard({ cardKey, r, onNext }: { cardKey: string; r: Reage
           onClick={result ? onNext : check}
           className="mt-2 min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
         >
-          {result ? 'Next ↓' : 'Check'}
+          {result ? tr('Next ↓') : tr('Check')}
         </button>
       </div>
     </article>
@@ -113,18 +125,21 @@ export function FastCard({ cardKey, r, onNext }: { cardKey: string; r: Reagent; 
   };
 
   return (
-    <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={`Main role of ${r.name}`}>
+    <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={tr('Main role of {0}', r.name)}>
       <CardTop topic={r.topic} reviewed={r.reviewed} itemId={itemId.reagent(r.id)} context="fast" />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
         <ReagentIdentity r={r} compact />
         {verdict && (
           <>
-            <p role="status" className={`animate-pop text-center text-lg font-semibold ${verdict.verdict === 'primary' ? 'text-good' : verdict.verdict === 'secondary' ? 'text-warn' : 'text-bad'}`}>
+            <p
+              role="status"
+              className={`animate-pop text-center text-lg font-semibold ${verdict.verdict === 'primary' ? 'text-good' : verdict.verdict === 'secondary' ? 'text-warn' : 'text-bad'}`}
+            >
               {verdict.verdict === 'primary'
-                ? '✓ Main role'
+                ? tr('✓ Main role')
                 : verdict.verdict === 'secondary'
-                  ? `Partly: its main role is ${ROLE_LABELS[r.primaryRole]}`
-                  : `✗ Main role: ${ROLE_LABELS[r.primaryRole]}`}
+                  ? tr('Partly: its main role is {0}', ROLE_LABELS[r.primaryRole])
+                  : tr('✗ Main role: {0}', ROLE_LABELS[r.primaryRole])}
             </p>
             <ReagentExplanation r={r} />
           </>
@@ -133,10 +148,10 @@ export function FastCard({ cardKey, r, onNext }: { cardKey: string; r: Reagent; 
       <div className="border-t border-border bg-bg px-4 py-2">
         {verdict ? (
           <button type="button" onClick={onNext} className="min-h-14 w-full rounded-xl bg-accent font-semibold text-accent-ink">
-            Next ↓
+            {tr('Next ↓')}
           </button>
         ) : (
-          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Main role">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label={tr('Main role')}>
             {ROLES.map((role) => (
               <button
                 key={role}

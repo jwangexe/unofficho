@@ -12,20 +12,24 @@ import type { QuestionSpecies } from '@/engine/species';
 import type { CalcTable } from '@/engine/table';
 import type { Chip } from './store';
 import { useLevelPrefs, useLevelStore } from '../level/store';
+import { tr } from '@/i18n';
 
 export type SheetMode =
-  { kind: 'pick' } | { kind: 'formula'; id: string } | { kind: 'arith'; def: ArithDef; initial?: Chip } | { kind: 'table' };
+  | { kind: 'pick' }
+  | { kind: 'formula'; id: string }
+  | { kind: 'arith'; def: ArithDef; initial?: Chip }
+  | { kind: 'table' };
 
 const TABS = ['formulas', 'maths', 'table'] as const;
-const TAB_NAMES = { formulas: 'Formulas', maths: 'Maths', table: 'Table' } as const;
+const TAB_NAMES = { formulas: tr('Formulas'), maths: tr('Maths'), table: tr('Table') } as const;
 
 export const TOPIC_NAMES: Record<string, string> = {
-  stoich: 'Stoichiometry',
-  thermo: 'Thermodynamics',
-  kinetics: 'Kinetics',
-  equilibrium: 'Equilibrium & acids',
-  electro: 'Electrochemistry',
-  other: 'Spectroscopy & other',
+  stoich: tr('Stoichiometry'),
+  thermo: tr('Thermodynamics'),
+  kinetics: tr('Kinetics'),
+  equilibrium: tr('Equilibrium & acids'),
+  electro: tr('Electrochemistry'),
+  other: tr('Spectroscopy & other'),
 };
 
 /** The level whose formulas the sheet lists: the student's, or the question's own when it is above it (opened from a link). */
@@ -81,7 +85,7 @@ export function OperationSheet({
   // Formulas beyond the level are hidden unless "Show all formulas" is on.
   const { scope, arithmeticOnly, allFormulas, setAllFormulas, visible, hidden } = useVisibleFormulas(levels, skills, exam);
   const onCourse = useLevelPrefs().course?.board && scope === 'gcse';
-  const beyond = onCourse ? 'not on your course' : `beyond ${LEVELS[scope].name}`;
+  const beyond = onCourse ? tr('not on your course') : tr('beyond {0}', LEVELS[scope].name);
 
   // Stoichiometry (n = m/M, c = n/V…) is pinned first for every question; then the question's topic.
   const PINNED = 'stoich';
@@ -141,7 +145,7 @@ export function OperationSheet({
           </>
         )}
         <button type="button" onClick={() => setShowAll((x) => !x)} aria-expanded={showAll} className="mt-3 min-h-11 text-sm text-muted">
-          {showAll ? '▾' : '▸'} Other topics
+          {tr('{0} Other topics', showAll ? '▾' : '▸')}
         </button>
         {showAll &&
           otherTopics.map((t) => (
@@ -152,9 +156,11 @@ export function OperationSheet({
           ))}
         {hidden > 0 && (
           <p className="mt-4 rounded-xl border border-border p-3 text-sm text-muted">
-            {allFormulas ? `Showing every formula, including ${hidden} ${beyond}. ` : `${hidden} formulas ${beyond} are hidden. `}
+            {allFormulas
+              ? tr('Showing every formula, including {0} {1}. ', hidden, beyond)
+              : tr('{0} formulas {1} are hidden. ', hidden, beyond)}
             <button type="button" onClick={() => void setAllFormulas(!allFormulas)} className="text-accent underline underline-offset-4">
-              {allFormulas ? `Show only ${onCourse ? 'my course' : LEVELS[scope].name}` : 'Show all formulas'}
+              {allFormulas ? tr('Show only {0}', onCourse ? tr('my course') : LEVELS[scope].name) : tr('Show all formulas')}
             </button>
           </p>
         )}
@@ -181,15 +187,20 @@ export function OperationSheet({
     table: (
       <div className="space-y-3">
         <p className="text-sm leading-relaxed text-muted">
-          Work on several values at once: put the masses of each element (or each titre) in a row, then apply a formula or a step to make
-          the next row, such as mass → moles → ÷ smallest. Send any value back as a chip.
+          {tr(
+            'Work on several values at once: put the masses of each element (or each titre) in a row, then apply a formula or a step to make the next row, such as mass → moles → ÷ smallest. Send any value back as a chip.',
+          )}
         </p>
         <button
           type="button"
           onClick={() => setMode({ kind: 'table' })}
           className="min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink"
         >
-          {table ? `Continue the table (${table.rows.length} ${table.rows.length === 1 ? 'row' : 'rows'})` : 'Start a table'}
+          {table
+            ? table.rows.length === 1
+              ? tr('Continue the table (1 row)')
+              : tr('Continue the table ({0} rows)', table.rows.length)
+            : tr('Start a table')}
         </button>
       </div>
     ),
@@ -197,7 +208,7 @@ export function OperationSheet({
 
   if (arithmeticOnly)
     return (
-      <Sheet open={mode?.kind === 'pick'} onClose={onClose} title="Choose an operation">
+      <Sheet open={mode?.kind === 'pick'} onClose={onClose} title={tr('Choose an operation')}>
         <p className="mb-3 text-sm text-muted">{ARITHMETIC_NOTE}</p>
         {sections.maths}
       </Sheet>
@@ -205,7 +216,7 @@ export function OperationSheet({
 
   // On a phone, one section at a time behind tabs. On a wide screen, all three side by side, so nothing hides behind a tab.
   return (
-    <Sheet open={mode?.kind === 'pick'} onClose={onClose} title="Choose an operation" wide>
+    <Sheet open={mode?.kind === 'pick'} onClose={onClose} title={tr('Choose an operation')} wide>
       {mode?.kind === 'pick' && (
         <>
           <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1 lg:hidden" role="tablist">
@@ -263,7 +274,7 @@ export function WorkPanel({
   onCompute: (out: ComputeOutput) => void;
 }) {
   const { visible, arithmeticOnly } = useVisibleFormulas(levels, skills, strictUnits);
-  const title = mode.kind === 'formula' ? formulaById.get(mode.id)!.name : mode.kind === 'arith' ? mode.def.name : 'Table';
+  const title = mode.kind === 'formula' ? formulaById.get(mode.id)!.name : mode.kind === 'arith' ? mode.def.name : tr('Table');
 
   return (
     <section aria-label={title} className="rounded-2xl border border-accent/40 bg-surface p-3">
@@ -272,12 +283,12 @@ export function WorkPanel({
           type="button"
           onClick={() => setMode({ kind: 'pick' })}
           className="mr-1 min-h-11 px-1 text-muted"
-          aria-label="Back to operations"
+          aria-label={tr('Back to operations')}
         >
           ‹
         </button>
         <h2 className="min-w-0 flex-1 truncate font-semibold">{title}</h2>
-        <button type="button" onClick={onClose} className="min-h-11 min-w-11 text-muted" aria-label="Close">
+        <button type="button" onClick={onClose} className="min-h-11 min-w-11 text-muted" aria-label={tr('Close')}>
           ✕
         </button>
       </div>

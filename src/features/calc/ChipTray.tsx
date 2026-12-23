@@ -6,6 +6,7 @@ import { isGcseConstant } from './arithmeticOnly';
 import { ChipButton } from './ChipButton';
 import { useChipPicks } from './pick';
 import type { Chip } from './store';
+import { tr } from '@/i18n';
 
 export const CONSTANT_CHIPS: Chip[] = CONSTANTS.map((c) => ({
   id: `c.${c.id}`,
@@ -35,22 +36,22 @@ function NumberEntry({ onPick }: { onPick: (chip: Chip) => void }) {
       <input
         className="min-h-11 min-w-0 flex-1 rounded-lg border border-border bg-surface-2 px-2 text-base placeholder:text-muted"
         inputMode="decimal"
-        aria-label="Type a number"
-        placeholder="Type a number"
+        aria-label={tr('Type a number')}
+        placeholder={tr('Type a number')}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
       {/* A phone's number pad has no minus key. */}
       <button
         type="button"
-        aria-label="Change the sign"
+        aria-label={tr('Change the sign')}
         onClick={() => setText(flipSign)}
         className="grid size-11 shrink-0 place-items-center rounded-md bg-surface-2 text-lg"
       >
         ±
       </button>
       <button type="submit" disabled={!Number.isFinite(n)} className="min-h-11 rounded-md bg-surface-2 px-4 text-sm disabled:opacity-40">
-        Use
+        {tr('Use')}
       </button>
     </form>
   );
@@ -80,7 +81,9 @@ export function ChipTray({
   return (
     <div>
       {routed ? (
-        <p className="mb-1 text-xs text-muted">{hint ? `${hint}. Tap one of the question’s chips.` : 'Tap one of the question’s chips.'}</p>
+        <p className="mb-1 text-xs text-muted">
+          {hint ? tr('{0}. Tap one of the question’s chips.', hint) : tr('Tap one of the question’s chips.')}
+        </p>
       ) : (
         <>
           {hint && <p className="mb-2 text-xs text-muted">{hint}</p>}
@@ -101,7 +104,7 @@ export function ChipTray({
         aria-expanded={showConstants}
         className="mt-1 min-h-11 text-sm text-muted"
       >
-        {showConstants ? '▾' : '▸'} Constants
+        {tr('{0} Constants', showConstants ? '▾' : '▸')}
       </button>
       {showConstants && (
         <div className="flex flex-wrap gap-2">

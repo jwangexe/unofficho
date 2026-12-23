@@ -1,6 +1,7 @@
 import { ControlButton } from '@xyflow/react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { begin, record, redo, undo, type History } from './history';
+import { tr } from '@/i18n';
 
 /** Is this canvas the one on the screen? The feed keeps the cards either side of it too. */
 function onScreen(pane: HTMLElement | null) {
@@ -102,10 +103,20 @@ export function UndoControls({ history }: { history: Pick<ReturnType<typeof useH
   );
   return (
     <>
-      <ControlButton onClick={history.undo} disabled={!history.canUndo} aria-label="Undo" title={`Undo (${MAC ? '⌘Z' : 'Ctrl+Z'})`}>
+      <ControlButton
+        onClick={history.undo}
+        disabled={!history.canUndo}
+        aria-label={tr('Undo')}
+        title={tr('Undo ({0})', MAC ? '⌘Z' : 'Ctrl+Z')}
+      >
         {arrow(false)}
       </ControlButton>
-      <ControlButton onClick={history.redo} disabled={!history.canRedo} aria-label="Redo" title={`Redo (${MAC ? '⇧⌘Z' : 'Ctrl+Y'})`}>
+      <ControlButton
+        onClick={history.redo}
+        disabled={!history.canRedo}
+        aria-label={tr('Redo')}
+        title={tr('Redo ({0})', MAC ? '⇧⌘Z' : 'Ctrl+Y')}
+      >
         {arrow(true)}
       </ControlButton>
     </>

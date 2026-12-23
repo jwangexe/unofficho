@@ -15,6 +15,7 @@ import { canvasSupported } from './canvas/model';
 import { MechanismDerive } from './MechanismDerive';
 import { MechanismExplorer } from './MechanismExplorer';
 import { MechanismScheme } from './MechanismScheme';
+import { rich, tr } from '@/i18n';
 
 type Style = 'pick' | 'derive';
 const STYLE_KEY = 'unofficho.mechStyle';
@@ -108,16 +109,8 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
   );
   const prompt = (
     <p className="leading-relaxed">
-      Take <RichText>{describeChoice(mech, choice)}</RichText>.{' '}
-      {style === 'pick' ? (
-        <>
-          Which expression is <Tex>{lhs}</Tex>?
-        </>
-      ) : (
-        <>
-          Derive <Tex>{lhs}</Tex>.
-        </>
-      )}
+      {rich('Take {0}.', <RichText>{describeChoice(mech, choice)}</RichText>)}{' '}
+      {style === 'pick' ? <>{rich('Which expression is {0}?', <Tex>{lhs}</Tex>)}</> : <>{rich('Derive {0}.', <Tex>{lhs}</Tex>)}</>}
     </p>
   );
   const question = (
@@ -127,7 +120,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
         <p className="text-sm text-muted">{mech.blurb}</p>
       </div>
       {scheme}
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label="How to answer" data-tour="style">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label={tr('How to answer')} data-tour="style">
         {(['derive', 'pick'] as const).map((s) => (
           <button
             key={s}
@@ -137,7 +130,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             onClick={() => usePicks.getState().setStyle(s)}
             className={`min-h-10 rounded-lg text-sm font-medium disabled:opacity-60 ${style === s ? 'bg-accent text-accent-ink' : 'text-muted'}`}
           >
-            {s === 'derive' ? 'Derive it' : 'Pick the rate law'}
+            {s === 'derive' ? tr('Derive it') : tr('Pick the rate law')}
           </button>
         ))}
       </div>
@@ -145,9 +138,9 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
     </>
   );
   const explore = (
-    <section aria-label="Derivation" className="rounded-2xl bg-surface p-3">
-      <h3 className="mb-2 font-semibold">{derived ? 'Explore' : 'Derivation'}</h3>
-      <p className="mb-3 text-xs text-muted">Change the approximations to see how the rate law changes.</p>
+    <section aria-label={tr('Derivation')} className="rounded-2xl bg-surface p-3">
+      <h3 className="mb-2 font-semibold">{derived ? tr('Explore') : tr('Derivation')}</h3>
+      <p className="mb-3 text-xs text-muted">{tr('Change the approximations to see how the rate law changes.')}</p>
       <MechanismExplorer mech={mech} initial={choice} />
     </section>
   );
@@ -156,7 +149,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
     <article
       // Only the canvas is wider than the app's usual column.
       className={`mx-auto flex h-full w-full flex-col ${canvas ? 'max-w-(--w-app)' : 'max-w-xl lg:max-w-5xl'}`}
-      aria-label={`Mechanism: ${mech.title}`}
+      aria-label={tr('Mechanism: {0}', mech.title)}
     >
       <CardTop
         topic="kinetics/mechanisms"
@@ -171,21 +164,21 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             onClick={() => setView(blocks ? 'chips' : 'blocks')}
             className={`min-h-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
           >
-            Blocks
+            {tr('Blocks')}
           </button>
         }
         end={
           <>
             {full && !canvas && (
               <button type="button" onClick={() => setFull(false)} className="min-h-11 shrink-0 px-1 text-sm text-muted">
-                Exit full screen
+                {tr('Exit full screen')}
               </button>
             )}
             {canvas && !done && (
               <button
                 type="button"
                 onClick={onNext}
-                aria-label="Skip to next mechanism"
+                aria-label={tr('Skip to next mechanism')}
                 className="min-h-11 min-w-11 rounded-xl bg-surface-2"
               >
                 ↓
@@ -214,9 +207,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
                 <>
                   <p>{mech.blurb}</p>
                   <MechanismScheme mech={mech} />
-                  <p>
-                    Take <RichText>{describeChoice(mech, choice)}</RichText>. Derive <Tex>{lhs}</Tex>.
-                  </p>
+                  <p>{rich('Take {0}. Derive {1}.', <RichText>{describeChoice(mech, choice)}</RichText>, <Tex>{lhs}</Tex>)}</p>
                 </>
               }
             />
@@ -230,14 +221,14 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             <>
               {blocks && (
                 <p className="text-sm text-muted">
-                  This one is derived step by step: its two equations each contain the other intermediate.
+                  {tr('This one is derived step by step: its two equations each contain the other intermediate.')}
                 </p>
               )}
               <MechanismDerive cardKey={key} mech={mech} choice={choice} seed={item.seed} onFinish={finishDerive} />
             </>
           )}
           {style === 'pick' && (
-            <div className="grid gap-2" role="group" aria-label="Rate laws">
+            <div className="grid gap-2" role="group" aria-label={tr('Rate laws')}>
               {options.map((o, i) => {
                 const tone = !done
                   ? 'border-border bg-surface-2'
@@ -252,7 +243,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
                     type="button"
                     onClick={() => choose(i)}
                     aria-disabled={done}
-                    aria-label={`${texToSpeech(`${lhs} = ${o.tex}`)}${done && o.correct ? ' (correct)' : done && picked === i ? ' (your answer, incorrect)' : ''}`}
+                    aria-label={`${texToSpeech(`${lhs} = ${o.tex}`)}${done && o.correct ? tr(' (correct)') : done && picked === i ? tr(' (your answer, incorrect)') : ''}`}
                     className={`min-h-14 overflow-x-auto rounded-xl border px-3 py-2 text-left ${tone}`}
                   >
                     <Tex>{`${lhs} = ${o.tex.replace(/\\dfrac/g, '\\frac')}`}</Tex>
@@ -266,7 +257,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
               role="status"
               className={`animate-pop space-y-2 rounded-2xl border p-4 text-sm leading-relaxed ${right ? 'border-good/50' : 'border-bad/50'}`}
             >
-              <p className={`font-semibold ${right ? 'text-good' : 'text-bad'}`}>{right ? '✓ Correct' : '✗ Not quite'}</p>
+              <p className={`font-semibold ${right ? 'text-good' : 'text-bad'}`}>{right ? tr('✓ Correct') : tr('✗ Not quite')}</p>
               {!right && options[picked]!.why && (
                 <p>
                   <RichText>{options[picked]!.why}</RichText>
@@ -288,7 +279,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
           onClick={onNext}
           className={`min-h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40 ${canvas ? 'lg:max-w-[22rem]' : ''}`}
         >
-          {done ? 'Next ↓' : style === 'derive' ? 'Derive the rate law' : 'Pick a rate law'}
+          {done ? tr('Next ↓') : style === 'derive' ? tr('Derive the rate law') : tr('Pick a rate law')}
         </button>
       </div>
     </article>

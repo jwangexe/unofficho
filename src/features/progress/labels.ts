@@ -11,8 +11,9 @@ import type { Section } from '@/storage/db';
 import { parseItemId } from '@/storage/itemIds';
 import { focusQuery } from '../focus';
 import type { LevelId } from '@/data/levels';
+import { tr } from '@/i18n';
 
-export const SECTION_LABEL: Record<Section, string> = { book: 'Book', reagents: 'Reagents', calc: 'Calculations' };
+export const SECTION_LABEL: Record<Section, string> = { book: tr('Book'), reagents: tr('Reagents'), calc: tr('Calculations') };
 export const SECTION_PATH: Record<Section, string> = { book: '/book', reagents: '/reagents', calc: '/calc' };
 
 const reactById = new Map(reactItems.map((x) => [x.id, x]));
@@ -44,7 +45,7 @@ export function itemName(id: string): string {
     case 'book': {
       const page = bookPageById.get(p.id);
       const n = page ? page.quickChecks.findIndex((q) => q.id === p.sub) + 1 : 0;
-      return page ? `${page.title}${n ? ` (check ${n})` : ''}` : p.id;
+      return page ? `${page.title}${n ? tr(' (check {0})', n) : ''}` : p.id;
     }
   }
 }
