@@ -776,5 +776,9 @@
   "{0} this month": "{0} ce mois-ci",
   "Questions answered": "Questions traitées",
   "Time practising": "Temps d’entraînement",
-  "Counted on {0}.": "Comptés le {0}."
+  "Counted on {0}.": "Comptés le {0}.",
+  "Conversions": "Conversions",
+  "Which reagents and conditions?": "Quels réactifs et quelles conditions ?",
+  "{0} to {1}": "{0} en {1}",
+  "✗ Not those": "✗ Pas ceux-là"
 }

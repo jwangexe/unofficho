@@ -776,5 +776,9 @@
   "{0} this month": "本月 {0}",
   "Questions answered": "已答題數",
   "Time practising": "練習時間",
-  "Counted on {0}.": "統計時間：{0}。"
+  "Counted on {0}.": "統計時間：{0}。",
+  "Conversions": "轉化",
+  "Which reagents and conditions?": "用什麼試劑和條件？",
+  "{0} to {1}": "{0} 轉化為 {1}",
+  "✗ Not those": "✗ 不是這個"
 }

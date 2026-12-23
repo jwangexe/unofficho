@@ -1039,6 +1039,33 @@ test('a reagent comes back at the front of the feed when it is due', async ({ pa
   }
 });
 
+test('A-Level Reagents open on Conversions, which mark the choice and move on', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'alevel'));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/reagents?ids=conversion:conv-1-bromobutane-butan-1-ol,conversion:conv-propan-2-ol-propanone');
+  const cards = page.getByRole('region', { name: /^Question \d+$/ });
+  await expect(page.getByRole('button', { name: 'Conversions', exact: true })).toHaveAttribute('aria-current', 'page');
+  const answers: Record<string, string> = {
+    '1-Bromobutane to Butan-1-ol': 'NaOH(aq), heat under reflux',
+    'Propan-2-ol to Propanone': 'NaBH₄ in water',
+  };
+  for (const i of [0, 1]) {
+    const card = cards.nth(i).getByRole('article');
+    const name = (await card.getAttribute('aria-label'))!;
+    await expect(card.getByRole('group', { name: 'Options' }).getByRole('button')).toHaveCount(4);
+    await card.getByRole('button', { name: answers[name]!, exact: true }).click();
+    await expect(card.getByText(name.startsWith('Propan') ? '✗ Not those' : '✓ Correct')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    if (i === 0) {
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await card.getByRole('button', { name: 'Next ↓' }).click();
+      await expect(cards.nth(1)).toBeInViewport({ ratio: 0.9 });
+    }
+  }
+  await tab(page, 'Progress').click();
+  await expect(page.getByText(/^2 answers recorded/)).toBeVisible();
+});
+
 test('Will it react: picking a product brings the explanation into view and stays on the card', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/reagents');

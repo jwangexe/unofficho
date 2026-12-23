@@ -3,7 +3,8 @@
  * Drop a new JSON file into src/data/reagents/ and it is picked up automatically.
  */
 import { z } from 'zod';
-import { ReactItem, Reagent } from './schemas';
+import { Conversion, ReactItem, Reagent } from './schemas';
+import conversionData from './conversions.json';
 import reactData from './react-items.json';
 
 const reagentFiles = import.meta.glob<unknown>('./reagents/*.json', {
@@ -37,3 +38,13 @@ function loadReactItems(): ReactItem[] {
 
 /** "Will it react?" questions. */
 export const reactItems: readonly ReactItem[] = loadReactItems();
+
+function loadConversions(): Conversion[] {
+  const parsed = z.array(Conversion).safeParse(conversionData);
+  if (!parsed.success) throw new Error(`Invalid conversions.json:\n${z.prettifyError(parsed.error)}`);
+  return parsed.data;
+}
+
+/** A-Level organic conversions: choose the reagents and conditions. */
+export const conversions: readonly Conversion[] = loadConversions();
+export const conversionById = new Map(conversions.map((c) => [c.id, c]));

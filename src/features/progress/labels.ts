@@ -1,5 +1,5 @@
 /** Human-readable names and practice links for item ids and topics. */
-import { reactItems, reagentById } from '@/data';
+import { conversionById, reactItems, reagentById } from '@/data';
 import { BOOK_OUTLINE, bookPageById, bookPages } from '@/data/book';
 import { CHAPTERS, type Chapter } from '@/data/schemas';
 import { mechanismById } from '@/data/mechanisms';
@@ -37,6 +37,10 @@ export function itemName(id: string): string {
     case 'react': {
       const x = reactById.get(p.id);
       return x ? `${x.substrate.name} + ${reagentById.get(x.reagentId)?.formula ?? x.reagentId}` : p.id;
+    }
+    case 'conversion': {
+      const c = conversionById.get(p.id);
+      return c ? `${c.from.name} → ${c.to.name}` : p.id;
     }
     case 'calc':
       return calcTemplateById.get(p.id)?.title ?? p.id;
@@ -80,6 +84,8 @@ export function itemLevels(id: string): readonly LevelId[] | undefined {
       return reagentById.get(p.id)?.levels;
     case 'react':
       return reactById.get(p.id)?.levels;
+    case 'conversion':
+      return conversionById.get(p.id)?.levels;
     case 'calc':
       return calcTemplateById.get(p.id)?.levels;
     case 'mech':

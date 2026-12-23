@@ -3,7 +3,7 @@
  * student needs for it (formulas, topic, reagent, mode) is in scope at each of its levels.
  */
 import { describe, expect, it } from 'vitest';
-import { reactItems, reagentById, reagents } from '@/data';
+import { conversions, reactItems, reagentById, reagents } from '@/data';
 import { bookPages } from '@/data/book';
 import { LEVEL_IDS, LEVELS, formulaInScope, reagentInScope, reagentLevels, topicInScope, type LevelId } from '@/data/levels';
 import { MECHANISMS } from '@/data/mechanisms';
@@ -81,6 +81,17 @@ describe('every item is tagged, and in scope for each of its levels', () => {
       for (const l of levels) {
         expect(reagentInScope(l, x.reagentId), `${x.id}: reagent ${x.reagentId} not in ${l}`).toBe(true);
         expect(LEVELS[l].modes.reagents, `${x.id}: ${l} has no "Will it react?" mode`).toContain('react');
+      }
+    }
+  });
+
+  it('conversions: the topic and mode are in scope at every level', () => {
+    expect(new Set(conversions.map((c) => c.id)).size).toBe(conversions.length);
+    for (const c of conversions) {
+      expect(c.levels.length, c.id).toBeGreaterThan(0);
+      for (const l of c.levels) {
+        expect(topicInScope(l, c.topic), `${c.id}: topic ${c.topic} not in ${l}`).toBe(true);
+        expect(LEVELS[l].modes.reagents, `${c.id}: ${l} has no Conversions mode`).toContain('conversions');
       }
     }
   });

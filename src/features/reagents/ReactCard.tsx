@@ -1,12 +1,11 @@
-import { useEffect, useRef } from 'react';
 import { reagentById } from '@/data';
 import type { ReactItem } from '@/data/schemas';
 import { itemId } from '@/storage/progress';
 import { answer } from '../answer';
-import { prefersReducedMotion } from '@/ui/Feed';
 import { Structure } from '@/ui/Structure';
 import { CardTop } from './ReagentHeader';
 import { emptyCard, useReagentStore } from './store';
+import { useShowResult } from './useShowResult';
 import { tr } from '@/i18n';
 
 /** "Will it react?": which groups react, then which product forms. */
@@ -18,23 +17,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
   const groupsRight = item.groups.every((g) => g.reacts === picked.has(g.name));
   const done = state.product !== undefined;
   const productRight = done && item.products[state.product!]!.correct;
-  const scroller = useRef<HTMLDivElement>(null);
-  const explanation = useRef<HTMLElement>(null);
-  const justPicked = useRef(false);
-
-  // The explanation appears below the products, often off screen on a phone: bring it into view within the card
-  // (never the feed), so the card stops on it until the student taps Next.
-  useEffect(() => {
-    const box = scroller.current;
-    const el = explanation.current;
-    if (!done || !justPicked.current || !box || !el) return;
-    justPicked.current = false;
-    const view = box.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    // Show all of it if it fits, otherwise its start.
-    const down = Math.min(r.bottom - view.bottom + 16, r.top - view.top - 8);
-    if (down > 0) box.scrollTo({ top: box.scrollTop + down, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  }, [done]);
+  const { scroller, explanation, justAnswered } = useShowResult(done);
 
   const toggleGroup = (name: string) => {
     if (state.groupsChecked) return;
@@ -46,7 +29,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
 
   const pickProduct = (i: number) => {
     if (done) return;
-    justPicked.current = true;
+    justAnswered();
     update(cardKey, { product: i });
     const score = (groupsRight ? 0.5 : 0) + (item.products[i]!.correct ? 0.5 : 0);
     void answer({

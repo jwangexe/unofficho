@@ -60,6 +60,7 @@ There are 10 classic mechanisms, including Lindemann, Michaelis–Menten, compet
 - A canvas answered correctly is tidied into a flowchart (`src/features/flowchart/`), which can be saved as an image, with the student's name and the time.
 
 ### Reagents
+- **Conversions** (A-Level): choose the reagents and conditions that turn one organic compound into another.
 - **Classify:** tap every role a reagent can play. Partial credit is given, and defensible extra roles are neither rewarded nor penalised.
 - **Fast:** one tap, using a two-column grid of roles.
 - **Will it react?:** decide which groups react, then pick the product from drawn structures.

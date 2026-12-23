@@ -11,6 +11,8 @@ export interface ReagentCardState {
   groups?: string[];
   groupsChecked?: boolean;
   product?: number;
+  /** Conversions: the reagents chosen. */
+  choice?: string;
 }
 
 export const useReagentStore = create<{

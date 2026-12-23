@@ -776,5 +776,9 @@
   "{0} this month": "{0} este mes",
   "Questions answered": "Preguntas respondidas",
   "Time practising": "Tiempo de práctica",
-  "Counted on {0}.": "Recuento del {0}."
+  "Counted on {0}.": "Recuento del {0}.",
+  "Conversions": "Conversiones",
+  "Which reagents and conditions?": "¿Qué reactivos y condiciones?",
+  "{0} to {1}": "{0} a {1}",
+  "✗ Not those": "✗ Esos no"
 }

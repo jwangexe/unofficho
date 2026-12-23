@@ -215,6 +215,31 @@ Inside double-quoted YAML strings, backslashes are doubled (`\\mathrm`). In the 
 }
 ```
 
+## Conversion
+
+A-Level only (`src/data/conversions.json`): the student sees two structures and chooses the reagents and conditions.
+
+| Field | Notes |
+| --- | --- |
+| `from`, `to` | `{ name, smiles }` |
+| `reagents` | the right answer, with conditions: "NaOH(aq), heat under reflux" |
+| `wrong` | three options that do **not** give the product, each a mix-up a student might make |
+| `explanation`, `topic`, `reviewed`, `todoVerify` | |
+
+```json
+{
+  "id": "conv-1-bromobutane-butan-1-ol",
+  "from": { "name": "1-Bromobutane", "smiles": "CCCCBr" },
+  "to": { "name": "Butan-1-ol", "smiles": "CCCCO" },
+  "reagents": "NaOH(aq), heat under reflux",
+  "wrong": ["NaOH in ethanol, heat under reflux", "Steam, H₃PO₄ catalyst, heat", "Acidified K₂Cr₂O₇, heat under reflux"],
+  "explanation": "Nucleophilic substitution: OH⁻ replaces Br⁻.",
+  "topic": "organic/substitution-elimination",
+  "reviewed": false,
+  "levels": ["alevel"]
+}
+```
+
 ## Formula
 
 A formula is a relation between variables with dimensions. The engine can solve it for any variable marked solvable.
@@ -391,7 +416,7 @@ In the Blocks view a challenge is derived on a canvas, one intermediate solved a
 
 ## Progress data
 
-Progress lives only on the device, in IndexedDB, and can be exported and imported as JSON from the Progress screen. Every answer is stored against a namespaced item id: `calc:<template>`, `mech:<mechanism>`, `reagent:<id>`, `react:<id>` or `book:<page>:<check>`. Each answer also updates that item's review schedule.
+Progress lives only on the device, in IndexedDB, and can be exported and imported as JSON from the Progress screen. Every answer is stored against a namespaced item id: `calc:<template>`, `mech:<mechanism>`, `reagent:<id>`, `react:<id>`, `conversion:<id>` or `book:<page>:<check>`. Each answer also updates that item's review schedule.
 
 Reagents use FSRS-6 (`src/storage/fsrs.ts`): a fully correct answer counts as Good, at least half right as Hard, and anything less as Again. A card comes back when the chance of remembering it falls to 90%, or 10 minutes after a miss. The feed shows due cards first, then new ones.
 

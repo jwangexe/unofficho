@@ -4,6 +4,7 @@ import type { Attempt } from './db';
 export const itemId = {
   reagent: (id: string) => `reagent:${id}`,
   react: (id: string) => `react:${id}`,
+  conversion: (id: string) => `conversion:${id}`,
   calc: (templateId: string) => `calc:${templateId}`,
   mech: (mechanismId: string) => `mech:${mechanismId}`,
   book: (pageId: string, checkId: string) => `book:${pageId}:${checkId}`,
