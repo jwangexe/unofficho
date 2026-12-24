@@ -179,12 +179,7 @@ printed in the terminal instead, links included.
 
 ## 5. Updating
 
-Push to `main`. Cloudflare rebuilds and deploys in a minute or two. Users get the update in two steps:
-
-1. While the app is open online, its service worker downloads the new version in the background.
-2. The new version shows the next time they open or reload the app.
-
-No action is needed from them.
+Push to `main`. Cloudflare rebuilds and deploys in a minute or two. Anyone online gets the new version the next time they open or reload the app. The service worker shows its saved copy only when they are offline, the server fails, or a page takes over 3 seconds; it downloads the new version for that copy in the background.
 
 To roll back, open the project's **Deployments** list and roll back to an earlier version.
 

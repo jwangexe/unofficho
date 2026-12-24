@@ -1491,6 +1491,28 @@ test('review mode is password-protected on the live build, then shows the review
   await expect(page.getByRole('region', { name: 'Your answer' })).toBeVisible();
 });
 
+test('a returning visitor gets the newest page when online, and the saved one when the network hangs', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+
+  // A deploy since the last visit: the server's page is no longer the one the service worker saved.
+  let hang = false;
+  await context.route('http://localhost:4173/', async (route) => {
+    if (hang) return;
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace('<head>', '<head><meta name="newer">') });
+  });
+  await page.reload();
+  await expect(page.locator('meta[name="newer"]')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Start practising' })).toBeVisible();
+
+  hang = true;
+  await page.reload();
+  await expect(page.locator('meta[name="newer"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Start practising' })).toBeVisible();
+});
+
 test('installable PWA that works offline after the first visit', async ({ page, context }) => {
   await page.goto('/');
   const manifest = await page.evaluate(async () => {
