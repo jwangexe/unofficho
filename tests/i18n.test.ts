@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { AUTHOR, DISCLAIMER } from '@/app/brand';
 import { TITLES } from '@/app/seo';
-import { LOCALES, matchLocale, tr, type Dictionary } from '@/i18n';
+import { LOCALES, tr, type Dictionary } from '@/i18n';
 import { SUGGESTION_KIND_LABEL } from '../worker/suggestions';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -54,11 +54,5 @@ describe('language', () => {
   it('fills placeholders, and shows English without a translation', () => {
     expect(tr('Solve for {0}', 'K')).toBe('Solve for K');
     expect(tr('{1} then {0}', 'a', 2)).toBe('2 then a');
-  });
-
-  it('matches browser language tags', () => {
-    expect(['zh-CN', 'zh', 'zh-SG', 'zh-Hans-HK'].map(matchLocale)).toEqual(Array(4).fill('zh-Hans'));
-    expect(['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant'].map(matchLocale)).toEqual(Array(4).fill('zh-Hant'));
-    expect(['es-MX', 'fr-CA', 'en-US', 'de-DE', 'constructor'].map(matchLocale)).toEqual(['es', 'fr', 'en', null, null]);
   });
 });

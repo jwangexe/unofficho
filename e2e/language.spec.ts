@@ -31,11 +31,11 @@ test('a student can change the language, and the choice is kept', async ({ page 
 
 test.describe('with a browser set to Chinese as used in Taiwan', () => {
   test.use({ locale: 'zh-TW' });
-  test('the app starts in Traditional Chinese', async ({ page }) => {
+  test('the app still starts in English', async ({ page }) => {
     await start(page, { signedIn: false });
     await page.goto('/signin');
-    await expect(page.getByRole('heading', { name: '登入', level: 1 })).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant');
+    await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
   });
 });
 
