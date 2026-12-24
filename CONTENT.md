@@ -439,3 +439,11 @@ Calculations and the Book use SM-2 (`src/storage/srs.ts`):
 - intervals of 1 day, then 6 days, then interval × ease
 - a score below 50% resets the item and brings it back 10 minutes later
 - meeting an item again before it is due does not lengthen its interval
+
+## Learn lessons
+
+The Learn tab (GCSE so far) has one lesson for each calculation type, in `src/data/learn/gcse.ts`. A lesson points to an existing
+question and adds the words: `idea` (what this type is about) and `say` (what to do at each step and why, keyed by the step's id in
+the question's `reference`; `g.<key>` is an Mr the student adds up). Which blocks to add and what to connect is worked out from the
+`reference`, so do not write it in `say`. Leave out numbers that change with the question. `tests/learn.test.ts` follows each
+lesson's steps and checks that they reach the answer.

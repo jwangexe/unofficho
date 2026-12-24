@@ -22,12 +22,12 @@ describe('Worker page routing', () => {
   });
 
   it('serves the app shell for client-only routes', async () => {
-    for (const p of ['/calc', '/calc/anything', '/reagents/react', '/progress', '/settings', '/review', '/demo'])
+    for (const p of ['/learn', '/calc', '/calc/anything', '/reagents/react', '/progress', '/settings', '/review', '/demo'])
       expect(await get(p)).toEqual([200, 'home']);
   });
 
   it('answers unknown addresses with the 404 page and status 404', async () => {
-    for (const p of ['/nope', '/book/nope', '/practice/nope', '/calculator', '/settings-old'])
+    for (const p of ['/nope', '/book/nope', '/practice/nope', '/calculator', '/learning', '/settings-old'])
       expect(await get(p)).toEqual([404, 'not found']);
   });
 

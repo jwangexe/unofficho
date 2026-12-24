@@ -42,7 +42,7 @@ test.describe('with a browser set to Chinese as used in Taiwan', () => {
 for (const language of ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr']) {
   test(`${language}: the main screens fit a phone and have no serious violations`, async ({ page }) => {
     await start(page, { language });
-    for (const path of ['/', '/calc', '/reagents', '/progress', '/settings']) {
+    for (const path of ['/', '/learn', '/calc', '/reagents', '/progress', '/settings']) {
       await page.goto(path);
       // The app itself, not the pre-rendered page it replaces.
       await expect(page.locator('#main[tabindex]').locator('h1, article, section').first()).toBeVisible();
@@ -50,6 +50,21 @@ for (const language of ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr']) {
         await page.setViewportSize({ width, height: 640 });
         const fits = await page.getByRole('banner').evaluate((el) => el.scrollWidth <= el.clientWidth);
         expect(fits, `header on ${path} at ${width} px`).toBe(true);
+        // Each tab's label stays inside its tab.
+        const wide = await page
+          .getByRole('navigation')
+          .last()
+          .locator('li')
+          .evaluateAll((tabs) =>
+            tabs
+              .filter((t) => {
+                const text = document.createRange();
+                text.selectNodeContents(t.querySelector('a')!.lastChild!);
+                return text.getBoundingClientRect().width > t.getBoundingClientRect().width + 0.1 || text.getClientRects().length > 1;
+              })
+              .map((t) => t.textContent),
+          );
+        expect(wide, `tabs at ${width} px`).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width} px`).toBeLessThanOrEqual(width);
       }
       await page.setViewportSize({ width: 412, height: 839 });

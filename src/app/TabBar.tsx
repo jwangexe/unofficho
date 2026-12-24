@@ -1,18 +1,20 @@
 import { NavLink } from 'react-router';
-import { BookIcon, CalcIcon, ChartIcon, FlaskIcon } from '@/ui/icons';
+import { BookIcon, CalcIcon, CapIcon, ChartIcon, FlaskIcon } from '@/ui/icons';
 import { tr } from '@/i18n';
 
 const tabs = [
   { to: '/book', label: tr('Book'), Icon: BookIcon },
   { to: '/reagents', label: tr('Reagents'), Icon: FlaskIcon },
-  { to: '/calc', label: tr('Calculations'), Icon: CalcIcon, badge: tr('New') },
+  { to: '/learn', label: tr('Learn'), Icon: CapIcon, badge: tr('New') },
+  { to: '/calc', label: tr('Calculations'), Icon: CalcIcon },
   { to: '/progress', label: tr('Progress'), Icon: ChartIcon },
 ];
 
 export function TabBar() {
   return (
-    <nav aria-label={tr('Main')} className="border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
-      <ul className="mx-auto grid max-w-(--w-app) grid-cols-4">
+    <nav data-snow-ground aria-label={tr('Main')} className="border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
+      {/* Equal tabs, except that on a 320 px phone the longest label takes a little more. */}
+      <ul className="mx-auto grid max-w-(--w-app) grid-cols-[repeat(5,minmax(max-content,1fr))]">
         {tabs.map(({ to, label, Icon, badge }) => (
           <li key={to}>
             <NavLink

@@ -38,6 +38,13 @@ export const CalcIcon = (p: P) => (
     <path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5v3.5M8.5 18h.01M12 18h.01" />
   </svg>
 );
+/** Mortarboard: lessons. */
+export const CapIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 4.5 1.5 9.5 12 14.5l10.5-5z" />
+    <path d="M6 11.8v4.7c1.6 1.6 3.6 2.4 6 2.4s4.4-.8 6-2.4v-4.7M22.5 9.5v5.5" />
+  </svg>
+);
 export const ChartIcon = (p: P) => (
   <svg {...base} {...p}>
     <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />

@@ -10,6 +10,11 @@ import { tr } from '@/i18n';
 
 /** What each section offers, shown above the sign-in form. */
 const PITCH: Record<string, { title: string; tab: string; text: string }> = {
+  learn: {
+    title: tr('Learn'),
+    tab: TITLES.learn,
+    text: tr('Short lessons on GCSE calculations: Rad gives the steps, and you build the answer.'),
+  },
   calc: {
     title: tr('Calculations'),
     tab: TITLES.calc,

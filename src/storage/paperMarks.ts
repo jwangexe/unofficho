@@ -1,5 +1,5 @@
 /**
- * Which past-paper questions a student has done. One row in the `settings` table, so it travels with progress export
+ * Which past-paper questions and Learn lessons a student has done. One row in the `settings` table, so it travels with progress export
  * and sync; a mark that is taken off is kept as "not done", so that taking it off reaches the student's other devices.
  */
 import { db as defaultDb, type UnoffIChODB } from './db';
@@ -11,7 +11,7 @@ export interface PaperMark {
   /** Epoch ms when it was marked: the latest mark wins. */
   at: number;
 }
-/** By question (template) id. */
+/** By question (template) id, or by lesson id: `learn-…`, and `learn-…-own` for the question done alone. */
 export type PaperMarks = Record<string, PaperMark>;
 
 const isMark = (x: unknown): x is PaperMark =>
