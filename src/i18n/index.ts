@@ -25,28 +25,14 @@ const FILES: Record<Exclude<Locale, 'en'>, () => Promise<{ default: Dictionary }
 const KEY = 'unofficho.language';
 const isLocale = (v: string | null): v is Locale => v !== null && Object.hasOwn(LOCALES, v);
 
-/** The app's language for a browser language tag such as "zh-TW", or null if it has none. */
-export function matchLocale(tag: string): Locale | null {
-  const [base, ...rest] = tag.toLowerCase().split('-');
-  if (base === 'zh') {
-    if (rest.includes('hans')) return 'zh-Hans';
-    return rest.some((r) => ['hant', 'tw', 'hk', 'mo'].includes(r)) ? 'zh-Hant' : 'zh-Hans';
-  }
-  return base !== undefined && isLocale(base) ? base : null;
-}
-
-/** The student's choice once they have made one; until then, the first of the browser's languages that the app has. */
+/** The student's choice once they have made one; until then English, whatever the browser's language. */
 function readLocale(): Locale {
   if (typeof window === 'undefined') return 'en';
   try {
     const saved = localStorage.getItem(KEY);
     if (isLocale(saved)) return saved;
   } catch {
-    // Storage unavailable (private mode): go by the browser.
-  }
-  for (const tag of navigator.languages ?? []) {
-    const match = matchLocale(tag);
-    if (match) return match;
+    // Storage unavailable (private mode): English.
   }
   return 'en';
 }
