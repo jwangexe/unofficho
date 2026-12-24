@@ -780,5 +780,16 @@
   "Conversions": "Conversions",
   "Which reagents and conditions?": "Quels réactifs et quelles conditions ?",
   "{0} to {1}": "{0} en {1}",
-  "✗ Not those": "✗ Pas ceux-là"
+  "✗ Not those": "✗ Pas ceux-là",
+  "Past papers": "Anciennes épreuves",
+  "Problem": "Problème",
+  "{0} Problem {1}: {2}": "{0} Problème {1} : {2}",
+  "{0}/{1} done": "{0}/{1} faites",
+  "IChO {0}, Problem {1}: {2} · task {3}": "IChO {0}, problème {1} : {2} · question {3}",
+  "Your progress on this question": "Ta progression sur cette question",
+  "✓ Done": "✓ Faite",
+  "Marked as not done": "Marquée comme non faite",
+  "Hide solution": "Masquer la solution",
+  "Show solution": "Voir la solution",
+  "Mark as not done": "Marquer non faite"
 }

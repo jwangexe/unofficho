@@ -10,6 +10,7 @@ import { convert, displayValue, formatQuantity, fromSI, qty, type QKind, type Qu
 import { formatQuantityTex } from './quantity';
 import { fail, ok, type Result } from './result';
 import type { Standard } from './ops';
+import type { PaperRef } from './paper';
 import { getUnit } from './units';
 import type { GcseSkill } from '@/data/levels/courses';
 import type { LevelId } from '@/data/levels/types';
@@ -111,6 +112,8 @@ export interface CalcTemplate {
   };
   /** Set on the parts of a case study (see caseStudy.ts): the shared stem shown above this part. */
   caseStudy?: CaseStudyRef;
+  /** Set on a task from a past IChO paper (see paper.ts); its stem is in `caseStudy`. */
+  paper?: PaperRef;
 }
 
 export interface CaseStudyRef {

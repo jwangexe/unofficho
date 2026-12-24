@@ -16,9 +16,11 @@ import { PeriodicTable } from './PeriodicTable';
 import { PickContext, type PickRouter } from './pick';
 import { RouteList } from './RouteList';
 import { ResultPanel } from './ResultPanel';
+import { DoneBar } from './DoneBar';
+import { useDone, usePaperMarks } from './paperMarks';
 import { DerivationLinks } from '../book/DerivationLink';
 import { templateFormulas } from '@/data/templates';
-import { partLetter } from '@/engine/caseStudy';
+import { paperCredit, stemHeading } from '@/engine/paper';
 import { elementChip, useCalcStore, type Chip } from './store';
 import { flowStage, HINT_TEXT, useOnboarding } from './onboarding';
 import { useLevelStore } from '../level/store';
@@ -100,7 +102,8 @@ export function QuestionCard({
       ...(standard && { standard }),
     };
   }, [inst, t]);
-  const { addStep, undo, setResult, markRecorded, reveal, setTable, setFlow, toggleElement } = useCalcStore.getState();
+  const { addStep, undo, setResult, markRecorded, reveal, restart, setTable, setFlow, toggleElement } = useCalcStore.getState();
+  const done = useDone(t.id) && !!t.paper;
   const [selected, setSelected] = useState<string | null>(null);
   const onboarding = useOnboarding();
   // Rad's hints: on the card in view, never while the level picker is up.
@@ -115,6 +118,12 @@ export function QuestionCard({
   const elapsedAtSubmit = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const working = sheet !== null && sheet.kind !== 'pick';
+  const solutionRef = useRef<HTMLElement>(null);
+  const showSolution = (show: boolean) => {
+    reveal(inst.key, show);
+    // It opens below the question or the canvas, which on a phone is off the screen.
+    if (show) setTimeout(() => solutionRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50);
+  };
   // A panel opens under the question: scroll it up to just below the pinned strip, so the chips and the panel are both on screen.
   useEffect(() => {
     if (!working) return;
@@ -230,6 +239,7 @@ export function QuestionCard({
     setSelected(null);
     setSheet(null);
     if (onboarding.hints && !demo) onboarding.finishHints();
+    if (t.paper && !demo && result.correct) usePaperMarks.getState().mark(t.id, true);
     elapsedAtSubmit.current ??= elapsed;
     if (!card.recorded && !demo) {
       markRecorded(inst.key);
@@ -295,9 +305,7 @@ export function QuestionCard({
         // The stem: open on the first part, folded away (but a tap from re-reading) on later ones.
         <details open={t.caseStudy.part === 1} className="group rounded-xl border border-border bg-surface p-3">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-accent [&::-webkit-details-marker]:hidden">
-            <span className="min-w-0 flex-1">
-              {tr('Case study: {0} · part ({1}) of {2}', t.caseStudy.title, partLetter(t.caseStudy.part), t.caseStudy.parts)}
-            </span>
+            <span className="min-w-0 flex-1">{stemHeading(t)}</span>
             <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
               ›
             </span>
@@ -310,6 +318,7 @@ export function QuestionCard({
       <p className={`max-w-prose text-[17px] ${blocks ? 'leading-snug lg:leading-relaxed' : 'leading-relaxed'}`} data-tour="question">
         <MathText>{inst.text}</MathText>
       </p>
+      {t.paper && <p className="text-xs text-muted">{paperCredit(t.paper.year)}</p>}
       <p className="text-sm text-muted">
         {ask}{' '}
         {picking
@@ -350,7 +359,7 @@ export function QuestionCard({
       {card.result && <ResultPanel result={card.result} template={t} inst={inst} />}
 
       {card.revealed && !card.result && (
-        <section className="rounded-2xl bg-surface p-4" aria-label={tr('Explanation')}>
+        <section ref={solutionRef} className="scroll-mt-16 rounded-2xl bg-surface p-4" aria-label={tr('Explanation')}>
           <p className="mb-3 text-sm leading-relaxed">
             <MathText>{t.explanation}</MathText>
           </p>
@@ -402,7 +411,7 @@ export function QuestionCard({
             ⏱ {mmss(card.result ? (elapsedAtSubmit.current ?? elapsed) : elapsed)}
             {examSeconds ? ` / ${mmss(examSeconds * 1000)}` : ''}
           </span>
-        ) : (
+        ) : done ? null : (
           <button
             type="button"
             onClick={() => reveal(inst.key)}
@@ -425,6 +434,10 @@ export function QuestionCard({
           </button>
         )}
       </header>
+      {/* In exam mode the solution waits for an answer, like Explain. */}
+      {t.paper && (
+        <DoneBar id={t.id} solution={card.result || (exam && !card.revealed) ? undefined : card.revealed} onSolution={showSolution} />
+      )}
 
       {blocks ? (
         <Workspace
@@ -450,9 +463,7 @@ export function QuestionCard({
                 <div className="space-y-2 px-3 py-2">
                   {inst.tagged.intro && t.caseStudy && (
                     <div data-problem-stem className="text-[13px] leading-loose">
-                      <p className="text-xs font-semibold text-accent">
-                        {tr('Case study: {0} · part ({1}) of {2}', t.caseStudy.title, partLetter(t.caseStudy.part), t.caseStudy.parts)}
-                      </p>
+                      <p className="text-xs font-semibold text-accent">{stemHeading(t)}</p>
                       <p>
                         <MathText>{inst.tagged.intro}</MathText>
                       </p>
@@ -466,6 +477,7 @@ export function QuestionCard({
                       <MathText>{line}</MathText>
                     </p>
                   ))}
+                  {t.paper && <p className="text-xs text-muted">{paperCredit(t.paper.year)}</p>}
                   <p className="text-sm text-muted">
                     {ask}
                     {exam && !card.result && tr(' Exam mode: units are not converted for you.')}
@@ -608,8 +620,13 @@ export function QuestionCard({
       <div className={`flex gap-2 bg-bg px-4 py-2 ${card.result ? 'border-t border-border' : blocks ? 'hidden' : ''}`} data-tour="actions">
         {card.result ? (
           <>
-            {!card.result.correct && (
-              <button type="button" className={`${barBtn} bg-surface-2`} onClick={() => setResult(inst.key, undefined)}>
+            {(!card.result.correct || t.paper) && (
+              // A wrong answer goes back to the working; a past question that was right starts again from nothing.
+              <button
+                type="button"
+                className={`${barBtn} bg-surface-2`}
+                onClick={() => (card.result?.correct ? restart(inst) : setResult(inst.key, undefined))}
+              >
                 {tr('Try again')}
               </button>
             )}

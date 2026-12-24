@@ -40,12 +40,12 @@ const SPECS: Record<ReviewKind, KindSpec> = {
   react: { files: [{ dir: 'src/data', match: /^react-items\.json$/ }], ...json },
   conversion: { files: [{ dir: 'src/data', match: /^conversions\.json$/ }], ...json },
   formula: { files: [{ dir: 'src/engine/formulas', match: /\.ts$/ }], ...ts },
-  // Case-study parts (ids "case-…") sit one level deeper, inside their case's `parts` list.
+  // Case-study parts (ids "case-…") and past-paper tasks ("icho-…") sit one level deeper, inside their case or problem.
   template: {
-    files: [{ dir: 'src/data/templates', match: /\.ts$/ }],
+    files: [{ dir: 'src/data/templates', match: /\.ts$/, recursive: true }],
     ...ts,
-    anchor: (id) => new RegExp(`^(?: {4}| {8}(?=id: 'case-))id: '${esc(id)}',$`, 'm'),
-    next: /^ {4}id: '|^ {8}id: 'case-/m,
+    anchor: (id) => new RegExp(`^(?: {4}| {8}(?=id: '(?:case|icho)-))id: '${esc(id)}',$`, 'm'),
+    next: /^ {4}id: '|^ {8}id: '(?:case|icho)-/m,
   },
   mechanism: { files: [{ dir: 'src/data', match: /^mechanisms\.ts$/ }], ...ts },
 };

@@ -11,6 +11,8 @@ export const FILTERS: readonly { id: CalcModeId; label: string }[] = [
   { id: 'multi', label: tr('Multi-step') },
   // A stem and a few linked parts: dealt as whole cases, not from a template pool.
   { id: 'case', label: tr('Case studies') },
+  // Fixed problems in the paper's order, picked from a list.
+  { id: 'papers', label: tr('Past papers') },
   // Steady-state and pre-equilibrium derivations: their own cards.
   { id: 'mechanisms', label: tr('Mechanisms') },
 ];

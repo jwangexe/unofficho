@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ALL_TEMPLATES, calcTemplateById, CASE_PARTS, CASE_STUDIES, templateFormulas } from '@/data/templates';
+import { ALL_TEMPLATES, calcTemplateById, CASE_PARTS, CASE_STUDIES, PAPERS, PAPER_TASKS, templateFormulas } from '@/data/templates';
 import { instantiateCase, type CaseStudy } from '@/engine/caseStudy';
 import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
 import { templateAt } from '@/engine/standardK';
@@ -10,6 +10,7 @@ import { MECHANISMS } from '@/data/mechanisms';
 import type { Mechanism } from '@/engine/mechanism';
 import { MechanismCard, type MechanismItem } from '../mechanisms/MechanismCard';
 import { QuestionCard } from './QuestionCard';
+import { PaperCard, PaperFeed } from './PaperFeed';
 import { useCalcStore } from './store';
 import { useCalcView, useFullScreenPage } from './view';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
@@ -17,6 +18,7 @@ import { TITLES } from '@/app/seo';
 import { useSavedMode } from '../useSavedMode';
 import { findTarget, markTutorialSeen, Tutorial, tutorialSeen, type TourStep } from '@/ui/Tutorial';
 import { MECHANISMS_BLOCKS_TOUR, MECHANISMS_TOUR } from './tours';
+import { usePaperMarks } from './paperMarks';
 import { useOnboarding } from './onboarding';
 import { LEVELS, type CalcModeId } from '@/data/levels';
 import { inLevel, pickWeighted, weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
@@ -27,8 +29,8 @@ import { create } from 'zustand';
 import { tr } from '@/i18n';
 
 type Mode = CalcModeId;
-/** The filters dealt from a pool of templates (Case studies and Mechanisms deal their own cards). */
-type TemplateMode = Exclude<Mode, 'case' | 'mechanisms'>;
+/** The filters dealt from a pool of templates (Case studies, Past papers and Mechanisms deal their own cards). */
+type TemplateMode = Exclude<Mode, 'case' | 'papers' | 'mechanisms'>;
 
 /** A filter's questions at a level: core ones, plus warm-ups from easier levels if that is on. */
 const levelModePool = (mode: TemplateMode, prefs: LevelPrefs, exam: boolean) => weightedPool(filterPool(mode, prefs.level, exam), prefs);
@@ -109,7 +111,7 @@ const MODE_KEY = 'unofficho.calcMode';
  * within the level; due items and specific items are the student's own, so any level.
  */
 function focusPool(mode: TemplateMode, focus: Focus, due: Set<string> | null, prefs: LevelPrefs): Weighted<CalcTemplate>[] {
-  const base = mode === 'feed' ? [...ALL_TEMPLATES, ...CASE_PARTS] : filterPool(mode, prefs.level, false);
+  const base = mode === 'feed' ? [...ALL_TEMPLATES, ...CASE_PARTS, ...PAPER_TASKS] : filterPool(mode, prefs.level, false);
   const ownItems = !!focus.ids || focus.due;
   return (ownItems ? base.map((item) => ({ item, weight: 1 })) : weightedPool(base, prefs)).filter(
     ({ item: t }) =>
@@ -228,7 +230,8 @@ function ModeFeed({
           const t = templateAt(calcTemplateById.get(inst.templateId)!, level);
           const next = () => feed.current?.scrollTo(i + 1);
           return (
-            <QuestionCard
+            // A focused feed can deal past-paper questions, which can be started again.
+            <PaperCard
               inst={inst}
               template={t}
               mode={exam ? 'exam' : mode}
@@ -263,12 +266,12 @@ export default function CalcHome() {
   const due = useDueIds('calc', !!focus?.due);
   // A focus on mechanisms only (e.g. a weak spot) opens Mechanisms mode without changing the saved choice.
   // A mode the level does not have (saved from another level) falls back to the level's first.
-  // A focus in Case studies (e.g. one weak part) is shown as single questions in Feed.
+  // A focus in Case studies or Past papers (e.g. one weak part) is shown as single questions in Feed.
   const levelMode = modes.some((m) => m.id === chosen) ? chosen : modes[0]!.id;
   const mode: Mode =
     focus?.ids?.length && focus.ids.every((id) => id.startsWith('mech:'))
       ? 'mechanisms'
-      : focus && levelMode === 'case'
+      : focus && (levelMode === 'case' || levelMode === 'papers')
         ? 'feed'
         : levelMode;
   const waiting = !!focus?.due && !due;
@@ -279,7 +282,7 @@ export default function CalcHome() {
   const casePool = useMemo(() => (mode === 'case' ? weightedPool(CASE_STUDIES, prefs) : []), [mode, prefs]);
   const pool = useMemo(
     () =>
-      waiting || mode === 'mechanisms' || mode === 'case'
+      waiting || mode === 'mechanisms' || mode === 'case' || mode === 'papers'
         ? null
         : (focus ? focusPool(mode, focus, due, prefs) : levelModePool(mode, prefs, exam)).map(({ item, weight }) => ({
             item: templateAt(item, prefs.level),
@@ -287,13 +290,16 @@ export default function CalcHome() {
           })),
     [focus, due, mode, waiting, prefs, exam],
   );
-  const count = mode === 'mechanisms' ? mechPool.length : mode === 'case' ? casePool.length : (pool?.length ?? 0);
+  const count =
+    mode === 'mechanisms' ? mechPool.length : mode === 'case' ? casePool.length : mode === 'papers' ? PAPERS.length : (pool?.length ?? 0);
 
   // Calculations teaches with three hints on the card itself; Mechanisms with Rad's tour on first visit. "?" replays either.
   // Neither shows while the level picker is up.
   const levelChosen = useLevelStore((s) => s.level !== null);
   const loadOnboarding = useOnboarding((s) => s.load);
   useEffect(() => void loadOnboarding(), [loadOnboarding]);
+  const loadPaperMarks = usePaperMarks((s) => s.load);
+  useEffect(() => void loadPaperMarks(), [loadPaperMarks]);
   const [tour, setTour] = useState<TourStep[] | null>(null);
   // Even in the Blocks view a few mechanisms have no canvas, so the tour goes by what the card shows.
   const startTour = () => setTour(findTarget('mech-canvas') ? MECHANISMS_BLOCKS_TOUR : MECHANISMS_TOUR);
@@ -308,7 +314,7 @@ export default function CalcHome() {
   const blocks = useCalcView((s) => s.view === 'blocks');
   const full = useFullScreenPage(blocks);
 
-  const ready = mode === 'mechanisms' ? !waiting : mode === 'case' || !!pool;
+  const ready = mode === 'mechanisms' ? !waiting : mode === 'case' || mode === 'papers' || !!pool;
 
   return (
     <div
@@ -383,6 +389,8 @@ export default function CalcHome() {
             exam={exam}
             examSeconds={scope.exam.secondsPerItem}
           />
+        ) : mode === 'papers' ? (
+          <PaperFeed exam={exam} examSeconds={scope.exam.secondsPerItem} full={full} />
         ) : (
           <ModeFeed
             key={`${mode}|${exam}|${!!scope.standardK}|${pool!.map((x) => `${x.item.id}:${x.weight}`).join(',')}`}

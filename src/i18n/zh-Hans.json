@@ -780,5 +780,16 @@
   "Conversions": "转化",
   "Which reagents and conditions?": "用什么试剂和条件？",
   "{0} to {1}": "{0} 转化为 {1}",
-  "✗ Not those": "✗ 不是这个"
+  "✗ Not those": "✗ 不是这个",
+  "Past papers": "历年真题",
+  "Problem": "题目",
+  "{0} Problem {1}: {2}": "{0} 第 {1} 题：{2}",
+  "{0}/{1} done": "已完成 {0}/{1}",
+  "IChO {0}, Problem {1}: {2} · task {3}": "IChO {0} 第 {1} 题：{2} · 小题 {3}",
+  "Your progress on this question": "你在这道题上的进度",
+  "✓ Done": "✓ 已完成",
+  "Marked as not done": "已标为未完成",
+  "Hide solution": "隐藏解答",
+  "Show solution": "查看解答",
+  "Mark as not done": "标为未完成"
 }

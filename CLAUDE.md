@@ -18,7 +18,9 @@ Before saying a change is done, run `npm test`, `npm run typecheck`, and `npm ru
 
 ## Rules
 
-- **Content is original.** Never copy or closely paraphrase textbooks or past papers. Every new item gets
+- **Content is original**, with one exception: past IChO problems from 1968 to 1988 and 2019 to 2023, in
+  `src/data/templates/papers/`, adapted from Volumes 1 and 5 with their credit lines (`paperCredit`); see CONTENT.md. Never copy or closely paraphrase textbooks or other papers,
+  and add no other IChO year without permission. Every new item gets
   `reviewed: false`; only the author marks items reviewed (the `/review` page). See CONTENT.md.
 - **British English** in all copy: practise (verb), organiser, colour, neutralise. `tests/spelling.test.ts` checks the
   pre-rendered pages and `src/data`, `src/content`.

@@ -26,7 +26,10 @@ export default function Privacy() {
             Your password, scrambled so that it cannot be read back, not even by us. If you sign in with Google, we store Google's ID for
             your account instead.
           </li>
-          <li>Your progress: your answers, when each question is next due, your level and your settings.</li>
+          <li>
+            Your progress: your answers, when each question is next due, which past-paper questions you have done, your level and your
+            settings.
+          </li>
           <li>Which devices are signed in, so you stay signed in until you sign out.</li>
           <li>
             How long you use the app each day: the minutes it is open, in front and in use while you are signed in. Only the daily total is

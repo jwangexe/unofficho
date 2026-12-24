@@ -115,7 +115,7 @@ UnoffIChO was built with **[Claude Code](https://claude.com/claude-code)** in a 
 
 Guiding rules throughout:
 
-- **Original writing only:** no copied or closely paraphrased textbook text.
+- **Original writing only:** no copied or closely paraphrased textbook text. The one exception is Past papers, which adapts IChO problems from a volume that allows it, with credit.
 - **Accuracy over volume:** uncertain facts are marked `todoVerify` rather than guessed.
 - **Nothing reviewed by default:** every content item starts with `reviewed: false` until a person has checked it.
 
