@@ -6,7 +6,9 @@ import { AccountSettings } from '@/features/account/AccountSettings';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { LanguageSelect } from '@/ui/LanguageSelect';
-import { snowSeason, useSnow } from '@/features/snow/store';
+import { snowSeason } from '@/features/snow/season';
+import { SnowControls } from '@/features/snow/SnowControls';
+import { useSnow } from '@/features/snow/store';
 import { tr } from '@/i18n';
 
 export default function Settings() {
@@ -69,16 +71,19 @@ export default function Settings() {
           <input type="checkbox" role="switch" checked={theme === 'dark'} onChange={toggle} className="size-5 shrink-0 accent-accent" />
         </label>
         {snowSeason() && (
-          <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-surface px-4 py-3">
-            <span className="flex-1 font-medium">{tr('Snow')}</span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={snow.on}
-              onChange={(e) => snow.set(e.target.checked)}
-              className="size-5 shrink-0 accent-accent"
-            />
-          </label>
+          <div className="mt-3 rounded-2xl bg-surface px-4">
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 py-3">
+              <span className="flex-1 font-medium">{tr('Snow')}</span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={snow.on}
+                onChange={(e) => snow.set(e.target.checked)}
+                className="size-5 shrink-0 accent-accent"
+              />
+            </label>
+            {snow.on && <SnowControls />}
+          </div>
         )}
       </section>
     </Page>

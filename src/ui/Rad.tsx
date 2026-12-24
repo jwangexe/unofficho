@@ -9,7 +9,11 @@
  * Body colour doubles as answer feedback (teal = neutral, phenolphthalein
  * pink = right, methyl-orange = wrong). Changing `pose` replays its reaction
  * animation. All motion is disabled under prefers-reduced-motion.
+ *
+ * In December Rad wears a Santa hat, with the electron as its bobble.
  */
+import { snowSeason } from "@/features/snow/season";
+
 export type RadPose =
   | "idle"
   | "pointing"
@@ -117,6 +121,28 @@ function star(cx: number, cy: number, s: number) {
   return `M${cx} ${cy - s} Q${cx} ${cy} ${cx + s} ${cy} Q${cx} ${cy} ${cx} ${cy + s} Q${cx} ${cy} ${cx - s} ${cy} Q${cx} ${cy} ${cx} ${cy - s}Z`;
 }
 
+/**
+ * The Santa hat. `lean` moves the tip to where the electron is. Snow settles along its outline: if its shape changes,
+ * change HAT in src/features/snow/Snow.tsx too.
+ */
+function Hat({ lean, bobble }: { lean: number; bobble: boolean }) {
+  const x = 80 + lean;
+  return (
+    <g data-hat={lean}>
+      <path
+        d={`M53 54 Q${x - 18} 26 ${x} 16 Q${x + 18} 28 107 54Z`}
+        fill="#D63A3A"
+        stroke={INK}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <path d="M49 58 Q80 41 111 58" fill="none" stroke={INK} strokeWidth={15} strokeLinecap="round" />
+      <path d="M49 58 Q80 41 111 58" fill="none" stroke="#fff" strokeWidth={9} strokeLinecap="round" />
+      {bobble && <circle cx={x} cy={17} r={7} fill="#fff" stroke={INK} strokeWidth={2.5} />}
+    </g>
+  );
+}
+
 const REST_LEFT = "M50 104 Q30 110 31 124";
 const REST_RIGHT = "M110 104 Q130 110 129 124";
 
@@ -153,6 +179,11 @@ export function Rad({
     celebrating: [0, 0],
   } satisfies Record<RadPose, [number, number]>)[pose];
 
+  // Not in the pre-rendered pages, which would keep it until the next build.
+  const hat = typeof document !== "undefined" && snowSeason();
+  // The bobble is the electron, unless it is orbiting or there are two.
+  const hatTip = pose !== "thinking" && pose !== "celebrating";
+
   const happyEyes = pose === "correct" || pose === "celebrating";
 
   return (
@@ -163,6 +194,7 @@ export function Rad({
       height={size}
       role="img"
       aria-label={title}
+      overflow="visible"
       className={["rad", className].filter(Boolean).join(" ")}
     >
       <title>{title}</title>
@@ -271,7 +303,10 @@ export function Rad({
             <path d="M121 56 Q128 66 121 70 Q114 66 121 56Z" fill="#8FD3FF" stroke={INK} strokeWidth={2} />
           )}
 
+          {hat && <Hat lean={pose === "pointing" ? 12 : 0} bobble={!hatTip} />}
+
           {/* the unpaired electron */}
+          <g transform={hat ? `translate(0 ${{ wrong: -17, thinking: -18 }[pose as string] ?? -10})` : undefined}>
           {pose === "celebrating" ? (
             <g className="rad-bob">
               <Electron x={68} y={24} />
@@ -286,6 +321,7 @@ export function Rad({
               <Electron x={pose === "pointing" ? 92 : 80} y={pose === "wrong" ? 33 : 26} dim={pose === "wrong"} />
             </g>
           )}
+          </g>
         </g>
 
         {/* sparkles */}

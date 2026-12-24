@@ -1,14 +1,12 @@
-/** When it snows, and whether the student wants it. Kept on this device only. */
+/** Whether the student wants snow, and how they like it. Kept on this device only. */
 import { create } from 'zustand';
 import { prefersReducedMotion } from '@/ui/Feed';
+import { NORMAL, TUNING, type Tuning } from './physics';
 
 const KEY = 'unofficho.snow';
 const CARD_KEY = 'unofficho.christmasCard';
 
-/** 1 December to 6 January, by the device's clock. */
-export const snowSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
-/** 18 to 26 December. */
-export const christmas = (d = new Date()) => d.getMonth() === 11 && d.getDate() >= 18 && d.getDate() <= 26;
+const TUNING_KEY = 'unofficho.snowTuning';
 
 function read(key: string): string | null {
   try {
@@ -25,22 +23,50 @@ function write(key: string, value: string) {
   }
 }
 
+/** The saved sliders; anything missing or out of range is as normal. */
+function readTuning(): Tuning {
+  const tuning = { ...NORMAL };
+  try {
+    const saved = JSON.parse(read(TUNING_KEY) ?? '{}') as Partial<Tuning> | null;
+    for (const key of Object.keys(TUNING) as (keyof Tuning)[]) {
+      const v = saved?.[key];
+      if (typeof v === 'number' && v >= TUNING[key].min && v <= TUNING[key].max) tuning[key] = v;
+    }
+  } catch {
+    // Not JSON: as normal.
+  }
+  return tuning;
+}
+
 interface SnowState {
   /** The student's choice; until they make one, on unless their device asks for less motion. */
   on: boolean;
   set: (on: boolean) => void;
+  tuning: Tuning;
+  tune: (key: keyof Tuning, value: number) => void;
+  reset: () => void;
   /** The year whose Christmas card was closed. */
   cardClosed: string | null;
   closeCard: () => void;
 }
 
-export const useSnow = create<SnowState>((set) => {
+export const useSnow = create<SnowState>((set, get) => {
   const saved = read(KEY);
   return {
     on: saved === null ? !prefersReducedMotion() : saved === '1',
     set: (on) => {
       write(KEY, on ? '1' : '0');
       set({ on });
+    },
+    tuning: readTuning(),
+    tune: (key, value) => {
+      const tuning = { ...get().tuning, [key]: value };
+      write(TUNING_KEY, JSON.stringify(tuning));
+      set({ tuning });
+    },
+    reset: () => {
+      write(TUNING_KEY, '{}');
+      set({ tuning: NORMAL });
     },
     cardClosed: read(CARD_KEY),
     closeCard: () => {
