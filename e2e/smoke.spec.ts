@@ -23,6 +23,8 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript((user) => {
     localStorage.setItem('unofficho.account', JSON.stringify(user));
     localStorage.setItem('unofficho.level', 'icho');
+    // In December it snows, and the homepage has a card.
+    localStorage.setItem('unofficho.snow', '0');
     localStorage.setItem('unofficho.tutorial.calc', '1');
     localStorage.setItem('unofficho.tutorial.mechanisms', '1');
     // Calculations opens in blocks; tests use the chips view unless they say otherwise.
@@ -41,6 +43,9 @@ test('tab bar reaches every section, and About shows the disclaimer', async ({ p
   await expect(page).toHaveTitle('Book: short chemistry olympiad revision pages · UnoffIChO');
   await tab(page, 'Reagents').click();
   await expect(page.getByRole('navigation', { name: 'Reagent modes' })).toBeVisible();
+  // This student is at IChO, which has no lessons.
+  await tab(page, 'Learn').click();
+  await expect(page.getByRole('heading', { name: 'Lessons are for GCSE so far' })).toBeVisible();
   await tab(page, 'Progress').click();
   await expect(page.getByRole('heading', { name: 'Progress', level: 1 })).toBeVisible();
   await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
@@ -768,35 +773,32 @@ test('periodic table: opens from the corner, and elements make a formula mass, i
   await shot('blocks-solved');
 });
 
-test('periodic table: at every level, and clear of the zoom buttons on a small phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
-  for (const [level, hydrogen] of [
-    ['gcse', '1'],
-    ['alevel', '1.0'],
-    ['c3l6', '1.0'],
-    ['ukcho2', '1.008'],
-    ['icho', '1.008'],
-  ] as const) {
-    await page.goto('/about');
-    await page.evaluate((l) => localStorage.setItem('unofficho.level', l), level);
-    // A question of that level’s own.
-    const ids = { gcse: 'calc-gc-moles-from-mass', alevel: 'calc-al-gas-volume', ukcho2: 'calc-r2-edta-hardness' } as Record<
-      string,
-      string
-    >;
-    // One with no masses of its own shows the student's level's table.
-    await page.goto(`/calc?ids=calc%3A${ids[level] ?? 'ms-methanol-k'}`);
+for (const [level, id, hydrogen] of [
+  ['gcse', 'calc-gc-moles-from-mass', '1'],
+  ['alevel', 'calc-al-gas-volume', '1.0'],
+  // One with no masses of its own shows the student's level's table.
+  ['c3l6', 'ms-methanol-k', '1.0'],
+  ['ukcho2', 'calc-r2-edta-hardness', '1.008'],
+  ['icho', 'ms-methanol-k', '1.008'],
+] as const) {
+  test(`periodic table: ${level} masses, and clear of the zoom buttons on a small phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.addInitScript((l) => {
+      localStorage.setItem('unofficho.level', l);
+      localStorage.setItem('unofficho.calcView', 'blocks');
+    }, level);
+    await page.goto(`/calc?ids=calc%3A${id}`);
     const card = page.getByRole('region', { name: 'Question 1' });
     const map = card.getByRole('button', { name: 'Periodic table', exact: true });
     await expect(map).toBeVisible();
     const [m, zoom] = [(await map.boundingBox())!, (await card.locator('.react-flow__controls').boundingBox())!];
     expect(m.y + m.height).toBeLessThanOrEqual(zoom.y);
     await map.click();
-    await expect(card.getByRole('region', { name: 'Periodic table' }).getByRole('button', { name: /Hydrogen/ })).toContainText(hydrogen);
+    const tile = card.getByRole('region', { name: 'Periodic table' }).getByRole('button', { name: /Hydrogen/ });
+    await expect(tile).toHaveText(new RegExp(`[^\\d.]${hydrogen.replace('.', '\\.')}$`));
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pt-320-${level}.png` });
-  }
-});
+  });
+}
 
 test('mechanism canvas: undo and redo go back as far as the last Check', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -1053,6 +1055,20 @@ test('a reagent comes back at the front of the feed when it is due', async ({ pa
   const name = await first.getByRole('heading').first().innerText();
   await first.getByRole('button', { name: 'Reducing agent' }).click();
   await expect(first.getByRole('status')).toBeVisible();
+  // The verdict shows before the answer is saved: wait for its row, or the reload can lose it.
+  await page.waitForFunction(
+    () =>
+      new Promise<boolean>((done) => {
+        const open = indexedDB.open('unofficho');
+        open.onsuccess = () => {
+          const count = open.result.transaction('srs').objectStore('srs').count();
+          count.onsuccess = () => {
+            open.result.close();
+            done(count.result > 0);
+          };
+        };
+      }),
+  );
   await page.clock.setFixedTime(Date.now() + 10 * 86_400_000);
   await page.reload();
   await expect(first.getByRole('heading').first()).toHaveText(name);
@@ -2081,4 +2097,139 @@ test('Past papers: a right answer marks the question done; it can be tried again
   await expect(card.getByText(/task 2\.1a/).first()).toBeVisible();
   await expect(chosen).toHaveText(/^1981 Problem 2:/);
   await expect(bar).toHaveCount(0);
+});
+
+test('GCSE Learn: Rad gives the steps, the student builds the flowchart, and then does one alone', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('unofficho.level', 'gcse');
+    // Learn is in Blocks whichever view was chosen elsewhere.
+    localStorage.setItem('unofficho.calcView', 'chips');
+  });
+  const axe = async () => {
+    // A panel still fading in would be measured paler than it is. (Animated arrows on the canvas never end.)
+    await page.waitForFunction(() =>
+      document.getAnimations().every((x) => x.playState !== 'running' || x.effect?.getComputedTiming().endTime === Infinity),
+    );
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  };
+  const shot = async (name: string) => {
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/learn-${name}.png` });
+  };
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await tab(page, 'Learn').click();
+  await expect(page).toHaveURL(/\/learn$/);
+  const picker = page.getByRole('combobox', { name: 'Lesson' });
+  await expect(picker.getByRole('option')).toHaveCount(25);
+  await expect(page.getByRole('button', { name: 'Exam' })).toHaveCount(0);
+  await picker.selectOption({ label: '4. Moles and mass' });
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const guide = card.getByRole('complementary', { name: 'Rad’s guide' });
+  await expect(guide).toContainText('The idea');
+  await axe();
+  await shot('idea-phone');
+  await guide.getByRole('button', { name: 'Start' }).click();
+  await expect(guide).toContainText('Step 1 of 2: Mr of CaCO₃');
+  await expect(guide).toContainText('Open the periodic table and tap Ca, C, O.');
+  // The guide leaves the canvas room on a small phone.
+  const [pane, panel] = [(await card.locator('[data-flow-pane]').boundingBox())!, (await guide.boundingBox())!];
+  expect(Math.min(pane.y + pane.height, panel.y) - pane.y).toBeGreaterThanOrEqual(130);
+  await guide.getByRole('button', { name: 'Hide the guide' }).click();
+  await expect(guide).not.toContainText('periodic table');
+  await guide.getByRole('button', { name: 'Show the guide' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axe();
+  await shot('step-phone');
+
+  // Looking ahead and back.
+  await guide.getByRole('button', { name: 'Next step' }).click();
+  await expect(guide).toContainText('Step 2 of 2');
+  await guide.getByRole('button', { name: 'Previous step' }).click();
+  await expect(guide).toContainText('Step 1 of 2');
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const block = (name: string) => card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name, exact: true }) });
+  await card.getByRole('button', { name: 'Periodic table', exact: true }).click();
+  const table = card.getByRole('region', { name: 'Periodic table' });
+  for (const e of ['Calcium', 'Carbon', 'Oxygen']) await table.getByRole('button', { name: new RegExp(`\\b${e}\\b`) }).click();
+  await table.getByRole('button', { name: 'Close periodic table' }).click();
+  const tools = card.getByRole('region', { name: 'Blocks' });
+  await tools.getByRole('button', { name: 'Weighted sum', exact: true }).click();
+  const sigma = block('Weighted sum');
+  await sigma.getByRole('button', { name: '+ Add term' }).click();
+  await sigma.getByRole('textbox', { name: 'Coefficient 3' }).fill('3');
+  await wire(page, block('Calcium'), 't1', sigma);
+  await wire(page, block('Carbon'), 't2', sigma);
+  await expect(guide).toContainText('Step 1 of 2');
+  await wire(page, block('Oxygen'), 't3', sigma);
+  // It moves on by itself once the value is there.
+  await expect(guide).toContainText('Step 2 of 2');
+  await shot('step2');
+  await tools.getByRole('button', { name: 'Moles from mass', exact: true }).click();
+  const moles = block('Moles from mass');
+  await wire(page, card.locator('.react-flow__node[data-id="g.m"]'), 'm', moles);
+  await wire(page, sigma, 'M', moles);
+  await expect(guide).toContainText('Last step: submit');
+  await wire(page, moles, 'in', card.locator('.react-flow__node[data-id="answer"]'));
+  await card.getByRole('button', { name: 'Submit' }).click();
+  await expect(guide).toContainText('Solved');
+  await expect(picker.locator('option:checked')).toHaveText('1/2 done · 4. Moles and mass');
+  await shot('solved');
+
+  // The next one has no steps, and its note goes once the student starts.
+  await card.getByRole('button', { name: 'Next ↓' }).click();
+  const own = page.getByRole('region', { name: 'Question 2' });
+  const note = own.getByRole('complementary', { name: 'Rad’s guide' });
+  await expect(note).toContainText('Your turn');
+  await axe();
+  await own.getByRole('button', { name: 'Moles from mass', exact: true }).click();
+  await expect(note).toHaveCount(0);
+  await own.getByRole('button', { name: 'Skip to next question' }).click();
+  await expect(picker.locator('option:checked')).toHaveText('5. Number of particles');
+
+  // The lesson and what is done are kept.
+  await page.reload();
+  await expect(picker.locator('option:checked')).toHaveText('5. Number of particles');
+  await expect(picker.getByRole('option', { name: '4. Moles and mass' })).toHaveText('1/2 done · 4. Moles and mass');
+});
+
+test('December: snow settles, moves with the pointer and blocks nothing; the Christmas card closes for good', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('unofficho.snow'));
+  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00'));
+  await page.goto('/');
+  const snow = page.locator('canvas[data-snow]');
+  const settled = async (where: 'ground' | 'ledges') => Number(await snow.getAttribute(`data-${where}`));
+  await expect.poll(() => settled('ground'), { timeout: 15_000 }).toBeGreaterThan(120);
+  await expect.poll(() => settled('ledges'), { timeout: 15_000 }).toBeGreaterThan(5);
+  const bar = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+  const before = await settled('ground');
+  await page.mouse.move(0, bar.y - 3);
+  await page.mouse.move(bar.width, bar.y - 3, { steps: 40 });
+  await expect.poll(() => settled('ground')).toBeLessThan(before);
+
+  const card = page.getByRole('region', { name: 'Christmas message' });
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+  await card.getByRole('button', { name: 'Turn the snow off' }).click();
+  await expect(snow).toHaveCount(0);
+  await card.getByRole('button', { name: 'Let it snow' }).click();
+  await expect(snow).toHaveCount(1);
+  await card.getByRole('button', { name: 'Close the Christmas message' }).click();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(card).toHaveCount(0);
+});
+
+test('no snow for a device that asks for less motion, nor outside the season', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('unofficho.snow'));
+  await page.clock.setFixedTime(new Date('2027-03-01T12:00:00'));
+  await page.goto('/settings');
+  await expect(page.getByRole('switch', { name: 'Dark mode' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Snow' })).toHaveCount(0);
+  await expect(page.locator('canvas[data-snow]')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00'));
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Snow' })).not.toBeChecked();
+  await expect(page.locator('canvas[data-snow]')).toHaveCount(0);
 });

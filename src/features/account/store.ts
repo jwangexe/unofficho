@@ -87,4 +87,4 @@ export const useAccount = create<AccountState>((set, get) => ({
 }));
 
 /** Routes that need an account. Public pages (Book, guides, worked examples) stay open, for readers and search engines. */
-export const ACCOUNT_ROUTE = /^\/(calc|reagents|progress|settings)(\/|$)/;
+export const ACCOUNT_ROUTE = /^\/(learn|calc|reagents|progress|settings)(\/|$)/;

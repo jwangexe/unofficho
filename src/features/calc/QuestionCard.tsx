@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { checkAnswer } from '@/engine/check';
 import { massTableOf } from '@/engine/elements';
@@ -74,6 +74,8 @@ export function QuestionCard({
   examSeconds,
   active = true,
   demo = false,
+  coach,
+  onCorrect,
   onNext,
   onSheetChange,
 }: {
@@ -87,6 +89,9 @@ export function QuestionCard({
   active?: boolean;
   /** On /demo: nothing is saved to the student's progress, and Rad's hints stay out of the way. */
   demo?: boolean;
+  /** Learn mode: Rad's guide, under the canvas in place of the general tips. The question is then always in Blocks. */
+  coach?: ReactNode;
+  onCorrect?: () => void;
   onNext: () => void;
   onSheetChange: (open: boolean) => void;
 }) {
@@ -109,10 +114,11 @@ export function QuestionCard({
   // Rad's hints: on the card in view, never while the level picker is up.
   const level = useLevelStore((s) => s.level);
   const levelChosen = level !== null;
-  const view = useCalcView((s) => s.view);
+  const chosenView = useCalcView((s) => s.view);
+  const view = coach ? 'blocks' : chosenView;
   const setView = useCalcView((s) => s.setView);
   const blocks = view === 'blocks';
-  const showHints = onboarding.hints && active && levelChosen && !exam && !demo;
+  const showHints = onboarding.hints && active && levelChosen && !exam && !demo && !coach;
   const [sheet, setSheetState] = useState<SheetMode | null>(null);
   const elapsed = useCardTimer(exam && active, !!card?.result);
   const elapsedAtSubmit = useRef<number | null>(null);
@@ -240,6 +246,7 @@ export function QuestionCard({
     setSheet(null);
     if (onboarding.hints && !demo) onboarding.finishHints();
     if (t.paper && !demo && result.correct) usePaperMarks.getState().mark(t.id, true);
+    if (result.correct) onCorrect?.();
     elapsedAtSubmit.current ??= elapsed;
     if (!card.recorded && !demo) {
       markRecorded(inst.key);
@@ -394,14 +401,16 @@ export function QuestionCard({
           </span>
         )}
         <span className="flex-1" />
-        <button
-          type="button"
-          aria-pressed={blocks}
-          onClick={() => setView(blocks ? 'chips' : 'blocks')}
-          className={`min-h-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
-        >
-          {tr('Blocks')}
-        </button>
+        {!coach && (
+          <button
+            type="button"
+            aria-pressed={blocks}
+            onClick={() => setView(blocks ? 'chips' : 'blocks')}
+            className={`min-h-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
+          >
+            {tr('Blocks')}
+          </button>
+        )}
         {exam ? (
           <span
             className={`shrink-0 whitespace-nowrap tabular-nums text-sm ${examSeconds && elapsed > examSeconds * 1000 && !card.result ? 'text-warn' : 'text-muted'}`}
@@ -558,6 +567,7 @@ export function QuestionCard({
         </div>
       )}
 
+      {coach}
       {showHints && !card.result && (
         <aside
           aria-label={tr('Tip from Rad')}

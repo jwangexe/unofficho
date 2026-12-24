@@ -7,6 +7,7 @@ const Home = lazy(() => import('@/features/home/Home'));
 const BookHome = lazy(() => import('@/features/book/BookHome'));
 const ReagentsHome = lazy(() => import('@/features/reagents/ReagentsHome'));
 const CalcHome = lazy(() => import('@/features/calc/CalcHome'));
+const LearnHome = lazy(() => import('@/features/calc/learn/LearnHome'));
 const ProgressHome = lazy(() => import('@/features/progress/ProgressHome'));
 const About = lazy(() => import('@/features/about/About'));
 const Changelog = lazy(() => import('@/features/about/Changelog'));
@@ -38,6 +39,7 @@ export function App() {
           <Route index element={<Home />} />
           <Route path="book/*" element={<BookHome />} />
           <Route path="reagents/*" element={signedIn(<ReagentsHome />)} />
+          <Route path="learn" element={signedIn(<LearnHome />)} />
           <Route path="calc/*" element={signedIn(<CalcHome />)} />
           <Route path="progress" element={signedIn(<ProgressHome />)} />
           <Route path="about" element={<About />} />

@@ -59,6 +59,9 @@ There are 10 classic mechanisms, including Lindemann, Michaelis–Menten, compet
 - Both canvases have undo and redo (`flow/useHistory.tsx`): Ctrl+Z, Ctrl+Y or the buttons beside the zoom. A Check on a mechanism starts the history again.
 - A canvas answered correctly is tidied into a flowchart (`src/features/flowchart/`), which can be saved as an image, with the student's name and the time.
 
+### Learn
+Lessons for each type of GCSE calculation (`src/features/calc/learn/`): Rad gives the steps while the student builds the answer in Blocks, then they do one like it alone.
+
 ### Reagents
 - **Conversions** (A-Level): choose the reagents and conditions that turn one organic compound into another.
 - **Classify:** tap every role a reagent can play. Partial credit is given, and defensible extra roles are neither rewarded nor penalised.
@@ -87,6 +90,7 @@ Two-minute pages, written originally for this app, with:
 ### Also
 - **Rad**, the mascot (a free radical with one unpaired electron), gives a first-visit tour of Calculations and of Mechanisms.
 - **Suggestions:** a speech-bubble button on every screen sends feedback to a small database. The owner reads it on a password-protected `/inbox` page.
+- **Snow** (1 December to 6 January, `src/features/snow/`): settles on the tab bar, buttons and Rad, and is pushed about by the pointer. Off in Settings, and off by default for reduced motion. The homepage has a Christmas card from 18 to 26 December.
 - **Demo** (`/demo`, not linked anywhere): a GCSE calculation, a reagent, a Book page and the site's totals, for showing people the app. It needs no account and saves nothing. The totals show only on a device where `/stats` has been unlocked.
 - **Stats** (`/stats`, password-protected): totals of students, the countries they chose, active students, minutes in the app and answers. The app reports each signed-in student's daily minutes in use (`src/features/account/usage.ts`); the Worker adds them up (`worker/stats.ts`) and never sends names or emails.
 - **Review mode** (`/review`, password-protected) is for checking content accuracy:

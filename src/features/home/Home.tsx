@@ -7,6 +7,7 @@ import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { TITLES } from '@/app/seo';
 import { LEVELS } from '@/data/levels';
 import { useLevelPrefs } from '../level/store';
+import { ChristmasCard } from '../snow/ChristmasCard';
 import { GUIDE_LIST, guidePath } from '../guides/guides';
 import { rich, tr } from '@/i18n';
 
@@ -20,6 +21,7 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-6">
+      <ChristmasCard />
       <section
         aria-labelledby="home-title"
         className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left"

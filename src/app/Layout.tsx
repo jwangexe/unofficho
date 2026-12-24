@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Logo } from '@/ui/Logo';
 import { LanguageButton } from '@/ui/LanguageSelect';
@@ -12,13 +12,16 @@ import { useFullScreen } from '@/features/calc/view';
 import { AccountButton } from '@/features/account/AccountButton';
 import { CountryPrompt } from '@/features/account/CountryPrompt';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
+import { snowSeason, useSnow } from '@/features/snow/store';
 import { HEADER_BUTTON } from './headerButton';
 import { TabBar } from './TabBar';
 import { useTheme } from './theme';
 import { tr } from '@/i18n';
 
+const Snow = lazy(() => import('@/features/snow/Snow'));
+
 /** Pages whose content depends on the level: the picker covers them until one is chosen. Others (About, guides, a 404) read fine without. */
-const PICKER = /^\/($|calc|reagents|book|progress)/;
+const PICKER = /^\/($|learn|calc|reagents|book|progress)/;
 
 export function Layout() {
   const { theme, toggle } = useTheme();
@@ -31,6 +34,7 @@ export function Layout() {
   const signedOut = useAccount((s) => s.user === null);
   const picker = loaded && level === null && PICKER.test(pathname) && !(signedOut && ACCOUNT_ROUTE.test(pathname));
   const full = useFullScreen((s) => s.on);
+  const snow = useSnow((s) => s.on) && snowSeason();
   // The pages share one scroller: start each new page at its top, not where the last one was left.
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -93,6 +97,7 @@ export function Layout() {
         {!picker && <CountryPrompt />}
       </div>
       {picker && <LevelPicker />}
+      <Suspense fallback={null}>{snow && <Snow />}</Suspense>
     </>
   );
 }

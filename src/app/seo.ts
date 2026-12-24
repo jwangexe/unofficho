@@ -23,6 +23,7 @@ const SITE_DESCRIPTION =
 /** Titles shown in the browser tab, shared with the screens. */
 export const TITLES = {
   home: `${APP_NAME}: interactive chemistry olympiad practice problems`,
+  learn: 'Learn: chemistry calculations step by step',
   calc: 'Chemistry calculation practice problems',
   reagents: 'Reagent drill: what each reagent does',
   book: 'Book: short chemistry olympiad revision pages',

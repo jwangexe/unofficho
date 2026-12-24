@@ -53,7 +53,7 @@ Before saying a change is done, run `npm test`, `npm run typecheck`, and `npm ru
   question lists the `skills` it needs, and shows only on courses with all of them. `tests/gcse.test.ts` holds a copy of the table.
 - **Periodic table:** element masses live in `src/engine/elements.ts`, rounded by level. Questions must not state an Ar or Mr
   that the table gives (`masses` in CONTENT.md); `tests/elements.test.ts` checks it.
-- **Accounts:** Calculations, Reagents, Progress and Settings need sign-in (`ACCOUNT_ROUTE` in
+- **Accounts:** Learn, Calculations, Reagents, Progress and Settings need sign-in (`ACCOUNT_ROUTE` in
   `src/features/account/store.ts`, wrapped with `RequireAccount` in `App.tsx`); public pages must stay readable signed out.
   Progress still lives in IndexedDB and syncs as a whole through `src/features/account/sync.ts`, which reuses the
   export format: a new Dexie table must be added to the export, or it will not sync. Anything new stored about a
