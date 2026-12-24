@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { columns, newFlake, push, settle, step, type Flake, type Surface } from '@/features/snow/physics';
-import { christmas, snowSeason } from '@/features/snow/store';
+import { columns, newFlake, NORMAL, push, settle, step, topAt, type Flake, type Surface } from '@/features/snow/physics';
+import { christmas, snowSeason } from '@/features/snow/season';
 
 const surface = (over: Partial<Surface> = {}): Surface => ({ x: 0, y: 100, w: 90, cap: 6, h: new Float32Array(columns(90)), ...over });
 const total = (s: Surface) => s.h.reduce((a, b) => a + b, 0);
@@ -51,6 +51,48 @@ describe('snow', () => {
     const s = surface({ h: new Float32Array(columns(90)).fill(5) });
     push([], [s], 45, 20, 20, 0);
     expect(total(s)).toBe(150);
+  });
+
+  it('is pushed less by a gentler cursor setting, and not at all at 0', () => {
+    const cleared = (touch: number) => {
+      const s = surface({ w: 300, h: new Float32Array(columns(300)).fill(5), ground: true, cap: 20 });
+      push([], [s], 150, 97, 6, 0, touch);
+      return 5 - s.h[50]!;
+    };
+    expect(cleared(0)).toBe(0);
+    expect(cleared(0.5)).toBeGreaterThan(0);
+    expect(cleared(0.5)).toBeLessThan(cleared(1));
+    expect(cleared(1)).toBeLessThan(cleared(2));
+  });
+
+  it('falls faster and blows further when turned up, and comes back on the other side', () => {
+    const after = (over: object) => {
+      let f = [flakeAt(500, 0)];
+      for (let i = 0; i < 20; i++) f = step(f, [], 1000, 4000, 11, 0.05, { ...NORMAL, ...over });
+      return f[0]!;
+    };
+    expect(after({ fall: 3 }).y).toBeGreaterThan(after({}).y * 1.5);
+    expect(after({ wind: 10 }).x).toBeGreaterThan(after({}).x + 30);
+    const [f] = step([{ ...flakeAt(1019, 0), vx: 200 }], [], 1000, 4000, 0, 0.05);
+    expect(f!.x).toBeLessThan(0);
+  });
+
+  it('lies along the outline of the hat, but not on its bobble', () => {
+    const s = surface({
+      y: 30,
+      outline: [
+        [0, 30],
+        [45, 0],
+        [90, 30],
+      ],
+      bare: [38, 52],
+      h: new Float32Array(columns(90)).fill(4),
+    });
+    settle(s);
+    expect(topAt(s, 0)).toBeCloseTo(59);
+    expect(topAt(s, 14)).toBeLessThan(topAt(s, 5));
+    expect(s.h[14]).toBe(0);
+    expect(s.h[8]).toBeGreaterThan(2);
   });
 
   it('falls from 1 December to 6 January, with the card from 18 to 26 December', () => {

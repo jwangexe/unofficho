@@ -90,7 +90,7 @@ Two-minute pages, written originally for this app, with:
 ### Also
 - **Rad**, the mascot (a free radical with one unpaired electron), gives a first-visit tour of Calculations and of Mechanisms.
 - **Suggestions:** a speech-bubble button on every screen sends feedback to a small database. The owner reads it on a password-protected `/inbox` page.
-- **Snow** (1 December to 6 January, `src/features/snow/`): settles on the tab bar, buttons and Rad, and is pushed about by the pointer. Off in Settings, and off by default for reduced motion. The homepage has a Christmas card from 18 to 26 December.
+- **Snow** (1 December to 6 January, `src/features/snow/`): settles on the tab bar, buttons and Rad, and is pushed about by the pointer. Settings has a switch and sliders for it, and it is off by default for reduced motion. Rad wears a Santa hat for the season. The homepage has a Christmas card from 18 to 26 December.
 - **Demo** (`/demo`, not linked anywhere): a GCSE calculation, a reagent, a Book page and the site's totals, for showing people the app. It needs no account and saves nothing. The totals show only on a device where `/stats` has been unlocked.
 - **Stats** (`/stats`, password-protected): totals of students, the countries they chose, active students, minutes in the app and answers. The app reports each signed-in student's daily minutes in use (`src/features/account/usage.ts`); the Worker adds them up (`worker/stats.ts`) and never sends names or emails.
 - **Review mode** (`/review`, password-protected) is for checking content accuracy:

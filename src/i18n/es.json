@@ -836,5 +836,13 @@
   "Turn the snow off": "Quitar la nieve",
   "Let it snow": "Que nieve",
   "Close the Christmas message": "Cerrar el mensaje de Navidad",
-  "Snow": "Nieve"
+  "Snow": "Nieve",
+  "Snow settings": "Ajustes de la nieve",
+  "Amount of snow": "Cantidad de nieve",
+  "Falling speed": "Velocidad de caída",
+  "Wind speed": "Velocidad del viento",
+  "Cursor strength": "Fuerza del cursor",
+  "Flake size": "Tamaño de los copos",
+  "Depth of the drifts": "Altura de la nieve acumulada",
+  "Back to normal snow": "Volver a la nieve normal"
 }

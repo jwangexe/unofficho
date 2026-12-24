@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { COL, columns, newFlake, push, settle, step, topAt, type Flake, type Surface } from './physics';
+import { useSnow } from './store';
 
 /** What snow settles on, besides the tab bar. Only those with a background or a border: plain text has no top to hold it. */
 const LEDGES = 'button, select, a[class*="rounded"], svg.rad';
@@ -27,6 +28,27 @@ function hasBox(el: Element) {
 
 /** Rad's body, which bobs up and down inside the drawing. */
 const radBody = (svg: Element) => svg.querySelector('circle.rad-fill[r="46"]') ?? svg;
+
+/**
+ * The top edge of Rad's hat (src/ui/Rad.tsx), as [across, down] from the corner of the box around Rad's body, where the body
+ * is 92 wide. The electron at the tip holds no snow.
+ */
+const HAT = [
+  [9, 8],
+  [15, 4.5],
+  [20, 2],
+  [24, -3],
+  [27, -11.5],
+  [30, -17],
+  [38, -26],
+  [46, -31],
+  [55, -25],
+  [63, -15.5],
+  [69, -5],
+  [72, 2],
+  [77, 4.5],
+  [83, 8],
+] as const;
 
 /** The ledges in view and not covered by something else, such as the header they have scrolled under. */
 function findLedges(): Element[] {
@@ -61,6 +83,8 @@ export default function Snow() {
     if (!ctx) return;
     let width = 0;
     let height = 0;
+    /** Flakes for a normal fall on this screen. */
+    let usual = 0;
     let flakes: Flake[] = [];
     const resize = () => {
       width = innerWidth;
@@ -69,11 +93,17 @@ export default function Snow() {
       canvas.width = width * scale;
       canvas.height = height * scale;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      const wanted = Math.round(Math.min(150, Math.max(45, (width * height) / 7000)));
-      flakes = flakes.filter((f) => !f.loose).slice(0, wanted);
-      while (flakes.length < wanted) flakes.push(newFlake(width, Math.random() * height));
+      usual = Math.min(150, Math.max(45, (width * height) / 7000));
     };
     resize();
+    /** Add or take away flakes, to match the screen and the slider. */
+    const stock = (top: number) => {
+      const wanted = Math.round(usual * useSnow.getState().tuning.amount);
+      let falling = flakes.reduce((n, f) => n + (f.loose ? 0 : 1), 0);
+      if (falling > wanted) flakes = flakes.filter((f) => f.loose || falling-- <= wanted);
+      else for (; falling < wanted; falling++) flakes.push(newFlake(width, Math.random() * height - top));
+    };
+    stock(0);
 
     const ground: Surface = { x: 0, y: height, w: width, cap: 0, ground: true, h: new Float32Array(1) };
     // Snow stays with its button when the page scrolls, and goes when the button does.
@@ -94,8 +124,9 @@ export default function Snow() {
     };
     /** Where everything is now. */
     const place = () => {
+      const { depth } = useSnow.getState().tuning;
       const bar = document.querySelector('[data-snow-ground]');
-      ground.cap = width < 640 ? 11 : 20;
+      ground.cap = (width < 640 ? 11 : 20) * depth;
       fit(ground, 0, bar?.getBoundingClientRect().top ?? height, width);
       surfaces = [ground];
       for (const el of ledges) {
@@ -104,11 +135,24 @@ export default function Snow() {
         if (!s) piles.set(el, (s = { x: 0, y: 0, w: 0, cap: 6, h: new Float32Array(1) }));
         if (el.tagName === 'svg') {
           const box = radBody(el).getBoundingClientRect();
-          s.radius = box.width / 2;
-          s.cap = Math.max(3, box.width * 0.13);
-          fit(s, box.left + box.width * 0.1, box.top, box.width * 0.8);
+          const hat = el.querySelector('[data-hat]');
+          if (hat) {
+            const unit = box.width / 92;
+            const lean = Number(hat.getAttribute('data-hat'));
+            const from = HAT[0][0];
+            // Leaning moves the tip and leaves the brim.
+            s.outline = HAT.map(([x, y]) => [(x - from + (y < -20 ? lean : 0)) * unit, y * unit]);
+            s.bare = [(38 + lean - 1.5 - from) * unit, (54 + lean + 1.5 - from) * unit];
+            s.cap = Math.max(2, 6 * unit) * depth;
+            fit(s, box.left + from * unit, box.top, (HAT.at(-1)![0] - from) * unit);
+          } else {
+            s.radius = box.width / 2;
+            s.cap = Math.max(3, box.width * 0.13) * depth;
+            fit(s, box.left + box.width * 0.1, box.top, box.width * 0.8);
+          }
         } else {
           const box = el.getBoundingClientRect();
+          s.cap = 6 * depth;
           // In from the rounded corners.
           fit(s, box.left + 3, box.top, box.width - 6);
         }
@@ -143,9 +187,10 @@ export default function Snow() {
       }
       ctx.fillStyle = colour.flake;
       ctx.beginPath();
+      const { size } = useSnow.getState().tuning;
       for (const f of flakes) {
-        ctx.moveTo(f.x + f.r, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.moveTo(f.x + f.r * size, f.y);
+        ctx.arc(f.x, f.y, f.r * size, 0, Math.PI * 2);
       }
       ctx.fill();
     };
@@ -166,7 +211,8 @@ export default function Snow() {
         canvas.dataset.ledges = String(Math.round(surfaces.reduce((a, s) => a + (s.ground ? 0 : s.h.reduce((x, y) => x + y, 0)), 0)));
       }
       place();
-      flakes = step(flakes, surfaces, width, height, now / 1000, dt);
+      stock(height);
+      flakes = step(flakes, surfaces, width, height, now / 1000, dt, useSnow.getState().tuning);
       for (const s of surfaces) settle(s);
       draw();
     };
@@ -174,7 +220,8 @@ export default function Snow() {
 
     let from: { x: number; y: number; id: number } | null = null;
     const onMove = (e: PointerEvent) => {
-      if (from?.id === e.pointerId) push(flakes, surfaces, e.clientX, e.clientY, e.clientX - from.x, e.clientY - from.y);
+      if (from?.id === e.pointerId)
+        push(flakes, surfaces, e.clientX, e.clientY, e.clientX - from.x, e.clientY - from.y, useSnow.getState().tuning.touch);
       from = { x: e.clientX, y: e.clientY, id: e.pointerId };
     };
     // A finger lifted and put down elsewhere has not swept across the gap.

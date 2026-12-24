@@ -836,5 +836,13 @@
   "Turn the snow off": "關閉下雪",
   "Let it snow": "下雪吧",
   "Close the Christmas message": "關閉聖誕祝福",
-  "Snow": "下雪效果"
+  "Snow": "下雪效果",
+  "Snow settings": "下雪設定",
+  "Amount of snow": "雪量",
+  "Falling speed": "下落速度",
+  "Wind speed": "風速",
+  "Cursor strength": "游標的影響",
+  "Flake size": "雪花大小",
+  "Depth of the drifts": "積雪厚度",
+  "Back to normal snow": "恢復預設"
 }

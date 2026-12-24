@@ -2210,6 +2210,19 @@ test('December: snow settles, moves with the pointer and blocks nothing; the Chr
   const card = page.getByRole('region', { name: 'Christmas message' });
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
+  await expect(page.locator('svg.rad [data-hat]').first()).toBeVisible();
+
+  // The sliders: no more flakes and no depth clears what is there. They are kept, and Settings has them too.
+  await card.getByRole('button', { name: 'Snow settings' }).click();
+  await card.getByRole('slider', { name: 'Amount of snow' }).fill('0');
+  await card.getByRole('slider', { name: 'Depth of the drifts' }).fill('0');
+  await expect.poll(() => settled('ground')).toBe(0);
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  await page.goto('/settings');
+  await expect(page.getByRole('slider', { name: 'Amount of snow' })).toHaveValue('0');
+  await page.getByRole('button', { name: 'Back to normal snow' }).click();
+  await expect(page.getByRole('slider', { name: 'Amount of snow' })).toHaveValue('1');
+  await page.goto('/');
   await card.getByRole('button', { name: 'Turn the snow off' }).click();
   await expect(snow).toHaveCount(0);
   await card.getByRole('button', { name: 'Let it snow' }).click();
