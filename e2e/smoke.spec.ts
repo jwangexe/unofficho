@@ -181,9 +181,10 @@ test('a student not yet asked for a country gets one popup, which saves and does
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
   await popup.getByLabel('Country').selectOption('GB');
+  await popup.getByLabel('Teacher').check();
   await popup.getByRole('button', { name: 'Save' }).click();
   await expect(popup).toHaveCount(0);
-  expect(saved).toEqual({ country: 'GB' });
+  expect(saved).toEqual({ country: 'GB', heard: ['teacher'] });
   // The account cached on this device now says it was asked, so the popup does not come back.
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('unofficho.account')!).countryAsked)).toBe(true);
 });
@@ -246,7 +247,13 @@ test('creating an account needs a country', async ({ page }) => {
   await country.selectOption('GB');
   await create.click();
   await expect(page.getByRole('alert')).toHaveText('Reached the server.');
-  expect(sent).toMatchObject({ country: 'GB' });
+  // How they found the app is optional; more than one can be ticked.
+  expect(sent).toMatchObject({ country: 'GB', heard: [] });
+  for (const source of ['Friends or classmates', 'Discord', 'Reddit']) await page.getByLabel(source).check();
+  await page.getByLabel('Discord').uncheck();
+  await create.click();
+  await expect.poll(() => sent).toMatchObject({ heard: ['peers', 'reddit'] });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('Settings shows the account, and signing out returns practice to the sign-in form', async ({ page }) => {
@@ -1564,6 +1571,13 @@ test('/stats asks for the owner password, then shows the totals', async ({ page 
       { country: 'GB', users: 8, active30: 6, minutes30: 300 },
       { country: null, users: 4, active30: 1, minutes30: 20 },
     ],
+    heard: {
+      answered: 5,
+      sources: [
+        { source: 'teacher', users: 4 },
+        { source: 'reddit', users: 2 },
+      ],
+    },
     active: { day1: 2, day7: 5, day30: 7 },
     time: {
       totalMinutes: 900,
@@ -1588,6 +1602,7 @@ test('/stats asks for the owner password, then shows the totals', async ({ page 
   await page.getByRole('button', { name: 'Show stats' }).click();
   await expect(page.getByRole('region', { name: 'Countries' })).toContainText('United Kingdom');
   await expect(page.getByRole('region', { name: 'Countries' })).toContainText('Not given');
+  await expect(page.getByRole('region', { name: 'How they found UnoffIChO' })).toContainText('Teacher: 4');
   await expect(page.getByText('Per active student')).toBeVisible();
   await expect(page.getByText('3 new today, 7 this month')).toBeVisible();
   await expect(page.getByRole('region', { name: 'New students per day, last 30 days' })).toContainText('29 students');

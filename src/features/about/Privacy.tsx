@@ -22,6 +22,7 @@ export default function Privacy() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Your email address and the name you chose. The name is only shown to you.</li>
           <li>The country you chose, and whether we have asked. You can change it in Settings.</li>
+          <li>How you found UnoffIChO, if you told us. It is only counted in totals.</li>
           <li>
             Your password, scrambled so that it cannot be read back, not even by us. If you sign in with Google, we store Google's ID for
             your account instead.

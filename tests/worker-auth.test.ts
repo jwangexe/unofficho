@@ -287,6 +287,31 @@ describe("country, time in the app and the owner's stats", () => {
     expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.country).toBe('IE');
   });
 
+  it('keeps how a student heard of the app, from the form or the popup, and counts each source for the owner', async () => {
+    const join = (email: string, heard?: unknown) =>
+      call('POST', '/api/auth/signup', { email, password: 'correct horse', name: 'Ana', country: 'GB', heard });
+    // It is optional, so an odd answer never stops anyone signing up: what is not on the list is dropped.
+    expect((await join('a@example.com', ['teacher', 'reddit', 'reddit', 'nonsense', 7])).status).toBe(201);
+    expect((await join('b@example.com', 'teacher')).status).toBe(201);
+    const c = await join('c@example.com');
+    expect(c.status).toBe(201);
+    const heard = async () =>
+      (await env.DB.prepare('SELECT heard FROM users ORDER BY email').all<{ heard: string | null }>()).results.map((r) => r.heard);
+    expect(await heard()).toEqual(['teacher,reddit', null, null]);
+    // The popup sends it with the country; a later change of name leaves it alone.
+    await call('PATCH', '/api/auth/me', { country: 'IE', heard: ['reddit'] }, c.sid);
+    await call('PATCH', '/api/auth/me', { name: 'Cy' }, c.sid);
+    expect(await heard()).toEqual(['teacher,reddit', null, 'reddit']);
+    const stats = (await (await handleStats(env.DB, NOW)).json()) as { heard: unknown };
+    expect(stats.heard).toEqual({
+      answered: 2,
+      sources: [
+        { source: 'reddit', users: 2 },
+        { source: 'teacher', users: 1 },
+      ],
+    });
+  });
+
   it('leaves alone an account that skipped the question when it was optional', async () => {
     const { sid } = await signup();
     await env.DB.prepare('UPDATE users SET country = NULL').bind().run();

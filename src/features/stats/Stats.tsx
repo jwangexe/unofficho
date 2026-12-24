@@ -12,6 +12,17 @@ import { fetchStats, hours, n, readLast, readToken, type Stats } from './totals'
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 
 const SECTION_NAMES: Record<string, string> = { calc: 'Calculations', reagents: 'Reagents', book: 'Book' };
+const SOURCE_NAMES: Record<string, string> = {
+  peers: 'Friends or classmates',
+  teacher: 'Teacher',
+  linkedin: 'LinkedIn',
+  instagram: 'Instagram',
+  x: 'X',
+  discord: 'Discord',
+  reddit: 'Reddit',
+  search: 'Search engine',
+  other: 'Somewhere else',
+};
 const levelName = (id: string) => (id === 'none' ? 'Not chosen' : (LEVELS[id as LevelId]?.name ?? id));
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
@@ -235,6 +246,19 @@ function Report({ stats: s, updating, error, onRefresh }: { stats: Stats; updati
             </tbody>
           </table>
         </div>
+      </Section>
+
+      <Section title="How they found UnoffIChO">
+        <ul className="space-y-1 rounded-2xl bg-surface px-4 py-3 text-sm">
+          {s.heard.sources.map(({ source, users }) => (
+            <li key={source}>
+              {SOURCE_NAMES[source] ?? source}: {n(users)}
+            </li>
+          ))}
+          <li className="text-muted">
+            {s.heard.answered === 0 ? 'No answers yet.' : `${n(s.heard.answered)} answered. They can choose more than one.`}
+          </li>
+        </ul>
       </Section>
 
       <Section title="New students per day, last 30 days">

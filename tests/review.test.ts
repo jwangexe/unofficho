@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { conversions, reactItems, reagents } from '@/data';
 import { bookPages } from '@/data/book';
 import { MECHANISMS } from '@/data/mechanisms';
-import { ALL_TEMPLATES, CASE_PARTS, PAPER_TASKS } from '@/data/templates';
+import { ALL_TEMPLATES, CASE_PARTS } from '@/data/templates';
+import { PAPER_TASKS } from '@/data/templates/papers';
 import { FORMULAS } from '@/engine/formulas';
-import { locate, markInSource, type ReviewKind } from '../scripts/review';
+import { locate, markInSource, type ReviewKind, readSources, REVIEW_KINDS } from '../scripts/review';
 
 const root = process.cwd();
 
@@ -37,9 +38,10 @@ describe('review write-back', () => {
       ...[...ALL_TEMPLATES, ...CASE_PARTS, ...PAPER_TASKS].filter((t) => !t.reviewed).map((t) => ['template', t.id] as [ReviewKind, string]),
       ...MECHANISMS.filter((m) => !m.reviewed).map((m) => ['mechanism', m.id] as [ReviewKind, string]),
     ];
+    const sources = Object.fromEntries(REVIEW_KINDS.map((kind) => [kind, readSources(root, kind)]));
     const failed = items
       .filter(([kind, id]) => {
-        const hit = locate(root, kind, id);
+        const hit = locate(root, kind, id, sources[kind]);
         return !hit || !markInSource(hit.source, kind, id).ok;
       })
       .map(([, id]) => id);

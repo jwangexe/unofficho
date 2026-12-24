@@ -37,6 +37,10 @@ describe('past IChO papers', () => {
   it('credit the volume each year is taken from', () => {
     expect(paperCredit(1968)).toMatch(/Volume 1”.*Bratislava, 2008/);
     expect(paperCredit(1988)).toBe(paperCredit(1968));
+    expect(paperCredit(1989)).toMatch(/Volume 2”.*Bratislava, 2009/);
+    expect(paperCredit(2008)).toBe(paperCredit(1989));
+    expect(paperCredit(2009)).toMatch(/Volume 3”.*Bratislava, 2014/);
+    expect(paperCredit(2013)).toBe(paperCredit(2009));
     expect(paperCredit(2019)).toMatch(/Series 5”.*Bratislava, 2026/);
     // A year from a volume whose terms nobody has checked has no credit, so it cannot be shown.
     expect(() => paperCredit(2016)).toThrow();

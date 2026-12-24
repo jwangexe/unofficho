@@ -1,7 +1,8 @@
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 import { describe, expect, it } from 'vitest';
-import { ALL_TEMPLATES, CASE_PARTS, PAPER_TASKS } from '@/data/templates';
+import { ALL_TEMPLATES, CASE_PARTS } from '@/data/templates';
+import { PAPER_TASKS } from '@/data/templates/papers';
 import { instantiate } from '@/engine/template';
 
 /** The Blocks view draws an arrow from each given's number in the question to its block: every given needs a number there. */

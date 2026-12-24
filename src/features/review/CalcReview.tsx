@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { calcTemplateById } from '@/data/templates';
+import { templateById } from '@/data/templates/papers';
 import { describeNode } from '@/engine/approach';
 import { formatQuantity } from '@/engine/quantity';
 import { templateAt } from '@/engine/standardK';
@@ -22,7 +22,7 @@ const h = 'mb-2 text-xs font-semibold text-muted';
  * parameter ranges and 20 sampled answers.
  */
 export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message: string, outcome: 'reviewed' | 'noted') => void }) {
-  const base = calcTemplateById.get(item.id)!;
+  const base = templateById.get(item.id)!;
   const [standard, setStandard] = useState(false);
   const t = templateAt(base, standard ? 'icho' : 'alevel');
   const [seed, setSeed] = useState(randomSeed);

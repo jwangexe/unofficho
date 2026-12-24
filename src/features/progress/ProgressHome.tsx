@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { calcTemplateById, templateFormulas } from '@/data/templates';
+import { templateFormulas } from '@/data/templates';
+import { templateById } from '@/data/templates/papers';
 import { db, type Attempt, type Section, type SrsState } from '@/storage/db';
 import { downloadJson, exportAll, exportFlags, importAll } from '@/storage/exportImport';
 import { parseItemId } from '@/storage/itemIds';
@@ -108,7 +109,7 @@ export default function ProgressHome() {
     const byItem = tallyBy(last, (a) => a.itemId);
     const byFormula = tallyBy(last, (a) => {
       const p = parseItemId(a.itemId);
-      const t = p?.kind === 'calc' ? calcTemplateById.get(p.id) : undefined;
+      const t = p?.kind === 'calc' ? templateById.get(p.id) : undefined;
       return t ? templateFormulas(t) : undefined;
     });
 

@@ -3,9 +3,9 @@
  *
  *   GET    /api/auth/config               which sign-in methods are set up
  *   GET    /api/auth/me                   the signed-in student, or 401
- *   PATCH  /api/auth/me                   { name?, country? }: change the display name or country
+ *   PATCH  /api/auth/me                   { name?, country?, heard? }: change the display name or country
  *   DELETE /api/auth/me                   delete the account, its progress and its usage
- *   POST   /api/auth/signup               { email, password, name, country }: create an account and sign in
+ *   POST   /api/auth/signup               { email, password, name, country, heard? }: create an account and sign in
  *   POST   /api/auth/login                { email, password }
  *   POST   /api/auth/logout
  *   POST   /api/auth/verify               { token }: from the emailed link
@@ -16,6 +16,7 @@
  *   GET    /api/auth/google/callback      Google sends the student back here
  */
 import { COUNTRY_CODES } from '../src/features/account/countryCodes';
+import { HEARD_FROM } from '../src/features/account/heard';
 import { randomToken, sha256, hashPassword, verifyPassword, fromBase64 } from './crypto';
 import { ensureSchema, publicUser, type Db, type UserRow } from './db';
 import { sendLinkEmail, type EmailEnv } from './email';
@@ -48,6 +49,9 @@ export const cleanCountry = (v: unknown) => {
   const code = typeof v === 'string' ? v.toUpperCase() : '';
   return COUNTRY_CODES.includes(code) ? code : null;
 };
+
+/** The sources ticked, as stored, or null for none. The question is optional, so anything not on the list is dropped, not refused. */
+const cleanHeard = (v: unknown) => (Array.isArray(v) && HEARD_FROM.filter((s) => v.includes(s)).join(',')) || null;
 
 const err = (message: string, status: number) => json({ error: message }, status);
 
@@ -159,15 +163,16 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
       name,
       country,
       country_asked: 1,
+      heard: cleanHeard(b?.heard),
       created_at: Date.now(),
       failed_logins: 0,
       locked_until: 0,
       last_email_at: 0,
     };
     await env.DB.prepare(
-      'INSERT INTO users (id, email, password_hash, name, country, country_asked, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)',
+      'INSERT INTO users (id, email, password_hash, name, country, country_asked, heard, created_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)',
     )
-      .bind(user.id, email, user.password_hash, name, country, user.created_at)
+      .bind(user.id, email, user.password_hash, name, country, user.heard, user.created_at)
       .run();
     await emailLink(env, origin, user, 'verify');
     return signedIn(user, await startSession(env, user.id), 201);
@@ -246,8 +251,9 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     const empty = b?.country === '' || b?.country === null;
     if (b && 'country' in b && !country && (!empty || user.country)) return err('Choose a country from the list.', 400);
     const asked = country ? 1 : user.country_asked;
-    await env.DB.prepare('UPDATE users SET name = ?, country = ?, country_asked = ? WHERE id = ?')
-      .bind(name, country, asked, user.id)
+    const heard = cleanHeard(b?.heard) ?? user.heard;
+    await env.DB.prepare('UPDATE users SET name = ?, country = ?, country_asked = ?, heard = ? WHERE id = ?')
+      .bind(name, country, asked, heard, user.id)
       .run();
     return json({ user: publicUser({ ...user, name, country, country_asked: asked }) });
   }

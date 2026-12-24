@@ -11,7 +11,7 @@ All content is data, kept apart from the UI. You can add a page, reagent, formul
 | Formulas | `src/engine/formulas/*.ts` | TS | add to a topic file's array; a new file must also be listed in `formulas/index.ts` |
 | Questions (feed) | `src/data/templates/*.ts` | TS | add to a topic file's array; a new file must also be spread into `CALC_TEMPLATES` in `templates/index.ts` |
 | Multi-step problems | `src/data/templates/problems.ts` | TS | automatically (exported list) |
-| Past IChO papers | `src/data/templates/papers/icho-<year>.ts` | TS | add a new year's file to `PAPERS` in `templates/index.ts` |
+| Past IChO papers | `src/data/templates/papers/icho-<year>.ts` | TS | add a new year's file to `PAPERS` in `papers/index.ts` |
 | Mechanisms (steady-state derivations) | `src/data/mechanisms.ts` | TS | automatically (exported list) |
 
 Formulas and questions are TypeScript because they contain functions (residuals, constraints). Everything else is plain data.
@@ -373,7 +373,7 @@ A multi-step problem is the same type, a question template, written by hand at o
 
 ## Past IChO papers
 
-The Past papers mode (IChO level) holds the calculation tasks of the 1968 to 1988 and 2019 to 2023 theoretical papers (there was no olympiad in 1971). Their text is adapted from Volumes 1 and 5 of *The Competition Problems from the International Chemistry Olympiads* (IChO International Information Centre, Bratislava, 2008 and 2026), which allow copying and adapting for teaching if they are credited. Both are marked "Not for sale", so these problems must stay free to use.
+The Past papers mode (IChO level) holds the calculation tasks of the 1968 to 2013 and 2019 to 2023 theoretical papers (there was no olympiad in 1971). Their text is adapted from Volumes 1, 2, 3 and 5 of *The Competition Problems from the International Chemistry Olympiads* (IChO International Information Centre, Bratislava, 2008, 2009, 2014 and 2026), which allow copying and adapting for teaching if they are credited. All are marked "Not for sale", and Volume 3 also rules out commercial use, so these problems must stay free to use.
 
 - Take the text and numbers from those volumes only, never from an organiser's own PDF. **Other years are not covered:** do not add them without permission.
 - The app shows the volume's credit (`paperCredit` in `src/engine/paper.ts`) with every task. Keep it there. It throws for a year no volume covers.

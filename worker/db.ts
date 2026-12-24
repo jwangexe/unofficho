@@ -24,6 +24,7 @@ const SCHEMA = [
     name TEXT NOT NULL,
     country TEXT, -- ISO 3166 code the student chose, or null
     country_asked INTEGER NOT NULL DEFAULT 0, -- 1 once the student has answered the country question, or skipped it when it was optional
+    heard TEXT, -- how they found UnoffIChO, if they said: codes from src/features/account/heard.ts, with commas
     created_at INTEGER NOT NULL,
     failed_logins INTEGER NOT NULL DEFAULT 0,
     locked_until INTEGER NOT NULL DEFAULT 0,
@@ -63,6 +64,7 @@ const MIGRATIONS = [
   'ALTER TABLE users ADD COLUMN country TEXT',
   'ALTER TABLE progress ADD COLUMN summary TEXT',
   'ALTER TABLE users ADD COLUMN country_asked INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE users ADD COLUMN heard TEXT',
 ];
 
 const ready = new WeakMap<Db, Promise<unknown>>();
@@ -100,6 +102,7 @@ export interface UserRow {
   name: string;
   country: string | null;
   country_asked: number;
+  heard: string | null;
   created_at: number;
   failed_logins: number;
   locked_until: number;

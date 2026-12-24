@@ -1,7 +1,8 @@
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 import { describe, expect, it } from 'vitest';
-import { ALL_TEMPLATES, CASE_PARTS, PAPER_TASKS } from '@/data/templates';
+import { ALL_TEMPLATES, CASE_PARTS } from '@/data/templates';
+import { PAPER_TASKS } from '@/data/templates/papers';
 import { BLANK, nameSpecies, reactionIn, speciesIn, speciesName, type Place } from '@/engine/species';
 
 describe('reading a species from a label', () => {
