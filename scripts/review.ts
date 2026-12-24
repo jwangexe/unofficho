@@ -76,12 +76,13 @@ export function markInSource(source: string, kind: ReviewKind, id: string): Edit
   return { ok: true, text: source.slice(0, at) + spec.replacement + source.slice(at + match.length) };
 }
 
-/** Find the one file that defines the item; null if none does (e.g. generated in code). */
-export function locate(root: string, kind: ReviewKind, id: string): { file: string; source: string } | null {
+/** Every file that can hold items of this kind, read from disk. */
+export const readSources = (root: string, kind: ReviewKind) => listFiles(root, SPECS[kind]).map((file) => ({ file, source: readFileSync(file, 'utf8') }));
+
+/** Find the one file that defines the item; null if none does (e.g. generated in code). `sources` saves reading them for each id. */
+export function locate(root: string, kind: ReviewKind, id: string, sources = readSources(root, kind)): { file: string; source: string } | null {
   const spec = SPECS[kind];
-  const hits = listFiles(root, spec)
-    .map((file) => ({ file, source: readFileSync(file, 'utf8') }))
-    .filter(({ source }) => spec.anchor(id).test(source));
+  const hits = sources.filter(({ source }) => spec.anchor(id).test(source));
   return hits.length === 1 ? hits[0]! : null;
 }
 

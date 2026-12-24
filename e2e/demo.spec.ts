@@ -10,6 +10,7 @@ const STATS = {
     { country: 'FR', users: 30, active30: 1, minutes30: 20 },
     { country: null, users: 4, active30: 1, minutes30: 20 },
   ],
+  heard: { answered: 0, sources: [] },
   active: { day1: 2, day7: 78, day30: 90 },
   time: { totalMinutes: 900, minutes7: 140, minutes30: 320, perActiveUser30: 46, daily: [] },
   practice: { answers: 4200, answered7: 4, sections: {}, levels: {} },

@@ -6,7 +6,8 @@
 import { conversions, reactItems, reagents } from '@/data';
 import { bookPages } from '@/data/book';
 import { MECHANISMS } from '@/data/mechanisms';
-import { CALC_TEMPLATES, CASE_PARTS, PAPER_TASKS, PROBLEMS } from '@/data/templates';
+import { CALC_TEMPLATES, CASE_PARTS, PROBLEMS } from '@/data/templates';
+import { PAPER_TASKS } from '@/data/templates/papers';
 import { withinTolerance } from '@/engine/check';
 import { D, eqDim } from '@/engine/dims';
 import { FORMULAS } from '@/engine/formulas';

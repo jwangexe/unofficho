@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ComponentProps } from 'react';
-import { calcTemplateById, PAPERS } from '@/data/templates';
+import { PAPERS, templateById } from '@/data/templates/papers';
 import { instantiate, type CalcInstance } from '@/engine/template';
 import { Feed, type FeedHandle } from '@/ui/Feed';
 import { QuestionCard } from './QuestionCard';
@@ -35,7 +35,7 @@ function dealProblem(index: number): CalcInstance[] {
   });
 }
 
-const problemOf = (i: CalcInstance) => PAPERS.findIndex((p) => p.id === calcTemplateById.get(i.templateId)?.caseStudy?.id);
+const problemOf = (i: CalcInstance) => PAPERS.findIndex((p) => p.id === templateById.get(i.templateId)?.caseStudy?.id);
 const after = (index: number) => (index + 1) % PAPERS.length;
 
 /** A tick once every question is done, and before that how many are. In front, as a phone cuts long titles short. */
@@ -131,7 +131,7 @@ function ProblemFeed({
       render={(inst, i, active) => (
         <PaperCard
           inst={inst}
-          template={calcTemplateById.get(inst.templateId)!}
+          template={templateById.get(inst.templateId)!}
           mode={exam ? 'exam' : 'papers'}
           exam={exam}
           examSeconds={examSeconds}

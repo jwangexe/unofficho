@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ALL_TEMPLATES, calcTemplateById, CASE_PARTS, CASE_STUDIES, PAPERS, PAPER_TASKS, templateFormulas } from '@/data/templates';
+import { ALL_TEMPLATES, CASE_PARTS, CASE_STUDIES, templateFormulas } from '@/data/templates';
+import { PAPERS, PAPER_TASKS, templateById } from '@/data/templates/papers';
 import { instantiateCase, type CaseStudy } from '@/engine/caseStudy';
 import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
 import { templateAt } from '@/engine/standardK';
@@ -158,15 +159,13 @@ function dealCase(pool: readonly Weighted<CaseStudy>[], last?: string): CalcInst
 function CaseFeed({ pool, exam, examSeconds }: { pool: readonly Weighted<CaseStudy>[]; exam: boolean; examSeconds: number }) {
   const [items, setItems] = useState<CalcInstance[]>(() => {
     const first = dealCase(pool);
-    return [...first, ...dealCase(pool, calcTemplateById.get(first[0]!.templateId)?.caseStudy?.id)];
+    return [...first, ...dealCase(pool, templateById.get(first[0]!.templateId)?.caseStudy?.id)];
   });
   const [locked, setLocked] = useState(false);
   const feed = useRef<FeedHandle>(null);
   const onIndexChange = useCallback(
     (i: number) =>
-      setItems((cur) =>
-        i >= cur.length - 3 ? [...cur, ...dealCase(pool, calcTemplateById.get(cur.at(-1)!.templateId)?.caseStudy?.id)] : cur,
-      ),
+      setItems((cur) => (i >= cur.length - 3 ? [...cur, ...dealCase(pool, templateById.get(cur.at(-1)!.templateId)?.caseStudy?.id)] : cur)),
     [pool],
   );
   return (
@@ -180,7 +179,7 @@ function CaseFeed({ pool, exam, examSeconds }: { pool: readonly Weighted<CaseStu
       render={(inst, i, active) => (
         <QuestionCard
           inst={inst}
-          template={calcTemplateById.get(inst.templateId)!}
+          template={templateById.get(inst.templateId)!}
           mode={exam ? 'exam' : 'case'}
           exam={exam}
           examSeconds={examSeconds}
@@ -227,7 +226,7 @@ function ModeFeed({
         itemLabel={tr('Question')}
         onIndexChange={onIndexChange}
         render={(inst, i, active) => {
-          const t = templateAt(calcTemplateById.get(inst.templateId)!, level);
+          const t = templateAt(templateById.get(inst.templateId)!, level);
           const next = () => feed.current?.scrollTo(i + 1);
           return (
             // A focused feed can deal past-paper questions, which can be started again.

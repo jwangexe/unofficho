@@ -7,6 +7,7 @@ export interface Stats {
   users: { total: number; confirmed: number; google: number; password: number; new1: number; new30: number };
   signupsByDay: { day: string; n: number }[];
   countries: { country: string | null; users: number; active30: number; minutes30: number }[];
+  heard: { answered: number; sources: { source: string; users: number }[] };
   active: { day1: number; day7: number; day30: number };
   time: {
     totalMinutes: number;
@@ -30,7 +31,7 @@ export const readToken = () => {
 };
 
 /** The last totals seen here. Change the key if `Stats` changes shape, so that old ones are not shown. */
-const LAST_KEY = 'unofficho.stats.2';
+const LAST_KEY = 'unofficho.stats.3';
 export const readLast = (): Stats | null => {
   try {
     return JSON.parse(localStorage.getItem(LAST_KEY) ?? 'null') as Stats | null;

@@ -95,6 +95,7 @@ export async function handleStats(db: Db, now = Date.now()): Promise<Response> {
     ['SELECT day, SUM(seconds) AS seconds, COUNT(*) AS users FROM usage WHERE day >= ? GROUP BY day', since(30)],
     ['SELECT SUM(seconds) AS n FROM usage'],
     ['SELECT summary FROM progress WHERE summary IS NOT NULL'],
+    ['SELECT heard, COUNT(*) AS n FROM users WHERE heard IS NOT NULL GROUP BY heard'],
   ]);
   const users = rows[0]![0] as Record<string, number | null>;
   const created = rows[1] as { created_at: number }[];
@@ -104,6 +105,15 @@ export async function handleStats(db: Db, now = Date.now()): Promise<Response> {
   const daily = rows[5] as { day: string; seconds: number; users: number }[];
   const total = rows[6]![0] as { n: number | null };
   const summaries = rows[7] as { summary: string }[];
+
+  // A student can tick several sources, so these can add up to more than the students who answered.
+  const heardRows = rows[8] as { heard: string; n: number }[];
+  const sources = new Map<string, number>();
+  for (const { heard, n } of heardRows) for (const s of heard.split(',')) sources.set(s, (sources.get(s) ?? 0) + n);
+  const heard = {
+    answered: heardRows.reduce((t, r) => t + r.n, 0),
+    sources: [...sources].map(([source, users]) => ({ source, users })).sort((x, y) => y.users - x.users),
+  };
 
   const signups = new Map<string, number>();
   for (let i = 30; i > 0; i--) signups.set(since(i), 0);
@@ -161,6 +171,7 @@ export async function handleStats(db: Db, now = Date.now()): Promise<Response> {
     },
     signupsByDay: [...signups].map(([day, n]) => ({ day, n })),
     countries,
+    heard,
     active,
     time,
     practice: { answers, answered7, sections, levels },
