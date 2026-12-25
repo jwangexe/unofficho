@@ -11,3 +11,8 @@ export const AUTHOR = {
   /** The author's one-line welcome, beside Rad on the homepage. */
   intro: 'I built UnoffIChO as a way to practise chemistry calculations in a queue or on a train, without scratch paper or a calculator.',
 } as const;
+/** The app's own accounts, as full addresses such as https://x.com/name. Their icons show on the homepage once filled in. */
+export const SOCIAL: Record<'X' | 'Instagram', string> = {
+  X: '',
+  Instagram: '',
+};
