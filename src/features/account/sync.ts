@@ -9,6 +9,7 @@ import { db } from '@/storage/db';
 import { exportAll, importAll, type ExportFile } from '@/storage/exportImport';
 import { useOnboarding } from '../calc/onboarding';
 import { usePaperMarks } from '../calc/paperMarks';
+import { useStarterFlows } from '../calc/starter/flows';
 import { useLevelStore } from '../level/store';
 import { api } from './api';
 import { useAccount } from './store';
@@ -35,6 +36,7 @@ function reloadStores() {
   void useLevelStore.getState().load();
   void useOnboarding.getState().load();
   void usePaperMarks.getState().load();
+  void useStarterFlows.getState().load();
 }
 
 async function quietly(write: () => Promise<unknown>) {

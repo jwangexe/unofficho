@@ -87,6 +87,12 @@ export function atomsIn(formula: string): Map<string, number> {
 /** The unit those masses are shown in: GCSE uses Ar and Mr, which have none; later levels use molar masses. */
 export const massUnit = (table: MassTable) => (table === 'gcse' ? 'rel' : 'g/mol');
 
+/** What a question calls a substance's mass: Mr(CaCO₃) or Ar(C) on GCSE papers, M(CaCO₃) on later ones. */
+export function massLabel(formula: string, table: MassTable): string {
+  const symbol = table !== 'gcse' ? 'M' : /^[A-Z][a-z]?$/.test(formula) ? 'Ar' : 'Mr';
+  return `${symbol}(${prettyFormula(formula)})`;
+}
+
 /** Molar mass in g/mol, from the table's own rounded masses, as a student would add it up. */
 export function molarMass(formula: string, table: MassTable): number {
   let sum = 0;

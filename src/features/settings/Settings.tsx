@@ -1,6 +1,6 @@
 import { useTheme } from '@/app/theme';
 import { AllFormulasToggle, LevelSettings } from '@/features/level/LevelChip';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useOnboarding } from '@/features/calc/onboarding';
 import { AccountSettings } from '@/features/account/AccountSettings';
 import { Page } from '@/ui/Page';
@@ -54,6 +54,12 @@ export default function Settings() {
             {tr("Rad's three tips on your next question, and the Mechanisms tour.")}
           </span>
         </button>
+        <Link to="/start" className="mt-3 block rounded-2xl bg-surface px-4 py-2.5 font-medium">
+          {tr('Learn the flowchart')}
+          <span className="block text-sm font-normal text-muted">
+            {tr('Three short problems, from almost finished to a blank canvas.')}
+          </span>
+        </Link>
       </section>
       <section aria-labelledby="settings-language" className="mb-6">
         <h2 id="settings-language" className="mb-1 font-semibold">

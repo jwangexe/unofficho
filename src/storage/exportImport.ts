@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { db as defaultDb, type UnoffIChODB } from './db';
 import { normaliseAttemptId } from './itemIds';
+import { FLOWS_KEY, mergeFlows, readFlows } from './starterFlows';
 import { mergeMarks, PAPERS_KEY, readMarks } from './paperMarks';
 
 export const EXPORT_FORMAT = 'unofficho-progress';
@@ -76,7 +77,7 @@ export async function exportFlags(db: UnoffIChODB = defaultDb) {
  * Import a progress file.
  * - `replace` wipes local progress first.
  * - `merge` keeps the more recently reviewed SRS state per item and de-duplicates
- *   attempts (itemId + ts) and flags (itemId + createdAt). Past-paper marks merge question by question.
+ *   attempts (itemId + ts) and flags (itemId + createdAt). Past-paper marks and starter flowcharts merge question by question.
  */
 export async function importAll(
   raw: unknown,
@@ -114,12 +115,13 @@ export async function importAll(
     const flags = data.flags.filter((f) => !flagKeys.has(`${f.itemId}|${f.createdAt}`));
     await db.flags.bulkAdd(flags);
 
-    // Settings: local wins on merge, except past-paper marks, where the latest mark of each question wins.
+    // Settings: local wins on merge, except past-paper marks and starter flowcharts, where the latest for each question wins.
     for (const s of data.settings) {
       const cur = await db.settings.get(s.key);
       if (!cur) await db.settings.put(s);
       else if (s.key === PAPERS_KEY)
         await db.settings.put({ key: PAPERS_KEY, value: mergeMarks(readMarks(cur.value), readMarks(s.value)) });
+      else if (s.key === FLOWS_KEY) await db.settings.put({ key: FLOWS_KEY, value: mergeFlows(readFlows(cur.value), readFlows(s.value)) });
     }
     return { srs: srs.length, attempts: attempts.length, flags: flags.length };
   });

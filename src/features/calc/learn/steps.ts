@@ -3,9 +3,9 @@
  * from the question's reference route, so the instructions cannot disagree with the blocks. Pure, so it can be tested.
  */
 import { eqDim } from '@/engine/dims';
-import { atomsIn, prettyFormula } from '@/engine/elements';
+import { atomsIn, massTableOf, prettyFormula, type MassTable } from '@/engine/elements';
 import { varSpec } from '@/engine/formula';
-import { formulaById } from '@/engine/formulas';
+import { formulaFor } from '@/engine/formulas';
 import { isFormulaNode, nodeLabel, type GraphNode, type OpNode } from '@/engine/graph';
 import type { Quantity } from '@/engine/quantity';
 import { relClose, type CalcInstance, type CalcTemplate } from '@/engine/template';
@@ -68,7 +68,7 @@ export function coachSteps(t: CalcTemplate, inst: CalcInstance): CoachStep[] {
     for (const ref of inputs) if (isCompound(ref) && !steps.some((s) => s.id === ref)) addMass(ref);
     const uses = inputs.flatMap((ref) => (ref.startsWith('n.') ? [ref.slice(2)] : isCompound(ref) ? [ref] : []));
     const symbols = inputs.flatMap((ref) => (masses.has(ref) && !isCompound(ref) ? [masses.get(ref)!.formula] : []));
-    const how = isFormulaNode(node) ? formulaHow(node, name) : arithHow(node, name);
+    const how = isFormulaNode(node) ? formulaHow(node, name, massTableOf(t.levels)) : arithHow(node, name);
     push(node.id, name(`n.${node.id}`), symbols, how, inst.referenceValues[node.id]!, uses);
   }
   return steps;
@@ -76,8 +76,8 @@ export function coachSteps(t: CalcTemplate, inst: CalcInstance): CoachStep[] {
 
 const inputsOf = (n: GraphNode): string[] => (isFormulaNode(n) ? Object.values(n.inputs) : [...n.inputs]);
 
-function formulaHow(node: Extract<GraphNode, { formula: string }>, name: (ref: string) => string): string {
-  const f = formulaById.get(node.formula)!;
+function formulaHow(node: Extract<GraphNode, { formula: string }>, name: (ref: string) => string, table: MassTable): string {
+  const f = formulaFor(node.formula, table)!;
   const vars = Object.entries(node.inputs).map(([sym, ref]) => ({ v: varSpec(f, sym), ref }));
   const steppers = vars.filter(({ v }) => v.stepper).map(({ v, ref }) => tr('Set {0} to {1}.', v.label, name(ref)));
   const wires = vars.filter(({ v }) => !v.stepper).map(({ v, ref }) => tr('{0} to {1} ({2})', name(ref), v.label, v.name));

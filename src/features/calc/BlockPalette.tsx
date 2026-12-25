@@ -12,10 +12,7 @@ import { tr } from '@/i18n';
 
 /** A block in the palette: what is added to the canvas when it is dragged there or tapped. */
 export type PaletteItem =
-  | { kind: 'formula'; id: string }
-  | { kind: 'arith'; op: ArithOp }
-  | { kind: 'const'; id: string }
-  | { kind: 'number' };
+  { kind: 'formula'; id: string } | { kind: 'arith'; op: ArithOp } | { kind: 'const'; id: string } | { kind: 'number' };
 
 /** A stable key for a palette block, to tell which one is being dragged. */
 export const paletteKey = (m: PaletteItem) => (m.kind === 'number' ? m.kind : `${m.kind}:${m.kind === 'arith' ? m.op : m.id}`);
@@ -59,7 +56,7 @@ export function BlockPalette({
 }) {
   const [showOthers, setShowOthers] = useState(false);
   const [showConstants, setShowConstants] = useState(false);
-  const { visible, arithmeticOnly } = useVisibleFormulas(levels, skills, exam);
+  const { visible, arithmeticOnly, asWritten } = useVisibleFormulas(levels, skills, exam);
   const PINNED = 'stoich';
   const first = visible.filter((f) => f.topic === PINNED || f.topic === topic);
   const others = visible.filter((f) => f.topic !== PINNED && f.topic !== topic);
@@ -79,7 +76,7 @@ export function BlockPalette({
   );
 
   const formulaBlock = (id: string) => {
-    const f = formulaById.get(id)!;
+    const f = asWritten(id);
     return block(
       { kind: 'formula', id },
       <>
@@ -106,7 +103,7 @@ export function BlockPalette({
   return (
     <section aria-label={tr('Blocks')} className="min-w-0">
       <p className="mb-2 hidden text-xs text-muted lg:block">
-        {tr('Drag a block onto the canvas, or tap it. Then drag from its dot to a gap to connect them.')}
+        {tr('Drag a block onto the canvas, or tap it. To connect, tap a value and then a gap, or drag from its dot.')}
       </p>
       {arithmeticOnly && <p className="mb-2 text-xs text-muted">{ARITHMETIC_NOTE}</p>}
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin] lg:block lg:space-y-3 lg:overflow-visible lg:pb-0">

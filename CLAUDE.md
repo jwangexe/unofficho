@@ -55,6 +55,7 @@ Before saying a change is done, run `npm test`, `npm run typecheck`, and `npm ru
   that the table gives (`masses` in CONTENT.md); `tests/elements.test.ts` checks it.
 - **Accounts:** Learn, Calculations, Reagents, Progress and Settings need sign-in (`ACCOUNT_ROUTE` in
   `src/features/account/store.ts`, wrapped with `RequireAccount` in `App.tsx`); public pages must stay readable signed out.
+  The starter problems (`/start`) are open to guests, whose flowcharts wait in localStorage until they sign in (`starter/flows.ts`).
   Progress still lives in IndexedDB and syncs as a whole through `src/features/account/sync.ts`, which reuses the
   export format: a new Dexie table must be added to the export, or it will not sync. Anything new stored about a
   student must be added to the /privacy page (`src/features/about/Privacy.tsx`).

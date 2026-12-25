@@ -4,7 +4,7 @@
  * precision shown on its chip, and computes the expected answer by running the reference
  * graph on those rounded givens, so the answer always matches the numbers on screen.
  */
-import { massDecimals, massTableOf, massUnit, molarMass, prettyFormula, spellMass } from './elements';
+import { massDecimals, massLabel, massTableOf, massUnit, molarMass, spellMass } from './elements';
 import { evaluateGraph, isFormulaNode, type GraphNode, type Ref } from './graph';
 import { convert, displayValue, formatQuantity, fromSI, qty, type QKind, type Quantity } from './quantity';
 import { formatQuantityTex } from './quantity';
@@ -260,11 +260,9 @@ function massChips(t: CalcTemplate, variant?: Variant): MassChip[] {
   const table = massTableOf(t.levels);
   return Object.entries({ ...t.masses, ...variant?.masses }).map(([key, formula]) => {
     const value = molarMass(formula, table);
-    const element = /^[A-Z][a-z]?$/.test(formula);
     return {
       key,
-      // GCSE papers say Ar and Mr; later ones M.
-      label: `${table === 'gcse' ? (element ? 'Ar' : 'Mr') : 'M'}(${prettyFormula(formula)})`,
+      label: massLabel(formula, table),
       formula,
       sum: spellMass(formula, table),
       q: qty(value, massUnit(table)),

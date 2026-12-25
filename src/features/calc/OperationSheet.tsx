@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { formulaInScope, levelRank, wrongKForLevel, LEVELS, type LevelId } from '@/data/levels';
 import { ANY_COURSE, courseFormula, GCSE_ONLY, type GcseSkill } from '@/data/levels/courses';
-import { FORMULAS, formulaById } from '@/engine/formulas';
+import { massTableOf } from '@/engine/elements';
+import { FORMULAS, formulaFor } from '@/engine/formulas';
 import { Sheet } from '@/ui/Sheet';
 import { Tex } from '@/ui/Tex';
 import { ARITH, ArithPanel, type ArithDef } from './ArithPanel';
@@ -15,10 +16,7 @@ import { useLevelPrefs, useLevelStore } from '../level/store';
 import { tr } from '@/i18n';
 
 export type SheetMode =
-  | { kind: 'pick' }
-  | { kind: 'formula'; id: string }
-  | { kind: 'arith'; def: ArithDef; initial?: Chip }
-  | { kind: 'table' };
+  { kind: 'pick' } | { kind: 'formula'; id: string } | { kind: 'arith'; def: ArithDef; initial?: Chip } | { kind: 'table' };
 
 const TABS = ['formulas', 'maths', 'table'] as const;
 const TAB_NAMES = { formulas: tr('Formulas'), maths: tr('Maths'), table: tr('Table') } as const;
@@ -56,7 +54,9 @@ export function useVisibleFormulas(levels: readonly LevelId[], skills?: readonly
   const arithmeticOnly = exam && scope === 'gcse';
   const visible = arithmeticOnly ? [] : allFormulas ? offered : offered.filter((f) => inScope(f.id));
   const hidden = offered.filter((f) => !inScope(f.id)).length;
-  return { scope, arithmeticOnly, allFormulas, setAllFormulas, visible, hidden };
+  // Written as the question writes them: with Mr at GCSE.
+  const asWritten = (id: string) => formulaFor(id, massTableOf(levels))!;
+  return { scope, arithmeticOnly, allFormulas, setAllFormulas, visible: visible.map((f) => asWritten(f.id)), hidden, asWritten };
 }
 
 /** Choosing an operation. The operation itself opens under the question (WorkPanel), not in this sheet. */
@@ -83,7 +83,7 @@ export function OperationSheet({
   const [tab, setTab] = useState<'formulas' | 'maths' | 'table'>('formulas');
   const [showAll, setShowAll] = useState(false);
   // Formulas beyond the level are hidden unless "Show all formulas" is on.
-  const { scope, arithmeticOnly, allFormulas, setAllFormulas, visible, hidden } = useVisibleFormulas(levels, skills, exam);
+  const { scope, arithmeticOnly, allFormulas, setAllFormulas, visible, hidden, asWritten } = useVisibleFormulas(levels, skills, exam);
   const onCourse = useLevelPrefs().course?.board && scope === 'gcse';
   const beyond = onCourse ? tr('not on your course') : tr('beyond {0}', LEVELS[scope].name);
 
@@ -95,7 +95,7 @@ export function OperationSheet({
 
   /** Compact tile for the pinned basics: the equation first, its name underneath. */
   const formulaTile = (id: string) => {
-    const f = formulaById.get(id)!;
+    const f = asWritten(id);
     return (
       <li key={id}>
         <button
@@ -114,7 +114,7 @@ export function OperationSheet({
   };
 
   const formulaButton = (id: string) => {
-    const f = formulaById.get(id)!;
+    const f = asWritten(id);
     return (
       <li key={id}>
         <button
@@ -273,8 +273,8 @@ export function WorkPanel({
   onTableChange: (table: CalcTable | undefined) => void;
   onCompute: (out: ComputeOutput) => void;
 }) {
-  const { visible, arithmeticOnly } = useVisibleFormulas(levels, skills, strictUnits);
-  const title = mode.kind === 'formula' ? formulaById.get(mode.id)!.name : mode.kind === 'arith' ? mode.def.name : tr('Table');
+  const { visible, arithmeticOnly, asWritten } = useVisibleFormulas(levels, skills, strictUnits);
+  const title = mode.kind === 'formula' ? asWritten(mode.id).name : mode.kind === 'arith' ? mode.def.name : tr('Table');
 
   return (
     <section aria-label={title} className="rounded-2xl border border-accent/40 bg-surface p-3">
@@ -295,7 +295,7 @@ export function WorkPanel({
       {mode.kind === 'formula' && (
         <FormulaPanel
           key={mode.id}
-          formula={formulaById.get(mode.id)!}
+          formula={asWritten(mode.id)}
           chips={chips}
           strictUnits={strictUnits}
           species={species}

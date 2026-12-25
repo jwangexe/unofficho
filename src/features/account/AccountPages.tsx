@@ -19,11 +19,15 @@ export function SignInPage() {
   const [params] = useSearchParams();
   const user = useAccount((s) => s.user);
   const next = nextOf(params);
+  // From the starter problems: a new student, with flowcharts to keep.
+  const saving = params.has('save');
   if (user) return <Navigate to={next} replace />;
   return (
-    <Page title={tr('Sign in')}>
+    <Page title={saving ? tr('Save your flowcharts') : tr('Sign in')}>
+      {saving && <p className="mb-4 text-sm text-muted">{tr('The starter flowcharts you finished will be saved to your account.')}</p>}
       <SignInForm
         next={next}
+        initialMode={saving ? 'signup' : 'signin'}
         initialError={params.get('error') === 'google' ? tr('Google sign-in did not finish. Try again, or use your email.') : undefined}
       />
     </Page>

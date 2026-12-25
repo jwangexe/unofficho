@@ -8,6 +8,7 @@ const BookHome = lazy(() => import('@/features/book/BookHome'));
 const ReagentsHome = lazy(() => import('@/features/reagents/ReagentsHome'));
 const CalcHome = lazy(() => import('@/features/calc/CalcHome'));
 const LearnHome = lazy(() => import('@/features/calc/learn/LearnHome'));
+const StarterHome = lazy(() => import('@/features/calc/starter/StarterHome'));
 const ProgressHome = lazy(() => import('@/features/progress/ProgressHome'));
 const About = lazy(() => import('@/features/about/About'));
 const Changelog = lazy(() => import('@/features/about/Changelog'));
@@ -28,7 +29,7 @@ const VerifyPage = lazy(() => import('@/features/account/AccountPages').then((m)
 const ResetPage = lazy(() => import('@/features/account/AccountPages').then((m) => ({ default: m.ResetPage })));
 const Privacy = lazy(() => import('@/features/about/Privacy'));
 
-/** Practice needs an account; the public pages around it do not. */
+/** Practice needs an account; the public pages around it, and the starter problems (/start), do not. */
 const signedIn = (page: ReactNode) => <RequireAccount>{page}</RequireAccount>;
 
 export function App() {
@@ -40,6 +41,7 @@ export function App() {
           <Route path="book/*" element={<BookHome />} />
           <Route path="reagents/*" element={signedIn(<ReagentsHome />)} />
           <Route path="learn" element={signedIn(<LearnHome />)} />
+          <Route path="start" element={<StarterHome />} />
           <Route path="calc/*" element={signedIn(<CalcHome />)} />
           <Route path="progress" element={signedIn(<ProgressHome />)} />
           <Route path="about" element={<About />} />

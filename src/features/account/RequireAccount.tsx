@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { TITLES } from '@/app/seo';
 import { Page } from '@/ui/Page';
 import { Rad } from '@/ui/Rad';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
+import { useStarterFlows } from '../calc/starter/flows';
 import { SignInForm } from './SignInForm';
 import { useAccount } from './store';
 import { tr } from '@/i18n';
@@ -35,6 +36,8 @@ function SignInGate() {
   const { pathname, search } = useLocation();
   const pitch = PITCH[pathname.split('/')[1]!] ?? PITCH.calc!;
   useDocumentTitle(pitch.tab);
+  const calculates = pitch === PITCH.calc || pitch === PITCH.learn;
+  const kept = useStarterFlows((s) => Object.keys(s.flows).length > 0);
   return (
     <Page>
       <div className="flex items-center gap-3 pt-2 pb-5">
@@ -44,7 +47,18 @@ function SignInGate() {
           <p className="mt-1 text-sm leading-relaxed text-muted">{tr("{0} Sign in to start; it's free.", pitch.text)}</p>
         </div>
       </div>
-      <SignInForm next={pathname + search} />
+      {calculates && (
+        <p className="mb-4 rounded-xl bg-surface-2 px-3 py-1 text-sm">
+          {kept ? (
+            <span className="block py-2">{tr('The starter flowcharts you finished will be saved to your account.')}</span>
+          ) : (
+            <Link to="/start" className="flex min-h-11 items-center font-medium text-accent underline underline-offset-4">
+              {tr('Try three short problems first, no account needed')}
+            </Link>
+          )}
+        </p>
+      )}
+      <SignInForm next={pathname + search} initialMode={calculates && kept ? 'signup' : 'signin'} />
     </Page>
   );
 }

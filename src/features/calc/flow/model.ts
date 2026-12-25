@@ -4,11 +4,12 @@
  * into its gaps, so changing anything upstream changes everything downstream.
  */
 import { checkAssignment, fitZero, formulaForSymbols, solveFormula, varSpec, withNames, type Formula } from '@/engine/formula';
-import { formulaById } from '@/engine/formulas';
+import { formulaById, formulaFor } from '@/engine/formulas';
 import { atomicMass, massUnit, type MassTable } from '@/engine/elements';
 import { runOp, type ArithOp } from '@/engine/graph';
 import { qty, type Quantity } from '@/engine/quantity';
 import { nameSpecies, speciesIn, type Place, type QuestionSpecies, type SpeciesName } from '@/engine/species';
+import { eqDim } from '@/engine/dims';
 import { getUnit } from '@/engine/units';
 import { ARITH, resultLabel } from '../ArithPanel';
 import { CONSTANT_CHIPS } from '../ChipTray';
@@ -65,6 +66,8 @@ export interface BlockValue {
   gapErrors: Record<string, string>;
   /** "kPa → Pa, converted for you". */
   gapNotes: Record<string, string>;
+  /** Everything it needs is there, but the step cannot be done (units that do not go together, a value out of range). */
+  broken?: boolean;
   warnings: string[];
   /** On a formula over any number of species: what each is called, as far as its wires tell. */
   names?: (SpeciesName | undefined)[];
@@ -98,9 +101,9 @@ export function removeTerm(d: ArithData, i: number): { data: ArithData; gap: (id
 
 export const arithDef = (op: ArithOp) => FLOW_ARITH.find((d) => d.op === op)!;
 
-/** A block's formula, with the variables of each of its species. */
-export const flowFormula = (d: Pick<FormulaData, 'formula' | 'steps'>): Formula | undefined => {
-  const f = formulaById.get(d.formula);
+/** A block's formula, with the variables of each of its species, written as `table`'s level writes it (formulaFor). */
+export const flowFormula = (d: Pick<FormulaData, 'formula' | 'steps'>, table: MassTable = 'school'): Formula | undefined => {
+  const f = formulaFor(d.formula, table);
   return f && formulaForSymbols(f, Object.keys(d.steps));
 };
 
@@ -161,7 +164,7 @@ export function newBlock(kind: 'formula' | 'arith', x: string): BlockData {
 }
 
 /** The gaps a block takes wires into, in the order they are drawn. */
-export function gapsOf(d: BlockData): Gap[] {
+export function gapsOf(d: BlockData, table: MassTable = 'school'): Gap[] {
   switch (d.kind) {
     case 'problem':
     case 'given':
@@ -180,7 +183,7 @@ export function gapsOf(d: BlockData): Gap[] {
           ]
         : [{ id: 'a', label: tr('Input') }];
     case 'formula': {
-      const f = flowFormula(d);
+      const f = flowFormula(d, table);
       if (!f) return [];
       return f.vars.filter((v) => v.sym !== d.solveFor && !(v.sym in d.steps)).map((v) => ({ id: v.sym, label: v.name, latex: v.latex }));
     }
@@ -212,6 +215,14 @@ function slotUnit(f: Formula, sym: string, form: 'base' | 'flex') {
   return form === 'flex' && spec.flexUnit ? spec.flexUnit : spec.unit;
 }
 
+/** The first two quantities whose units differ, by name; undefined if either is a plain number. */
+function unitsOf(qs: readonly (Quantity | undefined)[], labels: readonly string[]) {
+  const named = qs.map((q, i) => ({ label: labels[i]!, unit: getUnit(q!.unit).symbol, dim: q!.dim }));
+  const [a] = named;
+  const b = named.find((x) => !eqDim(x.dim, a!.dim)) ?? named.find((x) => x.unit !== a!.unit);
+  return a!.unit && b?.unit ? [a!, b] : undefined;
+}
+
 /** Work out every block's value. `strictUnits` (exam mode) refuses quantities in the wrong units instead of converting them. */
 export function evaluateBlocks(
   blocks: readonly Block[],
@@ -219,6 +230,7 @@ export function evaluateBlocks(
   chips: readonly Chip[],
   strictUnits = false,
   question: QuestionSpecies = { reaction: [] },
+  table: MassTable = 'school',
 ): Record<string, BlockValue> {
   const byId = new Map(blocks.map((b) => [b.id, b]));
   const out: Record<string, BlockValue> = {};
@@ -324,7 +336,16 @@ export function evaluateBlocks(
         const isZero = (q: Quantity | undefined) => q!.value === 0 && q!.unit === '1';
         const units = new Set(qs.filter((q) => !isZero(q)).map((q) => q!.unit));
         if (strictUnits && ['add', 'sub', 'sum'].includes(d.op) && units.size > 1) {
-          return { ...v, label, error: tr('Exam mode: convert these to the same units first') };
+          const [a, b] = unitsOf(qs, labels) ?? [];
+          return {
+            ...v,
+            label,
+            broken: true,
+            error:
+              a && b
+                ? tr('Exam mode: {0} is in {1} but {2} is in {3}. Convert one of them first.', a.label, a.unit, b.label, b.unit)
+                : tr('Exam mode: convert these to the same units first'),
+          };
         }
         const terms = qs.map((_, i) => i).filter((i) => d.op !== 'sum' || units.size === 0 || !isZero(qs[i]));
         const res = runOp(
@@ -338,10 +359,20 @@ export function evaluateBlocks(
             ...(question.standard && { standard: question.standard }),
           },
         );
-        return res.ok ? { ...v, label, value: res.value } : { ...v, label, error: res.error.message };
+        if (res.ok) return { ...v, label, value: res.value };
+        const [a, b] = (res.error.code === 'dimension' && ['add', 'sub', 'sum'].includes(d.op) && unitsOf(qs, labels)) || [];
+        return {
+          ...v,
+          label,
+          broken: true,
+          error:
+            a && b
+              ? tr('{0} is in {1} but {2} is in {3}, so they can’t be added or subtracted.', a.label, a.unit, b.label, b.unit)
+              : res.error.message,
+        };
       }
       case 'formula': {
-        const plain = flowFormula(d);
+        const plain = flowFormula(d, table);
         if (!plain) return { ...v, error: tr('Unknown formula') };
         const names = plain.species && namesOf(id, d);
         const f = names ? withNames(plain, names) : plain;
@@ -376,11 +407,20 @@ export function evaluateBlocks(
           if (converts) gapNotes[g.id] = tr('{0} → {1}, converted for you', from.symbol, to.symbol);
           assigned[g.id] = q;
         }
-        const next = { ...v, label, gapErrors, gapNotes, ...(names && { names }) };
+        const next = {
+          ...v,
+          label,
+          gapErrors,
+          gapNotes,
+          ...(Object.keys(gapErrors).length > 0 && { broken: true }),
+          ...(names && { names }),
+        };
         if (Object.keys(gapErrors).length > 0 || gapsOf(d).some((g) => !assigned[g.id])) return next;
         const coefficients = Object.fromEntries(Object.entries(d.steps).map(([k, n]) => [k, qty(n, '1')]));
         const res = solveFormula(f, d.solveFor, { ...assigned, ...coefficients });
-        return res.ok ? { ...next, value: res.value.quantity, warnings: res.value.warnings } : { ...next, error: res.error.message };
+        return res.ok
+          ? { ...next, value: res.value.quantity, warnings: res.value.warnings }
+          : { ...next, broken: true, error: res.error.message };
       }
     }
   }

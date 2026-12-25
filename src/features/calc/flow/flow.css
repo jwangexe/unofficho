@@ -97,3 +97,38 @@
   stroke-linecap: round;
   stroke-dasharray: 0.1 5;
 }
+
+/* Connecting by tapping, in Calculations. A block React Flow has selected (to move or delete) is only outlined lightly... */
+.flow-build .react-flow__node.selected > div > div {
+  outline: 1px dashed var(--muted);
+}
+.flow-build .react-flow__node.selected > div {
+  outline: none;
+}
+/* ...so that what is picked to connect stands out, */
+.flow-build .react-flow__node:has([data-picked]) > div {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.flow-build [data-gap][aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+}
+/* and every end it may go to. */
+.flow-build button[data-open],
+.flow-build .react-flow__node [data-out][data-open]:not(button) {
+  outline: 2px dashed var(--accent);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  color: var(--text);
+}
+.flow-build :is([data-gap], [data-out]) {
+  cursor: pointer;
+}
+/* The step to look at after a wrong answer, and one that cannot be worked out as it stands. */
+.flow-build .react-flow__node > div[data-fault] {
+  outline: 3px solid var(--bad);
+  outline-offset: 3px;
+}
+.flow-build .react-flow__node > div[data-broken] {
+  outline: 2px solid var(--bad);
+}

@@ -5,8 +5,8 @@
  */
 import { formulaInScope } from '@/data/levels';
 import { CONSTANTS } from './constants';
-import { prettyFormula } from './elements';
-import { formulaById, FORMULAS } from './formulas';
+import { massLabel, massTableOf } from './elements';
+import { formulaById, formulaFor, FORMULAS } from './formulas';
 import { isFormulaNode, nodeLabel, type GraphNode, type Ref } from './graph';
 import { nameSpecies, reactionIn, speciesIn, type Place } from './species';
 import type { CalcTemplate } from './template';
@@ -42,7 +42,7 @@ function refLabel(t: CalcTemplate, ref: Ref): string {
   if (ref.startsWith('g.')) {
     const key = ref.slice(2);
     const formula = t.masses?.[key];
-    return t.given.find((g) => g.key === key)?.label ?? (formula ? `M(${prettyFormula(formula)})` : tr('the relative mass'));
+    return t.given.find((g) => g.key === key)?.label ?? (formula ? massLabel(formula, massTableOf(t.levels)) : tr('the relative mass'));
   }
   if (ref.startsWith('c.')) return CONSTANTS.find((c) => `c.${c.id}` === ref)?.label ?? ref;
   if (ref.startsWith('#')) return ref.slice(1);
@@ -58,7 +58,7 @@ export function nodeKey(n: GraphNode): string {
 /** The equation of a formula step; one over several species is written with the question's own. */
 export function nodeLatex(t: CalcTemplate, n: GraphNode): string | undefined {
   if (!isFormulaNode(n)) return undefined;
-  const f = formulaById.get(n.formula)!;
+  const f = formulaFor(n.formula, massTableOf(t.levels))!;
   if (!f.species) return f.rearranged[n.solveFor];
   const nus: number[] = [];
   const places: Place[] = [];

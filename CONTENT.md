@@ -447,3 +447,18 @@ question and adds the words: `idea` (what this type is about) and `say` (what to
 the question's `reference`; `g.<key>` is an Mr the student adds up). Which blocks to add and what to connect is worked out from the
 `reference`, so do not write it in `say`. Leave out numbers that change with the question. `tests/learn.test.ts` follows each
 lesson's steps and checks that they reach the answer.
+
+## Starter problems
+
+`/start` teaches the flowchart with the three problems in `src/data/starter.ts`. Their numbers are fixed, and they give the Mr, which
+no other question may: the only new thing should be the flowchart. They are kept out of `ALL_TEMPLATES`, so they are never dealt, timed or
+listed on `/review`. What is on each canvas to begin with, and Rad's hints, are in `src/features/calc/starter/starter.ts`;
+`tests/starter.test.ts` checks both.
+They need no account. A finished flowchart is saved to the student's account, or in the browser until they sign up.
+
+## Wrong answers in Blocks
+
+`src/features/calc/flow/fault.ts` finds the step to look at by changing one thing at a time in the student's own flowchart, so any valid
+route is accepted and nothing has to be written for a new question. Its messages must never name the right quantity or the answer.
+`tests/flow-slips.ts` puts every single slip into every question's route and checks that none is misplaced. A question's `misconceptions`
+are still shown as well.

@@ -158,8 +158,12 @@ function asRelative(q: Quantity, like: Quantity): Quantity {
   return eqDim(q.dim, like.dim) ? { ...q, unit: 'rel' } : asRelativeMass(q, 'rel');
 }
 
+/** A submitted value as it is marked: with a missing c° or p°, a percentage or a relative mass read as the question means it. */
+export const readAnswer = (t: CalcTemplate, inst: CalcInstance, given: Quantity): Quantity =>
+  asRelative(asPercent(t, inst, withStandard(t, given, inst.expected)), inst.expected);
+
 export function checkAnswer(t: CalcTemplate, inst: CalcInstance, given: Quantity, computed: readonly Quantity[]): CheckResult {
-  const submitted = asRelative(asPercent(t, inst, withStandard(t, given, inst.expected)), inst.expected);
+  const submitted = readAnswer(t, inst, given);
   const dimOk = eqDim(submitted.dim, inst.expected.dim);
   const correct = dimOk && withinTolerance(submitted.value, inst.expected.value, t.tolerance);
   return {

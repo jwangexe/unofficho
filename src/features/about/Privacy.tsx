@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <Page title="Privacy">
       <div className="space-y-3 text-sm leading-relaxed text-muted">
-        <p>Last updated 22 December 2026.</p>
+        <p>Last updated 25 December 2026.</p>
         <p>
           UnoffIChO needs an account for practice, so your progress follows you between your phone and your computer. This page lists
           everything that account stores.
@@ -28,8 +28,9 @@ export default function Privacy() {
             your account instead.
           </li>
           <li>
-            Your progress: your answers, when each question is next due, which lessons and past-paper questions you have done, your level
-            and your settings.
+            Your progress: your answers, when each question is next due, which lessons and past-paper questions you have done, the
+            flowcharts you finish in the three starter problems, your level and your settings. If you try the starter problems without an
+            account, what you finish stays on your device until you sign in.
           </li>
           <li>Which devices are signed in, so you stay signed in until you sign out.</li>
           <li>

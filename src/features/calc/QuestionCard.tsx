@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Link } from 'react-router';
 import { checkAnswer } from '@/engine/check';
 import { massTableOf } from '@/engine/elements';
 import { getUnit } from '@/engine/units';
@@ -21,8 +22,9 @@ import { useDone, usePaperMarks } from './paperMarks';
 import { DerivationLinks } from '../book/DerivationLink';
 import { templateFormulas } from '@/data/templates';
 import { paperCredit, stemHeading } from '@/engine/paper';
-import { elementChip, useCalcStore, type Chip } from './store';
-import { flowStage, HINT_TEXT, useOnboarding } from './onboarding';
+import { elementChip, useCalcStore, type Chip, type FlowState } from './store';
+import { findFault, flowSignature } from './flow/fault';
+import { flowStage, HINT_TEXT, LAST_STARTER, useOnboarding } from './onboarding';
 import { useLevelStore } from '../level/store';
 import { Rad } from '@/ui/Rad';
 import { reactionIn, speciesIn, type QuestionSpecies } from '@/engine/species';
@@ -35,6 +37,7 @@ import { MathText } from '@/ui/MathText';
 import { BlockPalette, paletteKey, paletteName, type PaletteItem } from './BlockPalette';
 import { FlowWorkspace, type FlowApi } from './flow/FlowWorkspace';
 import type { Quantity } from '@/engine/quantity';
+import type { Prefill } from './flow/prefill';
 import { Workspace } from './flow/Workspace';
 import { useCalcView } from './view';
 import { rich, tr } from '@/i18n';
@@ -75,6 +78,8 @@ export function QuestionCard({
   active = true,
   demo = false,
   coach,
+  prefill,
+  bar,
   onCorrect,
   onNext,
   onSheetChange,
@@ -91,7 +96,12 @@ export function QuestionCard({
   demo?: boolean;
   /** Learn mode: Rad's guide, under the canvas in place of the general tips. The question is then always in Blocks. */
   coach?: ReactNode;
-  onCorrect?: () => void;
+  /** Blocks already on the canvas (the starter problems). */
+  prefill?: Prefill | undefined;
+  /** The starter problems: their own bar, in place of the topic, Explain (Rad has the hints) and the skip button. */
+  bar?: { start: ReactNode; end: ReactNode };
+  /** `flow`: the canvas it was answered from. */
+  onCorrect?: (flow?: FlowState) => void;
   onNext: () => void;
   onSheetChange: (open: boolean) => void;
 }) {
@@ -110,6 +120,8 @@ export function QuestionCard({
   const { addStep, undo, setResult, markRecorded, reveal, restart, setTable, setFlow, toggleElement } = useCalcStore.getState();
   const done = useDone(t.id) && !!t.paper;
   const [selected, setSelected] = useState<string | null>(null);
+  /** The answer and worked route were asked for after a wrong answer in Blocks. */
+  const [shown, setShown] = useState(false);
   const onboarding = useOnboarding();
   // Rad's hints: on the card in view, never while the level picker is up.
   const level = useLevelStore((s) => s.level);
@@ -118,6 +130,8 @@ export function QuestionCard({
   const view = coach ? 'blocks' : chosenView;
   const setView = useCalcView((s) => s.setView);
   const blocks = view === 'blocks';
+  const starterDone = useDone(LAST_STARTER);
+  const inviting = blocks && onboarding.invite && !starterDone;
   const showHints = onboarding.hints && active && levelChosen && !exam && !demo && !coach;
   const [sheet, setSheetState] = useState<SheetMode | null>(null);
   const elapsed = useCardTimer(exam && active, !!card?.result);
@@ -241,12 +255,18 @@ export function QuestionCard({
   const submit = (answerChip: Chip | undefined = selectedChip, flowComputed?: Quantity[]) => {
     if (!answerChip) return;
     const result = checkAnswer(t, inst, answerChip.q, flowComputed ?? [...computed.map((c) => c.q), ...tableQuantities(card.table)]);
-    setResult(inst.key, result, !!flowComputed);
+    const { nodes, edges } = card.flow ?? { nodes: [], edges: [] };
+    const fault =
+      flowComputed && !result.correct
+        ? findFault({ template: t, inst, blocks: nodes, wires: edges, chips: card.chips, species, table: massTableOf(t.levels) })
+        : null;
+    setResult(inst.key, result, !!flowComputed, fault ? { ...fault, on: flowSignature(nodes, edges) } : undefined);
+    setShown(false);
     setSelected(null);
     setSheet(null);
     if (onboarding.hints && !demo) onboarding.finishHints();
     if (t.paper && !demo && result.correct) usePaperMarks.getState().mark(t.id, true);
-    if (result.correct) onCorrect?.();
+    if (result.correct) onCorrect?.(flowComputed && card.flow);
     elapsedAtSubmit.current ??= elapsed;
     if (!card.recorded && !demo) {
       markRecorded(inst.key);
@@ -335,7 +355,7 @@ export function QuestionCard({
             : blocks
               ? card.result
                 ? ''
-                : tr('Drag from a block’s dot to a gap to connect them.')
+                : tr('Tap a value, then a gap, to connect them.')
               : onboarding.firstOpDone
                 ? ''
                 : tr('Tap a chip to select it, or start an operation.')}
@@ -361,9 +381,19 @@ export function QuestionCard({
     </PickContext.Provider>
   );
 
+  // A wrong answer in Blocks points to the step first, so that the student can put it right; the answer is there on asking.
+  const canRetry = !!card.result && !card.result.correct && !!card.flowAnswered && !exam && !card.revealed && !shown;
   const after = (
     <>
-      {card.result && <ResultPanel result={card.result} template={t} inst={inst} />}
+      {card.result && (
+        <ResultPanel
+          result={card.result}
+          template={t}
+          inst={inst}
+          fault={card.flowAnswered ? card.fault : undefined}
+          onShow={canRetry ? () => setShown(true) : undefined}
+        />
+      )}
 
       {card.revealed && !card.result && (
         <section ref={solutionRef} className="scroll-mt-16 rounded-2xl bg-surface p-4" aria-label={tr('Explanation')}>
@@ -375,7 +405,7 @@ export function QuestionCard({
       )}
 
       {/* After answering (or asking for the explanation): where the formulas used come from. */}
-      {(card.result || card.revealed) && <DerivationLinks formulas={templateFormulas(t)} />}
+      {(card.result || card.revealed) && !canRetry && <DerivationLinks formulas={templateFormulas(t)} />}
     </>
   );
 
@@ -394,7 +424,9 @@ export function QuestionCard({
   return (
     <article ref={articleRef} className="mx-auto flex h-full w-full max-w-(--w-app) flex-col" aria-label={t.title}>
       <header className="flex items-center gap-1 px-4 pt-2 sm:gap-2">
-        <span className="min-w-0 truncate rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{TOPIC_TAG[t.topic] ?? t.topic}</span>
+        {bar?.start ?? (
+          <span className="min-w-0 truncate rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{TOPIC_TAG[t.topic] ?? t.topic}</span>
+        )}
         {!t.reviewed && (
           <span className="text-xs whitespace-nowrap text-muted" title={tr('Not yet checked for accuracy')}>
             {tr('unreviewed')}
@@ -420,7 +452,7 @@ export function QuestionCard({
             ⏱ {mmss(card.result ? (elapsedAtSubmit.current ?? elapsed) : elapsed)}
             {examSeconds ? ` / ${mmss(examSeconds * 1000)}` : ''}
           </span>
-        ) : done ? null : (
+        ) : done || bar ? null : (
           <button
             type="button"
             onClick={() => reveal(inst.key)}
@@ -432,7 +464,8 @@ export function QuestionCard({
           </button>
         )}
         <FlagButton itemId={itemId.calc(t.id)} section="calc" context={`seed ${inst.seed}: ${inst.text}`} />
-        {blocks && !card.result && (
+        {bar?.end}
+        {blocks && !bar && !card.result && (
           <button
             type="button"
             className="min-h-11 min-w-11 rounded-xl bg-surface-2"
@@ -458,15 +491,18 @@ export function QuestionCard({
             <FlowWorkspace
               chips={card.chips}
               initial={card.flow}
+              prefill={prefill}
               onChange={(flow) => {
                 setFlow(inst.key, flow);
                 if (active && !demo) onboarding.reach(flowStage(flow));
               }}
               strictUnits={exam}
               table={massTable}
+              notation={massTableOf(t.levels)}
               species={species}
               locked={!!card.result}
               solved={!!card.result?.correct && !!card.flowAnswered}
+              fault={card.fault}
               title={t.title}
               problem={
                 <div className="space-y-2 px-3 py-2">
@@ -568,7 +604,23 @@ export function QuestionCard({
       )}
 
       {coach}
-      {showHints && !card.result && (
+      {/* A first visit: the starter sequence is offered first, in the place of the hints. */}
+      {showHints && inviting && !card.result && (
+        <aside aria-label={tr('Tip from Rad')} className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2">
+          <Rad pose="pointing" size={44} className="shrink-0" />
+          <p className="min-w-0 flex-1 text-sm leading-snug">
+            <span className="block text-xs font-semibold text-accent">{tr('New to flowcharts?')}</span>
+            {tr('Learn how they work in three short problems.')}
+          </p>
+          <Link to="/start" className="flex min-h-11 shrink-0 items-center rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink">
+            {tr('Start')}
+          </Link>
+          <button type="button" onClick={onboarding.dismissInvite} className="min-h-11 min-w-11 shrink-0 px-1 text-sm text-muted">
+            {tr('Skip')}
+          </button>
+        </aside>
+      )}
+      {showHints && !inviting && !card.result && (
         <aside
           aria-label={tr('Tip from Rad')}
           aria-live="polite"

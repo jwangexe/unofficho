@@ -8,6 +8,7 @@ import { useLevelStore } from '@/features/level/store';
 import { ACCOUNT_ROUTE, useAccount } from '@/features/account/store';
 import { startSync } from '@/features/account/sync';
 import { startUsage } from '@/features/account/usage';
+import { startClaiming } from '@/features/calc/starter/flows';
 import { useFullScreen } from '@/features/calc/view';
 import { AccountButton } from '@/features/account/AccountButton';
 import { CountryPrompt } from '@/features/account/CountryPrompt';
@@ -30,6 +31,7 @@ export function Layout() {
   useEffect(() => void load(), [load]);
   useEffect(startSync, []);
   useEffect(startUsage, []);
+  useEffect(startClaiming, []);
   const { pathname } = useLocation();
   // Signing in comes first: no level picker over the sign-in form.
   const signedOut = useAccount((s) => s.user === null);

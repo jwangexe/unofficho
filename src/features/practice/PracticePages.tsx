@@ -2,7 +2,8 @@ import { Link, Route, Routes, useParams } from 'react-router';
 import NotFound from '../notfound/NotFound';
 import { templateFormulas } from '@/data/templates';
 import { describeNode } from '@/engine/approach';
-import { formulaById } from '@/engine/formulas';
+import { massTableOf } from '@/engine/elements';
+import { formulaFor } from '@/engine/formulas';
 import { formatQuantity } from '@/engine/quantity';
 import type { CalcTemplate } from '@/engine/template';
 import { Page } from '@/ui/Page';
@@ -143,7 +144,7 @@ export function PracticeView({ t }: { t: CalcTemplate }) {
         <Section title="Formulas used">
           <ul className="space-y-2">
             {formulas.map((id) => {
-              const f = formulaById.get(id)!;
+              const f = formulaFor(id, massTableOf(t.levels))!;
               return (
                 <li key={id} className="rounded-xl bg-surface p-3">
                   <p className="text-sm text-muted">{f.name}</p>

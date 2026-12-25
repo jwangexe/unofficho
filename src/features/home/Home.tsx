@@ -57,6 +57,12 @@ export default function Home() {
               </Link>
               {tr(': build answers from formulas.')}
             </li>
+            <li>
+              <Link to="/start" className={link}>
+                {tr('Learn the flowchart')}
+              </Link>
+              {tr(': three short problems, no account needed.')}
+            </li>
             {modes.calc.includes('mechanisms') && (
               <li>
                 <Link to="/calc?mode=mechanisms" className={link}>

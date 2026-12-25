@@ -77,6 +77,8 @@ test('Rad’s three Calculations hints follow the first question, hide for good,
     if (!sessionStorage.getItem('hint-test')) {
       sessionStorage.setItem('hint-test', '1');
       localStorage.removeItem('unofficho.tutorial.calc');
+      // Not offered the starter sequence (e2e/starter.spec.ts).
+      localStorage.setItem('unofficho.tutorial.start', '1');
     }
   });
   await page.goto('/calc');
@@ -107,6 +109,8 @@ test('blocks view: Rad’s three hints follow the canvas: add a block, connect i
   await page.addInitScript(() => {
     localStorage.setItem('unofficho.calcView', 'blocks');
     localStorage.removeItem('unofficho.tutorial.calc');
+    // Not offered the starter sequence (e2e/starter.spec.ts).
+    localStorage.setItem('unofficho.tutorial.start', '1');
   });
   await page.goto('/calc');
   const card = page.getByRole('region', { name: 'Question 1' });

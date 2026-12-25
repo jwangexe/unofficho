@@ -4,6 +4,7 @@ import { UnoffIChODB } from '@/storage/db';
 import { exportAll, importAll } from '@/storage/exportImport';
 import { normaliseAttemptId } from '@/storage/itemIds';
 import { mergeMarks, PAPERS_KEY, readMarks, saveMark } from '@/storage/paperMarks';
+import { FLOWS_KEY, readFlows, saveFlows, type SavedFlow } from '@/storage/starterFlows';
 import { recordAttempt } from '@/storage/progress';
 import { DAY, endOfDay, newState, quality, RELEARN_MS, review } from '@/storage/srs';
 
@@ -159,6 +160,36 @@ describe('spaced repetition', () => {
   it('computes the end of the local day', () => {
     expect(new Date(endOfDay(t0)).getHours()).toBe(0);
     expect(endOfDay(t0) - t0).toBe(12 * 3_600_000);
+  });
+});
+
+describe('starter flowcharts', () => {
+  const flow = (at: number, text = '1'): SavedFlow => ({
+    at,
+    nodes: [{ id: 'n', position: { x: 0, y: 0 }, data: { kind: 'number', text } }],
+    edges: [{ id: 'e', source: 'n', target: 'answer', targetHandle: 'in' }],
+  });
+
+  it('sync: the one finished later wins, problem by problem, and none is lost', async () => {
+    await saveFlows({ 'start-1': flow(10, 'here'), 'start-2': flow(10, 'here') }, db);
+    const other = new UnoffIChODB(`test-${n++}`);
+    await saveFlows({ 'start-2': flow(20, 'there'), 'start-3': flow(5, 'there') }, other);
+    await importAll(JSON.parse(JSON.stringify(await exportAll(other))), 'merge', db);
+    const saved = readFlows((await db.settings.get(FLOWS_KEY))?.value);
+    expect(Object.entries(saved).map(([id, f]) => [id, f.at])).toEqual([
+      ['start-1', 10],
+      ['start-2', 20],
+      ['start-3', 5],
+    ]);
+    await other.delete();
+  });
+
+  it('leaves out anything malformed, and keeps nothing but the flowchart', () => {
+    const extra = { ...flow(1), secret: 'x', nodes: flow(1).nodes.map((x) => ({ ...x, selected: true })) };
+    expect(readFlows({ 'start-1': extra, 'start-2': { at: 1 }, other: flow(1), 'start-3': { ...flow(1), nodes: [{ id: 1 }] } })).toEqual({
+      'start-1': flow(1),
+    });
+    for (const bad of [null, 'x', 3, undefined]) expect(readFlows(bad)).toEqual({});
   });
 });
 

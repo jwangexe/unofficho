@@ -7,10 +7,10 @@ import { tr } from '@/i18n';
 import { useCalcStore } from '../store';
 import { canvasValues, coachSteps, slipOn, stepsDone } from './steps';
 
-const stepButton = 'min-h-11 min-w-11 rounded-xl px-3 text-sm font-medium active:opacity-70 disabled:opacity-40';
+export const stepButton = 'min-h-11 min-w-11 rounded-xl px-3 text-sm font-medium active:opacity-70 disabled:opacity-40';
 
-/** Rad's words under the canvas. Folded, they leave a small screen's room to the canvas. */
-function Panel({
+/** Rad's words under the canvas (also the starter sequence's). Folded, they leave a small screen's room to the canvas. */
+export function Panel({
   title,
   pose,
   buttons,
@@ -89,7 +89,7 @@ export function Coach({ inst, template, idea, say }: { inst: CalcInstance; templ
         <p>
           <MathText>{idea}</MathText>
         </p>
-        <p className="text-muted">{tr('To connect blocks, drag from a dot to a gap, or tap one and then the other.')}</p>
+        <p className="text-muted">{tr('To connect blocks, tap a value and then a gap, or drag from its dot.')}</p>
       </Panel>
     );
 

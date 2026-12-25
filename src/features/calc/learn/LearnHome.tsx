@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { Link } from 'react-router';
 import { TITLES } from '@/app/seo';
 import { LEVELS } from '@/data/levels';
 import { ANY_COURSE } from '@/data/levels/courses';
@@ -24,6 +25,10 @@ export default function LearnHome() {
       </div>
       <h1 className="mt-6 text-xl font-semibold">{tr('Lessons are for GCSE so far')}</h1>
       <p className="mt-2 text-muted">{tr('There are none for {0} yet. Change your level to try them.', LEVELS[level].name)}</p>
+      <Link to="/start" className="mt-6 block rounded-2xl bg-surface px-4 py-2.5 font-medium">
+        {tr('Learn the flowchart')}
+        <span className="block text-sm font-normal text-muted">{tr('Three short problems, from almost finished to a blank canvas.')}</span>
+      </Link>
     </div>
   );
 }

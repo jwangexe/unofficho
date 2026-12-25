@@ -173,9 +173,14 @@ describe('Blocks view: weighted sum', () => {
   });
 
   it('needs like units: converted for you, except in exam mode; a plain 0 fits anywhere', () => {
-    expect(run(sum('1', '1'), ['a', 'm']).error).toMatch(/same units/);
+    // The message names both quantities and their units.
+    const mixed = run(sum('1', '1'), ['a', 'm']);
+    expect(mixed.error).toMatch(/^\S+ is in kJ mol⁻¹ but \S+ is in .+, so they can’t be added or subtracted\.$/);
+    expect(mixed.broken).toBe(true);
     expect(toUnit(run(sum('1', '1'), ['a', 'j']).value!)).toBeCloseTo(675, 9);
-    expect(run(sum('1', '1'), ['a', 'j'], true).error).toMatch(/^Exam mode/);
+    expect(run(sum('1', '1'), ['a', 'j'], true).error).toMatch(
+      /^Exam mode: \S+ is in kJ mol⁻¹ but \S+ is in J mol⁻¹\. Convert one of them first\.$/,
+    );
     const zero: Block = { id: 'z', data: { kind: 'number', text: '0' } };
     expect(toUnit(run(sum('1', '1'), ['z', 'a'], true, [zero]).value!)).toBeCloseTo(432, 9);
   });

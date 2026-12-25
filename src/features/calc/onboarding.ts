@@ -14,6 +14,10 @@ import type { CalcView } from './view';
 /** Kept in the Dexie `settings` table, so it travels with progress export/import. */
 export const FIRST_OP_KEY = 'firstOpDone';
 const HINTS = 'calc';
+/** Set once the starter sequence (/start) is finished or skipped on this device. */
+const STARTER = 'start';
+/** The last starter problem: its mark, which syncs, says the sequence is done. */
+export const LAST_STARTER = 'start-3';
 
 export type HintStage = 'select' | 'operate' | 'submit';
 
@@ -23,6 +27,9 @@ interface Onboarding {
   stage: HintStage;
   /** The student has applied an operation at least once. */
   firstOpDone: boolean;
+  /** The starter sequence has not been finished or skipped here, so a first visit offers it before the hints. */
+  invite: boolean;
+  dismissInvite: () => void;
   load: () => Promise<void>;
   /** Move the hints on; never back. */
   reach: (stage: HintStage) => void;
@@ -36,6 +43,11 @@ const ORDER: HintStage[] = ['select', 'operate', 'submit'];
 export const useOnboarding = create<Onboarding>((set, get) => ({
   hints: !tutorialSeen(HINTS),
   stage: 'select',
+  invite: !tutorialSeen(STARTER),
+  dismissInvite: () => {
+    markTutorialSeen(STARTER);
+    set({ invite: false });
+  },
   // Assume done until loaded, so returning students never see the line flash.
   firstOpDone: true,
   load: async () => {
@@ -94,7 +106,7 @@ const BLOCKS_HINTS: typeof CHIPS_HINTS = {
   },
   operate: {
     title: tr('2 of 3: connect it'),
-    text: tr('Drag from a value’s dot to a gap in your block, or tap one then the other. Fill every gap.'),
+    text: tr('Tap a value, then a gap in your block. You can also drag from its dot. Fill every gap.'),
   },
   submit: {
     title: tr('3 of 3: submit'),

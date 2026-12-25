@@ -66,10 +66,18 @@ export function Field({ label, children }: { label: string; children: (id: strin
 type Mode = 'signin' | 'signup' | 'forgot';
 
 /** Sign in, create an account, or ask for a password reset link. `next` is where Google sign-in returns to. */
-export function SignInForm({ next, initialError }: { next: string; initialError?: string }) {
+export function SignInForm({
+  next,
+  initialError,
+  initialMode = 'signin',
+}: {
+  next: string;
+  initialError?: string;
+  initialMode?: 'signin' | 'signup';
+}) {
   const google = useGoogle();
   const signedIn = useAccount((s) => s.signedIn);
-  const [mode, setMode] = useState<Mode>('signin');
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState('');
   const [country, setCountry] = useState('');
   const [heard, setHeard] = useState<HeardFrom[]>([]);

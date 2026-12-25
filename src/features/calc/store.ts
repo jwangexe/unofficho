@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { atomicMass, massDecimals, massUnit, type MassTable } from '@/engine/elements';
+import type { Fault } from './flow/fault';
 import type { CheckResult } from '@/engine/check';
 import { qty, type Quantity } from '@/engine/quantity';
 import type { CalcTable } from '@/engine/table';
@@ -51,6 +52,8 @@ export interface CardState {
   flow?: FlowState;
   /** The result came from that canvas, so a right one is its solution. */
   flowAnswered?: boolean;
+  /** Where that canvas goes wrong. It outlives the result, until what is on the canvas changes (`on`, a flowSignature). */
+  fault?: Fault & { on: string };
 }
 
 export interface FlowState {
@@ -65,7 +68,8 @@ interface Store {
   undo: (key: string) => void;
   /** Put an element's chip on the question, or take it off if it is there. */
   toggleElement: (key: string, chip: Chip) => void;
-  setResult: (key: string, result: CheckResult | undefined, flowAnswered?: boolean) => void;
+  /** No result: back to the working. */
+  setResult: (key: string, result: CheckResult | undefined, flowAnswered?: boolean, fault?: CardState['fault']) => void;
   markRecorded: (key: string) => void;
   /** Show the explanation, or hide it again. */
   reveal: (key: string, on?: boolean) => void;
@@ -119,8 +123,12 @@ export const useCalcStore = create<Store>((set) => ({
       const rest = card.chips.filter((c) => c.id !== chip.id);
       return { cards: { ...s.cards, [key]: { ...card, chips: rest.length < card.chips.length ? rest : [...rest, chip] } } };
     }),
-  setResult: (key, result, flowAnswered = false) =>
-    set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, result, flowAnswered } } })),
+  setResult: (key, result, flowAnswered = false, fault) =>
+    set((s) => {
+      const { fault: before, ...card } = s.cards[key]!;
+      const kept = result ? fault : before;
+      return { cards: { ...s.cards, [key]: { ...card, result, flowAnswered, ...(kept && { fault: kept }) } } };
+    }),
   markRecorded: (key) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, recorded: true } } })),
   reveal: (key, on = true) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, revealed: on } } })),
   restart: (inst) => set((s) => ({ cards: { ...s.cards, [inst.key]: { ...fresh(inst), tries: (s.cards[inst.key]?.tries ?? 0) + 1 } } })),

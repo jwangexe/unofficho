@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_TEMPLATES, CASE_PARTS } from '@/data/templates';
 import { checkAnswer } from '@/engine/check';
+import { massLabel } from '@/engine/elements';
 import { solveFormula } from '@/engine/formula';
-import { formulaById } from '@/engine/formulas';
+import { describeNode } from '@/engine/approach';
+import { formulaById, formulaFor } from '@/engine/formulas';
+import { isFormulaNode } from '@/engine/graph';
 import { add, div, mul, sub, weightedSum } from '@/engine/ops';
 import { displayValue, formatQuantity, qty, type Quantity } from '@/engine/quantity';
 import { instantiate, massesUsed } from '@/engine/template';
 import { unitChoices, unitForDim } from '@/engine/units';
 import { D } from '@/engine/dims';
+import { evaluateBlocks, gapsOf, type Block } from '@/features/calc/flow/model';
+import { coachSteps } from '@/features/calc/learn/steps';
 import { elementChip } from '@/features/calc/store';
 import type { Result } from '@/engine/result';
 
@@ -93,5 +98,53 @@ describe('working with relative masses', () => {
     }
     expect(checkAnswer(t, i, qty(n + 20, '1'), []).correct).toBe(false);
     expect(checkAnswer(t, i, qty(n, 'g'), []).correct).toBe(false);
+  });
+});
+
+describe('GCSE formulas use Mr, as the questions do', () => {
+  const gcse = all.filter((t) => t.levels.includes('gcse'));
+  it('writes n = m/Mr at GCSE and n = m/M at later levels', () => {
+    expect(formulaFor('moles-mass', 'gcse')!.latex).toBe('n = \\dfrac{m}{M_\\mathrm{r}}');
+    expect(formulaFor('moles-mass', 'school')).toBe(formulaById.get('moles-mass'));
+    expect(formulaFor('moles-mass', 'olympiad')).toBe(formulaById.get('moles-mass'));
+    expect(formulaFor('rf', 'gcse')).toBe(formulaById.get('rf'));
+  });
+  for (const t of gcse)
+    it(`${t.id} never shows a molar mass in its steps`, () => {
+      for (const n of t.reference) {
+        const { caption, latex = '' } = describeNode(t, n);
+        expect(caption).not.toMatch(/\bM\(/);
+        expect(latex).not.toMatch(/M(?!_)/);
+      }
+      if (t.reference.some((n) => isFormulaNode(n) && n.formula === 'moles-mass')) {
+        const how = coachSteps(t, unwrap(instantiate(t, 5))).map((s) => s.how);
+        expect(how.join(' ')).not.toMatch(/Molar mass|\bM\b/);
+      }
+    });
+  it('names an element Ar in a step, not M', () => {
+    const t = template('calc-gc-ar-from-mr');
+    expect(t.reference.map((n) => describeNode(t, n).caption).join(' ')).toContain('Ar(C)');
+    expect(massLabel('CaCO3', 'gcse')).toBe('Mr(CaCO₃)');
+    expect(massLabel('CaCO3', 'school')).toBe('M(CaCO₃)');
+  });
+  it('a block solving for Mr is labelled Mr and shows no units', () => {
+    const blocks: Block[] = [
+      { id: 'm', data: { kind: 'given', chipId: 'm' } },
+      { id: 'n', data: { kind: 'given', chipId: 'n' } },
+      { id: 'f', data: { kind: 'formula', formula: 'moles-mass', solveFor: 'M', steps: {} } },
+    ];
+    const wires = ['m', 'n'].map((id) => ({ source: id, target: 'f', targetHandle: id }));
+    const chips = [
+      { id: 'm', label: 'm', q: qty(25, 'g'), sig: 3, source: 'given' as const },
+      { id: 'n', label: 'n', q: qty(0.25, 'mol'), sig: 3, source: 'given' as const },
+    ];
+    const shown = (table: 'gcse' | 'school') => {
+      const v = evaluateBlocks(blocks, wires, chips, false, { reaction: [] }, table).f!;
+      return `${v.label} = ${formatQuantity(v.value!)}`;
+    };
+    expect(shown('gcse')).toBe('Mr = 100');
+    expect(shown('school')).toBe('M = 100 g mol⁻¹');
+    const solveN = { ...blocks[2]!.data, solveFor: 'n' } as Block['data'];
+    expect(gapsOf(solveN, 'gcse').map((g) => g.label)).toContain('Relative mass, Ar or Mr');
   });
 });
