@@ -91,7 +91,7 @@ export const c3l6Cases: CaseStudy[] = [
         difficulty: 1,
         given: [{ key: 'Mb', label: 'M(MHCO₃) from (b)', from: 'n.M', unit: 'g/mol', decimals: 1 }],
         reference: [{ id: 'Ar', label: 'Ar(M)', op: 'sub', inputs: ['g.Mb', 'g.Mh'] }],
-        answer: { node: 'Ar', label: 'Ar(M)', unit: 'g/mol' },
+        answer: { node: 'Ar', label: 'Ar(M)', unit: 'rel' },
         wordings: [
           'Find the relative atomic mass of M, and use it to identify the metal.',
           'Deduce the relative atomic mass of M and name the metal.',

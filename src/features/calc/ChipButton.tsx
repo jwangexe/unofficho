@@ -49,7 +49,9 @@ export function ChipButton({
       : chip.source === 'const'
         ? tr(' (constant)')
         : chip.source === 'element'
-          ? tr(' (relative atomic mass)')
+          ? chip.q.unit === 'rel'
+            ? tr(' (relative atomic mass)')
+            : tr(' (molar mass)')
           : '';
   // Exactly 44 px tall (two lines plus padding), which the pinned strip's height assumes.
   const className = `inline-flex h-11 max-w-full flex-col items-start justify-center rounded-md border px-2.5 text-left leading-tight transition-colors disabled:opacity-40 ${styles[chip.source]} ${

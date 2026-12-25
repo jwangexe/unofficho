@@ -3,7 +3,7 @@
  */
 import { D, eqDim, isDimensionless } from './dims';
 import { evaluateGraph } from './graph';
-import type { Quantity } from './quantity';
+import { asRelativeMass, type Quantity } from './quantity';
 import { overStandard, standardPowers } from './ops';
 import { standardOf } from './standardK';
 import { getUnit } from './units';
@@ -36,7 +36,10 @@ export function compareRoute(inst: CalcInstance, computed: readonly Quantity[]) 
   const matched: string[] = [];
   const missed: string[] = [];
   for (const [id, ref] of Object.entries(inst.referenceValues)) {
-    const hit = computed.some((q) => eqDim(q.dim, ref.dim) && relClose(q.value, ref.value, 1e-3));
+    const hit = computed.some((c) => {
+      const q = asRelativeMass(c, ref.unit);
+      return eqDim(q.dim, ref.dim) && relClose(q.value, ref.value, 1e-3);
+    });
     (hit ? matched : missed).push(id);
   }
   return { matched, missed };
@@ -149,8 +152,14 @@ function asPercent(t: CalcTemplate, inst: CalcInstance, q: Quantity): Quantity {
   return best === q.value ? q : { ...like, value: best };
 }
 
+/** An Ar or Mr has no units, so a plain number will do, and so will a molar mass: the number is the same. */
+function asRelative(q: Quantity, like: Quantity): Quantity {
+  if (like.unit !== 'rel') return q;
+  return eqDim(q.dim, like.dim) ? { ...q, unit: 'rel' } : asRelativeMass(q, 'rel');
+}
+
 export function checkAnswer(t: CalcTemplate, inst: CalcInstance, given: Quantity, computed: readonly Quantity[]): CheckResult {
-  const submitted = asPercent(t, inst, withStandard(t, given, inst.expected));
+  const submitted = asRelative(asPercent(t, inst, withStandard(t, given, inst.expected)), inst.expected);
   const dimOk = eqDim(submitted.dim, inst.expected.dim);
   const correct = dimOk && withinTolerance(submitted.value, inst.expected.value, t.tolerance);
   return {

@@ -14,7 +14,7 @@ const relMass = (sym: string, label: string, latex: string, name: string): VarSp
   latex,
   name,
   dim: D.molarMass,
-  unit: 'g/mol',
+  unit: 'rel',
 });
 const percentage = (sym: string, label: string, latex: string, name: string): VarSpec => ({
   sym,

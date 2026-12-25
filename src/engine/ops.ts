@@ -4,7 +4,7 @@
  */
 import { D, type Dim, divDim, eqDim, isDimensionless, isIntegral, mulDim, powDim } from './dims';
 import { C_STD, P_STD } from './constants';
-import { convert as convertQ, type QKind, type Quantity } from './quantity';
+import { asRelativeMass, convert as convertQ, type QKind, type Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
 import { combinedUnit, getUnit, isComfortable, powUnit, unitForDim } from './units';
 import { tr } from '@/i18n';
@@ -27,12 +27,14 @@ function make(value: number, dim: Dim, preferUnit?: string, kind?: QKind): Resul
 /** Kept unit for add/sub: the first operand's, unless it is °C (an offset scale) — then K. */
 const addUnit = (q: Quantity) => (getUnit(q.unit).offset !== undefined ? 'K' : q.unit);
 
-/** A plain 0 is 0 in any unit: next to a quantity with units, it takes them. */
-const zeroLike = (q: Quantity, other: Quantity): Quantity =>
-  q.value === 0 && q.unit === '1' && !isDimensionless(other.dim) && !isTemp(other.dim) ? { ...other, value: 0 } : q;
+/** A plain 0 is 0 in any unit: next to a quantity with units, it takes them. So does any number next to an Ar or Mr. */
+const numberLike = (q: Quantity, other: Quantity): Quantity =>
+  q.value === 0 && q.unit === '1' && !isDimensionless(other.dim) && !isTemp(other.dim)
+    ? { ...other, value: 0 }
+    : asRelativeMass(q, other.unit);
 
 export function add(x: Quantity, y: Quantity): Result<Quantity> {
-  const [a, b] = [zeroLike(x, y), zeroLike(y, x)];
+  const [a, b] = [numberLike(x, y), numberLike(y, x)];
   if (!eqDim(a.dim, b.dim)) return fail('dimension', tr('Cannot add {0} and {1}', unitLabel(a), unitLabel(b)));
   if (a.kind === 'abs-temp' && b.kind === 'abs-temp') {
     return fail('kind', 'Adding two absolute temperatures is meaningless. Did you mean to subtract?');
@@ -42,7 +44,7 @@ export function add(x: Quantity, y: Quantity): Result<Quantity> {
 }
 
 export function sub(x: Quantity, y: Quantity): Result<Quantity> {
-  const [a, b] = [zeroLike(x, y), zeroLike(y, x)];
+  const [a, b] = [numberLike(x, y), numberLike(y, x)];
   if (!eqDim(a.dim, b.dim)) return fail('dimension', tr('Cannot subtract {0} from {1}', unitLabel(b), unitLabel(a)));
   let kind: QKind | undefined;
   if (isTemp(a.dim)) {
@@ -138,7 +140,9 @@ export function pow10(a: Quantity): Result<Quantity> {
 }
 
 /** Σ νᵢ·qᵢ, e.g. Hess's law: ΔrH = Σ ν ΔfH(products) − Σ ν ΔfH(reactants) with signed ν. */
-export function weightedSum(terms: readonly { coef: number; q: Quantity }[]): Result<Quantity> {
+export function weightedSum(given: readonly { coef: number; q: Quantity }[]): Result<Quantity> {
+  const relative = given.some((t) => t.q.unit === 'rel');
+  const terms = relative ? given.map((t) => ({ ...t, q: asRelativeMass(t.q, 'rel') })) : given;
   const first = terms[0];
   if (!first) return fail('missing', tr('Add at least one term'));
   for (const t of terms) {

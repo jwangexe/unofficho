@@ -318,7 +318,7 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       { id: 'n', label: 'n(vapour)', formula: 'ideal-gas', solveFor: 'n', inputs: { p: 'g.p', V: 'g.V', T: 'g.T' } },
       { id: 'M', label: 'M', formula: 'moles-mass', solveFor: 'M', inputs: { m: 'g.m', n: 'n.n' } },
     ],
-    answer: { node: 'M', label: 'M', unit: 'g/mol' },
+    answer: { node: 'M', label: 'Mr', unit: 'rel' },
     wordings: [
       'A sample of a volatile liquid with mass {m} was injected into a gas syringe and vaporised. The vapour occupied {V} at {T} and {p}. Calculate the relative molecular mass of the liquid.',
       '{m} of a liquid evaporates completely to give {V} of vapour at {T} and {p}. Find its $M_\\mathrm{r}$.',

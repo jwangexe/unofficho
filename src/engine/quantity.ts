@@ -52,6 +52,13 @@ export function convert(q: Quantity, unitId: string): Result<Quantity> {
   return ok({ ...q, unit: unitId });
 }
 
+/**
+ * A plain number beside a relative mass (Ar or Mr, unit 'rel') is one too: neither shows units, so a student cannot tell
+ * them apart. Anything else is returned as it is.
+ */
+export const asRelativeMass = (q: Quantity, besideUnit: string): Quantity =>
+  besideUnit === 'rel' && q.unit === '1' ? qty(q.value, 'rel') : q;
+
 export function formatQuantity(q: Quantity, sig = 3): string {
   const sym = getUnit(q.unit).symbol;
   const num = formatNumber(displayValue(q), sig);

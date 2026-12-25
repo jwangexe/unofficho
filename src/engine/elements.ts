@@ -84,6 +84,9 @@ export function atomsIn(formula: string): Map<string, number> {
   return stack[0]!;
 }
 
+/** The unit those masses are shown in: GCSE uses Ar and Mr, which have none; later levels use molar masses. */
+export const massUnit = (table: MassTable) => (table === 'gcse' ? 'rel' : 'g/mol');
+
 /** Molar mass in g/mol, from the table's own rounded masses, as a student would add it up. */
 export function molarMass(formula: string, table: MassTable): number {
   let sum = 0;

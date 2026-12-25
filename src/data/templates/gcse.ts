@@ -2,13 +2,13 @@ import type { CalcTemplate, ParamSpec } from '@/engine/template';
 
 /**
  * GCSE and IGCSE calculations. `skills` names every calculation type a question needs, and a student sees it only if
- * their course has them all (src/data/levels/courses.ts). Relative masses are unitless on paper; the engine needs
- * g/mol, so they are labelled Ar and Mr and shown in g/mol. Questions never state them: `masses` lists the ones to find
+ * their course has them all (src/data/levels/courses.ts). Relative masses have no units, so Ar and Mr use
+ * the unit 'rel': g/mol to the engine, and just a number on screen. Questions never state them: `masses` lists the ones to find
  * from the periodic table, and `variants` gives real substances to choose from.
  */
 
 /** A relative atomic or formula mass that never changes. */
-const fixed = (value: number, decimals = 0): ParamSpec => ({ unit: 'g/mol', choices: [value], decimals });
+const fixed = (value: number, decimals = 0): ParamSpec => ({ unit: 'rel', choices: [value], decimals });
 
 /** Volume of one mole of gas at room temperature and pressure. */
 const GAS: ParamSpec = { unit: 'dm3 per mol', choices: [24], decimals: 0 };
@@ -37,7 +37,7 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     given: [],
     reference: [{ id: 'Mr', label: 'Mr', op: 'sum', inputs: ['g.X', 'g.N', 'g.O'], coefs: [1, 2, 6] }],
-    answer: { node: 'Mr', label: 'Mr', unit: 'g/mol' },
+    answer: { node: 'Mr', label: 'Mr', unit: 'rel' },
     misconceptions: [
       {
         reference: [{ id: 'Mr', op: 'sum', inputs: ['g.X', 'g.N', 'g.O'], coefs: [1, 1, 3] }],
@@ -74,7 +74,7 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     given: [],
     reference: [{ id: 'Mr', label: 'Mr', op: 'sum', inputs: ['g.X', 'g.S', 'g.O'], coefs: [2, 3, 12] }],
-    answer: { node: 'Mr', label: 'Mr', unit: 'g/mol' },
+    answer: { node: 'Mr', label: 'Mr', unit: 'rel' },
     misconceptions: [
       {
         reference: [{ id: 'Mr', op: 'sum', inputs: ['g.X', 'g.S', 'g.O'], coefs: [2, 1, 4] }],
@@ -100,15 +100,15 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Relative atomic mass from a formula mass',
     difficulty: 2,
-    params: { X: { unit: 'g/mol', min: 7, max: 135, decimals: 1 } },
+    params: { X: { unit: 'rel', min: 7, max: 135, decimals: 1 } },
     masses: { C: 'C', O: 'O' },
     setup: [{ id: 'Mr', op: 'sum', inputs: ['p.X', 'p.C', 'p.O'], coefs: [2, 1, 3] }],
-    given: [{ key: 'Mr', label: 'Mr(X₂CO₃)', from: 'n.Mr', unit: 'g/mol', decimals: 1 }],
+    given: [{ key: 'Mr', label: 'Mr(X₂CO₃)', from: 'n.Mr', unit: 'rel', decimals: 1 }],
     reference: [
       { id: 'two', label: 'Mass of two X', op: 'sum', inputs: ['g.Mr', 'g.C', 'g.O'], coefs: [1, -1, -3] },
       { id: 'X', label: 'Ar(X)', op: 'scale', inputs: ['n.two'], coef: 0.5 },
     ],
-    answer: { node: 'X', label: 'Ar(X)', unit: 'g/mol' },
+    answer: { node: 'X', label: 'Ar(X)', unit: 'rel' },
     misconceptions: [
       {
         reference: [{ id: 'two', op: 'sum', inputs: ['g.Mr', 'g.C', 'g.O'], coefs: [1, -1, -3] }],
@@ -370,14 +370,14 @@ export const gcseTemplates: CalcTemplate[] = [
     topic: 'stoich',
     title: 'Relative formula mass from a mass and moles',
     difficulty: 1,
-    params: { n: { unit: 'mol', min: 0.05, max: 1.5, sig: 3 }, Mr: { unit: 'g/mol', min: 40, max: 250, decimals: 0 } },
+    params: { n: { unit: 'mol', min: 0.05, max: 1.5, sig: 3 }, Mr: { unit: 'rel', min: 40, max: 250, decimals: 0 } },
     setup: [{ id: 'm', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'p.n', M: 'p.Mr' } }],
     given: [
       { key: 'm', label: 'm', from: 'n.m', unit: 'g', sig: 3 },
       { key: 'n', label: 'n', from: 'p.n' },
     ],
     reference: [{ id: 'Mr', label: 'Mr', formula: 'moles-mass', solveFor: 'M', inputs: { m: 'g.m', n: 'g.n' } }],
-    answer: { node: 'Mr', label: 'Mr', unit: 'g/mol' },
+    answer: { node: 'Mr', label: 'Mr', unit: 'rel' },
     wordings: [
       '{n} of a compound has a mass of {m}. Calculate its relative formula mass.',
       'A sample of a compound has a mass of {m} and contains {n}. What is the $M_\\mathrm{r}$ of the compound?',
@@ -608,7 +608,7 @@ export const gcseTemplates: CalcTemplate[] = [
     given: [
       { key: 'mC', label: 'm(C)', from: 'p.mC' },
       { key: 'mH', label: 'm(H)', from: 'n.mH', unit: 'g', decimals: 2 },
-      { key: 'Mr', label: 'Mr', from: 'n.Mr', unit: 'g/mol', decimals: 0 },
+      { key: 'Mr', label: 'Mr', from: 'n.Mr', unit: 'rel', decimals: 0 },
     ],
     reference: [
       { id: 'nC', label: 'mass ÷ Ar for C', op: 'div', inputs: ['g.mC', 'g.C'] },

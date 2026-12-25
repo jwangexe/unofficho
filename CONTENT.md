@@ -283,7 +283,7 @@ A template draws random but realistic parameters and shows them as **givens**, r
 | `setup` | optional hidden graph that derives consistent data from the params |
 | `given` | `{ key, label, from }`, where `from` is `p.<param>` or `n.<setup node>`; optional display `unit` / `sig` |
 | `reference` | the solution as a graph of steps (see below); the student's route is compared with it by value |
-| `answer` | `{ node, label, unit }` |
+| `answer` | `{ node, label, unit }`. For an Ar or Mr use the unit `rel`, which shows no units; a molar mass, M, is in `g/mol` |
 | `tolerance` | relative (default 0.01) or `{ abs: 0.02 }`, e.g. for pH |
 | `misconceptions` | wrong-route graphs with a message, shown when the student's answer matches one |
 | `masses` | relative masses the student finds from the periodic table: key → formula, e.g. `{ M: 'CaCO3' }`. Used in the graphs as `g.M` (`p.M` in the setup). The app works them out from the table shown with the question. |

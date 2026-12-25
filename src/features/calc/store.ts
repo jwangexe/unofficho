@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { atomicMass, massDecimals, type MassTable } from '@/engine/elements';
+import { atomicMass, massDecimals, massUnit, type MassTable } from '@/engine/elements';
 import type { CheckResult } from '@/engine/check';
 import { qty, type Quantity } from '@/engine/quantity';
 import type { CalcTable } from '@/engine/table';
@@ -14,13 +14,13 @@ export interface Chip {
   source: 'given' | 'step' | 'const' | 'element';
 }
 
-/** An element's relative atomic mass, taken from the periodic table. */
+/** An element's mass, taken from the periodic table. */
 export function elementChip(symbol: string, table: MassTable): Chip {
   const mass = atomicMass(symbol, table);
   return {
     id: `el.${symbol}`,
     label: symbol,
-    q: qty(mass, 'g/mol'),
+    q: qty(mass, massUnit(table)),
     sig: sigForDecimals(mass, massDecimals(symbol, table)),
     source: 'element',
   };

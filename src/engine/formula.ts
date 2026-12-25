@@ -1,6 +1,6 @@
 import { type Dim, eqDim } from './dims';
 import { getUnit, unitForDim } from './units';
-import type { QKind, Quantity } from './quantity';
+import { asRelativeMass, type QKind, type Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
 import { findRoots } from './solver';
 import type { SpeciesName } from './species';
@@ -155,8 +155,9 @@ const describeUnit = (spec: VarSpec) =>
  * Check one quantity against a slot, given the slots already filled.
  * This is the drop-time check for the chip UI.
  */
-export function checkAssignment(f: Formula, sym: string, q: Quantity, assigned: Record<string, Quantity>): Result<{ form: Form }> {
+export function checkAssignment(f: Formula, sym: string, given: Quantity, assigned: Record<string, Quantity>): Result<{ form: Form }> {
   const spec = varSpec(f, sym);
+  const q = asRelativeMass(given, spec.unit);
 
   const form = matchForm(spec, q);
   if (!form) {
@@ -227,8 +228,9 @@ export function solveFormula(f: Formula, unknown: string, assigned: Record<strin
   const checked: Record<string, Quantity> = {};
   for (const spec of f.vars) {
     if (spec.sym === unknown) continue;
-    const q = assigned[spec.sym];
-    if (!q) return fail('missing', tr('Fill {0} first', spec.label));
+    const given = assigned[spec.sym];
+    if (!given) return fail('missing', tr('Fill {0} first', spec.label));
+    const q = asRelativeMass(given, spec.unit);
     const res = checkAssignment(f, spec.sym, q, checked);
     if (!res.ok) return res;
     if (spec.flexUnit) form = res.value.form;

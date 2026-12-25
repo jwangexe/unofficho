@@ -5,7 +5,7 @@
  */
 import { checkAssignment, fitZero, formulaForSymbols, solveFormula, varSpec, withNames, type Formula } from '@/engine/formula';
 import { formulaById } from '@/engine/formulas';
-import { atomicMass, type MassTable } from '@/engine/elements';
+import { atomicMass, massUnit, type MassTable } from '@/engine/elements';
 import { runOp, type ArithOp } from '@/engine/graph';
 import { qty, type Quantity } from '@/engine/quantity';
 import { nameSpecies, speciesIn, type Place, type QuestionSpecies, type SpeciesName } from '@/engine/species';
@@ -297,7 +297,7 @@ export function evaluateBlocks(
         return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: tr('Unknown constant') };
       }
       case 'element':
-        return { ...v, value: qty(atomicMass(d.symbol, d.table), 'g/mol'), label: d.symbol };
+        return { ...v, value: qty(atomicMass(d.symbol, d.table), massUnit(d.table)), label: d.symbol };
       case 'number': {
         if (!d.text.trim()) return v;
         const x = typedNumber(d.text);

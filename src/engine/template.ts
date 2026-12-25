@@ -4,7 +4,7 @@
  * precision shown on its chip, and computes the expected answer by running the reference
  * graph on those rounded givens, so the answer always matches the numbers on screen.
  */
-import { massDecimals, massTableOf, molarMass, prettyFormula, spellMass } from './elements';
+import { massDecimals, massTableOf, massUnit, molarMass, prettyFormula, spellMass } from './elements';
 import { evaluateGraph, isFormulaNode, type GraphNode, type Ref } from './graph';
 import { convert, displayValue, formatQuantity, fromSI, qty, type QKind, type Quantity } from './quantity';
 import { formatQuantityTex } from './quantity';
@@ -246,7 +246,7 @@ export const startingValues = (i: Pick<CalcInstance, 'givens' | 'masses'>): Reco
 /** Has a mass to find from the periodic table. */
 export const usesMasses = (t: CalcTemplate) => !!(t.masses ?? t.variants?.[0]?.masses);
 
-/** The masses the worked route takes from the periodic table: "Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100 g mol⁻¹". */
+/** The masses the worked route takes from the periodic table: "Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100". */
 export function massesUsed(t: CalcTemplate, i: CalcInstance): string[] {
   const refs = new Set(t.reference.flatMap((n) => (isFormulaNode(n) ? Object.values(n.inputs) : n.inputs)));
   return i.masses
@@ -267,7 +267,7 @@ function massChips(t: CalcTemplate, variant?: Variant): MassChip[] {
       label: `${table === 'gcse' ? (element ? 'Ar' : 'Mr') : 'M'}(${prettyFormula(formula)})`,
       formula,
       sum: spellMass(formula, table),
-      q: qty(value, 'g/mol'),
+      q: qty(value, massUnit(table)),
       sig: sigForDecimals(value, massDecimals(formula, table)),
     };
   });
@@ -326,7 +326,11 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
     }
 
     const referenceValues: Record<string, Quantity> = {};
-    for (const n of t.reference) referenceValues[n.id] = ref.value[`n.${n.id}`]!;
+    for (const n of t.reference) {
+      // A step named as the answer is shown as the answer is: Mr = 44.0, not 44.0 g mol⁻¹.
+      const isAnswer = n.id === t.answer.node && n.label === t.answer.label && expected.unit === 'rel';
+      referenceValues[n.id] = isAnswer ? expected : ref.value[`n.${n.id}`]!;
+    }
 
     const misconceptionValues: CalcInstance['misconceptionValues'] = [];
     for (const m of t.misconceptions ?? []) {

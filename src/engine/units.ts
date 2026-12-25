@@ -68,6 +68,8 @@ export const UNITS: readonly Unit[] = [
   u('kg', 'kg', '\\mathrm{kg}', D.mass, 1),
   u('mg', 'mg', '\\mathrm{mg}', D.mass, 1e-6),
   u('g/mol', 'g mol⁻¹', '\\mathrm{g\\,mol^{-1}}', D.molarMass, 1e-3),
+  // Ar and Mr: the number of a molar mass in g/mol, shown without units because a relative mass has none
+  { ...u('rel', '', '', D.molarMass, 1e-3), explicitOnly: true, notOffered: true },
   u('g/dm3', 'g dm⁻³', '\\mathrm{g\\,dm^{-3}}', D.massConcentration, 1),
   u('g/cm3', 'g cm⁻³', '\\mathrm{g\\,cm^{-3}}', D.massConcentration, 1e3),
   // concentration (mol dm⁻³ is 1000 mol m⁻³ in SI)

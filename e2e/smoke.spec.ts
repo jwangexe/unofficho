@@ -747,7 +747,7 @@ test('periodic table: opens from the corner, and elements make a formula mass, i
   for (const e of ['Calcium', 'Carbon', 'Oxygen']) await element(e).click();
   await table.getByRole('button', { name: 'Close periodic table' }).click();
   const block = (name: string) => card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name, exact: true }) });
-  await expect(block('Calcium')).toContainText('40 g mol');
+  await expect(block('Calcium')).toContainText(/40(?! g)/);
   const tools = card.getByRole('region', { name: 'Blocks' });
   await tools.getByRole('button', { name: 'Weighted sum', exact: true }).click();
   const sigma = block('Weighted sum');
@@ -767,7 +767,7 @@ test('periodic table: opens from the corner, and elements make a formula mass, i
   await shot('blocks-built');
   await card.getByRole('button', { name: 'Submit' }).click();
   await expect(card.getByText('From the periodic table')).toBeVisible();
-  await expect(card).toContainText('Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100 g mol⁻¹');
+  await expect(card).toContainText('Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100');
   // Answered: nothing more to look up.
   await expect(map).toHaveCount(0);
   await shot('blocks-solved');
