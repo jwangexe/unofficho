@@ -11,7 +11,7 @@ All content is data, kept apart from the UI. You can add a page, reagent, formul
 | Formulas | `src/engine/formulas/*.ts` | TS | add to a topic file's array; a new file must also be listed in `formulas/index.ts` |
 | Questions (feed) | `src/data/templates/*.ts` | TS | add to a topic file's array; a new file must also be spread into `CALC_TEMPLATES` in `templates/index.ts` |
 | Multi-step problems | `src/data/templates/problems.ts` | TS | automatically (exported list) |
-| Past IChO papers | `src/data/templates/papers/icho-<year>.ts` | TS | add a new year's file to `PAPERS` in `papers/index.ts` |
+| Past IChO papers | `src/data/templates/papers/icho-<year>.ts` | TS | add a new year's file to `PAPERS` in `papers/index.ts`, then run `node scripts/paper-catalogue.ts` (also after changing a paper's titles, topics, tasks or formulas) |
 | Mechanisms (steady-state derivations) | `src/data/mechanisms.ts` | TS | automatically (exported list) |
 
 Formulas and questions are TypeScript because they contain functions (residuals, constraints). Everything else is plain data.
@@ -77,6 +77,7 @@ Review mode works through every item with `reviewed: false`, easiest-to-meet fir
 - **Correct, mark reviewed** on the dev server (`npm run dev`) rewrites `reviewed: false` to `reviewed: true` in the item's own source file and nothing else; commit as usual. On the live site, where files cannot be edited, the mark is kept in that browser and listed in the export.
 - **Problem found** saves a note with the item's id, and, for questions, the instance and both answers. The note stays in that browser; the item moves to the back of the queue.
 - **Copy as markdown / Download .md** exports all notes and live-site marks as one list. Paste it to Claude to fix everything in one batch.
+- **For an outside chemist:** `npm run review-pack` writes `review-pack/gcse-stoichiometry.html`, a file they can fill in offline and send notes back from. Run it again after changing the questions.
 
 On the live site `/review` asks for the `ADMIN_TOKEN` password, the same one used for the suggestions inbox.
 
@@ -285,7 +286,7 @@ A template draws random but realistic parameters and shows them as **givens**, r
 | `reference` | the solution as a graph of steps (see below); the student's route is compared with it by value |
 | `answer` | `{ node, label, unit }`. For an Ar or Mr use the unit `rel`, which shows no units; a molar mass, M, is in `g/mol` |
 | `tolerance` | relative (default 0.01) or `{ abs: 0.02 }`, e.g. for pH |
-| `misconceptions` | wrong-route graphs with a message, shown when the student's answer matches one |
+| `misconceptions` | wrong-route graphs with a message, shown when the student's answer matches one. At GCSE each also needs a `type` (`concept`, `formula`, `units`, `ratio`, `arithmetic` or `sign`) and a `skill`, one of the question's `skills`; elsewhere they are optional. The app works out which step went wrong; give `step` (a reference node's id) only if the wrong route skips earlier steps |
 | `masses` | relative masses the student finds from the periodic table: key → formula, e.g. `{ M: 'CaCO3' }`. Used in the graphs as `g.M` (`p.M` in the setup). The app works them out from the table shown with the question. |
 | `variants` | optional real substances to choose from, one per instance: `{ words, masses, set }`. `words` fill `{word}` placeholders in the wordings, `masses` are that substance's own, and `set` fixes a param. |
 | `wordings` | question text variants, with maths in `$…$` (see below); `{key}` is replaced by the formatted given |

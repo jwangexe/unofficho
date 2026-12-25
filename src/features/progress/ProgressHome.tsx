@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { templateFormulas } from '@/data/templates';
-import { templateById } from '@/data/templates/papers';
+import { questionById, questionFormulas } from '@/data/templates/papers/catalogue';
 import { db, type Attempt, type Section, type SrsState } from '@/storage/db';
 import { downloadJson, exportAll, exportFlags, importAll } from '@/storage/exportImport';
 import { parseItemId } from '@/storage/itemIds';
@@ -9,6 +8,7 @@ import { DAY } from '@/storage/srs';
 import { Page } from '@/ui/Page';
 import { focusQuery } from '../focus';
 import { formulaHref, formulaName, itemHref, itemLevels, itemName, SECTION_LABEL, SECTION_PATH, topicHref, topicName } from './labels';
+import { SkillMap } from './SkillMap';
 import { dueToday, recent, RECENT_DAYS, streaks, tallyBy, weakSpots, type Tally } from './stats';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { LEVEL_LIST, type LevelId } from '@/data/levels';
@@ -96,6 +96,7 @@ export default function ProgressHome() {
   const fileRef = useRef<HTMLInputElement>(null);
   // Show progress on every item, or only on items tagged with one level.
   const [levelFilter, setLevelFilter] = useState<LevelId | 'all'>('all');
+  const level = useLevelStore((s) => s.level);
 
   const stats = useMemo(() => {
     if (!data) return null;
@@ -109,8 +110,8 @@ export default function ProgressHome() {
     const byItem = tallyBy(last, (a) => a.itemId);
     const byFormula = tallyBy(last, (a) => {
       const p = parseItemId(a.itemId);
-      const t = p?.kind === 'calc' ? templateById.get(p.id) : undefined;
-      return t ? templateFormulas(t) : undefined;
+      const q = p?.kind === 'calc' ? questionById.get(p.id) : undefined;
+      return q ? questionFormulas(q) : undefined;
     });
 
     const weak: Weak[] = [
@@ -213,6 +214,8 @@ export default function ProgressHome() {
           {!stats.streak.today && stats.streak.current > 0 && (
             <p className="-mt-2 mb-4 text-xs text-muted">{tr('Answer one question today to keep your streak.')}</p>
           )}
+
+          {data && (level === 'gcse' || levelFilter === 'gcse') && <SkillMap attempts={data.attempts} />}
 
           {/* A column drops its last card’s margin, so the columns keep their own gap below. */}
           <div className="lg:mb-4 lg:columns-2 lg:gap-4">

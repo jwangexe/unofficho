@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ALL_TEMPLATES, CASE_PARTS, CASE_STUDIES, templateFormulas } from '@/data/templates';
-import { PAPERS, PAPER_TASKS, templateById } from '@/data/templates/papers';
+import { ALL_TEMPLATES, calcTemplateById, CASE_PARTS, CASE_STUDIES } from '@/data/templates';
+import { PAPER_LIST, PAPER_TASK_LIST, questionFormulas, type Question } from '@/data/templates/papers/catalogue';
+import { templateOf } from '@/data/templates/papers/load';
 import { instantiateCase, type CaseStudy } from '@/engine/caseStudy';
-import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
+import { instantiate, type CalcInstance } from '@/engine/template';
 import { templateAt } from '@/engine/standardK';
 import { itemId } from '@/storage/progress';
 import { EmptyFocus, FocusBanner, useDueIds, useFocus, type Focus } from '../focus';
@@ -10,6 +11,7 @@ import { Feed, type FeedHandle } from '@/ui/Feed';
 import { MECHANISMS } from '@/data/mechanisms';
 import type { Mechanism } from '@/engine/mechanism';
 import { MechanismCard, type MechanismItem } from '../mechanisms/MechanismCard';
+import { DealtFeed, useDealt, type Batch } from './dealt';
 import { QuestionCard } from './QuestionCard';
 import { PaperCard, PaperFeed } from './PaperFeed';
 import { useCalcStore } from './store';
@@ -104,6 +106,9 @@ function MechanismFeed({ pool }: { pool: readonly Mechanism[] }) {
   );
 }
 
+/** The version of a question for a level. Past-paper tasks have only one. */
+const atLevel = (q: Question, level: LevelPrefs['level']): Question => ('formulas' in q ? q : templateAt(q, level));
+
 const MODE_KEY = 'unofficho.calcMode';
 
 /**
@@ -111,13 +116,14 @@ const MODE_KEY = 'unofficho.calcMode';
  * multi-step problems included, since a weak spot may be one. Topic and formula focuses stay
  * within the level; due items and specific items are the student's own, so any level.
  */
-function focusPool(mode: TemplateMode, focus: Focus, due: Set<string> | null, prefs: LevelPrefs): Weighted<CalcTemplate>[] {
-  const base = mode === 'feed' ? [...ALL_TEMPLATES, ...CASE_PARTS, ...PAPER_TASKS] : filterPool(mode, prefs.level, false);
+function focusPool(mode: TemplateMode, focus: Focus, due: Set<string> | null, prefs: LevelPrefs): Weighted<Question>[] {
+  const base: readonly Question[] =
+    mode === 'feed' ? [...ALL_TEMPLATES, ...CASE_PARTS, ...PAPER_TASK_LIST] : filterPool(mode, prefs.level, false);
   const ownItems = !!focus.ids || focus.due;
   return (ownItems ? base.map((item) => ({ item, weight: 1 })) : weightedPool(base, prefs)).filter(
     ({ item: t }) =>
       (!focus.topic || t.topic === focus.topic) &&
-      (!focus.formula || [t, templateAt(t, prefs.level)].some((x) => templateFormulas(x).includes(focus.formula!))) &&
+      (!focus.formula || [t, atLevel(t, prefs.level)].some((x) => questionFormulas(x).includes(focus.formula!))) &&
       (!focus.ids || focus.ids.includes(itemId.calc(t.id))) &&
       (!focus.due || !!due?.has(itemId.calc(t.id))),
   );
@@ -131,19 +137,23 @@ const randomSeed = () => {
   }
 };
 
-/** Generate `n` more cards from `pool` by weight, never repeating the template of the card before. */
-function generate(pool: readonly Weighted<CalcTemplate>[], n: number, lastTemplate?: string): CalcInstance[] {
-  const out: CalcInstance[] = [];
-  let last = lastTemplate;
-  while (out.length < n) {
-    const t = pickWeighted(pool, Math.random, (x) => x.id === last);
-    const res = instantiate(t, randomSeed());
-    if (!res.ok) continue;
-    useCalcStore.getState().ensure(res.value);
-    out.push(res.value);
-    last = t.id;
+/** Choose `n` more questions from `pool` by weight, never repeating the one before. */
+function generate(pool: readonly Weighted<Question>[], level: LevelPrefs['level'], n: number, last?: string): Batch {
+  const ids: string[] = [];
+  while (ids.length < n) {
+    last = pickWeighted(pool, Math.random, (x) => x.id === last).id;
+    ids.push(last);
   }
-  return out;
+  return {
+    ids,
+    deal: (templates) =>
+      templates.flatMap((t) => {
+        const res = instantiate(templateAt(t, level), randomSeed());
+        if (!res.ok) return [];
+        useCalcStore.getState().ensure(res.value);
+        return [res.value];
+      }),
+  };
 }
 
 let caseCounter = 0;
@@ -159,13 +169,15 @@ function dealCase(pool: readonly Weighted<CaseStudy>[], last?: string): CalcInst
 function CaseFeed({ pool, exam, examSeconds }: { pool: readonly Weighted<CaseStudy>[]; exam: boolean; examSeconds: number }) {
   const [items, setItems] = useState<CalcInstance[]>(() => {
     const first = dealCase(pool);
-    return [...first, ...dealCase(pool, templateById.get(first[0]!.templateId)?.caseStudy?.id)];
+    return [...first, ...dealCase(pool, calcTemplateById.get(first[0]!.templateId)?.caseStudy?.id)];
   });
   const [locked, setLocked] = useState(false);
   const feed = useRef<FeedHandle>(null);
   const onIndexChange = useCallback(
     (i: number) =>
-      setItems((cur) => (i >= cur.length - 3 ? [...cur, ...dealCase(pool, templateById.get(cur.at(-1)!.templateId)?.caseStudy?.id)] : cur)),
+      setItems((cur) =>
+        i >= cur.length - 3 ? [...cur, ...dealCase(pool, calcTemplateById.get(cur.at(-1)!.templateId)?.caseStudy?.id)] : cur,
+      ),
     [pool],
   );
   return (
@@ -179,7 +191,7 @@ function CaseFeed({ pool, exam, examSeconds }: { pool: readonly Weighted<CaseStu
       render={(inst, i, active) => (
         <QuestionCard
           inst={inst}
-          template={templateById.get(inst.templateId)!}
+          template={calcTemplateById.get(inst.templateId)!}
           mode={exam ? 'exam' : 'case'}
           exam={exam}
           examSeconds={examSeconds}
@@ -200,50 +212,36 @@ function ModeFeed({
   examSeconds,
 }: {
   mode: TemplateMode;
-  pool: readonly Weighted<CalcTemplate>[];
+  pool: readonly Weighted<Question>[];
   level: LevelPrefs['level'];
   exam: boolean;
   examSeconds: number;
 }) {
-  const [items, setItems] = useState<CalcInstance[]>(() => generate(pool, 5));
+  // The pool as the feed opened: its `key` changes when the questions in it do.
+  const [next] = useState(() => (last?: string) => generate(pool, level, 5, last));
+  const cards = useDealt(next);
   const [locked, setLocked] = useState(false);
   const feed = useRef<FeedHandle>(null);
 
-  const onIndexChange = useCallback(
-    (i: number) => {
-      setItems((cur) => (i >= cur.length - 3 ? [...cur, ...generate(pool, 5, cur.at(-1)?.templateId)] : cur));
-    },
-    [pool],
-  );
-
   return (
-    <>
-      <Feed
-        ref={feed}
-        items={items}
-        getKey={(i) => i.key}
-        locked={locked}
-        itemLabel={tr('Question')}
-        onIndexChange={onIndexChange}
-        render={(inst, i, active) => {
-          const t = templateAt(templateById.get(inst.templateId)!, level);
-          const next = () => feed.current?.scrollTo(i + 1);
-          return (
-            // A focused feed can deal past-paper questions, which can be started again.
-            <PaperCard
-              inst={inst}
-              template={t}
-              mode={exam ? 'exam' : mode}
-              exam={exam}
-              examSeconds={examSeconds}
-              active={active}
-              onNext={next}
-              onSheetChange={setLocked}
-            />
-          );
-        }}
-      />
-    </>
+    <DealtFeed
+      dealt={cards}
+      feed={feed}
+      locked={locked}
+      render={(inst, i, active) => (
+        // A focused feed can deal past-paper questions, which can be started again.
+        <PaperCard
+          inst={inst}
+          template={templateAt(templateOf(inst.templateId)!, level)}
+          mode={exam ? 'exam' : mode}
+          exam={exam}
+          examSeconds={examSeconds}
+          active={active}
+          onNext={() => feed.current?.scrollTo(i + 1)}
+          onSheetChange={setLocked}
+        />
+      )}
+    />
   );
 }
 
@@ -283,14 +281,19 @@ export default function CalcHome() {
     () =>
       waiting || mode === 'mechanisms' || mode === 'case' || mode === 'papers'
         ? null
-        : (focus ? focusPool(mode, focus, due, prefs) : levelModePool(mode, prefs, exam)).map(({ item, weight }) => ({
-            item: templateAt(item, prefs.level),
-            weight,
-          })),
+        : focus
+          ? focusPool(mode, focus, due, prefs)
+          : levelModePool(mode, prefs, exam),
     [focus, due, mode, waiting, prefs, exam],
   );
   const count =
-    mode === 'mechanisms' ? mechPool.length : mode === 'case' ? casePool.length : mode === 'papers' ? PAPERS.length : (pool?.length ?? 0);
+    mode === 'mechanisms'
+      ? mechPool.length
+      : mode === 'case'
+        ? casePool.length
+        : mode === 'papers'
+          ? PAPER_LIST.length
+          : (pool?.length ?? 0);
 
   // Calculations teaches with three hints on the card itself; Mechanisms with Rad's tour on first visit. "?" replays either.
   // Neither shows while the level picker is up.

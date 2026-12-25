@@ -10,6 +10,7 @@ import { unitChoices, unitForDim } from '@/engine/units';
 import { D } from '@/engine/dims';
 import { elementChip } from '@/features/calc/store';
 import type { Result } from '@/engine/result';
+import { renderPages } from '@/prerender';
 
 const unwrap = <T>(r: Result<T>): T => {
   if (!r.ok) throw new Error(r.error.message);
@@ -33,6 +34,12 @@ describe('relative masses have no units', () => {
       for (const [label, q] of shown) if (relative.test(label)) expect(formatQuantity(q), label).not.toMatch(/mol/);
       for (const line of massesUsed(t, i)) if (relative.test(line)) expect(line).not.toMatch(/mol/);
     });
+
+  it('no worked-example page gives an Ar or Mr answer units', () => {
+    const answers = renderPages().flatMap((p) => p.html.replace(/<[^>]+>/g, '').match(/Answer: [AM]r\b[^=]*= .{12}/g) ?? []);
+    expect(answers.length).toBeGreaterThan(5);
+    expect(answers.filter((a) => /mol/.test(a))).toEqual([]);
+  });
 
   it('a molar mass keeps its units', () => {
     const t = all.find((x) => x.levels.includes('alevel') && x.masses)!;

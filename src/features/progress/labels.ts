@@ -3,7 +3,7 @@ import { conversionById, reactItems, reagentById } from '@/data';
 import { BOOK_OUTLINE, bookPageById, bookPages } from '@/data/book';
 import { CHAPTERS, type Chapter } from '@/data/schemas';
 import { mechanismById } from '@/data/mechanisms';
-import { templateById } from '@/data/templates/papers';
+import { questionById } from '@/data/templates/papers/catalogue';
 import { formulaById } from '@/engine/formulas';
 import { TOPIC_TAG } from '@/features/calc/topics';
 import { topicLabel } from '@/features/reagents/ReagentHeader';
@@ -43,7 +43,7 @@ export function itemName(id: string): string {
       return c ? `${c.from.name} → ${c.to.name}` : p.id;
     }
     case 'calc':
-      return templateById.get(p.id)?.title ?? p.id;
+      return questionById.get(p.id)?.title ?? p.id;
     case 'mech':
       return mechanismById.get(p.id)?.title ?? p.id;
     case 'book': {
@@ -87,7 +87,7 @@ export function itemLevels(id: string): readonly LevelId[] | undefined {
     case 'conversion':
       return conversionById.get(p.id)?.levels;
     case 'calc':
-      return templateById.get(p.id)?.levels;
+      return questionById.get(p.id)?.levels;
     case 'mech':
       return mechanismById.get(p.id)?.levels;
     case 'book':

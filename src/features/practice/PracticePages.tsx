@@ -3,7 +3,7 @@ import NotFound from '../notfound/NotFound';
 import { templateFormulas } from '@/data/templates';
 import { describeNode } from '@/engine/approach';
 import { formulaById } from '@/engine/formulas';
-import { formatQuantity } from '@/engine/quantity';
+import { formatAnswer, formatQuantity } from '@/engine/quantity';
 import type { CalcTemplate } from '@/engine/template';
 import { Page } from '@/ui/Page';
 import { Tex } from '@/ui/Tex';
@@ -69,7 +69,6 @@ export function PracticeView({ t }: { t: CalcTemplate }) {
   const inst = workedExample(t);
   const formulas = templateFormulas(t);
   const related = PRACTICE.filter((o) => o.topic === t.topic && o.id !== t.id);
-  const answer = inst.referenceValues[t.answer.node] ?? inst.expected;
 
   return (
     <Page>
@@ -118,7 +117,7 @@ export function PracticeView({ t }: { t: CalcTemplate }) {
         <p className="mt-3 rounded-xl border border-good/50 p-3">
           <span className="text-muted">Answer: </span>
           <span className="font-semibold">
-            {t.answer.label} = {formatQuantity(answer, 3)}
+            {t.answer.label} = {formatAnswer(inst.expected)}
           </span>
         </p>
       </Section>

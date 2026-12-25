@@ -1,0 +1,61 @@
+/*
+ * Printing a worksheet. Worksheets.tsx puts this in a <style> element, so it (and its @page rule) applies only while
+ * that page is open.
+ */
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  /* Black on white, whatever the theme. This outweighs [data-theme='dark']. */
+  :root:root {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --border: #777;
+    --text: #000;
+    --muted: #000;
+    --accent: #000;
+    --good: #000;
+    --grid: transparent;
+    color-scheme: light;
+  }
+
+  /* The app is one screen high with its own scroller, which would print as a single page. */
+  html,
+  body,
+  #root,
+  #root > div,
+  #main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  /* Only the page's content: no header, tab bar, footer or anything floating. */
+  #root > div > :not(main),
+  #root > div ~ *,
+  #main footer {
+    display: none !important;
+  }
+  #main > div {
+    max-width: none;
+    padding: 0;
+  }
+
+  .worksheet-item {
+    break-inside: avoid;
+  }
+  .worksheet-answers {
+    break-before: page;
+  }
+  .worksheet-working {
+    height: 35mm;
+  }
+}

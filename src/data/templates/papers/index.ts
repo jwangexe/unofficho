@@ -1,6 +1,7 @@
 /**
- * Past IChO papers, for the Past papers mode. Kept out of ../index.ts, which the first page a visitor opens loads: the
- * papers are large, so only the pages that show them (Calculations, Progress, Review) import this file.
+ * Every past IChO paper at once, for Review and the tests only: together they are over a megabyte. Calculations and
+ * Progress list them from catalogue.ts, and Calculations loads the ones it shows a year at a time with load.ts.
+ * After changing a paper, run node scripts/paper-catalogue.ts
  */
 import type { PaperProblem } from '@/engine/paper';
 import type { CalcTemplate } from '@/engine/template';

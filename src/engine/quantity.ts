@@ -65,6 +65,14 @@ export function formatQuantity(q: Quantity, sig = 3): string {
   return sym ? `${num} ${sym}` : num;
 }
 
+/** An answer to 3 significant figures; a relative mass worked out exactly to 1 decimal place keeps it (187.5, not 188). */
+export function formatAnswer(q: Quantity): string {
+  const shown = displayValue(q);
+  const tenths = shown * 10;
+  const exact = q.unit === 'rel' && Math.abs(tenths - Math.round(tenths)) < 1e-6 && Math.round(tenths) % 10 !== 0;
+  return formatQuantity(q, exact && shown >= 100 ? 4 : 3);
+}
+
 /** The same as formatQuantity, as LaTeX for KaTeX: "-92.4\,\mathrm{kJ\,mol^{-1}}". */
 export function formatQuantityTex(q: Quantity, sig = 3): string {
   const { latex } = getUnit(q.unit);

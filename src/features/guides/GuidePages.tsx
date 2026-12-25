@@ -179,6 +179,13 @@ export function GuideView({ g }: { g: Guide }) {
       </Section>
 
       {g.level === 'gcse' && <BoardTable />}
+      {g.level === 'gcse' && (
+        <p className="mt-3">
+          <Link to="/worksheets" className={`${link} inline-flex min-h-11 items-center`}>
+            Teachers: print a worksheet with answers
+          </Link>
+        </p>
+      )}
 
       {practice.length > 0 && (
         <Section title={`${scope.name} question types (${practice.length})`}>

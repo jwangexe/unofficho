@@ -5,7 +5,7 @@
  */
 import { formulaInScope } from '@/data/levels';
 import { CONSTANTS } from './constants';
-import { prettyFormula } from './elements';
+import { massLabel, massTableOf } from './elements';
 import { formulaById, FORMULAS } from './formulas';
 import { isFormulaNode, nodeLabel, type GraphNode, type Ref } from './graph';
 import { nameSpecies, reactionIn, speciesIn, type Place } from './species';
@@ -42,9 +42,13 @@ function refLabel(t: CalcTemplate, ref: Ref): string {
   if (ref.startsWith('g.')) {
     const key = ref.slice(2);
     const formula = t.masses?.[key];
-    return t.given.find((g) => g.key === key)?.label ?? (formula ? `M(${prettyFormula(formula)})` : tr('the relative mass'));
+    return t.given.find((g) => g.key === key)?.label ?? (formula ? massLabel(formula, massTableOf(t.levels)) : tr('the relative mass'));
   }
-  if (ref.startsWith('c.')) return CONSTANTS.find((c) => `c.${c.id}` === ref)?.label ?? ref;
+  if (ref.startsWith('c.')) {
+    const c = CONSTANTS.find((x) => `c.${x.id}` === ref);
+    // A caption is plain text, where N_A and k_B read badly.
+    return c && /_[AB]$/.test(c.label) ? `the ${c.name}` : (c?.label ?? ref);
+  }
   if (ref.startsWith('#')) return ref.slice(1);
   const id = ref.slice(2);
   const n = [...t.reference, ...(t.misconceptions ?? []).flatMap((m) => m.reference)].find((x) => x.id === id);
@@ -105,9 +109,12 @@ export function describeNode(t: CalcTemplate, n: GraphNode): ApproachOption {
       break;
     case 'sum':
       detail = n.inputs
-        .map((_, i) => `${n.coefs[i]}·${labels[i]}`)
-        .join(' + ')
-        .replace(/\+ -/g, '− ');
+        .map((_, i) => {
+          const coef = n.coefs[i]!;
+          const size = Math.abs(coef);
+          return `${coef < 0 ? (i ? ' − ' : '−') : i ? ' + ' : ''}${size === 1 ? '' : `${size} × `}${labels[i]}`;
+        })
+        .join('');
       break;
     case 'convert':
       detail = tr('{0} to new units', labels[0]!);

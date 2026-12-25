@@ -261,6 +261,9 @@ export function QuestionCard({
           steps: flowComputed ? flowComputed.length : card.steps.length,
           revealed: card.revealed,
           diagnoses: result.diagnoses,
+          mistakes: result.mistakes.flatMap(({ type, step, skill }) => (type ? [{ type, step, skill }] : [])),
+          // The right answer was in the working, but something else was submitted.
+          ...(!result.correct && result.matched.includes(t.answer.node) && { solved: true }),
           ...(exam && { timeMs: elapsed }),
         },
       });

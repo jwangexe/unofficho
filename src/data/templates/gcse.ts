@@ -43,11 +43,15 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'Mr', op: 'sum', inputs: ['g.X', 'g.N', 'g.O'], coefs: [1, 1, 3] }],
         answer: 'Mr',
         message: 'The 2 outside the bracket doubles everything inside it: 2 N and 6 O.',
+        type: 'ratio',
+        skill: 'formula-mass',
       },
       {
         reference: [{ id: 'Mr', op: 'sum', inputs: ['g.X', 'g.N', 'g.O'], coefs: [1, 1, 6] }],
         answer: 'Mr',
         message: 'The 2 outside the bracket applies to the N as well as the O.',
+        type: 'ratio',
+        skill: 'formula-mass',
       },
     ],
     wordings: ['Calculate the relative formula mass of {name}, {formula}.', 'What is the $M_\\mathrm{r}$ of {formula}?'],
@@ -80,11 +84,15 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'Mr', op: 'sum', inputs: ['g.X', 'g.S', 'g.O'], coefs: [2, 1, 4] }],
         answer: 'Mr',
         message: 'There are three sulfate groups, so count 3 S and 12 O.',
+        type: 'ratio',
+        skill: 'formula-mass',
       },
       {
         reference: [{ id: 'Mr', op: 'sum', inputs: ['g.X', 'g.S', 'g.O'], coefs: [1, 3, 12] }],
         answer: 'Mr',
         message: 'The small 2 after the metal means two atoms of it.',
+        type: 'ratio',
+        skill: 'formula-mass',
       },
     ],
     wordings: ['Calculate the relative formula mass of {name}, {formula}.', 'What is the $M_\\mathrm{r}$ of {formula}?'],
@@ -114,6 +122,8 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'two', op: 'sum', inputs: ['g.Mr', 'g.C', 'g.O'], coefs: [1, -1, -3] }],
         answer: 'two',
         message: 'That is the mass of two X atoms. Halve it for one.',
+        type: 'ratio',
+        skill: 'formula-mass',
       },
     ],
     wordings: [
@@ -157,6 +167,8 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     answer: { node: 'Ar', label: 'Ar', unit: '1' },
     tolerance: { abs: 0.06 },
+    // Mass numbers 2 apart have the one between as their plain average, so the answer must not round to it.
+    constraint: (v) => !(v.b! - v.a! === 2 && v.q! >= 0.24),
     misconceptions: [
       {
         reference: [
@@ -166,6 +178,8 @@ export const gcseTemplates: CalcTemplate[] = [
         answer: 'Ar',
         message:
           'That is the plain average. Multiply each mass number by its abundance, because there is more of one isotope than the other.',
+        type: 'concept',
+        skill: 'isotopes',
       },
       {
         reference: [
@@ -175,6 +189,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'Ar',
         message: 'The abundances look swapped. Match each one to its own mass number.',
+        type: 'formula',
+        skill: 'isotopes',
       },
     ],
     wordings: [
@@ -195,8 +211,9 @@ export const gcseTemplates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       a: { unit: '1', min: 20, max: 90, decimals: 0 },
-      p: { unit: '%', min: 50, max: 80, decimals: 1 },
-      q: { unit: '%', min: 5, max: 18, decimals: 1 },
+      // Mostly the lightest, as in magnesium, so that the answer never rounds to the plain average.
+      p: { unit: '%', min: 76, max: 85, decimals: 1 },
+      q: { unit: '%', min: 5, max: 12, decimals: 1 },
     },
     setup: [
       { id: 'b', op: 'add', inputs: ['p.a', '#1'] },
@@ -227,6 +244,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'Ar',
         message: 'That is the plain average of the mass numbers. Multiply each one by its abundance first.',
+        type: 'concept',
+        skill: 'isotopes',
       },
     ],
     wordings: [
@@ -276,6 +295,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'P',
         message: 'There are three oxygen atoms in the formula, so use 3 × 16.',
+        type: 'ratio',
+        skill: 'percentage-by-mass',
       },
     ],
     wordings: ['Calculate the percentage by mass of oxygen in {name}, {formula}.', 'What percentage of the mass of {formula} is oxygen?'],
@@ -309,6 +330,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'mN',
         message: 'Ammonium nitrate, NH₄NO₃, has two nitrogen atoms. Count both.',
+        type: 'ratio',
+        skill: 'percentage-by-mass',
       },
     ],
     wordings: [
@@ -408,6 +431,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'N',
         message: 'That counts atoms. The question asks for molecules of CO₂.',
+        type: 'concept',
+        skill: 'particles',
       },
     ],
     wordings: [
@@ -523,6 +548,8 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'x', op: 'div', inputs: ['g.mC', 'g.mT'] }],
         answer: 'x',
         message: 'That is the ratio of masses. Divide each mass by its Ar first, to get the ratio of atoms.',
+        type: 'concept',
+        skill: 'empirical',
       },
     ],
     wordings: [
@@ -573,6 +600,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'x',
         message: 'Subtract the carbon first: only the rest of the mass is hydrogen.',
+        type: 'concept',
+        skill: 'empirical',
       },
     ],
     wordings: [
@@ -625,6 +654,9 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'N', op: 'div', inputs: ['g.Mr', 'g.C'] }],
         answer: 'N',
         message: 'Divide Mr by the mass of the whole empirical formula, hydrogen included.',
+        type: 'concept',
+        skill: 'molecular',
+        step: 'unit',
       },
     ],
     wordings: [
@@ -657,7 +689,7 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     given: [
       { key: 'm1', label: 'm(CaCO₃), first', from: 'p.m1' },
-      { key: 'p1', label: 'm(CaO), first', from: 'n.p1', unit: 'g', decimals: 1 },
+      { key: 'p1', label: 'm(CaO), first', from: 'n.p1', unit: 'g', decimals: 2 },
       { key: 'm2', label: 'm(CaCO₃), second', from: 'p.m2' },
     ],
     reference: [
@@ -673,6 +705,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'p2',
         message: 'Masses go up by multiplying, not by adding the same amount to each.',
+        type: 'concept',
+        skill: 'reacting-masses',
       },
     ],
     wordings: [
@@ -703,7 +737,7 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     given: [
       { key: 'm1', label: 'm(CuCO₃), first', from: 'p.m1' },
-      { key: 'p1', label: 'm(CuO), first', from: 'n.p1', unit: 'g', decimals: 1 },
+      { key: 'p1', label: 'm(CuO), first', from: 'n.p1', unit: 'g', decimals: 2 },
       { key: 'm2', label: 'm(CuCO₃), second', from: 'p.m2' },
     ],
     reference: [
@@ -720,6 +754,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'g2',
         message: 'That is the copper oxide left behind. The carbon dioxide is the mass that went missing.',
+        type: 'concept',
+        skill: 'reacting-masses',
       },
     ],
     wordings: [
@@ -750,7 +786,7 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     given: [
       { key: 'm1', label: 'm(Mg), first', from: 'p.m1' },
-      { key: 'p1', label: 'm(MgO), first', from: 'n.p1', unit: 'g', decimals: 1 },
+      { key: 'p1', label: 'm(MgO), first', from: 'n.p1', unit: 'g', decimals: 2 },
       { key: 'p2', label: 'm(MgO), wanted', from: 'p.p2' },
     ],
     reference: [
@@ -766,6 +802,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'm2',
         message: 'The magnesium needed must weigh less than the oxide it makes. Turn the ratio the other way up.',
+        type: 'ratio',
+        skill: 'reacting-masses',
       },
     ],
     wordings: [
@@ -801,6 +839,9 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'p',
         message: 'The equation has 2Mg and 2MgO, so one mole of magnesium makes one mole of magnesium oxide.',
+        type: 'ratio',
+        skill: 'reacting-masses',
+        step: 'n',
       },
     ],
     wordings: [
@@ -836,6 +877,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'mF',
         message: 'Each mole of Fe₂O₃ makes two moles of iron. Use the numbers in the equation.',
+        type: 'ratio',
+        skill: 'reacting-masses',
       },
     ],
     wordings: [
@@ -894,6 +937,9 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'mF',
         message: 'There is more Fe₂O₃ than the aluminium can use up. The limiting reactant, aluminium, decides how much iron forms.',
+        type: 'concept',
+        skill: 'limiting',
+        step: 'need',
       },
     ],
     wordings: [
@@ -914,7 +960,7 @@ export const gcseTemplates: CalcTemplate[] = [
     difficulty: 3,
     params: {
       nH: { unit: 'mol', min: 0.05, max: 0.4, decimals: 3 },
-      k: { unit: '1', min: 1.2, max: 2, decimals: 2 },
+      k: { unit: '1', min: 1.2, max: 1.9, decimals: 2 },
     },
     masses: { A: 'Mg', M: 'MgCl2' },
     setup: [
@@ -946,11 +992,16 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'm',
         message: 'The magnesium is in excess. The acid runs out first, so work from the moles of HCl.',
+        type: 'concept',
+        skill: 'limiting',
       },
       {
         reference: [{ id: 'm', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'g.nH', M: 'g.M' } }],
         answer: 'm',
         message: 'It takes two moles of HCl to make one mole of MgCl₂, so halve the moles of acid.',
+        type: 'ratio',
+        skill: 'reacting-masses',
+        step: 'need',
       },
     ],
     wordings: [
@@ -1002,6 +1053,8 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'x', op: 'div', inputs: ['g.mO', 'g.m'] }],
         answer: 'x',
         message: 'That is the ratio of masses. The numbers in an equation are a ratio of moles.',
+        type: 'concept',
+        skill: 'balancing',
       },
     ],
     wordings: [
@@ -1140,6 +1193,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'm',
         message: 'That is the mass for 1 dm³. Find the moles in the volume you are making first.',
+        type: 'formula',
+        skill: 'conc-mol',
       },
     ],
     wordings: [
@@ -1175,6 +1230,8 @@ export const gcseTemplates: CalcTemplate[] = [
       { id: 'c', label: 'c(HCl)', formula: 'concentration', solveFor: 'c', inputs: { n: 'n.n', V: 'g.Va' } },
     ],
     answer: { node: 'c', label: 'c(HCl)', unit: 'mol/dm3' },
+    // Nearly equal volumes hide a swap, and make a rounded answer look like one.
+    constraint: (v) => Math.abs(v.Va! / v.Vb! - 1) > 0.05,
     misconceptions: [
       {
         reference: [
@@ -1183,6 +1240,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'c',
         message: 'The volumes are swapped. Use the sodium hydroxide’s own volume to find its moles.',
+        type: 'formula',
+        skill: 'titration',
       },
     ],
     wordings: [
@@ -1225,6 +1284,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'c',
         message: 'Each mole of Na₂CO₃ reacts with two moles of HCl. Double the moles.',
+        type: 'ratio',
+        skill: 'titration',
       },
       {
         reference: [
@@ -1234,6 +1295,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'c',
         message: 'The ratio is the wrong way round: there are more moles of HCl than of Na₂CO₃.',
+        type: 'ratio',
+        skill: 'titration',
       },
     ],
     wordings: [
@@ -1320,6 +1383,9 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'V',
         message: 'The 2 in the equation belongs to HCl. One mole of magnesium gives one mole of hydrogen.',
+        type: 'ratio',
+        skill: 'reacting-masses',
+        step: 'n',
       },
     ],
     wordings: [
@@ -1356,6 +1422,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'Y',
         message: 'That is the percentage lost. The yield is the share that was made.',
+        type: 'concept',
+        skill: 'yield',
       },
     ],
     wordings: [
@@ -1399,6 +1467,9 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'Y', formula: 'percentage-yield', solveFor: 'Y', inputs: { act: 'g.act', theo: 'g.m' } }],
         answer: 'Y',
         message: 'Compare the copper oxide made with the copper oxide that was possible, not with the copper carbonate you started with.',
+        type: 'concept',
+        skill: 'yield',
+        step: 'theo',
       },
     ],
     wordings: [
@@ -1440,6 +1511,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'AE',
         message: 'The equation makes two atoms of the metal, so use twice its relative atomic mass.',
+        type: 'ratio',
+        skill: 'atom-economy',
       },
       {
         reference: [
@@ -1449,6 +1522,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'AE',
         message: 'There are two Al in the equation. Count them both.',
+        type: 'ratio',
+        skill: 'atom-economy',
       },
     ],
     wordings: [
@@ -1502,6 +1577,8 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'AE', op: 'div', inputs: ['g.P', 'g.A'] }],
         answer: 'AE',
         message: 'Divide by the total for all the reactants. Sodium hydroxide counts too.',
+        type: 'concept',
+        skill: 'atom-economy',
       },
     ],
     wordings: [
@@ -1547,6 +1624,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'dH',
         message: 'Subtract the other way round: bonds broken minus bonds made. An exothermic reaction has a negative energy change.',
+        type: 'sign',
+        skill: 'bond-energies',
       },
       {
         reference: [
@@ -1555,6 +1634,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'dH',
         message: 'Two HCl molecules form, so two H–Cl bonds are made.',
+        type: 'ratio',
+        skill: 'bond-energies',
       },
     ],
     wordings: [
@@ -1598,6 +1679,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'dH',
         message: 'Two NH₃ molecules form, with three N–H bonds each: six bonds in all.',
+        type: 'ratio',
+        skill: 'bond-energies',
       },
       {
         reference: [
@@ -1607,6 +1690,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'dH',
         message: 'Subtract the other way round: bonds broken minus bonds made.',
+        type: 'sign',
+        skill: 'bond-energies',
       },
     ],
     wordings: [
@@ -1650,6 +1735,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'dH',
         message: 'Subtract the other way round: bonds broken minus bonds made. This reaction takes in energy, so the answer is positive.',
+        type: 'sign',
+        skill: 'bond-energies',
       },
     ],
     wordings: [
@@ -1685,6 +1772,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'rate',
         message: 'That is the rate for each minute. The time is in seconds, so give the rate for each second.',
+        type: 'units',
+        skill: 'mean-rate',
       },
     ],
     wordings: [
@@ -1724,6 +1813,8 @@ export const gcseTemplates: CalcTemplate[] = [
         reference: [{ id: 'rate', op: 'div', inputs: ['g.m1', 'g.t'] }],
         answer: 'rate',
         message: 'Use the change in mass, not the mass of the whole flask.',
+        type: 'concept',
+        skill: 'mean-rate',
       },
     ],
     wordings: [
@@ -1775,6 +1866,8 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     reference: [{ id: 'Rf', formula: 'rf', solveFor: 'Rf', inputs: { spot: 'g.spot', front: 'g.front' } }],
     answer: { node: 'Rf', label: 'Rf', unit: '1' },
+    // 2 decimal places, as an Rf is usually given.
+    tolerance: { abs: 0.006 },
     wordings: [
       'On a paper chromatogram a dye moves {spot} from the start line while the solvent moves {front}. Calculate the $R_\\mathrm{f}$ value of the dye.',
       'The solvent front is {front} from the start line and a spot is {spot} from it. What is the $R_\\mathrm{f}$ value of the spot?',
@@ -1798,11 +1891,15 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     reference: [{ id: 'spot', label: 'Distance moved by spot', formula: 'rf', solveFor: 'spot', inputs: { Rf: 'g.Rf', front: 'g.front' } }],
     answer: { node: 'spot', label: 'distance moved', unit: 'cm' },
+    // In metres: to the nearest millimetre, as a ruler gives it.
+    tolerance: { abs: 0.0006 },
     misconceptions: [
       {
         reference: [{ id: 'spot', op: 'div', inputs: ['g.front', 'g.Rf'] }],
         answer: 'spot',
         message: 'A spot cannot move further than the solvent. Multiply by Rf instead of dividing.',
+        type: 'formula',
+        skill: 'rf',
       },
     ],
     wordings: [
@@ -1916,6 +2013,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'dH',
         message: 'Burning gives out heat, so ΔH is negative.',
+        type: 'sign',
+        skill: 'molar-enthalpy',
       },
     ],
     wordings: [
@@ -1967,6 +2066,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'dH',
         message: 'In Q = mcΔT, m is the mass of water heated, not the mass of methanol burned.',
+        type: 'formula',
+        skill: 'heat',
       },
       {
         reference: [
@@ -1976,6 +2077,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'dH',
         message: 'Burning gives out heat, so ΔH is negative.',
+        type: 'sign',
+        skill: 'molar-enthalpy',
       },
     ],
     wordings: [
@@ -2007,11 +2110,15 @@ export const gcseTemplates: CalcTemplate[] = [
       { id: 'P', label: '% of water', op: 'div', inputs: ['n.w', 'g.m1'] },
     ],
     answer: { node: 'P', label: '% of water by mass', unit: '%' },
+    // Near half water, dividing the wrong mass gives the right answer.
+    constraint: (v) => Math.abs(v.m2! / v.m1! - 0.5) > 0.02,
     misconceptions: [
       {
         reference: [{ id: 'P', op: 'div', inputs: ['g.m2', 'g.m1'] }],
         answer: 'P',
         message: 'That is the percentage of the salt left behind. The water is the mass that was lost.',
+        type: 'concept',
+        skill: 'water',
       },
       {
         reference: [
@@ -2020,6 +2127,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'P',
         message: 'Divide by the mass of the crystals before heating, because the water was part of them.',
+        type: 'concept',
+        skill: 'water',
       },
     ],
     wordings: [
@@ -2082,6 +2191,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'x',
         message: 'Use the mass left after heating for the anhydrous salt, not the mass at the start.',
+        type: 'concept',
+        skill: 'water',
       },
     ],
     wordings: [
@@ -2118,6 +2229,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'P',
         message: 'That is the percentage of impurities. The purity is the share that is copper.',
+        type: 'concept',
+        skill: 'purity',
       },
     ],
     wordings: [
@@ -2151,6 +2264,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'S',
         message: 'Solubility is for 100 g of water, not 100 g of solution. Divide by the mass of water.',
+        type: 'concept',
+        skill: 'solubility',
       },
     ],
     wordings: [
@@ -2193,6 +2308,8 @@ export const gcseTemplates: CalcTemplate[] = [
         ],
         answer: 'm',
         message: 'That is the mass for 100 g of water. Scale it to the mass of water in the question.',
+        type: 'ratio',
+        skill: 'solubility',
       },
     ],
     wordings: [

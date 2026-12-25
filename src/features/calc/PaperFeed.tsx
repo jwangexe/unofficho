@@ -1,7 +1,9 @@
-import { useCallback, useRef, useState, type ComponentProps } from 'react';
-import { PAPERS, templateById } from '@/data/templates/papers';
-import { instantiate, type CalcInstance } from '@/engine/template';
-import { Feed, type FeedHandle } from '@/ui/Feed';
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react';
+import { PAPER_LIST } from '@/data/templates/papers/catalogue';
+import { templateOf } from '@/data/templates/papers/load';
+import { instantiate } from '@/engine/template';
+import type { FeedHandle } from '@/ui/Feed';
+import { DealtFeed, useDealt, type Batch } from './dealt';
 import { QuestionCard } from './QuestionCard';
 import { tr } from '@/i18n';
 import { usePaperMarks } from './paperMarks';
@@ -18,31 +20,34 @@ const savedProblem = () => {
   }
   return Math.max(
     0,
-    PAPERS.findIndex((p) => p.id === id),
+    PAPER_LIST.findIndex((p) => p.id === id),
   );
 };
 
 let dealt = 0;
 /** Every task of a problem, in the paper's order. The numbers are the paper's own, so the seed does not matter. */
-function dealProblem(index: number): CalcInstance[] {
-  dealt++;
-  return PAPERS[index]!.tasks.flatMap((t) => {
-    const r = instantiate(t, 1);
-    if (!r.ok) return [];
-    const inst = { ...r.value, key: `${r.value.key}~paper${dealt}` };
-    useCalcStore.getState().ensure(inst);
-    return [inst];
-  });
-}
+const dealProblem = (index: number): Batch => ({
+  ids: PAPER_LIST[index]!.tasks.map((t) => t.id),
+  deal: (templates) => {
+    dealt++;
+    return templates.flatMap((t) => {
+      const r = instantiate(t, 1);
+      if (!r.ok) return [];
+      const inst = { ...r.value, key: `${r.value.key}~paper${dealt}` };
+      useCalcStore.getState().ensure(inst);
+      return [inst];
+    });
+  },
+});
 
-const problemOf = (i: CalcInstance) => PAPERS.findIndex((p) => p.id === templateById.get(i.templateId)?.caseStudy?.id);
-const after = (index: number) => (index + 1) % PAPERS.length;
+const problemByTask = new Map(PAPER_LIST.flatMap((p, i) => p.tasks.map((t) => [t.id, i] as const)));
+const after = (index: number) => (index + 1) % PAPER_LIST.length;
 
 /** A tick once every question is done, and before that how many are. In front, as a phone cuts long titles short. */
 const withDone = (name: string, { done, of }: { done: number; of: number }) =>
   done === 0 ? name : done === of ? `✓ ${name}` : `${tr('{0}/{1} done', done, of)} · ${name}`;
 
-const YEARS = [...new Set(PAPERS.map((p) => p.year))];
+const YEARS = [...new Set(PAPER_LIST.map((p) => p.year))];
 
 /** Past papers: a list of problems to pick from, and a feed that runs on from the one picked. */
 export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeconds: number; full: boolean }) {
@@ -50,7 +55,7 @@ export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeco
   const [at, setAt] = useState(savedProblem);
   const [start, setStart] = useState(0);
   const marks = usePaperMarks((s) => s.marks);
-  const doneIn = (problems: typeof PAPERS) => {
+  const doneIn = (problems: typeof PAPER_LIST) => {
     const tasks = problems.flatMap((p) => p.tasks);
     return { done: tasks.filter((t) => marks[t.id]?.done).length, of: tasks.length };
   };
@@ -58,7 +63,7 @@ export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeco
   const show = useCallback((index: number) => {
     setAt(index);
     try {
-      localStorage.setItem(PROBLEM_KEY, PAPERS[index]!.id);
+      localStorage.setItem(PROBLEM_KEY, PAPER_LIST[index]!.id);
     } catch {
       // Not persisted in private mode; fine.
     }
@@ -79,8 +84,8 @@ export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeco
             className="min-h-11 w-full max-w-xl truncate rounded-md border border-border bg-surface-2 px-2 text-base"
           >
             {YEARS.map((year) => (
-              <optgroup key={year} label={withDone(`IChO ${year}`, doneIn(PAPERS.filter((p) => p.year === year)))}>
-                {PAPERS.map((p, i) => ({ p, i }))
+              <optgroup key={year} label={withDone(`IChO ${year}`, doneIn(PAPER_LIST.filter((p) => p.year === year)))}>
+                {PAPER_LIST.map((p, i) => ({ p, i }))
                   .filter(({ p }) => p.year === year)
                   .map(({ p, i }) => (
                     <option key={p.id} value={i}>
@@ -93,45 +98,44 @@ export function PaperFeed({ exam, examSeconds, full }: { exam: boolean; examSeco
         </label>
       </div>
       <div className="min-h-0 flex-1">
-        <ProblemFeed key={`${start}|${exam}`} first={at} exam={exam} examSeconds={examSeconds} onProblem={show} />
+        <ProblemFeed key={`${start}|${exam}`} at={at} exam={exam} examSeconds={examSeconds} onProblem={show} />
       </div>
     </div>
   );
 }
 
 function ProblemFeed({
-  first,
+  at,
   exam,
   examSeconds,
   onProblem,
 }: {
-  first: number;
+  at: number;
   exam: boolean;
   examSeconds: number;
   onProblem: (index: number) => void;
 }) {
-  const [items, setItems] = useState<CalcInstance[]>(() => [...dealProblem(first), ...dealProblem(after(first))]);
+  // The problem picked, then each one after it. `at` moves with the feed; the start does not.
+  const [first] = useState(at);
+  const next = useCallback((last?: string) => dealProblem(last === undefined ? first : after(problemByTask.get(last)!)), [first]);
+  const cards = useDealt(next);
   const [locked, setLocked] = useState(false);
   const feed = useRef<FeedHandle>(null);
-  const onIndexChange = useCallback(
-    (i: number) => {
-      onProblem(problemOf(items[i]!));
-      if (i >= items.length - 3) setItems([...items, ...dealProblem(after(problemOf(items.at(-1)!)))]);
-    },
-    [items, onProblem],
-  );
+  // The list shows the problem on screen, including one that has only just loaded.
+  const task = cards.items[cards.index]?.templateId;
+  useEffect(() => {
+    const problem = task === undefined ? undefined : problemByTask.get(task);
+    if (problem !== undefined && problem !== at) onProblem(problem);
+  }, [task, at, onProblem]);
   return (
-    <Feed
-      ref={feed}
-      items={items}
-      getKey={(i) => i.key}
+    <DealtFeed
+      dealt={cards}
+      feed={feed}
       locked={locked}
-      itemLabel={tr('Question')}
-      onIndexChange={onIndexChange}
       render={(inst, i, active) => (
         <PaperCard
           inst={inst}
-          template={templateById.get(inst.templateId)!}
+          template={templateOf(inst.templateId)!}
           mode={exam ? 'exam' : 'papers'}
           exam={exam}
           examSeconds={examSeconds}

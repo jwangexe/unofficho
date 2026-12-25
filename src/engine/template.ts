@@ -4,7 +4,7 @@
  * precision shown on its chip, and computes the expected answer by running the reference
  * graph on those rounded givens, so the answer always matches the numbers on screen.
  */
-import { massDecimals, massTableOf, massUnit, molarMass, prettyFormula, spellMass } from './elements';
+import { massDecimals, massLabel, massTableOf, massUnit, molarMass, spellMass } from './elements';
 import { evaluateGraph, isFormulaNode, type GraphNode, type Ref } from './graph';
 import { convert, displayValue, formatQuantity, fromSI, qty, type QKind, type Quantity } from './quantity';
 import { formatQuantityTex } from './quantity';
@@ -12,6 +12,7 @@ import { fail, ok, type Result } from './result';
 import type { Standard } from './ops';
 import type { PaperRef } from './paper';
 import { getUnit } from './units';
+import type { MistakeType } from './mistakes';
 import type { GcseSkill } from '@/data/levels/courses';
 import type { LevelId } from '@/data/levels/types';
 
@@ -58,6 +59,12 @@ export interface Misconception {
   reference: GraphNode[];
   answer: string;
   message: string;
+  /** The kind of slip (see mistakes.ts). Every GCSE one has this and `skill`; the others are still to be labelled. */
+  type?: MistakeType;
+  /** The calculation type it shows a gap in: one of the question's own `skills`. */
+  skill?: GcseSkill;
+  /** The reference step it happens at. Worked out from the numbers; needed only where the wrong route skips earlier steps. */
+  step?: string;
 }
 
 export interface CalcTemplate {
@@ -260,11 +267,9 @@ function massChips(t: CalcTemplate, variant?: Variant): MassChip[] {
   const table = massTableOf(t.levels);
   return Object.entries({ ...t.masses, ...variant?.masses }).map(([key, formula]) => {
     const value = molarMass(formula, table);
-    const element = /^[A-Z][a-z]?$/.test(formula);
     return {
       key,
-      // GCSE papers say Ar and Mr; later ones M.
-      label: `${table === 'gcse' ? (element ? 'Ar' : 'Mr') : 'M'}(${prettyFormula(formula)})`,
+      label: massLabel(formula, table),
       formula,
       sum: spellMass(formula, table),
       q: qty(value, massUnit(table)),
@@ -336,8 +341,11 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
     for (const m of t.misconceptions ?? []) {
       const res = evaluateGraph(m.reference, genv);
       const q = res.ok ? res.value[`n.${m.answer}`] : undefined;
-      // A misconception that happens to give the right answer for this instance is not useful.
-      if (q && !relClose(q.value, expected.value, 0.02)) misconceptionValues.push({ message: m.message, q });
+      // A misconception that happens to give (nearly) the right answer for this instance is not useful.
+      const tol = t.tolerance;
+      const same =
+        q && (typeof tol === 'object' ? Math.abs(q.value - expected.value) <= 2 * tol.abs : relClose(q.value, expected.value, 0.02));
+      if (q && !same) misconceptionValues.push({ message: m.message, q });
     }
 
     const words = variant?.words ?? {};

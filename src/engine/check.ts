@@ -3,11 +3,12 @@
  */
 import { D, eqDim, isDimensionless } from './dims';
 import { evaluateGraph } from './graph';
-import { asRelativeMass, type Quantity } from './quantity';
+import { asRelativeMass, formatAnswer, type Quantity } from './quantity';
 import { overStandard, standardPowers } from './ops';
 import { standardOf } from './standardK';
 import { getUnit } from './units';
 import { relClose, startingValues, type CalcInstance, type CalcTemplate, type Tolerance } from './template';
+import { locateGiven, locateSlip, type Mistake, type MistakeType } from './mistakes';
 import { tr } from '@/i18n';
 
 export interface CheckResult {
@@ -16,6 +17,8 @@ export interface CheckResult {
   expected: Quantity;
   submitted: Quantity;
   diagnoses: string[];
+  /** The same messages, with the kind of slip and the step where they are known. */
+  mistakes: Mistake[];
   /** Reference steps whose value you also computed (any order, any route). */
   matched: string[];
   missed: string[];
@@ -46,6 +49,7 @@ export function compareRoute(inst: CalcInstance, computed: readonly Quantity[]) 
 }
 
 interface Perturbation {
+  type: MistakeType;
   apply: (q: Quantity) => Quantity;
   message: (label: string) => string;
   applies: (q: Quantity) => boolean;
@@ -56,73 +60,107 @@ const isTimeLike = (q: Quantity) => eqDim(q.dim, D.time) || eqDim(q.dim, D.frequ
 
 const PERTURBATIONS: Perturbation[] = [
   {
+    type: 'units',
     applies: (q) => isTemp(q) && q.kind !== 'delta-temp',
     apply: (q) => ({ ...q, value: q.value - 273.15 }),
     message: (l) => tr('{0} looks like it was used in °C. Temperatures in these formulas must be in kelvin', l),
   },
   {
+    type: 'units',
     applies: (q) => !isTemp(q) && !isDimensionless(q.dim),
     apply: (q) => ({ ...q, value: q.value * 1000 }),
     message: (l) => tr('{0} is out by a factor of 1000: check the unit prefix (kJ vs J, kPa vs Pa, dm³ vs cm³)', l),
   },
   {
+    type: 'units',
     applies: (q) => !isTemp(q) && !isDimensionless(q.dim),
     apply: (q) => ({ ...q, value: q.value / 1000 }),
     message: (l) => tr('{0} is out by a factor of 1000: check the unit prefix (kJ vs J, kPa vs Pa, dm³ vs cm³)', l),
   },
   {
+    type: 'units',
     applies: isTimeLike,
     apply: (q) => ({ ...q, value: eqDim(q.dim, D.time) ? q.value / 60 : q.value * 60 }),
     message: (l) => tr('{0} seems to have been used in minutes instead of seconds (or vice versa)', l),
   },
   {
+    type: 'sign',
     applies: (q) => !isTemp(q) && q.value !== 0,
     apply: (q) => ({ ...q, value: -q.value }),
     message: (l) => tr('{0} seems to have been used with the wrong sign', l),
   },
 ];
 
-const RATIOS: { r: number; message: string }[] = [
-  { r: -1, message: tr('Right size, wrong sign. Check the sign convention.') },
-  { r: 1000, message: tr('Out by a factor of 1000: J vs kJ (or another unit prefix)?') },
-  { r: 1 / 1000, message: tr('Out by a factor of 1000: J vs kJ (or another unit prefix)?') },
-  { r: Math.LN10, message: tr('Out by ln 10 ≈ 2.303: ln and log₁₀ mixed up?') },
-  { r: 1 / Math.LN10, message: tr('Out by ln 10 ≈ 2.303: ln and log₁₀ mixed up?') },
+const RATIOS: { r: number; type: MistakeType; message: string }[] = [
+  { r: -1, type: 'sign', message: tr('Right size, wrong sign. Check the sign convention.') },
+  { r: 1000, type: 'units', message: tr('Out by a factor of 1000: J vs kJ (or another unit prefix)?') },
+  { r: 1 / 1000, type: 'units', message: tr('Out by a factor of 1000: J vs kJ (or another unit prefix)?') },
+  { r: 10, type: 'arithmetic', message: tr('Out by a factor of 10: check the decimal point.') },
+  { r: 1 / 10, type: 'arithmetic', message: tr('Out by a factor of 10: check the decimal point.') },
+  { r: Math.LN10, type: 'formula', message: tr('Out by ln 10 ≈ 2.303: ln and log₁₀ mixed up?') },
+  { r: 1 / Math.LN10, type: 'formula', message: tr('Out by ln 10 ≈ 2.303: ln and log₁₀ mixed up?') },
   ...[2, 3, 4, 6].flatMap((k) => [
-    { r: k, message: tr('Out by a factor of {0}: check stoichiometric coefficients or the number of electrons.', k) },
-    { r: 1 / k, message: tr('Out by a factor of {0}: check stoichiometric coefficients or the number of electrons.', k) },
+    {
+      r: k,
+      type: 'ratio' as const,
+      message: tr('Out by a factor of {0}: check stoichiometric coefficients or the number of electrons.', k),
+    },
+    {
+      r: 1 / k,
+      type: 'ratio' as const,
+      message: tr('Out by a factor of {0}: check stoichiometric coefficients or the number of electrons.', k),
+    },
   ]),
 ];
 
-/** Explain a wrong answer, most specific first. */
-export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantity): string[] {
+/** Explain a wrong answer, most specific first. `solved`: the right answer is in the student's working. */
+export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantity, solved = false): Mistake[] {
+  // Not a gap in what they know, so it has no type.
+  const unsubmitted = { message: tr('You worked out the right answer, {0}, but did not submit it.', formatAnswer(inst.expected)) };
   if (!eqDim(submitted.dim, inst.expected.dim)) {
-    return [tr('Your answer has units of {0}, but the question asks for {1}.', unitName(submitted), unitName(inst.expected))];
+    if (solved) return [unsubmitted];
+    const message = tr('Your answer has units of {0}, but the question asks for {1}.', unitName(submitted), unitName(inst.expected));
+    return [{ message, type: 'units' }];
   }
   const tol = t.tolerance ?? 0.01;
   const near = (v: number) => withinTolerance(v, submitted.value, typeof tol === 'number' ? Math.max(tol, 0.01) : tol);
-
-  const out = new Set<string>();
-  for (const m of inst.misconceptionValues) if (near(m.q.value)) out.add(m.message);
-  if (out.size) return [...out];
-
   const genv = startingValues(inst);
+
+  // Keyed by message: two routes to the same message are one mistake.
+  const out = new Map<string, Mistake>();
+  /** With two explanations, neither proves the rest of the working right. */
+  const found = () => (out.size === 1 ? [...out.values()] : [...out.values()].map(({ restRight: _, ...m }) => m));
+
+  for (const v of inst.misconceptionValues) {
+    if (!near(v.q.value)) continue;
+    const m = t.misconceptions?.find((x) => x.message === v.message);
+    const labels = m?.type && { type: m.type, ...(m.skill && { skill: m.skill }), ...locateSlip(m, t.reference, t.answer.node, genv) };
+    out.set(v.message, { message: v.message, ...labels });
+  }
+  if (out.size) return found();
+  // From here on the checks only guess from the size of the answer.
+  if (solved) return [unsubmitted];
+
   for (const g of inst.givens) {
     for (const p of PERTURBATIONS) {
       if (!p.applies(g.q)) continue;
-      const res = evaluateGraph(t.reference, { ...genv, [`g.${g.key}`]: p.apply(g.q) });
+      const ref = `g.${g.key}`;
+      const res = evaluateGraph(t.reference, { ...genv, [ref]: p.apply(g.q) });
       const v = res.ok ? res.value[`n.${t.answer.node}`]?.value : undefined;
-      if (v !== undefined && !withinTolerance(v, inst.expected.value, tol) && near(v)) out.add(p.message(g.label));
+      if (v !== undefined && !withinTolerance(v, inst.expected.value, tol) && near(v)) {
+        const message = p.message(g.label);
+        out.set(message, { message, type: p.type, ...locateGiven(ref, t.reference) });
+      }
     }
   }
-  if (out.size) return [...out];
+  if (out.size) return found();
 
   if (typeof tol === 'number' && inst.expected.value !== 0) {
     const ratio = submitted.value / inst.expected.value;
     const hit = RATIOS.find((x) => relClose(ratio, x.r, 0.02));
-    if (hit) return [hit.message];
+    if (hit) return [{ message: hit.message, type: hit.type }];
   }
-  return [tr('No common slip detected. Compare your steps with the reference route.')];
+  return [{ message: tr('No common slip detected. Compare your steps with the reference route.') }];
 }
 
 /**
@@ -162,12 +200,24 @@ export function checkAnswer(t: CalcTemplate, inst: CalcInstance, given: Quantity
   const submitted = asRelative(asPercent(t, inst, withStandard(t, given, inst.expected)), inst.expected);
   const dimOk = eqDim(submitted.dim, inst.expected.dim);
   const correct = dimOk && withinTolerance(submitted.value, inst.expected.value, t.tolerance);
+  const route = compareRoute(inst, submitted === given ? computed : [...computed, submitted]);
+  // The answer step is marked as tightly as the answer: a wrong one may be closer than the route's own 0.1%.
+  const right = (q: Quantity) => eqDim(q.dim, inst.expected.dim) && withinTolerance(q.value, inst.expected.value, t.tolerance);
+  if (!correct && !computed.some((q) => right(asRelativeMass(q, inst.expected.unit)))) {
+    route.matched = route.matched.filter((id) => id !== t.answer.node);
+    if (!route.missed.includes(t.answer.node)) route.missed.push(t.answer.node);
+  }
+  // A step that the student did reach is not where it went wrong, whatever the answer looks like.
+  const mistakes = (correct ? [] : diagnose(t, inst, submitted, route.matched.includes(t.answer.node))).map(
+    ({ step, restRight, ...m }): Mistake => (step && !route.matched.includes(step) ? { ...m, step, ...(restRight && { restRight }) } : m),
+  );
   return {
     correct,
     dimOk,
     expected: inst.expected,
     submitted,
-    diagnoses: correct ? [] : diagnose(t, inst, submitted),
-    ...compareRoute(inst, submitted === given ? computed : [...computed, submitted]),
+    diagnoses: mistakes.map((m) => m.message),
+    mistakes,
+    ...route,
   };
 }

@@ -30,6 +30,8 @@
   Cache-Control: no-cache
 /practice/*
   Cache-Control: no-cache
+/worksheets
+  Cache-Control: no-cache
 /guides
   Cache-Control: no-cache
 /guides/*

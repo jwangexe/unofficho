@@ -28,8 +28,8 @@ export default function Privacy() {
             your account instead.
           </li>
           <li>
-            Your progress: your answers, when each question is next due, which lessons and past-paper questions you have done, your level
-            and your settings.
+            Your progress: your answers, the kind of mistake in a wrong one, when each question is next due, which lessons and past-paper
+            questions you have done, your level and your settings.
           </li>
           <li>Which devices are signed in, so you stay signed in until you sign out.</li>
           <li>

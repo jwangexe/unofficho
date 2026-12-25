@@ -105,6 +105,10 @@ export const massDecimals = (formula: string, table: MassTable) =>
 /** Mg(NO3)2 → Mg(NO₃)₂ */
 export const prettyFormula = (formula: string) => formula.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]!);
 
+/** What the app calls a mass from the table: Ar(N) or Mr(CaCO₃) at GCSE, M(CaCO₃) above it. */
+export const massLabel = (formula: string, table: MassTable) =>
+  `${table !== 'gcse' ? 'M' : elementBySymbol.has(formula) ? 'Ar' : 'Mr'}(${prettyFormula(formula)})`;
+
 /** Where an element sits: rows 1–7, with the lanthanides and actinides set below as rows 9 and 10. */
 export function place(z: number): { row: number; col: number } {
   if (z >= 57 && z <= 71) return { row: 9, col: z - 54 };

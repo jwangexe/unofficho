@@ -32,6 +32,9 @@ test.beforeEach(async ({ page }) => {
   }, TEST_USER);
 });
 
+/** Pages arrive pre-rendered, and their buttons do nothing until the app starts. Only the running app knows who is signed in. */
+const appStarted = (page: Page) => expect(page.getByRole('link', { name: 'Signed in as Test' })).toBeVisible();
+
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
 
 test('tab bar reaches every section, and About shows the disclaimer', async ({ page }) => {
@@ -416,7 +419,8 @@ test('blocks view: the question is a block, with a fixed arrow from each number 
 
 test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping, and the answer submitted', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
-  await page.goto('/calc');
+  // Not a random question: some have no givens to drag, only masses to look up.
+  await page.goto('/calc?ids=calc%3Acalc-second-order-half-life');
   const card = page.getByRole('region', { name: 'Question 1' });
   await expect(card.getByRole('button', { name: 'Blocks' })).toHaveAttribute('aria-pressed', 'true');
   // The answer is the canvas's Answer block: no answer zone under the card.
@@ -432,9 +436,7 @@ test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping,
 
   // An arrow by dragging, and one by tapping the dot and then the gap.
   await wire(page, givens.first(), 'a', divide);
-  // Some questions give one value: then it goes into both gaps.
-  const second = (await givens.count()) > 1 ? givens.nth(1) : givens.first();
-  await second.locator('.react-flow__handle.source').click();
+  await givens.nth(1).locator('.react-flow__handle.source').click();
   await divide.locator('[data-handleid="b"]').click();
   await expect(card.locator(ARROWS)).toHaveCount(2);
   await expect(divide).toContainText(' = ');
@@ -728,8 +730,9 @@ test('periodic table: opens from the corner, and elements make a formula mass, i
   await card.getByRole('button', { name: '+ Operation' }).click();
   const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
   await sheet.getByRole('tab', { name: 'maths' }).click();
-  await sheet.getByRole('button', { name: /^(Weighted sum|Hess)/ }).click();
-  const sum = card.getByRole('region', { name: /^(Weighted sum|Hess)/ });
+  // Hess's law is not on GCSE courses, so its name stays out of the menu.
+  await sheet.getByRole('button', { name: 'Weighted sum or difference', exact: true }).click();
+  const sum = card.getByRole('region', { name: 'Weighted sum or difference' });
   await map.click();
   await element('Calcium').click();
   await element('Carbon').click();
@@ -1448,6 +1451,7 @@ test('the suggestion button sends the message, the page and nothing else', async
     await route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' });
   });
   await page.goto('/book');
+  await appStarted(page);
   await page.getByRole('button', { name: 'Suggest' }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('radio', { name: 'Chemistry error' }).click();
@@ -1464,6 +1468,7 @@ test('the suggestion button sends the message, the page and nothing else', async
 
 test('typing a flag note keeps focus in the text box', async ({ page }) => {
   await page.goto('/book/diels-alder');
+  await appStarted(page);
   await page.getByRole('button', { name: 'Flag as wrong' }).click();
   const note = page.getByRole('dialog').getByRole('textbox');
   await note.click();
@@ -1787,6 +1792,56 @@ test('GCSE: the exam board, tier and course decide the questions and formulas, a
     const [box, maths] = [(await card.boundingBox())!, (await card.locator('.katex-html').boundingBox())!];
     expect(maths.x + maths.width, String(name)).toBeLessThanOrEqual(box.x + box.width);
   }
+});
+
+test('a wrong GCSE answer says what kind of slip it was and at which step, and saves that', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'gcse'));
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.goto('/calc?ids=calc%3Acalc-gc-percent-water');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  await sheet.getByRole('tab', { name: 'maths' }).click();
+  await sheet.getByRole('button', { name: 'Divide', exact: true }).click();
+  // The salt left behind over the crystals: the percentage of salt, not of water.
+  const divide = card.getByRole('region', { name: 'Divide' });
+  const chips = card.getByLabel('Givens and results');
+  await chips.getByRole('button', { name: /^mass after heating/ }).click();
+  await chips.getByRole('button', { name: /^mass before heating/ }).click();
+  await divide.getByRole('button', { name: 'Compute' }).click();
+  await chips.getByRole('button').last().click();
+  await card.getByRole('button', { name: /^Submit/ }).click();
+
+  const status = card.getByRole('status');
+  await expect(status).toContainText('Concept · went wrong at step 1');
+  await expect(status).toContainText('That is the percentage of the salt left behind.');
+  await expect(status).toContainText('The rest of your working was right.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  // Half faded in, the text has too little contrast.
+  await status.evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)));
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  if (process.env.SHOTS) {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await status.scrollIntoViewIfNeeded();
+    await status.screenshot({ path: `${process.env.SHOTS}/typed-mistake.png` });
+  }
+
+  const saved = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const open = indexedDB.open('unofficho');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const get = open.result.transaction('attempts').objectStore('attempts').getAll();
+            get.onsuccess = () => {
+              open.result.close();
+              resolve(get.result.at(-1)?.meta.mistakes);
+            };
+          };
+        }),
+    );
+  await expect.poll(saved).toEqual([{ type: 'concept', step: 'w', skill: 'water' }]);
 });
 
 test('GCSE Exam: no formulas, only arithmetic, with numbers to type in', async ({ page }) => {

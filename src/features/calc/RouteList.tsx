@@ -5,6 +5,7 @@ import { formatQuantity } from '@/engine/quantity';
 import type { CalcInstance, CalcTemplate } from '@/engine/template';
 import { Tex } from '@/ui/Tex';
 import { ARITH } from './ArithPanel';
+import { FLOW_ARITH } from './flow/model';
 import { MassesUsed } from './MassesUsed';
 import { tr } from '@/i18n';
 
@@ -24,7 +25,8 @@ export function RouteList({ template, inst, matched }: { template: CalcTemplate;
           title = f.name;
           latex = nodeLatex(template, n);
         } else {
-          title = ARITH.find((d) => d.op === n.op)?.name ?? n.op;
+          // The blocks' names, which leave out Hess's law: most sums here are not one. They have no "scale".
+          title = [...FLOW_ARITH, ...ARITH].find((d) => d.op === n.op)?.name ?? n.op;
         }
         return (
           <li key={n.id} className="rounded-xl bg-surface-2 p-3 text-sm">

@@ -31,6 +31,25 @@
         var here = location.pathname.replace(/(.)\/$/, '$1');
         if (r && r.dataset.path && r.dataset.path !== here) r.innerHTML = '';
       })();
+      // Remember the last button tapped before the app is ready to answer it (src/app/earlyTap.ts presses it then).
+      (function () {
+        var last = null;
+        var name = function (b) {
+          return (b.getAttribute('aria-label') || b.textContent || '').trim();
+        };
+        var note = function (e) {
+          var b = e.target.closest && e.target.closest('button');
+          last = b && {
+            name: name(b),
+            nth: [].filter.call(document.querySelectorAll('#root button'), function (x) { return name(x) === name(b); }).indexOf(b),
+          };
+        };
+        document.addEventListener('click', note, true);
+        window.takeEarlyTap = function () {
+          document.removeEventListener('click', note, true);
+          return last;
+        };
+      })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

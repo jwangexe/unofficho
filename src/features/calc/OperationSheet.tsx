@@ -15,10 +15,7 @@ import { useLevelPrefs, useLevelStore } from '../level/store';
 import { tr } from '@/i18n';
 
 export type SheetMode =
-  | { kind: 'pick' }
-  | { kind: 'formula'; id: string }
-  | { kind: 'arith'; def: ArithDef; initial?: Chip }
-  | { kind: 'table' };
+  { kind: 'pick' } | { kind: 'formula'; id: string } | { kind: 'arith'; def: ArithDef; initial?: Chip } | { kind: 'table' };
 
 const TABS = ['formulas', 'maths', 'table'] as const;
 const TAB_NAMES = { formulas: tr('Formulas'), maths: tr('Maths'), table: tr('Table') } as const;
@@ -168,20 +165,22 @@ export function OperationSheet({
     ),
     maths: (
       <ul className="grid grid-cols-3 gap-2">
-        {(arithmeticOnly ? ARITH.filter(isArithmetic).map(plainName) : ARITH).map((d) => (
-          <li key={d.op}>
-            <button
-              type="button"
-              onClick={() => setMode({ kind: 'arith', def: d })}
-              className="flex min-h-16 w-full flex-col items-center justify-center rounded-xl bg-surface-2 px-1"
-            >
-              <span aria-hidden className="text-lg">
-                {d.symbol}
-              </span>
-              <span className="text-xs leading-tight text-muted">{d.name}</span>
-            </button>
-          </li>
-        ))}
+        {(arithmeticOnly ? ARITH.filter(isArithmetic) : ARITH)
+          .map((d) => (scope === 'gcse' ? plainName(d) : d))
+          .map((d) => (
+            <li key={d.op}>
+              <button
+                type="button"
+                onClick={() => setMode({ kind: 'arith', def: d })}
+                className="flex min-h-16 w-full flex-col items-center justify-center rounded-xl bg-surface-2 px-1"
+              >
+                <span aria-hidden className="text-lg">
+                  {d.symbol}
+                </span>
+                <span className="text-xs leading-tight text-muted">{d.name}</span>
+              </button>
+            </li>
+          ))}
       </ul>
     ),
     table: (
