@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>UnoffIChO feedback prototype</title>
+<meta name="claude:search" content="Clickable prototype of nine ideas for a chemistry revision app: mistake diagnosis, a knowledge map, a question-by-question tutor, varied situations, concept questions, organic routes, titration data, teacher worksheets and content review. A phone-sized mock-up on graph paper, with a plan of what to build first.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf8f3,#1e2b26);--surface:light-dark(#fff,#26352f);--s2:light-dark(#f1ede4,#2f4039);--border:light-dark(#e3ddd1,#3c4f47);--ink:light-dark(#1f2a44,#eef0e8);--muted:light-dark(#6b665c,#b8b1a2);--accent:light-dark(#0b6e5d,#86d9c3);--on:light-dark(#fff,#12302a);--warn:light-dark(#9a5b00,#f2c063);--good:light-dark(#1d7a3a,#8edc9c);--bad:light-dark(#b42323,#f59a8e);--grid:light-dark(rgb(31 42 68/.035),rgb(238 240 232/.035))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}h3{font-size:19px}p{margin:0}
+.wrap{max-width:1180px;margin:auto;padding:28px 16px 48px}
+.lead{color:var(--muted);max-width:62ch;margin:8px 0 22px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--surface);padding:8px 14px;text-align:left}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600;text-align:center}
+.stage{display:grid;grid-template-columns:230px minmax(0,420px) minmax(0,1fr);gap:32px;align-items:start}
+nav{display:grid;gap:4px;position:sticky;top:16px}
+nav button{border-color:transparent;background:none;padding:8px 12px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.phone{background:var(--bg);border:1px solid var(--border);border-radius:22px;box-shadow:0 12px 40px rgb(0 0 0/.12);overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:14px;color:var(--muted)}
+.bar b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;color:var(--ink)}
+#app{padding:16px;display:grid;gap:14px;min-height:600px;align-content:start}
+.card{background:var(--surface);border-radius:12px;padding:14px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.col{display:grid;gap:8px}
+.sm{font-size:14px}.mut{color:var(--muted)}.mono{font-family:"Fira Mono",ui-monospace,monospace}
+.step{border:1px solid var(--border);border-left-width:1px;background:var(--surface);border-radius:8px;padding:10px 12px;position:relative}
+.step+.step{margin-top:18px}.step+.step::before{content:"";position:absolute;left:24px;top:-19px;height:18px;border-left:2px solid var(--muted)}
+.step.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--surface))}.step.yes{border-color:var(--good)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:2px 8px;background:var(--s2)}
+.tag.no{background:var(--bad);color:var(--bg)}.tag.yes{background:var(--good);color:var(--bg)}.tag.mid{background:var(--warn);color:var(--bg)}
+.opt{width:100%}.opt .mono{display:block;font-size:15px}
+input[type=text]{min-height:44px;font-size:16px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:8px 12px;width:9em}
+select{min-height:44px;font-size:16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:8px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+.map{position:relative;display:grid;gap:26px}.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map .row{justify-content:space-around;flex-wrap:nowrap}
+.node{position:relative;width:46%;padding:8px 10px;font-size:14px;line-height:1.25;border:2px solid var(--border)}
+.node.no{border-color:var(--bad)}.node.yes{border-color:var(--good)}.node.mid{border-color:var(--warn)}.node.un{border-style:dashed}
+.node[aria-pressed=true]{background:var(--s2)}
+.node b{display:block}
+.me,.it{padding:10px 13px;border-radius:12px;max-width:88%}.it{background:var(--surface);justify-self:start}.me{background:var(--accent);color:var(--on);justify-self:end}
+.pic{padding:6px;text-align:center}.pic svg{display:block;width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button[aria-pressed=true].sel{outline:2px solid var(--accent);background:var(--s2)}
+.right{border-color:var(--good)!important}.wrong{border-color:var(--bad)!important}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 4px;text-align:left;border-bottom:1px solid var(--border)}
+aside{display:grid;gap:18px;padding-top:8px;position:sticky;top:16px}aside h2{margin-bottom:4px}aside h3{font-size:16px;font-family:inherit;margin-bottom:2px}
+ol.sheet{margin:0;padding-left:1.5em;display:grid;gap:10px}
+.plan{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:20px}
+.cols ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}.cols li b{display:block}
+.pick{display:none}
+@media(max-width:1000px){.stage{grid-template-columns:200px minmax(0,1fr)}aside{grid-column:1/-1;position:static}.phone{max-width:440px}}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr);gap:16px}nav{display:none}.pick{display:grid;gap:4px}.pick select{width:100%}.cols{grid-template-columns:minmax(0,1fr)}.phone{max-width:none;margin:0 -8px}}
+</style></head><body>
+<div class="wrap">
+<h1>UnoffIChO feedback prototype</h1>
+<p class="lead">Nine ideas from the December feedback, built so you can try each one. The student data is made up, and nothing here changes the live site.</p>
+<div class="stage">
+<label class="pick sm mut" for="pick">Choose an idea<select id="pick"></select></label>
+<nav id="nav" aria-label="Ideas"></nav>
+<main class="phone"><div class="bar"><b>UnoffIChO</b><span id="where"></span></div><div id="app"></div></main>
+<aside id="side"></aside>
+</div></div>
+<section class="plan"><div class="wrap"><h2>What to do, in order</h2>
+<p class="lead" style="margin-bottom:0">The feedback suggests not starting everything at once. This order puts trust in the content first, then the diagnosis work that sets the app apart.</p>
+<div class="cols" id="plan"></div></div></section>
+<script>
+{
+const $=s=>document.querySelector(s),sig=(x,n=3)=>{if(!isFinite(x))return '–';const a=Math.abs(x);if(a&&(a>=1e5||a<1e-4)){const [m,e]=x.toExponential(n-1).split('e');return `${m} × 10<sup>${+e}</sup>`}return a>=100?String(Math.round(x*10)/10):x.toPrecision(n)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(a,v,t,c='',x='')=>`<button data-a="${a}" data-v="${v}" class="${c}" ${x}>${t}</button>`;
+const near=(a,b,t=.011)=>Math.abs(a-b)<=Math.abs(b)*t;
+const num=s=>{const m=String(s).replace(/,/g,'').replace('−','-').match(/-?\d*\.?\d+(e-?\d+)?/i);return m?+m[0]:NaN};
+const pick=(a,r)=>a[Math.floor(r()*a.length)];
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* ---------- Skills ---------- */
+const SK={mr:['Formula mass',[]],bal:['Balancing equations',[]],moles:['Moles from mass',['mr']],conc:['Moles from concentration',[]],ratio:['Mole ratios',['bal','moles','conc']],react:['Reacting masses',['ratio']],titr:['Titrations',['ratio','conc']],lim:['Limiting reactant',['ratio','react']]};
+const ROWS=[['mr','bal'],['moles','conc'],['ratio'],['react','titr'],['lim']];
+const SEED={mr:[19,18,3],bal:[20,13,2],moles:[10,9,3],conc:[6,5,2],ratio:[20,7,4],react:[14,8,2],titr:[2,1,1],lim:[10,3,2]};
+const acc=k=>S.ev[k][1]/S.ev[k][0];
+const status=k=>{const [n,,kinds]=S.ev[k];if(n<4||kinds<2)return 'un';const a=acc(k);return a>=.8?'yes':a>=.5?'mid':'no'};
+const WORD={yes:'Secure',mid:'Getting there',no:'Gap',un:'Not enough yet'};
+const allPre=k=>SK[k][1].flatMap(p=>[p,...allPre(p)]);
+const rootGap=()=>{const g=Object.keys(SK).filter(k=>status(k)=='no');return g.find(k=>!allPre(k).some(p=>status(p)=='no'))};
+
+/* ---------- Questions: every option computes from the student's own earlier numbers ---------- */
+const o=(work,val,type,why,ask,set)=>({work,val,type,why,ask,set});
+const Q={
+react:{kind:'Reacting masses',unit:'g',make:r=>({m:pick([1.35,2.7,4.05,5.4,6.75,8.1,10.8,13.5,16.2,18.9,21.6,27],r)}),
+ text:p=>`${sig(p.m)} g of aluminium burns completely in oxygen: 4Al + 3O₂ → 2Al₂O₃. What mass of aluminium oxide forms?`,
+ steps:p=>[
+ {k:'mr',ask:'Mᵣ of Al₂O₃',id:'M',u:'',opts:[o('2 × 27 + 3 × 16',()=>102),o('27 + 16',()=>43,'Formula','The small numbers were left out. Al₂O₃ has 2 Al and 3 O.','How many atoms of each element does Al₂O₃ contain?'),o('2 × 27 + 16',()=>70,'Formula','Only the 2 was used. There are 3 oxygen atoms.','You counted two aluminiums. What does the small 3 tell you?')]},
+ {k:'moles',ask:'Moles of Al',id:'n',u:'mol',opts:[o('mass × 27',()=>p.m*27,'Formula','Moles are mass divided by molar mass, not multiplied by it.','One mole of Al has a mass of 27 g. Should your sample be more or less than one mole?'),o('mass ÷ 27',()=>p.m/27),o('27 ÷ mass',()=>27/p.m,'Formula','The division is upside down.','If you had twice as much aluminium, would your number go up or down? Should it?')]},
+ {k:'ratio',ask:'Moles of Al₂O₃',id:'x',u:'mol',opts:[o('same as moles of Al',e=>e.n,'Ratio','The equation makes 2 Al₂O₃ from every 4 Al, so halve the moles.','Look at the big numbers in the equation. How many Al₂O₃ form from 4 Al?'),o('moles of Al × 2',e=>e.n*2,'Ratio','The ratio is upside down: 4 Al make only 2 Al₂O₃.','4 Al make 2 Al₂O₃. So is there more or less oxide than aluminium, in moles?'),o('moles of Al ÷ 2',e=>e.n/2)]},
+ {k:'react',ask:'Mass of Al₂O₃',id:'ans',u:'g',opts:[o('moles × Mᵣ',e=>e.x*e.M),o('moles ÷ Mᵣ',e=>e.x/e.M,'Formula','To go from moles back to mass, multiply.','Is one mole of oxide heavier or lighter than your answer suggests?')]}]},
+lim:{kind:'Limiting reactant',unit:'g',make:r=>{const [m,c,V]=pick([[4.8,1,300],[2.4,1,150],[3.6,2,100],[4.8,1.5,200],[1.2,.5,150],[6,1,400],[3,2,100],[7.2,2,250],[1.8,1,100],[6,1.5,200]],r);return{m,c,V}},
+ text:p=>`${sig(p.m)} g of magnesium is added to ${p.V} cm³ of ${sig(p.c)} mol/dm³ hydrochloric acid: Mg + 2HCl → MgCl₂ + H₂. What mass of magnesium chloride forms?`,
+ steps:p=>[
+ {k:'moles',ask:'Moles of Mg',id:'a',u:'mol',opts:[o('mass ÷ 24',()=>p.m/24),o('mass × 24',()=>p.m*24,'Formula','Moles are mass divided by molar mass.','One mole of Mg has a mass of 24 g. Is your sample more or less than that?')]},
+ {k:'conc',ask:'Moles of HCl',id:'h',u:'mol',opts:[o(`${sig(p.c)} × ${p.V}`,()=>p.c*p.V,'Units','The volume was left in cm³. Divide by 1000 to get dm³.','The concentration is per dm³. What unit is your volume in?'),o(`${sig(p.c)} × ${p.V} ÷ 1000`,()=>p.c*p.V/1000),o(`${p.V} ÷ 1000 ÷ ${sig(p.c)}`,()=>p.V/1000/p.c,'Formula','Moles are concentration times volume.','If the acid were twice as concentrated, would there be more or fewer moles in it?')]},
+ {k:'lim',ask:'Which runs out first?',id:'l',word:1,opts:[
+  o('Compare moles directly: the smaller number runs out',e=>e.a<e.h?'Mg':'HCl','Concept','The smaller number of moles does not always run out. Each Mg uses up 2 HCl, so compare what is needed with what is there.','How many moles of HCl would all of your magnesium need?'),
+  o('Work out the HCl needed (2 for each Mg), then compare',e=>e.h<2*e.a?'HCl':'Mg'),
+  o('Neither: a balanced equation uses up both',()=>'Mg','Concept','A balanced equation gives the ratio they react in, not the amounts in the beaker.','If you added a whole kilogram of magnesium, would all of it react?')]},
+ {k:'ratio',ask:'Moles of MgCl₂',id:'x',u:'mol',opts:[o('same as the moles of the one that runs out',e=>e.l=='Mg'?e.a:e.h,e=>e.l=='Mg'?null:'Ratio','2 HCl make 1 MgCl₂, so halve the moles of acid.','How many HCl does it take to make one MgCl₂?'),o('half the moles of the one that runs out',e=>(e.l=='Mg'?e.a:e.h)/2,e=>e.l=='Mg'?'Ratio':null,'1 Mg makes 1 MgCl₂, so the moles are the same.','How many MgCl₂ does one Mg make?')]},
+ {k:'react',ask:'Mass of MgCl₂ (Mᵣ = 95)',id:'ans',u:'g',opts:[o('moles × 95',e=>e.x*95),o('moles ÷ 95',e=>e.x/95,'Formula','To go from moles back to mass, multiply.','Would half a mole of a substance weigh more or less than its Mᵣ in grams?')]}]},
+titr:{kind:'Titrations',unit:'mol/dm³',make:r=>({c:pick([.05,.1,.2],r),V:pick([18,20,22,24],r)}),
+ text:p=>`25.0 cm³ of sodium hydroxide is neutralised by ${sig(p.V)} cm³ of ${sig(p.c)} mol/dm³ sulfuric acid: 2NaOH + H₂SO₄ → Na₂SO₄ + 2H₂O. What is the concentration of the sodium hydroxide?`,
+ steps:p=>[
+ {k:'conc',ask:'Moles of H₂SO₄',id:'a',u:'mol',opts:[o(`${sig(p.c)} × ${sig(p.V)} ÷ 1000`,()=>p.c*p.V/1000),o(`${sig(p.c)} × ${sig(p.V)}`,()=>p.c*p.V,'Units','The volume was left in cm³. Divide by 1000 to get dm³.','The concentration is per dm³. What unit is your volume in?')]},
+ {k:'ratio',ask:'Moles of NaOH',id:'n',u:'mol',opts:[o('same as moles of acid',e=>e.a,'Ratio','Each H₂SO₄ neutralises 2 NaOH, so double the moles.','How many NaOH does one H₂SO₄ react with?'),o('moles of acid × 2',e=>e.a*2),o('moles of acid ÷ 2',e=>e.a/2,'Ratio','The ratio is upside down: there is more NaOH than acid.','Which has more moles here, the acid or the alkali?')]},
+ {k:'titr',ask:'Concentration of NaOH',id:'ans',u:'mol/dm³',opts:[o('moles ÷ 0.0250',e=>e.n/.025),o('moles ÷ 25.0',e=>e.n/25,'Units','25.0 cm³ is 0.0250 dm³.','The answer is per dm³. What is 25.0 cm³ in dm³?'),o('moles × 0.0250',e=>e.n*.025,'Formula','Concentration is moles divided by volume.','If the same moles were in half the volume, would the concentration rise or fall?')]}]},
+ratio:{kind:'Mole ratios',unit:'mol',make:r=>({...pick([{eq:'N₂ + 3H₂ → 2NH₃',A:'H₂',B:'NH₃',a:3,b:2},{eq:'2H₂ + O₂ → 2H₂O',A:'O₂',B:'H₂O',a:1,b:2},{eq:'Fe₂O₃ + 3CO → 2Fe + 3CO₂',A:'CO',B:'Fe',a:3,b:2},{eq:'2Na + Cl₂ → 2NaCl',A:'Cl₂',B:'NaCl',a:1,b:2}],r),n:pick([.3,.6,.9,1.2],r)}),
+ text:p=>`${p.eq}. How many moles of ${p.B} form from ${sig(p.n)} mol of ${p.A}?`,
+ steps:p=>[{k:'ratio',ask:`Moles of ${p.B}`,id:'ans',u:'mol',opts:[o(`${sig(p.n)} × ${p.a} ÷ ${p.b}`,()=>p.n*p.a/p.b,'Ratio','The ratio is upside down. Divide by the number in front of what you have, then multiply by the number in front of what you want.',`${p.a} ${p.A} make ${p.b} ${p.B}. Should your answer be bigger or smaller than ${sig(p.n)}?`),o(`${sig(p.n)} × ${p.b} ÷ ${p.a}`,()=>p.n*p.b/p.a),o('the same',()=>p.n,'Ratio','The big numbers in the equation are different, so the moles are too.',`What are the big numbers in front of ${p.A} and ${p.B}?`)]}]}
+};
+const typeOf=(op,e)=>typeof op.type=='function'?op.type(e):op.type||null;
+/** Replay a student's choices, carrying their own numbers forward. */
+function replay(q){const def=Q[q.t],p=def.make(rng(q.seed)),steps=def.steps(p),e={};
+ const done=q.ch.map((c,i)=>{const st=steps[i],op=st.opts[c],type=typeOf(op,e),val=op.val(e);e[st.id]=val;return{st,op,type,val}});return{def,p,steps,done,e}}
+const correctPath=q=>{const x={...q,ch:[]};const n=replay(x).steps.length;for(let i=0;i<n;i++){const{e,steps}=replay(x);x.ch=[...x.ch,steps[i].opts.findIndex(op=>!typeOf(op,e))]}return x};
+const show=(d)=>d.st.word?d.val+' runs out':`${sig(d.val)} ${d.st.u}`;
+function diagnose(q){const{def,done,e}=replay(q),bad=done.filter(d=>d.type),typed=num(q.typed),own=e.ans;let slip=null;
+ if(!near(typed,own)){const r=typed/own;slip=near(r,1000)||near(r,.001)?['Units','Your number is 1000 times out from your own working. Check cm³ and dm³, or g and kg.']:near(r,10)||near(r,.1)?['Arithmetic','The decimal point has moved one place.']:['Arithmetic',`Your working gives ${sig(own)} ${def.unit}, but you entered ${esc(q.typed)}. Check the calculator step.`]}
+ return{bad,slip,ok:!bad.length&&!slip,answer:replay(correctPath(q)).e.ans}}
+
+/* ---------- State ---------- */
+let S={tab:'diagnosis',ev:JSON.parse(JSON.stringify(SEED)),q:{t:'react',seed:2,ch:[0,1,0,0],typed:'20.4',done:true},sample:true,sel:'ratio',talk:null,
+ sit:{i:0,typed:'',res:{}},con:{part:null,ions:[],chk:false},route:{t:0,path:['bromo'],msg:''},data:{sel:[],chk:false,v:12,vchk:false},
+ sheet:{k:['ratio','react'],n:4,pair:false,ans:false,seed:7,msg:''},rev:{notes:{},judge:{},i:0,topic:{}}};
+{const d=diagnose(S.q);S.q.typed=String(+replay(S.q).e.ans.toPrecision(3))}
+const newQ=(t,seed)=>({t,seed:seed??Math.floor(Math.random()*1e6),ch:[],typed:'',done:false});
+
+/* ---------- Screens ---------- */
+const V={};
+const workings=(q,marks)=>replay(q).done.map(d=>`<div class="step ${marks?(d.type?'no':'yes'):''}"><span class="sm mut">${d.st.ask}</span>${marks&&d.type?` <span class="tag no">${d.type}</span>`:''}<div class="mono">${d.op.work}${d.st.word?'':' ='} <b>${d.st.word?'→ ':''}${show(d)}</b></div></div>`).join('');
+V.diagnosis=()=>{const q=S.q,{def,p,steps,done}=replay(q);let h=`<div class="card"><span class="sm mut">${def.kind}${S.sample?', a sample student’s working':''}</span><p>${def.text(p)}</p></div>`;
+ if(!q.done){h+=`<div>${workings(q)}</div>`;const st=steps[done.length];
+  if(st)h+=`<div class="col"><b>${st.ask}</b>${st.opts.map((op,i)=>btn('choose',i,`<span class="mono">${op.work}</span>`,'opt')).join('')}</div>`;
+  else h+=`<div class="card"><label for="typed"><b>Now work it out and type your answer</b></label><div class="row"><input type="text" inputmode="decimal" id="typed" data-m="q.typed" value="${esc(q.typed)}"><span>${def.unit}</span></div>${btn('check','','Check my working','main')}</div>`;
+  if(done.length)h+=btn('undo','','Undo last step')}
+ else{const d=diagnose(q),first=d.bad[0],i=first?replay(q).done.findIndex(x=>x.type):-1;
+  if(d.ok)h+=`<div class="card"><h3>Correct: ${sig(d.answer)} ${def.unit}</h3><p>Every step holds up.</p></div>`;
+  else{h+=`<div class="card"><div class="row"><h3>${first?'It went wrong at step '+(i+1):'Your method is right'}</h3><span class="tag no">${first?first.type:d.slip[0]}</span></div><p>${first?first.op.why:d.slip[1]}</p>${first&&d.bad.length>1?`<p class="sm">There is ${d.bad.length-1==1?'another slip':'more'} further down, marked below.</p>`:''}${first&&d.bad.length==1&&!d.slip&&i<done.length-1?'<p class="sm">Everything after it was done correctly, using that number.</p>':''}${first&&d.slip?`<p class="sm">${d.slip[1]}</p>`:''}<p class="sm mut">You got ${esc(q.typed)} ${def.unit}. The answer is ${sig(d.answer)} ${def.unit}.</p></div>`}
+  h+=`<div>${workings(q,true)}</div>`;
+  if(first)h+=btn('talk','','Talk it through instead','main');
+  h+=btn('go','map','See what this says about you')}
+ h+=`<div class="col"><b class="sm">Try a question yourself</b><div class="row">${Object.keys(Q).map(t=>btn('newq',t,Q[t].kind)).join('')}</div><b class="sm">Or see a sample mistake</b><div class="row">${[['Units left in cm³','units'],['Smaller number runs out','concept'],['Calculator slip','arith'],['Ratio ignored','ratio']].map(([n,v])=>btn('sample',v,n)).join('')}</div></div>`;return h};
+const SAMPLES={units:{t:'titr',seed:3,ch:[1,1,0]},concept:{t:'lim',seed:5,ch:[0,1,0,0,0]},arith:{t:'react',seed:4,ch:[0,1,2,0],mul:1.37},ratio:{t:'react',seed:2,ch:[0,1,0,0]}};
+
+V.map=()=>{const g=rootGap(),k=S.sel,[n,ok,kinds]=S.ev[k];const down=g&&Object.keys(SK).filter(x=>allPre(x).includes(g)&&status(x)!='yes');
+ return `<div class="card">${g?`<h3>Work on ${SK[g][0].toLowerCase()} next</h3><p>${down.length?`${down.map(x=>SK[x][0]).join(', ')} ${down.length>1?'all build':'builds'} on it, so harder questions there won’t help yet.`:'It is the earliest gap on your map.'}</p>${btn('newq',g=='ratio'?'ratio':g=='lim'?'lim':g=='react'||g=='mr'||g=='moles'?'react':'titr','Practise it','main')}`:'<h3>No clear gaps</h3><p>Keep going with mixed questions.</p>'}</div>
+ <div class="map" id="map"><svg aria-hidden="true"></svg>${ROWS.map(r=>`<div class="row">${r.map(x=>btn('node',x,`<b>${SK[x][0]}</b>${WORD[status(x)]}${status(x)=='un'?'':' '+Math.round(acc(x)*100)+'%'}`,'node '+status(x),`aria-pressed="${x==k}"`)).join('')}</div>`).join('')}</div>
+ <div class="card"><h3>${SK[k][0]}</h3><p>${ok} of ${n} steps right, across ${kinds} kind${kinds>1?'s':''} of question.</p><p class="sm mut">${status(k)=='un'?'A skill is only judged after 4 steps in at least 2 kinds of question, so one slip never counts as a gap.':SK[k][1].length?'Builds on '+SK[k][1].map(x=>SK[x][0].toLowerCase()).join(', ')+'.':'A starting point: nothing comes before it.'}</p></div>`};
+
+V.tutor=()=>{const T=S.talk;let h=`<div class="card"><span class="sm mut">The tutor asks. It never gives the answer away.</span><p>${(q=>q.def.text(q.p))(replay(T.q))}</p></div>`;
+ h+=T.log.map(m=>`<div class="${m[0]}">${m[1]}</div>`).join('');const i=T.at,{steps}=replay(T.q);
+ if(i>=0)h+=`<div class="col"><b class="sm">${steps[i].ask}: your reply</b>${steps[i].opts.map((op,j)=>T.tried.includes(j)?'':btn('reply',j,`<span class="mono">${op.work}</span>`,'opt')).join('')}</div>`;
+ else h+=btn('newq',T.q.t,'Try another like it','main');
+ return h+btn('talkdemo','','Start a different conversation')};
+function startTalk(q){S.talk={q:{...q,ch:[...q.ch]},log:[],at:-1,tried:[]};nextTalk('Let’s look at your working together.')}
+function nextTalk(open){const T=S.talk,{done,steps,e}=replay(T.q),i=done.findIndex(d=>d.type);
+ if(i<0){T.at=-1;T.log.push(['it',`${open} Every step now holds. Your working gives ${sig(e.ans)} ${Q[T.q.t].unit}.`]);return}
+ T.at=i;T.tried=[T.q.ch[i]];T.log.push(['it',`${open} For ${steps[i].ask.replace(/\?$/,'')[0].toLowerCase()+steps[i].ask.replace(/\?$/,'').slice(1)}, you wrote “${done[i].op.work}”. ${done[i].op.ask}`])}
+
+const SIT=[['Making a solution','What mass of NaCl (M = 58.5 g/mol) do you need to make 250 cm³ of a 0.200 mol/dm³ solution?',2.925,'g','0.250 × 0.200 = 0.0500 mol, then × 58.5'],['Diluting','10.0 cm³ of 2.00 mol/dm³ acid is made up to 250 cm³ with water. What is the new concentration?',.08,'mol/dm³','The moles stay the same: 2.00 × 10.0 ÷ 250'],['From an experiment','100 cm³ of salt solution is evaporated to dryness and leaves 1.17 g of NaCl (M = 58.5 g/mol). What was the concentration?',.2,'mol/dm³','1.17 ÷ 58.5 = 0.0200 mol, then ÷ 0.100 dm³'],['Working backwards','What volume of 0.500 mol/dm³ solution contains 0.0200 mol?',40,'cm³','0.0200 ÷ 0.500 = 0.0400 dm³'],['In a titration','25.0 cm³ of NaOH is neutralised by 20.0 cm³ of 0.100 mol/dm³ HCl. What is the concentration of the NaOH?',.08,'mol/dm³','0.100 × 20.0 ÷ 25.0, as they react 1 : 1'],['Somewhere unfamiliar','A sports drink contains 460 mg of sodium ions per dm³. What is the concentration of Na⁺ (M = 23 g/mol)?',.02,'mol/dm³','0.460 g ÷ 23 = 0.0200 mol in each dm³']];
+V.situations=()=>{const s=S.sit,q=SIT[s.i],r=s.res[s.i],n=Object.values(s.res).filter(x=>x=='yes').length;
+ return `<div class="card"><h3>Concentration, six ways</h3><p>${n==6?'All six right. You can use this idea, not just one version of it.':`${n} of 6 right. Getting one kind right again and again doesn’t count as understanding.`}</p></div>
+ <div class="two">${SIT.map((x,i)=>btn('sit',i,`<b class="sm">${x[0]}</b><br><span class="sm mut">${{yes:'Right',no:'Not yet'}[s.res[i]]||'Not tried'}</span>`,'sel '+({yes:'right',no:'wrong'}[s.res[i]]||''),`aria-pressed="${i==s.i}"`)).join('')}</div>
+ <div class="card"><label for="sitin">${q[1]}</label><div class="row"><input type="text" inputmode="decimal" id="sitin" data-m="sit.typed" value="${esc(s.typed)}"><span>${q[3]}</span></div>${btn('sitcheck','','Check','main')}${r?`<p role="status"><b>${r=='yes'?'Right.':'Not yet.'}</b> ${r=='yes'?q[4]+` = ${sig(q[2])} ${q[3]}.`:'First find the moles, or ask what stays the same. Watch cm³ and dm³.'}</p>`:''}</div>`};
+
+const mol=(t,x,y)=>t=='H'?`<g transform="translate(${x} ${y})"><circle r="5" cx="-4.5"/><circle r="5" cx="4.5"/></g>`:t=='O'?`<g transform="translate(${x} ${y})" class="o"><circle r="8" cx="-7"/><circle r="8" cx="7"/></g>`:`<g transform="translate(${x} ${y})"><circle r="8" class="o"/><circle r="5" cx="-9" cy="7"/><circle r="5" cx="9" cy="7"/></g>`;
+const box=(l,label)=>`<svg viewBox="0 0 150 104" role="img" aria-label="${label}"><style>circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}.o,.o circle{fill:var(--bad)}</style><rect x="1" y="1" width="148" height="102" rx="6" fill="none" stroke="var(--border)"/>${l.map((t,i)=>mol(t,28+i%3*47,20+Math.floor(i/3)*32)).join('')}</svg>`;
+const rep=(...a)=>a.flatMap(([t,n])=>Array(n).fill(t));
+const PICS=[[rep(['W',5]),'5 water','That needs 5 oxygen atoms, but there were only 4. Atoms can’t appear from nowhere.'],[rep(['W',4],['H',1]),'4 water and 1 hydrogen','Oxygen runs out first. 2 O₂ use up 4 H₂, so one H₂ is left over.'],[rep(['W',2],['H',3]),'2 water and 3 hydrogen','That treats the ratio as 1 : 1, and two oxygen atoms have vanished.'],[rep(['W',4]),'4 water','One hydrogen molecule has vanished. What isn’t used up stays in the box.']];
+V.concepts=()=>{const c=S.con,p=c.part;const I=['Ag⁺','NO₃⁻','Na⁺','Cl⁻'],ok=c.ions.length==2&&c.ions.includes(1)&&c.ions.includes(2);
+ return `<div class="card"><h3>What is in the box afterwards?</h3><p>2H₂ + O₂ → 2H₂O. This box reacts completely. The large circles are oxygen.</p><div style="max-width:210px">${box(rep(['H',5],['O',2]),'Before: 5 hydrogen and 2 oxygen molecules')}</div></div>
+ <div class="two">${PICS.map((x,i)=>btn('part',i,box(x[0],x[1]),'pic '+(p===i?(i==1?'right':'wrong'):''),`aria-pressed="${p===i}"`)).join('')}</div>
+ ${p!==null?`<div class="card" role="status"><p><b>${p==1?'Right.':'Not that one.'}</b> ${PICS[p][2]}</p></div>`:''}
+ <div class="card"><h3>Find the ionic equation</h3><p>Silver nitrate solution is mixed with sodium chloride solution, and white silver chloride forms. Tap the two ions that take no part.</p><div class="row">${I.map((x,i)=>btn('ion',i,x,'sel mono',`aria-pressed="${c.ions.includes(i)}"`)).join('')}</div>${btn('ioncheck','','Check','main')}${c.chk?`<p role="status">${ok?'<b>Right.</b> Take them away and you are left with <span class="mono">Ag⁺(aq) + Cl⁻(aq) → AgCl(s)</span>':'<b>Not yet.</b> Which two ions are locked up in the white solid? The others stay dissolved, just as they began.'}</p>`:''}</div>`};
+
+const C={bromo:['CH₃CH₂Br','bromoethane'],ol:['CH₃CH₂OH','ethanol'],al:['CH₃CHO','ethanal'],acid:['CH₃COOH','ethanoic acid'],ene:['CH₂=CH₂','ethene'],cn:['CH₃CH₂CN','propanenitrile'],pacid:['CH₃CH₂COOH','propanoic acid'],pam:['CH₃CH₂CH₂NH₂','propylamine'],eam:['CH₃CH₂NH₂','ethylamine']};
+const RG={naoh:'NaOH(aq), warm',eth:'NaOH in ethanol, heat',kcn:'KCN in ethanol, reflux',nh3:'Excess NH₃ in ethanol, heat under pressure',h:'Dilute HCl, reflux',dist:'Acidified K₂Cr₂O₇, distil',refl:'Acidified K₂Cr₂O₇, reflux',lah:'LiAlH₄ in dry ether, then dilute acid',hbr:'HBr gas',steam:'Steam, H₃PO₄ catalyst, 300 °C'};
+const RX={bromo:{naoh:'ol',eth:'ene',kcn:'cn',nh3:'eam'},ol:{dist:'al',refl:'acid'},al:{refl:'acid',lah:'ol'},ene:{hbr:'bromo',steam:'ol'},cn:{h:'pacid',lah:'pam'},acid:{lah:'ol'}};
+const TG=[['pacid','You need one more carbon. Which reagent adds one?'],['pam','You need one more carbon as well as the nitrogen.'],['acid','Same number of carbons. Which group can be oxidised to an acid?']];
+V.routes=()=>{const r=S.route,[t,hint]=TG[r.t],cur=r.path.at(-1),win=cur==t;
+ return `<div class="card"><h3>Make ${C[t][1]}</h3><p>Start from bromoethane. Choose reagents and conditions one step at a time.</p><p class="mono">Target: ${C[t][0]}</p></div>
+ <div>${r.path.map((x,i)=>i%2?`<div class="sm" style="padding:8px 12px 8px 24px">↓ ${RG[x]}</div>`:`<div class="step ${x==t?'yes':''}" style="margin:0"><b class="mono">${C[x][0]}</b> <span class="sm mut">${C[x][1]}</span></div>`).join('')}</div>
+ ${r.msg?`<p role="status">${r.msg}</p>`:''}
+ ${win?`<div class="card"><h3>Made it in ${(r.path.length-1)/2} step${r.path.length==3?'':'s'}</h3><p>${r.path.length>5?'There is a shorter route. Undo and look for it.':'That is the shortest route here.'}</p></div>`:`<div class="col"><b class="sm">Next reagent</b>${Object.keys(RG).map(k=>btn('rg',k,RG[k],'opt')).join('')}</div>`}
+ <div class="row">${r.path.length>1?btn('rundo','','Undo'):''}${btn('rnext','','Different target')}</div>`};
+
+const TI=[[0,21.1],[0.2,20.3],[1.5,22.3],[0,20.05]].map(([a,b])=>[a,b,b-a]);
+const ph=v=>{const n=(v*.125-25*.1)/(25+v);return Math.abs(n)<1e-7?7:n<0?-Math.log10(-n):14+Math.log10(n)};
+V.data=()=>{const d=S.data,want=[1,3],ok=d.sel.length==2&&want.every(x=>d.sel.includes(x));const X=v=>34+v*8,Y=p=>170-p*11;let path='';for(let v=0;v<=35;v+=.1)path+=(v?'L':'M')+X(v).toFixed(1)+' '+Y(ph(v)).toFixed(1);
+ return `<div class="card"><h3>Which results do you average?</h3><table><thead><tr><th>Use</th><th>Start / cm³</th><th>End / cm³</th><th>Titre / cm³</th></tr></thead><tbody>${TI.map((t,i)=>`<tr><td><label class="ck"><input type="checkbox" id="t${i}" data-a="titre" data-v="${i}" ${d.sel.includes(i)?'checked':''} aria-label="Use run ${i+1}">${i?i:'Rough'}</label></td>${t.map(x=>`<td class="mono">${x.toFixed(2)}</td>`).join('')}</tr>`).join('')}</tbody></table>${btn('titrecheck','','Check','main')}${d.chk?`<p role="status">${ok?'<b>Right.</b> 20.10 and 20.05 are within 0.10 cm³ of each other. Mean titre: 20.08 cm³.':d.sel.includes(0)?'<b>Not yet.</b> The rough run is only there to find roughly where the end point is.':'<b>Not yet.</b> Use only results within 0.10 cm³ of each other.'}</p>`:''}</div>
+ <div class="card"><h3>Find the equivalence point</h3><p>0.125 mol/dm³ NaOH is added to 25.0 cm³ of 0.100 mol/dm³ HCl. Slide the line to where the acid is exactly used up.</p>
+ <svg viewBox="0 0 330 200" role="img" aria-label="Graph of pH against volume of sodium hydroxide added"><path d="M34 16V170H320" fill="none" stroke="var(--muted)"/>${[0,7,14].map(p=>`<text x="28" y="${Y(p)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${p}</text>`).join('')}${[0,10,20,30].map(v=>`<text x="${X(v)}" y="185" text-anchor="middle" font-size="12" fill="var(--muted)">${v}</text>`).join('')}<text x="320" y="198" text-anchor="end" font-size="12" fill="var(--muted)">NaOH added / cm³</text><text x="38" y="12" font-size="12" fill="var(--muted)">pH</text><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path id="vline" d="M${X(d.v)} 16V170" stroke="var(--bad)" stroke-width="2"/></svg>
+ <label for="vol" class="sm">Volume: <span class="mono" id="vout">${(+d.v).toFixed(1)}</span> cm³</label><input type="range" id="vol" min="0" max="35" step="0.5" value="${d.v}">${btn('volcheck','','Check','main')}${d.vchk?`<p role="status">${Math.abs(d.v-20)<=.5?'<b>Right.</b> 0.00250 mol of acid needs 0.00250 mol of NaOH, which is 20.0 cm³. It is the middle of the steep part.':d.v<20?'<b>Too early.</b> There is still acid left, so the pH is low.':'<b>Too late.</b> The alkali is already in excess.'}</p>`:''}</div>`};
+
+const sheetQs=off=>{const s=S.sheet,r=rng(s.seed),seen=new Set(),out=[];for(let i=0;i<s.n*2;i++){const t=s.k[i%s.n%s.k.length];let q,x,text,tries=0;do{q=correctPath(newQ(t,Math.floor(r()*1e6)));x=replay(q);text=x.def.text(x.p)}while(seen.has(text)&&++tries<80);seen.add(text);out.push([text,`${sig(x.e.ans)} ${x.def.unit}`])}return out.slice(off*s.n,(off+1)*s.n)};
+V.teacher=()=>{const s=S.sheet,list=(off,name)=>`<div class="card"><h3>${name}</h3><ol class="sheet">${sheetQs(off).map(([q,a])=>`<li>${q}${s.ans?`<br><b class="mono">${a}</b>`:''}</li>`).join('')}</ol></div>`;
+ return `<div class="card"><h3>Make a worksheet</h3><div>${Object.keys(Q).map(k=>`<label class="ck"><input type="checkbox" id="k-${k}" data-a="topic" data-v="${k}" ${s.k.includes(k)?'checked':''}>${Q[k].kind}</label>`).join('')}</div><label class="row" for="num">Questions <select id="num">${[4,6,8,10].map(n=>`<option ${n==s.n?'selected':''}>${n}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" id="pair" data-a="pair" ${s.pair?'checked':''}>Make a before and after pair</label><label class="ck"><input type="checkbox" id="answers" data-a="answers" ${s.ans?'checked':''}>Show answers</label><div class="row">${btn('copy','','Copy sheet','main')}${btn('reseed','','New numbers')}</div><p class="sm" role="status">${s.msg}</p></div>
+ ${s.pair?'<p class="sm mut">Same topics, different numbers. Set one before students use the app and one after, to see whether it helped.</p>'+list(0,'Before')+list(1,'After'):list(0,'Worksheet')}`};
+
+const ITEMS=[['Mass to moles: calcium carbonate','A worked answer writes <span class="mono">Mᵣ(CaCO₃) = 100 g mol⁻¹</span>.','Relative formula mass has no units. Write <span class="mono">Mᵣ = 100</span>, or <span class="mono">M = 100 g mol⁻¹</span> for molar mass.'],['Limiting reactant: magnesium and acid','“Half the moles of acid is less than the moles of magnesium, so the acid is limiting.”',''],['Mole ratio in a titration','“Each H₂SO₄ neutralises 2 NaOH, so double the moles.”','']];
+const CASES=['ratio','units','concept'];
+V.review=()=>{const r=S.rev,q=SAMPLES[CASES[r.i]],full={...q,typed:'0'},x=replay(full),b=x.done.find(d=>d.type),j=Object.values(r.judge),yes=j.filter(v=>v=='Agree').length;
+ return `<div class="card"><h3>Stoichiometry, GCSE</h3><p>${Object.keys(r.notes).length} of ${ITEMS.length} checked by you</p></div>
+ ${ITEMS.map((it,i)=>`<div class="card"><div class="row"><b>${it[0]}</b><span class="tag ${r.notes[i]=='Approved'?'yes':r.notes[i]?'mid':''}">${r.notes[i]||'Unreviewed'}</span></div><p>${it[1]}</p>${it[2]&&r.notes[i]!='Approved'?`<p class="sm"><b>Suggested change:</b> ${it[2]}</p>`:''}<div class="row">${btn('note',i+'|Approved','Approve')}${btn('note',i+'|Change asked for','Ask for a change')}</div></div>`).join('')}
+ <div class="card"><h3>Is the diagnosis right?</h3><p>${x.def.text(x.p)}</p><div>${workings(full,true)}</div><p><b>The app said:</b> ${b.op.why}</p><div class="row">${['Agree','Disagree','Not sure'].map(v=>btn('judge',v,v,'sel',`aria-pressed="${r.judge[r.i]==v}"`)).join('')}</div>${j.length?`<p class="sm" role="status">You agree with ${yes} of the ${j.length} you have judged.</p>`:''}${btn('jnext','','Next student')}</div>`};
+
+/* ---------- Side notes and plan ---------- */
+const T={diagnosis:['Mistake diagnosis','Says which step went wrong and what kind of slip it was: concept, formula, units, ratio or arithmetic. Later steps are marked using the student’s own number.','Wrong answers already get a message, and it is saved with each attempt. Nothing reads it afterwards.','Give each existing message a type and a skill, then show the step. No AI needed.'],
+map:['Knowledge map','Finds the earliest gap instead of repeating the hardest topic. Questions you answer in this prototype move the map.','Progress shows accuracy by topic, formula and question. It doesn’t know that one skill rests on another.','Add the links between skills. GCSE questions already list the skills they need, so start there.'],
+tutor:['Question-by-question tutor','Asks one short question about the first wrong step, then waits. It can’t reveal the answer.','Learn has guided GCSE lessons with fixed hints.','The replies here are written in advance. An AI version could word them, with the rules still checking every number.'],
+situations:['Same idea, new situations','Tests one idea in six settings, so a memorised recipe isn’t enough.','Numbers and some substances change each time. The situation mostly doesn’t.','Mostly writing: group existing questions by idea, then fill the empty settings.'],
+concepts:['Concept questions','Particle pictures and ionic equations, for GCSE topics that aren’t calculations.','GCSE has calculations only.','A new question type and new content. Every item needs a chemist to check it.'],
+routes:['Organic routes','Build a synthesis one reagent at a time. A wrong turn makes a real product, so you see why it’s a dead end.','The reagent trainer asks about one reagent or one conversion at a time.','Chain the conversions already in the app, then add drawn structures.'],
+data:['Experiment data','Choosing concordant titres and reading a pH curve.','Tables appear in some questions. Graphs aren’t questions yet.','A small graph component, then rate curves and error questions on top of it.'],
+teacher:['Teacher worksheets','Pick topics, get a sheet with answers. The before and after pair gives a fair first look at whether the app helps.','Every question can already be rebuilt from its number, so a link could carry a whole sheet.','A page for the sheet, a print layout and a shareable link.'],
+review:['Volunteer review','Volunteers check content by topic. They also judge the app’s diagnoses, which is the evidence a research project would need.','There is a review page for the author. The Credits page lists no reviewers yet, and almost all content is unreviewed.','Start with two or three chemists and one topic, by sharing notes. Build accounts for reviewers only if it works.']};
+const PLAN=[['Do first',[['Correct Mᵣ and Aᵣ','They are shown with g mol⁻¹. Relative masses have no units.','review'],['Get GCSE stoichiometry reviewed','Two or three chemists, one topic, then list them on Credits.','review'],['Type every mistake','Uses messages the app already has.','diagnosis']]],['Then',[['Knowledge map for GCSE','Point students to the earliest gap.','map'],['Worksheets for teachers','The easiest way into a school.','teacher'],['Before and after quiz','A small trial with students who agree to it.','teacher'],['New situations for common ideas','Start with concentration.','situations']]],['Later',[['Concept questions and experiment data','Widens GCSE beyond calculations.','concepts'],['Organic routes','Most useful for A-Level and UKChO.','routes'],['AI tutor','After the rules are trusted.','tutor'],['Research study','Compare rules, knowledge tracing and a language model against chemists’ judgements. Needs consent and data protection for real students.','review']]]];
+
+/* ---------- Actions ---------- */
+const A={
+go:v=>{S.tab=v;history.replaceState(null,'','#'+v)},
+choose:v=>S.q.ch.push(+v),undo:()=>S.q.ch.pop(),
+newq:v=>{S.q=newQ(v);S.sample=false;A.go('diagnosis')},
+sample:v=>{const {mul=1,...s}=SAMPLES[v];S.q={...s,typed:'',done:true};S.q.typed=String(+(replay(S.q).e.ans*mul).toPrecision(3));S.sample=true},
+check:()=>{if(isNaN(num(S.q.typed)))return $('#typed').focus();S.q.done=true;for(const d of replay(S.q).done){const e=S.ev[d.st.k];e[0]++;if(!d.type)e[1]++;}const bad=diagnose(S.q).bad[0];if(bad)S.sel=bad.st.k},
+node:v=>S.sel=v,talk:()=>{startTalk(S.q);A.go('tutor')},
+talkdemo:()=>{const k=Object.keys(SAMPLES).filter(x=>x!='arith');S.tk=((S.tk??0)+1)%k.length;startTalk(SAMPLES[k[S.tk]])},
+reply:v=>{const T=S.talk,i=T.at,{steps}=replay(T.q);const op=steps[i].opts[v];T.log.push(['me',op.work]);T.q.ch[i]=+v;const d=replay(T.q).done[i];if(d.type){T.tried.push(+v);T.log.push(['it',d.op.ask])}else nextTalk('That works.')},
+sit:v=>{S.sit.i=+v;S.sit.typed=''},sitcheck:()=>{const x=num(S.sit.typed);if(isNaN(x))return $('#sitin').focus();S.sit.res[S.sit.i]=near(x,SIT[S.sit.i][2])?'yes':'no'},
+part:v=>S.con.part=+v,ion:v=>{const c=S.con,i=c.ions.indexOf(+v);i<0?c.ions.push(+v):c.ions.splice(i,1);c.chk=false},ioncheck:()=>S.con.chk=true,
+rg:k=>{const r=S.route,to=RX[r.path.at(-1)]?.[k];if(to){r.path.push(k,to);r.msg=to==TG[r.t][0]?'':TG[r.t][0][0]=='p'&&!['cn','ene','bromo'].includes(to)?TG[r.t][1]:''}else r.msg='No useful reaction there. '+TG[r.t][1]},
+rundo:()=>{S.route.path.splice(-2);S.route.msg=''},rnext:()=>S.route={t:(S.route.t+1)%3,path:['bromo'],msg:''},
+titre:v=>{const d=S.data,i=d.sel.indexOf(+v);i<0?d.sel.push(+v):d.sel.splice(i,1);d.chk=false},titrecheck:()=>S.data.chk=true,volcheck:()=>S.data.vchk=true,
+topic:v=>{const s=S.sheet,i=s.k.indexOf(v);i<0?s.k.push(v):s.k.length>1&&s.k.splice(i,1);s.msg=''},pair:()=>S.sheet.pair=!S.sheet.pair,answers:()=>S.sheet.ans=!S.sheet.ans,reseed:()=>S.sheet.seed++,
+copy:async()=>{const s=S.sheet,one=(o,n)=>n+'\n'+sheetQs(o).map(([q],i)=>`${i+1}. ${q}`).join('\n')+'\n\nAnswers\n'+sheetQs(o).map(([,a],i)=>`${i+1}. ${a}`).join('\n');try{await navigator.clipboard.writeText(s.pair?one(0,'Before')+'\n\n'+one(1,'After'):one(0,'Worksheet'));s.msg='Copied, with answers at the end.'}catch{s.msg='Copying was blocked. Select the text below instead.'}},
+note:v=>{const [i,t]=v.split('|');S.rev.notes[i]=t},judge:v=>S.rev.judge[S.rev.i]=v,jnext:()=>S.rev.i=(S.rev.i+1)%CASES.length};
+
+function lines(){const m=$('#map');if(!m)return;const b=m.getBoundingClientRect(),at=k=>{const r=m.querySelector(`[data-v=${k}]`).getBoundingClientRect();return[r.left-b.left+r.width/2,r.top-b.top,r.bottom-b.top]};m.querySelector('svg').innerHTML=Object.entries(SK).flatMap(([k,[,pre]])=>pre.map(p=>{const a=at(p),c=at(k);return a[2]<=c[1]?`<path d="M${a[0]} ${a[2]}C${a[0]} ${a[2]+16} ${c[0]} ${c[1]-16} ${c[0]} ${c[1]}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>`:''})).join('')}
+let last='';
+function render(){const f=document.activeElement,key=f?.id?'#'+f.id:f?.dataset?.a?`[data-a="${f.dataset.a}"][data-v="${f.dataset.v}"]`:'';
+ if(S.tab=='tutor'&&!S.talk)startTalk(SAMPLES.ratio);const t=T[S.tab];$('#app').innerHTML=V[S.tab]();$('#where').textContent=t[0];
+ $('#nav').innerHTML=Object.keys(T).map(k=>btn('go',k,T[k][0],'',`aria-current="${k==S.tab}"`)).join('');$('#pick').innerHTML=Object.keys(T).map(k=>`<option value="${k}" ${k==S.tab?'selected':''}>${T[k][0]}</option>`).join('');
+ $('#side').innerHTML=`<div><h2>${t[0]}</h2><p>${t[1]}</p></div><div><h3>In the app today</h3><p>${t[2]}</p></div><div><h3>To build it</h3><p>${t[3]}</p></div>`;
+ lines();if(key)try{document.querySelector(key)?.focus({preventScroll:true})}catch{}
+ if(last&&last!=S.tab&&innerWidth<701)$('.phone').scrollIntoView();last=S.tab}
+$('#plan').innerHTML=PLAN.map(([h,l])=>`<div><h3>${h}</h3><ul>${l.map(([a,b,k])=>`<li><b>${a}</b><span class="sm mut">${b}</span></li>`).join('')}</ul></div>`).join('');
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;await A[b.dataset.a](b.dataset.v);render()});
+document.addEventListener('input',e=>{const x=e.target;if(x.dataset.m){const [a,b]=x.dataset.m.split('.');S[a][b]=x.value}if(x.id=='vol'){S.data.v=+x.value;S.data.vchk=false;$('#vout').textContent=(+x.value).toFixed(1);$('#vline').setAttribute('d',`M${34+x.value*8} 16V170`)}});
+document.addEventListener('change',e=>{if(e.target.id=='pick'){A.go(e.target.value);render()}if(e.target.id=='num'){S.sheet.n=+e.target.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset?.m){A[e.target.id=='typed'?'check':'sitcheck']();render()}});
+const fromHash=()=>{const h=location.hash.slice(1);if(T[h])S.tab=h};
+addEventListener('hashchange',()=>{fromHash();render()});addEventListener('resize',lines);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const start=d=>{if(d?.ev)S=d;fromHash();render()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
