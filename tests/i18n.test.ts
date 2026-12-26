@@ -27,6 +27,7 @@ const ELSEWHERE = [
   // These sections have pages in the interface; the others are for reading, in English.
   TITLES.home,
   TITLES.calc,
+  TITLES.learn,
   TITLES.reagents,
   TITLES.book,
   ...literals(read('worker/auth.ts'), new RegExp(`\\berr\\(${STRING}`, 'g')),

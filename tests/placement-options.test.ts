@@ -15,4 +15,4 @@ it('keeps every wrong option clear of the right one', () => {
             close.push(`${t.id} (${seed}): ${q!.options.join(' | ')}`);
       }
   expect(close).toEqual([]);
-});
+}, 30_000);

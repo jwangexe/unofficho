@@ -173,7 +173,8 @@ export default function ProgressHome() {
       // The file may carry a level choice.
       await useLevelStore.getState().load();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : String(e));
+      console.error(e);
+      setMsg(tr('That file could not be imported. Choose a progress file exported from UnoffIChO.'));
     }
   }
 

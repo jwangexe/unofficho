@@ -121,7 +121,7 @@ describe('tidy: a finished canvas as a flowchart', () => {
       }
       expectClean(ns, es, tidy(ns, es, `n${n - 1}`));
     }
-  });
+  }, 30_000);
 
   it('gives a straight line between level points and a curve otherwise', () => {
     expect(

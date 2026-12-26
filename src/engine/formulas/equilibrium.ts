@@ -4,6 +4,7 @@ import { conc, dimensionless, temp } from './vars';
 import { D, powDim } from '../dims';
 import type { Quantity } from '../quantity';
 import type { SpeciesName } from '../species';
+import { tr } from '@/i18n';
 
 const ln = Math.log;
 const log10 = Math.log10;
@@ -134,7 +135,7 @@ function kFormula(kind: 'c' | 'p', standard = false): Formula {
     },
     }),
     constraint: (v) => {
-      for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return `ν${SUB[i]} is 0: remove that species instead`;
+      for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return tr('ν{0} is 0: remove that species instead', SUB[i]!);
       return null;
     },
     rearranged: {
@@ -251,7 +252,7 @@ function iceFormula(kind: 'c' | 'p'): Omit<Formula, 'id' | 'reviewed'> {
       return end === 0 ? undefined : end;
     },
     constraint: (v) => {
-      for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return `ν${SUB[i]} is 0: remove that species instead`;
+      for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return tr('ν{0} is 0: remove that species instead', SUB[i]!);
       return null;
     },
     rearranged: {
@@ -305,10 +306,10 @@ function weak(kind: 'acid' | 'base'): Formula[] {
     const out: string[] = [];
     const frac = v[ion]! / v.c!;
     if (frac > 0.05) {
-      out.push(`${ionLabel}/c = ${(100 * frac).toFixed(1)}% > 5%: the approximation c − x ≈ c fails; use the exact expression`);
+      out.push(tr('{0}/c = {1}% > 5%: the approximation c − x ≈ c fails; use the exact expression', ionLabel, (100 * frac).toFixed(1)));
     }
     if (v[ion]! < 1e-6 * C_STD) {
-      out.push(`${ionLabel} is below 10⁻⁶ mol dm⁻³: autoionisation of water is no longer negligible`);
+      out.push(tr('{0} is below 10⁻⁶ mol dm⁻³: autoionisation of water is no longer negligible', ionLabel));
     }
     return out;
   };
@@ -338,7 +339,7 @@ function weak(kind: 'acid' | 'base'): Formula[] {
       vars,
       relation: (v) => [v[Kx]!, (v[ion]! / C_STD) ** 2 / ((v.c! - v[ion]!) / C_STD)],
       bracket: (unknown, v) => (unknown === ion ? [0, v.c!] : undefined),
-      constraint: (v) => (v[ion]! < v.c! ? null : `${ionLabel} must be less than c`),
+      constraint: (v) => (v[ion]! < v.c! ? null : tr('{0} must be less than c', ionLabel)),
       rearranged: {
         [ion]: `${ionTex} = \\dfrac{-${KxTex} + \\sqrt{${KxTex}^2 + 4${KxTex}c}}{2}`,
         [Kx]: `${KxTex} = \\dfrac{${ionTex}^2}{c - ${ionTex}}`,
@@ -347,7 +348,7 @@ function weak(kind: 'acid' | 'base'): Formula[] {
       notes: 'Positive root of the quadratic. Still neglects water autoionisation.',
       warnings: (v) =>
         v[ion]! < 1e-6 * C_STD
-          ? [`${ionLabel} is below 10⁻⁶ mol dm⁻³: autoionisation of water is no longer negligible`]
+          ? [tr('{0} is below 10⁻⁶ mol dm⁻³: autoionisation of water is no longer negligible', ionLabel)]
           : [],
       examples: [{ [Kx]: 1.8e-5, c: 0.01 }],
       reviewed: false,

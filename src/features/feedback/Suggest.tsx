@@ -64,7 +64,11 @@ export function SuggestSheet() {
     } catch (e) {
       setStatus({
         kind: 'error',
-        message: tr('Could not send: {0} Your message is kept here.', e instanceof Error ? e.message : String(e)),
+        message: tr(
+          'Could not send: {0} Your message is kept here.',
+          // A TypeError is the browser's own, in English: the connection dropped.
+          e instanceof Error && !(e instanceof TypeError) ? e.message : tr('Something went wrong.'),
+        ),
       });
     }
   };

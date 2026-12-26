@@ -2,6 +2,7 @@
 import { D, divDim, mulDim } from '../dims';
 import { defineFormula, type VarSpec } from '../formula';
 import { getUnit, unitForDim } from '../units';
+import { tr } from '@/i18n';
 import { dimensionless, molarEnergy, time } from './vars';
 
 /** Volume of one mole of any gas at room temperature and pressure, 24 dm³, in SI (m³/mol). */
@@ -46,7 +47,7 @@ export const gcse = [
       A: 'A_\\mathrm{r} = \\dfrac{\\% \\times M_\\mathrm{r}}{N}',
       M: 'M_\\mathrm{r} = \\dfrac{N \\times A_\\mathrm{r}}{\\%}',
     },
-    constraint: (v) => (v.P! > 1 ? 'the element would be more than 100 % of the compound' : null),
+    constraint: (v) => (v.P! > 1 ? tr('the element would be more than 100 % of the compound') : null),
     // Nitrogen in ammonium nitrate, NH₄NO₃: 35 %.
     examples: [{ N: 2, A: 14, M: 80 }],
     reviewed: false,
@@ -97,7 +98,7 @@ export const gcse = [
       want: '\\text{desired} = \\text{AE} \\times \\text{all reactants}',
       all: '\\text{all reactants} = \\dfrac{\\text{desired}}{\\text{AE}}',
     },
-    constraint: (v) => (v.AE! > 1 ? 'the product would have more mass than the reactants' : null),
+    constraint: (v) => (v.AE! > 1 ? tr('the product would have more mass than the reactants') : null),
     // Iron from Fe₂O₃ + 3CO: 112 of 244.
     examples: [{ want: 112, all: 244 }],
     reviewed: false,
@@ -119,7 +120,7 @@ export const gcse = [
       pure: '\\text{pure} = \\text{purity} \\times \\text{sample}',
       all: '\\text{sample} = \\dfrac{\\text{pure}}{\\text{purity}}',
     },
-    constraint: (v) => (v.P! > 1 ? 'the pure substance would have more mass than the sample' : null),
+    constraint: (v) => (v.P! > 1 ? tr('the pure substance would have more mass than the sample') : null),
     examples: [{ pure: 4, all: 5 }],
     reviewed: false,
   }),
@@ -235,7 +236,7 @@ export const gcse = [
       spot: '\\text{spot} = R_\\mathrm{f} \\times \\text{solvent}',
       front: '\\text{solvent} = \\dfrac{\\text{spot}}{R_\\mathrm{f}}',
     },
-    constraint: (v) => (v.Rf! > 1 ? 'a substance cannot move further than the solvent' : null),
+    constraint: (v) => (v.Rf! > 1 ? tr('a substance cannot move further than the solvent') : null),
     notes: 'Measure both distances from the start line. Rf has no units and is never more than 1.',
     examples: [{ spot: 4.5, front: 9 }],
     reviewed: false,

@@ -38,7 +38,7 @@ export function add(x: Quantity, y: Quantity): Result<Quantity> {
   const [a, b] = [numberLike(x, y), numberLike(y, x)];
   if (!eqDim(a.dim, b.dim)) return fail('dimension', tr('Cannot add {0} and {1}', unitLabel(a), unitLabel(b)));
   if (a.kind === 'abs-temp' && b.kind === 'abs-temp') {
-    return fail('kind', 'Adding two absolute temperatures is meaningless. Did you mean to subtract?');
+    return fail('kind', tr('Adding two absolute temperatures is meaningless. Did you mean to subtract?'));
   }
   const kind = a.kind === 'abs-temp' || b.kind === 'abs-temp' ? 'abs-temp' : (a.kind ?? b.kind) && 'delta-temp';
   return make(a.value + b.value, a.dim, addUnit(a), kind);
@@ -50,7 +50,7 @@ export function sub(x: Quantity, y: Quantity): Result<Quantity> {
   let kind: QKind | undefined;
   if (isTemp(a.dim)) {
     if (a.kind === 'delta-temp' && b.kind === 'abs-temp') {
-      return fail('kind', 'Subtracting an absolute temperature from a temperature change is meaningless');
+      return fail('kind', tr('Subtracting an absolute temperature from a temperature change is meaningless'));
     }
     // Anything less an absolute temperature is a change, as is a change less anything. T less an unknown may be either.
     if (b.kind === 'abs-temp' || a.kind === 'delta-temp') kind = 'delta-temp';
@@ -160,7 +160,7 @@ export function weightedSum(given: readonly { coef: number; q: Quantity }[]): Re
 
 /** Multiply by a stoichiometric coefficient (or any pure number). */
 export function scale(a: Quantity, coef: number): Result<Quantity> {
-  if (a.kind === 'abs-temp' && coef !== 1) return fail('kind', 'Scaling an absolute temperature is meaningless');
+  if (a.kind === 'abs-temp' && coef !== 1) return fail('kind', tr('Scaling an absolute temperature is meaningless'));
   return make(a.value * coef, a.dim, addUnit(a), a.kind);
 }
 

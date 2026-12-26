@@ -311,7 +311,7 @@ export function solveFormula(f: Formula, unknown: string, assigned: Record<strin
   }
 
   if (roots.length === 0) {
-    const why = violation ? ` (${violation})` : target.integer ? tr(' (no whole-number solution)') : '';
+    const why = violation ? tr(' ({0})', violation) : target.integer ? tr(' (no whole-number solution)') : '';
     return fail('no-solution', tr('No real solution for {0} with these values{1}', target.label, why));
   }
 

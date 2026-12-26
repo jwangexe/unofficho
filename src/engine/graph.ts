@@ -5,6 +5,7 @@
  * Refs:  'p.x' template parameter · 'g.x' given chip · 'n.id' an earlier node ·
  *        'c.R' physical constant · '#2' a dimensionless literal · '#0@mol/dm3' a literal with a unit.
  */
+import { tr } from '@/i18n';
 import { CONSTANTS } from './constants';
 import { formulaById } from './formulas';
 import { formulaForSymbols, solveFormula } from './formula';
@@ -61,13 +62,13 @@ export interface OpParams {
 /** Run one arithmetic operation. Shared by the reference executor and the chip UI. */
 export function runOp(op: ArithOp, inputs: Quantity[], p: OpParams = {}): Result<Quantity> {
   const [a, b] = inputs;
-  if (!a) return fail('missing', 'Choose an input');
+  if (!a) return fail('missing', tr('Choose an input'));
   switch (op) {
     case 'add':
     case 'sub':
     case 'mul':
     case 'div':
-      if (!b) return fail('missing', 'Choose a second input');
+      if (!b) return fail('missing', tr('Choose a second input'));
       return ops[op](a, b);
     case 'ln':
     case 'log10':
