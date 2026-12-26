@@ -27,11 +27,11 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { polyTex, scale } from '@/engine/algebra';
+import { polyTex } from '@/engine/algebra';
 import { massBalanceTarget, stepTerms } from '@/engine/derive';
 import {
   challengeOptions,
-  netRate,
+  rateToSubstitute,
   speciesMath,
   symbolOrder,
   symbolTex,
@@ -842,7 +842,8 @@ function RateBlock() {
   const { mech, choice, st, tex, options, pick, done, solved } = useMech();
   const order = symbolOrder(mech);
   const lhs = `${mech.rate.sign === -1 ? '-' : ''}\\frac{\\mathrm{d}${tex(`[${mech.rate.species}]`)}}{\\mathrm{d}t}`;
-  const rate = polyTex(scale(netRate(mech, mech.rate.species), mech.rate.sign ?? 1), tex, order);
+  const into = rateToSubstitute(mech, choice);
+  const rate = polyTex(into.rate, tex, order);
   return (
     <div className={`${shell} border-l-good`} role="group" aria-label={tr('Rate')}>
       <div className="flex items-center gap-2 py-1 pr-2 pl-3">
@@ -850,6 +851,11 @@ function RateBlock() {
       </div>
       <div className="px-3">
         <Maths>{`${lhs} = ${rate}`}</Maths>
+        {into.note && (
+          <p className="max-w-64 pb-2 text-xs text-muted">
+            <RichText>{`${into.note}.`}</RichText>
+          </p>
+        )}
       </div>
       <SubGaps gaps={rateGaps(mech, choice)} />
       {solved && (

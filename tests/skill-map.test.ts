@@ -22,8 +22,9 @@ const attempt = (id: string, score: number, meta?: Record<string, unknown>): Att
 const right = (id: string, meta = {}) => attempt(id, 1, { revealed: false, mistakes: [], ...meta });
 const wrong = (id: string, meta = {}) => attempt(id, 0, { revealed: false, mistakes: [], ...meta });
 const times = (n: number, make: () => Attempt) => Array.from({ length: n }, make);
-/** What one answer says: "+moles-mass" is a success, "-moles-mass" a failure. */
-const says = (a: Attempt) => [...evidenceFrom([a])].flatMap(([skill, list]) => list.map((e) => `${e.right ? '+' : '-'}${skill}`));
+/** What one answer says: "+moles-mass" is a success, "-moles-mass" a failure, "?moles-mass" a miss that may be down to it. */
+const says = (a: Attempt) =>
+  [...evidenceFrom([a])].flatMap(([skill, list]) => list.map((e) => `${e.right === null ? '?' : e.right ? '+' : '-'}${skill}`));
 const state = (attempts: Attempt[], skill: GcseSkill, course = ANY_COURSE) => judgeSkills(attempts, course).get(skill)!;
 
 describe('the map', () => {
@@ -83,27 +84,29 @@ describe('evidence', () => {
   it('blames the only skill for a typed mistake that names none, such as cm³ left as they are', () => {
     expect(says(wrong('mass-from-moles', { mistakes: [{ type: 'units' }] }))).toEqual(says(wrong('mass-from-moles', {})));
     expect(says(wrong('mass-from-moles', { mistakes: [{ type: 'arithmetic' }] }))).toEqual([]);
-    expect(says(wrong('reacting-iron-oxide', { mistakes: [{ type: 'units' }] }))).toEqual([]);
   });
   it('does not count an arithmetic slip', () => {
     expect(says(wrong('mass-from-moles', { mistakes: [{ type: 'arithmetic', skill: 'moles-mass' }] }))).toEqual([]);
   });
 
-  it('counts an unexplained wrong answer only when one skill can be to blame and the answer was not in the working', () => {
+  it('counts an unexplained wrong answer against the main skill, and as a doubt about the others, unless the answer was in the working', () => {
     expect(says(wrong('mass-from-moles'))).toEqual(['-moles-mass']);
     expect(says(wrong('mass-from-moles', { solved: true }))).toEqual([]);
-    expect(says(wrong('limiting-acid'))).toEqual([]);
+    const unexplained = ['-limiting', '?reacting-masses', '?moles-mass'];
+    expect(says(wrong('limiting-acid'))).toEqual(unexplained);
+    expect(says(wrong('limiting-acid', { mistakes: [{ type: 'units' }] }))).toEqual(unexplained);
+    expect(says(wrong('limiting-acid', { solved: true }))).toEqual([]);
   });
 
   it('reads answers from before mistakes were saved, and ignores what it does not know', () => {
     expect(says(attempt('mass-from-moles', 0, { revealed: false, diagnoses: [] }))).toEqual(['-moles-mass']);
     expect(says(attempt('mass-from-moles', 1))).toEqual(['+moles-mass']);
-    expect(says(attempt('limiting-acid', 0))).toEqual([]);
+    expect(says(attempt('limiting-acid', 0))).toEqual(says(wrong('limiting-acid')));
     expect(says(attempt('no-such-question', 1))).toEqual([]);
     expect(says({ ...right('mass-from-moles'), itemId: 'calc:calc-nernst' })).toEqual([]);
     expect(says({ ...right('mass-from-moles'), itemId: 'reagent:nabh4', section: 'reagents' })).toEqual([]);
     for (const mistakes of ['x', [null], [{ type: 'concept', skill: 'magic' }]])
-      expect(says(wrong('limiting-acid', { mistakes })), JSON.stringify(mistakes)).toEqual([]);
+      expect(says(wrong('limiting-acid', { mistakes })), JSON.stringify(mistakes)).toEqual(says(wrong('limiting-acid')));
   });
 });
 
@@ -116,14 +119,14 @@ describe('judging a skill', () => {
 
   it('needs 4 pieces of evidence, from 2 questions', () => {
     expect(state(mixed(3, 0), 'moles-mass').status).toBe('unknown');
-    expect(state(mixed(4, 0), 'moles-mass')).toEqual({ status: 'secure', right: 4, of: 4, questions: 2 });
+    expect(state(mixed(4, 0), 'moles-mass')).toEqual({ status: 'secure', right: 4, of: 4, questions: 2, unclear: 0 });
     expect(
       state(
         times(6, () => right('mass-from-moles')),
         'moles-mass',
       ).status,
     ).toBe('unknown');
-    expect(state([], 'moles-mass')).toEqual({ status: 'unknown', right: 0, of: 0, questions: 0 });
+    expect(state([], 'moles-mass')).toEqual({ status: 'unknown', right: 0, of: 0, questions: 0, unclear: 0 });
   });
 
   it('accepts one question where the course has only one for the skill', () => {
@@ -151,7 +154,22 @@ describe('judging a skill', () => {
       ...times(5, () => right('mass-from-moles')),
       ...times(5, () => right('mr-from-moles')),
     ];
-    expect(state(attempts.reverse(), 'moles-mass')).toEqual({ status: 'secure', right: 10, of: 10, questions: 2 });
+    expect(state(attempts.reverse(), 'moles-mass')).toEqual({ status: 'secure', right: 10, of: 10, questions: 2, unclear: 0 });
+  });
+
+  it('does not call a skill secure when most questions that need it go wrong without a reason', () => {
+    const ids = ['titration-one-to-one', 'titration-two-to-one'].filter((id) => gcseTemplates.some((t) => t.id === `calc-gc-${id}`));
+    const [a, b = a] = ids.length > 1 ? ids : questionsFor('titration', ANY_COURSE).map((t) => t.id.replace('calc-gc-', ''));
+    const answers = Array.from({ length: 20 }, (_, i) => (i % 5 === 4 ? right : wrong)(i % 2 ? a! : b!));
+    expect(state(answers, 'titration').status).toBe('gap');
+    // The four right answers did use concentrations, but the sixteen misses may be down to them.
+    expect(state(answers, 'conc-mol').status).toBe('unknown');
+    expect(state(answers, 'conc-mol').unclear).toBeGreaterThan(0);
+  });
+
+  it('keeps its verdict when more of one question is practised', () => {
+    const before = [...times(4, () => right('mass-from-moles')), ...times(4, () => right('moles-from-mass'))];
+    expect(state([...before, ...times(10, () => right('mass-from-moles'))], 'moles-mass').status).toBe('secure');
   });
 
   it('judges only the skills on the course', () => {

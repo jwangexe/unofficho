@@ -26,7 +26,7 @@ export const useSync = create<{ status: 'idle' | 'saving' | 'saved' | 'offline' 
 let applying = false;
 let dirty = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
-let running: Promise<void> | null = null;
+let running: Promise<boolean> | null = null;
 
 const tables = () => [db.srs, db.attempts, db.flags, db.settings];
 
@@ -64,13 +64,15 @@ export async function adoptLocalProgress(userId: string) {
   await db.settings.put({ key: OWNER, value: userId });
 }
 
-async function run() {
-  if (!useAccount.getState().user) return;
+/** Whether the account now has everything on this device. */
+async function run(): Promise<boolean> {
+  if (!useAccount.getState().user) return false;
   useSync.setState({ status: 'saving' });
   const fail = (status: number) => {
     dirty = true;
     useSync.setState({ status: status === 0 ? 'offline' : 'error' });
     if (status === 401) void useAccount.getState().refresh();
+    return false;
   };
   // Another device may save between our download and upload; then merge its answers and try again.
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -82,17 +84,33 @@ async function run() {
     if (put.data) {
       useSync.setState({ status: 'saved', at: Date.now() });
       if (got.data.data) reloadStores();
-      return;
+      return true;
     }
     if (put.status !== 409) return fail(put.status);
   }
-  fail(409);
+  return fail(409);
 }
 
 /** Sync now; a sync already under way is reused. */
-export function syncNow(): Promise<void> {
-  running ??= run().finally(() => (running = null));
+export function syncNow(): Promise<boolean> {
+  running ??= run()
+    .catch(() => {
+      dirty = true;
+      useSync.setState({ status: 'error' });
+      return false;
+    })
+    .finally(() => (running = null));
   return running;
+}
+
+/** Before wiping this device: a sync that starts now, and again if an answer arrives while it runs. */
+export async function saveEverything(): Promise<boolean> {
+  await running;
+  for (let i = 0; i < 3; i++) {
+    if (!(await syncNow())) return false;
+    if (!dirty) return true;
+  }
+  return false;
 }
 
 function changed() {
@@ -115,7 +133,10 @@ export function startSync() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && dirty) void syncNow();
   });
-  window.addEventListener('online', () => dirty && void syncNow());
+  window.addEventListener('online', () => {
+    if (dirty) void syncNow();
+    void useAccount.getState().finishSignOut();
+  });
   void useAccount
     .getState()
     .refresh()

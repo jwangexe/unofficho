@@ -881,5 +881,10 @@
   "Later skills build on earlier ones. Each is judged on your latest answers, once there are at least 4.": "後面的技能以前面的為基礎。每項技能至少有 4 次作答後，會根據你最近的作答來判斷。",
   "Starting points": "起點",
   "Stage {0}": "第 {0} 階段",
-  "These build on it and are not secure yet: {0}, and {1} more.": "以它為基礎、尚未掌握的有：{0}，以及另外 {1} 項。"
+  "These build on it and are not secure yet: {0}, and {1} more.": "以它為基礎、尚未掌握的有：{0}，以及另外 {1} 項。",
+  "Some questions that also need this skill went wrong for a reason the app could not tell.": "有些也用到這項技能的題目答錯了，但應用程式無法判斷原因。",
+  "Your latest answers could not be saved to your account. If you sign out now, they are deleted from this device.": "你最近的答案未能儲存到帳戶。如果現在登出，這些答案會從此裝置上刪除。",
+  "Stay signed in": "保持登入",
+  "Sign out anyway": "仍要登出",
+  "Step {0} runs almost equally both ways. Its small net rate is set by how the other steps form or use {1}": "步驟 {0} 的正、逆反應速率幾乎相等。其微小的淨速率由其他步驟生成或消耗 {1} 的快慢決定"
 }

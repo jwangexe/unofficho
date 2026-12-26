@@ -297,6 +297,53 @@ function linearSystem(eqs: Poly[], xs: string[]): Rational[] | string {
   return xs.map((_, j) => rat(det(A.map((row, i) => row.map((a, c) => (c === j ? b[i]! : a)))), D));
 }
 
+/**
+ * The rate to substitute into. A fast pre-equilibrium's two rates nearly cancel, but what is left is as big as the slow
+ * steps, so it counts if that step forms or uses the rate's own species. It follows from the balance of the intermediate:
+ * in O₃ ⇌ O₂ + O, O + O₃ → 2O₂, step 1 runs forward as fast as step 2 uses O, so −d[O₃]/dt is 2k₂[O][O₃].
+ */
+export function rateToSubstitute(mech: Mechanism, choice: Choice): { rate: Poly; note?: string } {
+  const { species: target, sign = 1 } = mech.rate;
+  const elem = elementarySteps(mech);
+  const plain = { rate: scale(netRate(mech, target), sign) };
+  const change = (e: Elementary, sp: string) => (e.products[sp] ?? 0) - (e.reactants[sp] ?? 0);
+  const inFast = (sp: string) =>
+    choice.pe.map((i) =>
+      change(
+        elem.find((e) => e.from === i && !e.reverse)!,
+        sp,
+      ),
+    );
+  const slow = (sp: string) => add(...elem.filter((e) => !choice.pe.includes(e.from)).map((e) => scale(rateOf(e), change(e, sp))));
+  const wanted = inFast(target);
+  if (wanted.every((c) => c === 0)) return plain;
+  const species = choice.pe.map((i) => preEquilibriumSpecies(mech, i, choice.ss));
+  if (species.some((sp) => !sp)) return plain;
+  // One balance per fast step: (net rates of the fast steps) + (slow steps) = 0. Eliminate the fast steps from the rate.
+  const rows = species.map((sp) => ({ fast: inFast(sp!), slow: slow(sp!) }));
+  const rate = { fast: wanted, slow: slow(target) };
+  const cancel = (row: typeof rate, by: typeof rate, col: number) => {
+    const f = -row.fast[col]! / by.fast[col]!;
+    row.fast = row.fast.map((c, j) => c + f * by.fast[j]!);
+    row.slow = add(row.slow, scale(by.slow, f));
+  };
+  for (let col = 0; col < rows.length; col++) {
+    const at = rows.findIndex((r, j) => j >= col && r.fast[col] !== 0);
+    if (at < 0) return plain;
+    [rows[col], rows[at]] = [rows[at]!, rows[col]!];
+    for (const r of [...rows.slice(col + 1), rate]) cancel(r, rows[col]!, col);
+  }
+  const k = wanted.findIndex((c) => c !== 0);
+  return {
+    rate: scale(rate.slow, sign),
+    note: tr(
+      'Step {0} runs almost equally both ways. Its small net rate is set by how the other steps form or use {1}',
+      choice.pe[k]! + 1,
+      speciesMath(mech, species[k]!),
+    ),
+  };
+}
+
 // ---------- Derivation ----------
 
 export function derive(mech: Mechanism, choice: Choice): Derivation {
@@ -309,7 +356,8 @@ export function derive(mech: Mechanism, choice: Choice): Derivation {
   const { species: target, sign = 1 } = mech.rate;
   const d = (sp: string) => `\\frac{\\mathrm{d}${tex(conc(sp))}}{\\mathrm{d}t}`;
   const lhsTex = `${sign < 0 ? '-' : ''}${d(target)}`;
-  let rateExpr = scale(netRate(mech, target), sign);
+  const into = rateToSubstitute(mech, choice);
+  let rateExpr = into.rate;
   steps.push({ title: tr('Rate from the elementary steps'), tex: `${lhsTex} = ${netRateTex(mech, target, sign)}` });
 
   const eqs: Poly[] = [];
@@ -329,6 +377,8 @@ export function derive(mech: Mechanism, choice: Choice): Derivation {
     eqs.push(sub(rateOf(f), rateOf(b)));
     unknowns.push(conc(sp));
   }
+
+  if (into.note) steps.push({ title: into.note, tex: `${lhsTex} = ${P(rateExpr)}` });
 
   if (mech.conserve) {
     const { total, free, species } = mech.conserve;

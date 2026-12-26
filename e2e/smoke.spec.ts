@@ -264,7 +264,37 @@ test('creating an account needs a country', async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+/** A server that keeps the account's progress; without it, signing out stops because nothing could be saved. */
+const progressServer = async (page: Page) => {
+  await page.route('**/api/progress', (r) => r.fulfill({ json: { version: 1, ...(r.request().method() === 'GET' && { data: null }) } }));
+  await page.route('**/api/auth/logout', (r) => r.fulfill({ json: { ok: true } }));
+};
+
+test('signing out stops when the last answers cannot be saved, and can be forced', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.route('**/api/**', (route) => route.abort());
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  const warning = page.getByRole('alert').filter({ hasText: 'could not be saved to your account' });
+  await expect(warning).toBeVisible();
+  await expect(page.getByText('test@example.com')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await warning.getByRole('button', { name: 'Stay signed in' }).click();
+  await expect(warning).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await warning.getByRole('button', { name: 'Sign out anyway' }).click();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  // Back online: the server is told, rather than signing the student back in.
+  await page.unroute('**/api/**');
+  let told = 0;
+  await page.route('**/api/auth/logout', (r) => (told++, r.fulfill({ json: { ok: true } })));
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(() => told).toBe(1);
+});
+
 test('Settings shows the account, and signing out returns practice to the sign-in form', async ({ page }) => {
+  await progressServer(page);
   await page.goto('/book');
   await page.getByRole('banner').getByRole('link', { name: 'Signed in as Test' }).click();
   await expect(page.getByText('test@example.com')).toBeVisible();

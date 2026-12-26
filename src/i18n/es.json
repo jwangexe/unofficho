@@ -881,5 +881,10 @@
   "Later skills build on earlier ones. Each is judged on your latest answers, once there are at least 4.": "Cada habilidad se apoya en las anteriores. Se valora con tus últimas respuestas, a partir de 4.",
   "Starting points": "Puntos de partida",
   "Stage {0}": "Etapa {0}",
-  "These build on it and are not secure yet: {0}, and {1} more.": "Se apoyan en esto y aún no están dominados: {0} y {1} más."
+  "These build on it and are not secure yet: {0}, and {1} more.": "Se apoyan en esto y aún no están dominados: {0} y {1} más.",
+  "Some questions that also need this skill went wrong for a reason the app could not tell.": "Algunas preguntas que también necesitan esta habilidad salieron mal por un motivo que la app no pudo identificar.",
+  "Your latest answers could not be saved to your account. If you sign out now, they are deleted from this device.": "No se han podido guardar tus últimas respuestas en tu cuenta. Si cierras sesión ahora, se borrarán de este dispositivo.",
+  "Stay signed in": "Seguir con la sesión iniciada",
+  "Sign out anyway": "Cerrar sesión de todos modos",
+  "Step {0} runs almost equally both ways. Its small net rate is set by how the other steps form or use {1}": "El paso {0} ocurre casi a la misma velocidad en ambos sentidos. Su pequeña velocidad neta depende de cómo los demás pasos forman o consumen {1}"
 }

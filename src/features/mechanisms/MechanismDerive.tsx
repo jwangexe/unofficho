@@ -14,7 +14,7 @@ import {
   type Chip,
   type TermIssue,
 } from '@/engine/derive';
-import { challengeOptions, speciesMath, symbolOrder, symbolTex, type Choice, type Mechanism } from '@/engine/mechanism';
+import { challengeOptions, rateToSubstitute, speciesMath, symbolOrder, symbolTex, type Choice, type Mechanism } from '@/engine/mechanism';
 import { rng } from '@/engine/template';
 import { Tex } from '@/ui/Tex';
 import { texToSpeech } from '@/ui/texSpeech';
@@ -151,6 +151,7 @@ export function MechanismDerive({
   const options = useMemo(() => challengeOptions(mech, choice, rng(seed)) ?? [], [mech, choice, seed]);
   const solving = st.equationsDone && st.mbDone;
   const allSolved = solving && work.equations.size === 0;
+  const fastNote = rateToSubstitute(mech, choice).note;
   const lhs = `${mech.rate.sign === -1 ? '-' : ''}\\frac{\\mathrm{d}${tex(`[${mech.rate.species}]`)}}{\\mathrm{d}t}`;
   const xTex = (x: string, power = 1) => `${tex(x)}${power === 1 ? '' : `^{${power}}`}`;
 
@@ -400,6 +401,11 @@ export function MechanismDerive({
               <Tex>{`${lhs} = ${polyTex(work.rate.num, tex, order)}`}</Tex>,
             )}
           </p>
+          {fastNote && (
+            <p className="text-sm text-muted">
+              <RichText>{`${fastNote}.`}</RichText>
+            </p>
+          )}
           <div className="grid gap-2" role="group" aria-label={tr('Rate laws')}>
             {options.map((o, i) => {
               const done = st.finalPick !== undefined;

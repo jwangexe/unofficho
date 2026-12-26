@@ -18,8 +18,8 @@ import {
 import {
   conc,
   describeChoice,
-  netRate,
   preEquilibriumSpecies,
+  rateToSubstitute,
   speciesMath,
   symbolOrder,
   symbolTex,
@@ -111,8 +111,7 @@ export function substitutionGaps(mech: Mechanism, choice: Choice, species: strin
 
 /** Concs to wire into the rate. */
 export function rateGaps(mech: Mechanism, choice: Choice): string[] {
-  const rate = scale(netRate(mech, mech.rate.species), mech.rate.sign ?? 1);
-  return gapsIn(mech, choice, symbols(rate));
+  return gapsIn(mech, choice, symbols(rateToSubstitute(mech, choice).rate));
 }
 
 export type Place = 'top' | 'bottom' | 'none';

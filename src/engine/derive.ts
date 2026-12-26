@@ -30,7 +30,7 @@ import {
 import {
   conc,
   elementarySteps,
-  netRate,
+  rateToSubstitute,
   preEquilibriumSpecies,
   rateOf,
   speciesMath,
@@ -137,7 +137,7 @@ export function startWork(mech: Mechanism, choice: Choice): WorkState {
   const targets = equationTargets(mech, choice);
   const terms = stepTerms(mech);
   let equations = new Map(targets.map((t) => [conc(t.species), add(...t.coefficients.map((c, i) => scale(terms[i]!.poly, c)))]));
-  let rate = rat(scale(netRate(mech, mech.rate.species), mech.rate.sign ?? 1));
+  let rate = rat(rateToSubstitute(mech, choice).rate);
   const mb = massBalanceTarget(mech);
   if (mb) {
     const value = rat(sub(sym(mb.parts[0]!), add(...mb.parts.slice(1).map((p) => sym(p)))));

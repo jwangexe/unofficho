@@ -8,7 +8,8 @@ import { itemId, parseItemId } from '@/storage/itemIds';
 import { focusQuery } from '../focus';
 
 export interface Evidence {
-  right: boolean;
+  /** Null for an unexplained miss that this skill may or may not be to blame for. */
+  right: boolean | null;
   /** The template it came from. */
   question: string;
 }
@@ -21,27 +22,31 @@ export interface SkillState {
   of: number;
   /** How many different questions the evidence comes from. */
   questions: number;
+  /** Unexplained misses over the same time, which may be down to this skill. */
+  unclear: number;
 }
 
 /** Only the latest evidence counts, so that an old gap can close. */
 const LATEST = 10;
 const ENOUGH = 4;
+const SECURE = 0.8;
 
 const templates = new Map(gcseTemplates.map((t) => [t.id, t]));
 const isSkill = (x: unknown): x is GcseSkill => GCSE_SKILLS.includes(x as GcseSkill);
 
 /** The skills an answer is evidence about. Meta may come from an older version or an imported file, so nothing in it is certain. */
-function readAttempt({ score, meta }: Attempt, skills: readonly GcseSkill[]): { right: boolean; skills: readonly GcseSkill[] } {
-  if (score >= 1) return { right: true, skills: meta?.revealed ? [] : skills };
+function readAttempt({ score, meta }: Attempt, skills: readonly GcseSkill[]): [GcseSkill, boolean | null][] {
+  if (score >= 1) return meta?.revealed ? [] : skills.map((s) => [s, true]);
   const saved = Array.isArray(meta?.mistakes) ? (meta.mistakes as ({ type?: unknown; skill?: unknown } | null)[]) : [];
   const typed = saved.filter((m) => m?.type);
   // An arithmetic slip is not a gap in the skill.
   const gaps = typed.filter((m) => m!.type !== 'arithmetic');
-  if (typed.length && !gaps.length) return { right: false, skills: [] };
+  if (typed.length && !gaps.length) return [];
   const named = [...new Set(gaps.map((m) => m!.skill))].filter(isSkill);
-  if (named.length) return { right: false, skills: named };
-  // When no skill is named, only a question with one skill says which is to blame.
-  return { right: false, skills: skills.length === 1 && meta?.solved !== true ? skills : [] };
+  if (named.length) return named.map((s) => [s, false]);
+  if (meta?.solved === true) return [];
+  // When no skill is named, the question's main skill (listed first) is what the student could not do; the ones it rests on may be why.
+  return skills.map((s, i) => [s, i === 0 ? false : null]);
 }
 
 /** The evidence for each skill, oldest first. */
@@ -51,8 +56,7 @@ export function evidenceFrom(attempts: readonly Attempt[]): Map<GcseSkill, Evide
     const p = parseItemId(a.itemId);
     const t = p?.kind === 'calc' ? templates.get(p.id) : undefined;
     if (!t?.skills) continue;
-    const { right, skills } = readAttempt(a, t.skills);
-    for (const s of skills) out.set(s, [...(out.get(s) ?? []), { right, question: t.id }]);
+    for (const [s, right] of readAttempt(a, t.skills)) out.set(s, [...(out.get(s) ?? []), { right, question: t.id }]);
   }
   return out;
 }
@@ -64,13 +68,19 @@ export const questionsFor = (skill: GcseSkill, course: Course): CalcTemplate[] =
     .sort((a, b) => a.skills!.length - b.skills!.length);
 
 function judge(evidence: readonly Evidence[], available: number): SkillState {
-  const latest = evidence.slice(-LATEST);
+  const clear = evidence.filter((e) => e.right !== null);
+  const latest = clear.slice(-LATEST);
+  const unclear = latest.length ? evidence.slice(evidence.indexOf(latest[0]!)).filter((e) => e.right === null).length : 0;
   const of = latest.length;
   const right = latest.filter((e) => e.right).length;
   const questions = new Set(latest.map((e) => e.question)).size;
-  const enough = of >= ENOUGH && questions >= Math.min(2, available);
-  const status = !enough ? 'unknown' : right / of < 0.5 ? 'gap' : right / of < 0.8 ? 'middle' : 'secure';
-  return { status, right, of, questions };
+  // Any age counts here, so that practising one question again does not take a verdict away.
+  const enough = of >= ENOUGH && new Set(clear.map((e) => e.question)).size >= Math.min(2, available);
+  const share = right / of;
+  // Secure only if it would still be were the unexplained misses down to this skill.
+  const doubtful = share >= SECURE && right / (of + unclear) < SECURE;
+  const status = !enough || doubtful ? 'unknown' : share < 0.5 ? 'gap' : share < SECURE ? 'middle' : 'secure';
+  return { status, right, of, questions, unclear };
 }
 
 /** Every skill on the course, in the order of the map. */

@@ -61,7 +61,7 @@ function Next({ states, course }: { states: ReadonlyMap<GcseSkill, SkillState>; 
 
 function Skill({ skill, state, course }: { skill: GcseSkill; state: SkillState; course: Course }) {
   const [open, setOpen] = useState(false);
-  const { status, right, of, questions } = state;
+  const { status, right, of, questions, unclear } = state;
   const before = buildsOn(skill, course);
   const id = `skill-${skill}`;
   return (
@@ -87,7 +87,13 @@ function Skill({ skill, state, course }: { skill: GcseSkill; state: SkillState; 
               ? tr('{0} of {1} right, across 1 question', right, of)
               : tr('{0} of {1} right, across {2} questions', right, of, questions)}
         </p>
-        {status === 'unknown' && of >= 4 && <p>{tr('Try a different question on this skill too.')}</p>}
+        {status === 'unknown' && of >= 4 && (
+          <p>
+            {unclear
+              ? tr('Some questions that also need this skill went wrong for a reason the app could not tell.')
+              : tr('Try a different question on this skill too.')}
+          </p>
+        )}
         <p className="text-muted">
           {before.length ? tr('Builds on: {0}.', list(before)) : tr('A starting point: nothing comes before it.')}
         </p>
