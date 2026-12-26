@@ -44,6 +44,8 @@ npm run e2e
 
 From then on, every push to `main` deploys to production.
 
+A push to any other branch builds a preview with its own address instead (`previews` in `wrangler.jsonc`). It has no database, so sign-in and the pages that need an account do not work there.
+
 How the files are served:
 
 - **`wrangler.jsonc`** tells Cloudflare to serve `dist/`. Every request except the hashed files in `/assets/` goes through the Worker first (`run_worker_first`), which serves the file if there is one, the app shell (`index.html`) for client-only routes such as `/calc` and `/progress`, and `dist/404.html` with status 404 for anything else (`worker/pages.ts`). A new client-only route must be added to `APP_ROUTE` there, or it will 404 when opened directly. Do **not** add a `_redirects` file with `/* /index.html 200`: Workers rejects it as an infinite loop.

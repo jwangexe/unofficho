@@ -15,5 +15,8 @@
   // Suggestions sent from the app. With no database_id, the first deploy creates the database
   // (Wrangler's automatic provisioning). See DEPLOY.md for reading them.
   "d1_databases": [{ "binding": "DB", "database_name": "unofficho-feedback" }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Cloudflare builds every branch but main with `wrangler preview`, which fails without this block.
+  // Empty on purpose: a preview gets no database, so sign-in does not work there and it cannot touch real accounts.
+  "previews": {}
 }
