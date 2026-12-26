@@ -3,6 +3,7 @@ import { mistakeName } from '@/engine/mistakes';
 import { formatAnswer, formatQuantity } from '@/engine/quantity';
 import type { CalcInstance, CalcTemplate } from '@/engine/template';
 import { RouteList } from './RouteList';
+import { MathText } from '@/ui/MathText';
 import { tr } from '@/i18n';
 
 export function ResultPanel({ result, template, inst }: { result: CheckResult; template: CalcTemplate; inst: CalcInstance }) {
@@ -32,7 +33,9 @@ export function ResultPanel({ result, template, inst }: { result: CheckResult; t
                     {step ? tr('{0} · went wrong at step {1}', mistakeName(m.type), step) : mistakeName(m.type)}
                   </p>
                 )}
-                <p>{m.message}</p>
+                <p>
+                  <MathText>{m.message}</MathText>
+                </p>
                 {m.restRight && step > 0 && <p className="mt-0.5 text-muted">{tr('The rest of your working was right.')}</p>}
               </li>
             );

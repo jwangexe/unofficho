@@ -8,6 +8,7 @@ import { LEVEL_IDS, type LevelId } from '@/data/levels';
 import { ANY_COURSE, readCourse, type Course } from '@/data/levels/courses';
 import type { LevelPrefs } from '@/data/levels/pool';
 import { db } from '@/storage/db';
+import { putSetting } from '@/storage/settings';
 
 export const LEVEL_KEY = 'level';
 export const EASIER_KEY = 'includeEasier';
@@ -34,6 +35,14 @@ function writeMirror(level: LevelId) {
     localStorage.setItem(MIRROR, level);
   } catch {
     // Not persisted in private mode; fine.
+  }
+}
+/** When this device's progress is wiped: the next student's level is their own. */
+export function clearLevelMirror() {
+  try {
+    localStorage.removeItem(MIRROR);
+  } catch {
+    // Nothing stored.
   }
 }
 
@@ -85,19 +94,19 @@ export const useLevelStore = create<LevelState>((set) => ({
   setLevel: async (level) => {
     set({ level });
     writeMirror(level);
-    await db.settings.put({ key: LEVEL_KEY, value: level }).catch(() => {});
+    await putSetting(LEVEL_KEY, level).catch(() => {});
   },
   setCourse: async (course) => {
     set({ course });
-    await db.settings.put({ key: COURSE_KEY, value: course }).catch(() => {});
+    await putSetting(COURSE_KEY, course).catch(() => {});
   },
   setIncludeEasier: async (includeEasier) => {
     set({ includeEasier });
-    await db.settings.put({ key: EASIER_KEY, value: includeEasier }).catch(() => {});
+    await putSetting(EASIER_KEY, includeEasier).catch(() => {});
   },
   setAllFormulas: async (allFormulas) => {
     set({ allFormulas });
-    await db.settings.put({ key: ALL_FORMULAS_KEY, value: allFormulas }).catch(() => {});
+    await putSetting(ALL_FORMULAS_KEY, allFormulas).catch(() => {});
   },
 }));
 

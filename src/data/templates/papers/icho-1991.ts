@@ -615,6 +615,8 @@ const papers: PaperProblem[] = [
           { id: 'M', label: 'M(A)', formula: 'moles-mass', solveFor: 'M', inputs: { m: 'n.m', n: 'n.n' } },
         ],
         answer: { node: 'M', label: 'M(A)', unit: 'g/mol' },
+        // Leaving out the hydrogen is 1.3% low.
+        tolerance: 0.01,
         explanation:
           'Mass is conserved, so the 0.20 mol of A that reacted weighed as much as B and the hydrogen together, 15.6 g. A is benzene, $\\ce{C6H6}$.',
         reviewed: false,

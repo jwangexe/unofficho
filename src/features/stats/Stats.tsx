@@ -8,6 +8,7 @@ import { LEVELS } from '@/data/levels';
 import type { LevelId } from '@/data/levels/types';
 import { countryName } from '@/features/account/countries';
 import { Page } from '@/ui/Page';
+import { Tile } from './Tile';
 import { fetchStats, hours, n, readLast, readToken, type Stats } from './totals';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 
@@ -100,16 +101,6 @@ function Gate({ error, onSubmit }: { error: string; onSubmit: (token: string) =>
         Show stats
       </button>
     </form>
-  );
-}
-
-export function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="rounded-2xl bg-surface px-4 py-3">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="text-2xl font-semibold tabular-nums">{value}</p>
-      {note && <p className="text-xs text-muted">{note}</p>}
-    </div>
   );
 }
 

@@ -156,7 +156,11 @@ export function OperationSheet({
             {allFormulas
               ? tr('Showing every formula, including {0} {1}. ', hidden, beyond)
               : tr('{0} formulas {1} are hidden. ', hidden, beyond)}
-            <button type="button" onClick={() => void setAllFormulas(!allFormulas)} className="text-accent underline underline-offset-4">
+            <button
+              type="button"
+              onClick={() => void setAllFormulas(!allFormulas)}
+              className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
+            >
               {allFormulas ? tr('Show only {0}', onCourse ? tr('my course') : LEVELS[scope].name) : tr('Show all formulas')}
             </button>
           </p>
@@ -226,9 +230,9 @@ export function OperationSheet({
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`min-h-11 rounded-lg text-sm capitalize ${tab === t ? 'bg-surface font-semibold' : 'text-muted'}`}
+                className={`min-h-11 rounded-lg text-sm ${tab === t ? 'bg-surface font-semibold' : 'text-muted'}`}
               >
-                {t}
+                {TAB_NAMES[t]}
               </button>
             ))}
           </div>

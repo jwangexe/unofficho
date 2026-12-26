@@ -14,11 +14,13 @@ import {
   type GcseSkill,
 } from '@/data/levels/courses';
 import { LEVELS } from '@/data/levels';
+import { formulaById } from '@/engine/formulas';
 import { gcseTemplates } from '@/data/templates/gcse';
-import { NA } from '@/engine/constants';
+import { CONSTANTS, NA } from '@/engine/constants';
+import { massLabel, massTableOf } from '@/engine/elements';
 import { formatNumber } from '@/engine/format';
-import { isFormulaNode } from '@/engine/graph';
-import { displayValue, formatQuantity } from '@/engine/quantity';
+import { isFormulaNode, nodeLabel, type GraphNode, type Ref } from '@/engine/graph';
+import { displayValue, formatAnswer, formatQuantity } from '@/engine/quantity';
 import { instantiate, rng, type CalcInstance, type CalcTemplate } from '@/engine/template';
 
 export const COUNTS = [4, 6, 8, 10, 12] as const;
@@ -146,4 +148,72 @@ export function parseOptions(q: URLSearchParams): SheetOptions {
   const count = COUNTS.find((n) => String(n) === q.get('n')) ?? DEFAULT_OPTIONS.count;
   const seed = /^[1-9]\d{0,8}$/.test(q.get('seed') ?? '') ? Number(q.get('seed')) : DEFAULT_OPTIONS.seed;
   return { course, skills, count, seed };
+}
+
+/**
+ * Questions whose answer is a number of atoms, molecules or waters. The data are rounded as a balance would read them, so
+ * the working comes out near it (8.01); the key gives the number itself.
+ */
+const WHOLE_ANSWERS = new Set([
+  'calc-gc-empirical-chloride',
+  'calc-gc-empirical-hydrocarbon',
+  'calc-gc-molecular-formula',
+  'calc-gc-balance-combustion',
+  'calc-gc-water-of-crystallisation',
+]);
+
+/** The answer as the key prints it. */
+export const answerText = (i: CalcInstance) =>
+  WHOLE_ANSWERS.has(i.templateId) ? String(Math.round(i.expected.value)) : formatAnswer(i.expected);
+
+/**
+ * A short code for what a sheet says: its questions and answers, in order. A link carries it, so that a sheet which has
+ * since come out differently (questions added or edited) can be told apart from the one the teacher printed.
+ */
+export function sheetVersion(sheet: readonly CalcInstance[]): string {
+  const said = JSON.stringify(sheet.map((i) => [i.text, i.tagged.untold, i.masses.map((m) => m.sum), answerText(i)]));
+  // FNV-1a, 32 bits.
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < said.length; i++) hash = Math.imul(hash ^ said.charCodeAt(i), 0x01000193) >>> 0;
+  return hash.toString(36);
+}
+
+const VERB: Partial<Record<string, string>> = { add: 'Add', sub: 'Subtract', mul: 'Multiply', div: 'Divide' };
+
+/**
+ * A step's caption for the answer key, which is in English like the questions: describeNode (engine/approach.ts) captions
+ * in the interface's language. Covers the steps GCSE questions use; tests/worksheet-language.test.ts holds the two together.
+ */
+export function englishCaption(t: CalcTemplate, n: GraphNode): string {
+  if (isFormulaNode(n)) return `${formulaById.get(n.formula)!.name}: solve for ${nodeLabel(n)}`;
+  const label = (ref: Ref) => {
+    if (ref.startsWith('g.')) {
+      const key = ref.slice(2);
+      const formula = t.masses?.[key];
+      // A mass only some versions of the question have is named as describeNode names it.
+      return t.given.find((g) => g.key === key)?.label ?? (formula ? massLabel(formula, massTableOf(t.levels)) : 'the relative mass');
+    }
+    if (ref.startsWith('c.')) {
+      const c = CONSTANTS.find((x) => `c.${x.id}` === ref)!;
+      return /_[AB]$/.test(c.label) ? `the ${c.name}` : c.label;
+    }
+    if (ref.startsWith('#')) return ref.slice(1);
+    const step = [...t.reference, ...(t.misconceptions ?? []).flatMap((m) => m.reference)].find((x) => x.id === ref.slice(2));
+    return step ? nodeLabel(step) : ref.slice(2);
+  };
+  // Bracket compound labels, so "(a + b) ÷ c" reads correctly.
+  const labels = n.inputs.map((r) => (n.op !== 'add' && /[+−×÷·]/.test(label(r)) ? `(${label(r)})` : label(r)));
+  let detail = labels[0]!;
+  let verb = VERB[n.op];
+  if (n.op === 'scale') {
+    verb = 'Multiply by a coefficient:';
+    detail = `${n.coef} × ${labels[0]}`;
+  } else if (n.op === 'sum') {
+    verb = 'Weighted sum of';
+    detail = n.coefs
+      .map((c, i) => `${c < 0 ? (i ? ' − ' : '−') : i ? ' + ' : ''}${Math.abs(c) === 1 ? '' : `${Math.abs(c)} × `}${labels[i]}`)
+      .join('');
+  } else if (verb) detail = `${labels[0]} ${{ add: '+', sub: '−', mul: '×', div: '÷' }[n.op as 'add']} ${labels[1]}`;
+  const result = n.label && n.label.replace(/\s/g, '') !== detail.replace(/\s/g, '') ? ` → ${n.label}` : '';
+  return `${verb} ${detail}${result}`;
 }

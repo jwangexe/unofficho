@@ -168,6 +168,26 @@ function kFormula(kind: 'c' | 'p', standard = false): Formula {
 }
 
 /**
+ * How far the reaction can go each way: reactants limit how far forward ξ can go, products how far back. With only one
+ * kind (a solid that dissolves or precipitates), every |X_i| is at least |ξ| on the open side, so K bounds ξ there.
+ */
+function extentRange(v: Record<string, number>, std: number): readonly [number, number] | undefined {
+  let lo = -Infinity;
+  let hi = Infinity;
+  let n = 0;
+  for (let i = 1; `nu${i}` in v; i++) {
+    const nu = v[`nu${i}`]!;
+    const x0 = v[`X0${i}`]!;
+    n += nu;
+    if (nu < 0) hi = Math.min(hi, x0 / -nu);
+    if (nu > 0) lo = Math.max(lo, -x0 / nu);
+  }
+  if (n === 0 && !(Number.isFinite(lo) && Number.isFinite(hi))) return undefined;
+  const open = 2 * std * Math.exp(ln(v.K!) / n);
+  return [Number.isFinite(lo) ? lo : -open, Number.isFinite(hi) ? hi : open];
+}
+
+/**
  * An equilibrium from its starting concentrations, or partial pressures ('p'), and the extent of reaction ξ.
  * K has no units either way: it is relative to c° or p°.
  */
@@ -176,6 +196,19 @@ function iceFormula(kind: 'c' | 'p'): Omit<Formula, 'id' | 'reviewed'> {
   const K = c ? 'K' : 'K_\\mathrm{p}';
   const start = (i: number, name?: SpeciesName) => (c ? `[${texOf(i, name)}]_0` : `p_{${texOf(i, name)},0}`);
   const written = iceLatex(K, start);
+  const std = c ? C_STD : P_STD;
+  const relation = (v: Record<string, number>): readonly [number, number] => {
+    // ln Q = Σ ν_i ln(([X_i]₀ + ν_i ξ)/c°), or pressures over p°; every species must stay positive.
+    let lnQ = 0;
+    for (let i = 1; `nu${i}` in v; i++) {
+      const nu = v[`nu${i}`]!;
+      if (nu === 0) continue;
+      const x = (v[`X0${i}`]! + nu * v.xi!) / std;
+      if (!(x > 0)) return [ln(v.K!), NaN];
+      lnQ += nu * ln(x);
+    }
+    return [ln(v.K!), lnQ];
+  };
   const whole = `${K} = \\prod_i \\left(\\frac{${c ? '[\\mathrm{X}_i]_0' : 'p_{i,0}'} + \\nu_i\\,\\xi}{${c ? 'c' : 'p'}^\\circ}\\right)^{\\nu_i}`;
   return {
     name: c ? 'Equilibrium from initial concentrations (ICE)' : 'Equilibrium from initial partial pressures (ICE)',
@@ -207,30 +240,15 @@ function iceFormula(kind: 'c' | 'p'): Omit<Formula, 'id' | 'reviewed'> {
       coefficient: (i) => `nu${i}`,
       latexFor: c ? written : (nus, names) => written(nus, names) + pStdTex(nus),
     },
-    relation: (v) => {
-      // ln Q = Σ ν_i ln(([X_i]₀ + ν_i ξ)/c°), or pressures over p°; every species must stay positive.
-      let lnQ = 0;
-      for (let i = 1; `nu${i}` in v; i++) {
-        const nu = v[`nu${i}`]!;
-        if (nu === 0) continue;
-        const x = (v[`X0${i}`]! + nu * v.xi!) / (c ? C_STD : P_STD);
-        if (!(x > 0)) return [ln(v.K!), NaN];
-        lnQ += nu * ln(x);
-      }
-      return [ln(v.K!), lnQ];
-    },
-    bracket: (unknown, v) => {
-      if (unknown !== 'xi') return undefined;
-      // Reactants limit how far forward ξ can go, products how far backward.
-      let lo = -Infinity;
-      let hi = Infinity;
-      for (let i = 1; `nu${i}` in v; i++) {
-        const nu = v[`nu${i}`]!;
-        const x0 = v[`X0${i}`]!;
-        if (nu < 0) hi = Math.min(hi, x0 / -nu);
-        if (nu > 0) lo = Math.max(lo, -x0 / nu);
-      }
-      return Number.isFinite(lo) && Number.isFinite(hi) ? [lo, hi] : undefined;
+    relation,
+    bracket: (unknown, v) => (unknown === 'xi' ? extentRange(v, std) : undefined),
+    atLimit: (unknown, v) => {
+      const range = unknown === 'xi' ? extentRange(v, std) : undefined;
+      if (!range || !(range[0] < range[1])) return undefined;
+      // Q rises all the way from one end to the other, so the middle shows which end K is at.
+      const [lnK, lnQ] = relation({ ...v, xi: (range[0] + range[1]) / 2 });
+      const end = lnQ < lnK ? range[1] : range[0];
+      return end === 0 ? undefined : end;
     },
     constraint: (v) => {
       for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return `ν${SUB[i]} is 0: remove that species instead`;

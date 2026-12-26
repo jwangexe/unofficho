@@ -6,15 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { SUGGESTION_KIND_LABEL, SUGGESTION_KINDS, type SuggestionKind } from '../../../worker/suggestions';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
-
-interface Row {
-  id: number;
-  created_at: string;
-  kind: SuggestionKind;
-  message: string;
-  name: string | null;
-  page: string | null;
-}
+import { toCsv, type Row } from './csv';
 
 const TOKEN_KEY = 'unofficho.inboxToken';
 
@@ -25,13 +17,6 @@ const readToken = () => {
     return '';
   }
 };
-
-function toCsv(rows: Row[]): string {
-  const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  return [['id', 'created_at', 'kind', 'message', 'name', 'page'], ...rows.map((r) => [r.id, r.created_at, r.kind, r.message, r.name, r.page])]
-    .map((r) => r.map(cell).join(','))
-    .join('\n');
-}
 
 export default function Inbox() {
   useDocumentTitle('Suggestions inbox');
@@ -112,7 +97,12 @@ export default function Inbox() {
               className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface-2 px-3 text-base text-text"
             />
           </label>
-          <button type="button" onClick={signIn} disabled={!draft} className="min-h-11 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40">
+          <button
+            type="button"
+            onClick={signIn}
+            disabled={!draft}
+            className="min-h-11 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
+          >
             Open inbox
           </button>
         </div>
@@ -138,7 +128,12 @@ export default function Inbox() {
             <button type="button" onClick={() => load(token)} className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm">
               {loading ? 'Loading…' : 'Refresh'}
             </button>
-            <button type="button" onClick={download} disabled={!rows?.length} className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm disabled:opacity-40">
+            <button
+              type="button"
+              onClick={download}
+              disabled={!rows?.length}
+              className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm disabled:opacity-40"
+            >
               Download CSV
             </button>
             <span className="flex-1" />

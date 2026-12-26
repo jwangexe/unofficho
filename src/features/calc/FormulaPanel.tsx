@@ -7,6 +7,7 @@ import { getUnit } from '@/engine/units';
 import { Tex } from '@/ui/Tex';
 import { ChipButton } from './ChipButton';
 import { ChipTray } from './ChipTray';
+import { afterRemoving } from './flow/model';
 import type { Chip, Step } from './store';
 import { tr } from '@/i18n';
 
@@ -173,20 +174,15 @@ export function FormulaPanel({
   /** Remove species i (1-based): later species move down one place, keeping their chips. */
   const removeSpecies = (i: number) => {
     if (!group) return;
-    const next: Record<string, Chip> = {};
-    for (const [k, c] of Object.entries(filled)) {
-      const own = (j: number) => group.vars(j).findIndex((v) => v.sym === k);
-      let moved = false;
-      for (let j = 1; j <= nus.length; j++) {
-        const pos = own(j);
-        if (pos === -1) continue;
-        moved = true;
-        if (j < i) next[k] = c;
-        else if (j > i) next[group.vars(j - 1)[pos]!.sym] = c;
-      }
-      if (!moved) next[k] = c;
-    }
-    setFilled(next);
+    const to = afterRemoving(group, nus.length, i);
+    const move = <T,>(all: Record<string, T>) =>
+      Object.fromEntries(Object.entries(all).flatMap(([sym, x]) => (to(sym) === null ? [] : [[to(sym)!, x]])));
+    setFilled(move(filled));
+    setErrors(move(errors));
+    setNotes(move(notes));
+    // The unknown moves with its species; if that is the one removed, it has to be chosen again.
+    setUnknown(unknown && to(unknown));
+    setSolveError(null);
     setNus(nus.filter((_, j) => j !== i - 1));
     setActive(null);
   };
@@ -206,17 +202,17 @@ export function FormulaPanel({
           <ul className="space-y-1.5" aria-label={tr('Species')}>
             {nus.map((nu, i) => (
               <li key={i} className="flex items-center gap-2">
-                <span className="w-14 shrink-0">
+                {/* One under the other, so the row fits a 320 px phone. */}
+                <span className="min-w-0 flex-1">
                   <Tex>{names[i]?.tex ?? `\\mathrm{X}_{${i + 1}}`}</Tex>
+                  <span className="block text-xs text-muted">{nu < 0 ? tr('reactant') : tr('product')}</span>
                 </span>
-                <span className="text-xs text-muted">{nu < 0 ? tr('reactant') : tr('product')}</span>
-                <span className="flex-1" />
                 <div className="flex items-center gap-1" role="group" aria-label={tr('Coefficient ν{0}', SUB[i + 1]!)}>
                   <button
                     type="button"
                     aria-label={tr('Decrease')}
                     onClick={() => setNus(nus.map((x, j) => (j === i ? stepNu(x, -1) : x)))}
-                    className="min-h-10 min-w-10 rounded-lg bg-surface-2"
+                    className="min-h-11 min-w-11 rounded-lg bg-surface-2"
                   >
                     −
                   </button>
@@ -227,7 +223,7 @@ export function FormulaPanel({
                     type="button"
                     aria-label={tr('Increase')}
                     onClick={() => setNus(nus.map((x, j) => (j === i ? stepNu(x, 1) : x)))}
-                    className="min-h-10 min-w-10 rounded-lg bg-surface-2"
+                    className="min-h-11 min-w-11 rounded-lg bg-surface-2"
                   >
                     +
                   </button>
@@ -237,7 +233,7 @@ export function FormulaPanel({
                   aria-label={tr('Remove X{0}', SUB[i + 1]!)}
                   disabled={nus.length <= group.min}
                   onClick={() => removeSpecies(i + 1)}
-                  className="grid min-h-10 min-w-10 place-items-center text-muted disabled:opacity-30"
+                  className="grid min-h-11 min-w-11 place-items-center text-muted disabled:opacity-30"
                 >
                   ✕
                 </button>
@@ -245,7 +241,7 @@ export function FormulaPanel({
             ))}
           </ul>
           {nus.length < group.max && (
-            <button type="button" onClick={() => setNus([...nus, 1])} className="mt-2 min-h-10 rounded-md bg-surface-2 px-3 text-sm">
+            <button type="button" onClick={() => setNus([...nus, 1])} className="mt-2 min-h-11 rounded-md bg-surface-2 px-3 text-sm">
               {tr('+ Add species')}
             </button>
           )}
@@ -290,7 +286,7 @@ export function FormulaPanel({
                     aria-label={tr('Decrease {0}', v.name)}
                     disabled={n <= v.stepper!.min}
                     onClick={() => set(n - 1)}
-                    className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                    className="min-h-11 min-w-11 rounded-lg bg-surface-2 disabled:opacity-40"
                   >
                     −
                   </button>
@@ -302,7 +298,7 @@ export function FormulaPanel({
                     aria-label={tr('Increase {0}', v.name)}
                     disabled={n >= v.stepper!.max}
                     onClick={() => set(n + 1)}
-                    className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                    className="min-h-11 min-w-11 rounded-lg bg-surface-2 disabled:opacity-40"
                   >
                     +
                   </button>
@@ -343,7 +339,7 @@ export function FormulaPanel({
                     onClick={() =>
                       place(v.sym, { id: `zero:${v.sym}`, label: v.label, q: qty(0, v.unit, v.kind), sig: 1, source: 'const' })
                     }
-                    className="mt-1 ml-1 min-h-9 rounded-md bg-surface-2 px-3 text-xs text-muted"
+                    className="mt-1 ml-1 min-h-11 rounded-md bg-surface-2 px-3 text-xs text-muted"
                   >
                     {v.sign === 'nonneg' ? tr('Starts at 0') : tr('Use 0')}
                   </button>

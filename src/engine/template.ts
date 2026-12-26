@@ -5,6 +5,7 @@
  * graph on those rounded givens, so the answer always matches the numbers on screen.
  */
 import { massDecimals, massLabel, massTableOf, massUnit, molarMass, spellMass } from './elements';
+import { eqDim } from './dims';
 import { evaluateGraph, isFormulaNode, type GraphNode, type Ref } from './graph';
 import { convert, displayValue, formatQuantity, fromSI, qty, type QKind, type Quantity } from './quantity';
 import { formatQuantityTex } from './quantity';
@@ -246,6 +247,11 @@ export function relClose(a: number, b: number, rel: number) {
   return Math.abs(a - b) <= rel * Math.max(Math.abs(a), Math.abs(b));
 }
 
+export function withinTolerance(submitted: number, expected: number, tol: Tolerance = 0.01): boolean {
+  if (typeof tol === 'number') return relClose(submitted, expected, tol);
+  return Math.abs(submitted - expected) <= tol.abs;
+}
+
 /** The values a question's graphs start from: its givens, and the masses from the periodic table. */
 export const startingValues = (i: Pick<CalcInstance, 'givens' | 'masses'>): Record<Ref, Quantity> =>
   Object.fromEntries([...i.givens, ...i.masses].map((g) => [`g.${g.key}`, g.q]));
@@ -341,10 +347,8 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
     for (const m of t.misconceptions ?? []) {
       const res = evaluateGraph(m.reference, genv);
       const q = res.ok ? res.value[`n.${m.answer}`] : undefined;
-      // A misconception that happens to give (nearly) the right answer for this instance is not useful.
-      const tol = t.tolerance;
-      const same =
-        q && (typeof tol === 'object' ? Math.abs(q.value - expected.value) <= 2 * tol.abs : relClose(q.value, expected.value, 0.02));
+      // A misconception that happens to give an answer marked right for this instance is not useful.
+      const same = q && eqDim(q.dim, expected.dim) && withinTolerance(q.value, expected.value, t.tolerance);
       if (q && !same) misconceptionValues.push({ message: m.message, q });
     }
 

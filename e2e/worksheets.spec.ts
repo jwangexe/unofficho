@@ -82,9 +82,19 @@ test('a copied link gives the same sheet, without changing the saved course', as
   await expect.poll(() => sheet(other).innerText()).toBe(text);
   await expect(other.getByLabel('Exam board')).toHaveValue('aqa');
   await expect(other.getByLabel('Foundation')).toBeChecked();
+  await expect(other.getByRole('alert')).toHaveCount(0);
   // A visit with no query still starts from any board: the choice was not saved.
   await open(other);
   await expect(other.getByLabel('Exam board')).toHaveValue('');
+});
+
+test('a link whose sheet has since changed says so, and one without a version opens quietly', async ({ page }) => {
+  await open(page, '?n=8&seed=5&v=0');
+  await expect(page.getByRole('alert')).toContainText('this is not the same sheet');
+  await page.getByRole('button', { name: 'New numbers' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await open(page, '?n=8&seed=5');
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
 test('offers the link to select when copying fails', async ({ page }) => {
@@ -94,7 +104,7 @@ test('offers the link to select when copying fails', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.getByRole('status')).toContainText('Couldn’t copy');
-  await expect(page.getByLabel('Link to this sheet')).toHaveValue(/\/worksheets\?topics=.*seed=1$/);
+  await expect(page.getByLabel('Link to this sheet')).toHaveValue(/\/worksheets\?topics=.*seed=1&v=[0-9a-z]+$/);
 });
 
 test('prints every question and answer on several black-on-white pages', async ({ page }) => {

@@ -318,10 +318,80 @@ test('a calculation card shows labelled chips and the keyboard moves the feed', 
   await page.goto('/calc');
   const first = page.getByRole('region', { name: 'Question 1' });
   await expect(first.getByRole('button', { name: /=/ }).first()).toBeVisible();
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('j');
   await expect(page.getByText('Question 2', { exact: true })).toBeAttached();
   // The card that scrolled away is inert, so its buttons leave the tab order.
   await expect(first).toHaveAttribute('inert', '');
+});
+
+test('the arrow keys read a card taller than the screen to its end before moving on', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 420 });
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  const first = page.getByRole('region', { name: 'Question 1' });
+  await expect(first.getByRole('button', { name: /=/ }).first()).toBeVisible();
+  const scroller = first.locator('.overflow-y-auto').first();
+  const left = () => scroller.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+  const before = await left();
+  expect(before).toBeGreaterThan(10);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(left).toBeLessThan(before);
+  await expect(first).not.toHaveAttribute('inert');
+  await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }));
+  await page.keyboard.press('ArrowDown');
+  await expect(first).toHaveAttribute('inert', '');
+});
+
+test('a sheet holds the focus, and Escape gives it back to what opened it', async ({ page }) => {
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await card.getByRole('button', { name: '+ Operation' }).press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  const inside = () => sheet.evaluate((el) => el.contains(document.activeElement));
+  await expect.poll(inside).toBe(true);
+  await page.keyboard.press('Shift+Tab');
+  expect(await inside()).toBe(true);
+  await page.keyboard.press('Tab');
+  expect(await inside()).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(card.getByRole('button', { name: '+ Operation' })).toBeFocused();
+});
+
+test('skipping a question with an operation open leaves the keys working', async ({ page }) => {
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  await page.getByRole('dialog').getByRole('tab', { name: 'Maths' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Divide' }).click();
+  await expect(card.getByRole('region', { name: 'Divide' })).toBeVisible();
+  await card.getByRole('button', { name: 'Skip to next question' }).click();
+  await expect(card).toHaveAttribute('inert', '');
+  await page.keyboard.press('j');
+  await expect(page.getByRole('region', { name: 'Question 2', exact: true })).toHaveAttribute('inert', '');
+});
+
+test('a focus finds its question whichever filter was saved', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcMode', 'single'));
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  await expect(page.getByRole('region', { name: 'Question 1' }).getByRole('button', { name: /=/ }).first()).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('feed');
+  // The saved filter is back once the focus is cleared.
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('single');
+});
+
+test.describe('without the offline copy', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('a page that does not arrive says so, and the rest of the app still works', async ({ page }) => {
+    await page.route('**/assets/About-*.js', (route) => route.abort());
+    await page.goto('/book');
+    await appStarted(page);
+    await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
+    await expect(page.getByRole('heading', { name: 'This page did not load', level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
+    await tab(page, 'Book').click();
+    await expect(page.getByRole('heading', { name: 'Book', level: 1 })).toBeVisible();
+  });
 });
 
 test('dragging a chip onto the answer zone submits it, and a tapped chip turns the zone into Submit', async ({ page }) => {
@@ -759,7 +829,7 @@ test('periodic table: opens from the corner, and elements make a formula mass, i
   // Straight into a waiting slot: 40 × 1 + 12 × 1.
   await card.getByRole('button', { name: '+ Operation' }).click();
   const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
-  await sheet.getByRole('tab', { name: 'maths' }).click();
+  await sheet.getByRole('tab', { name: 'Maths' }).click();
   // Hess's law is not on GCSE courses, so its name stays out of the menu.
   await sheet.getByRole('button', { name: 'Weighted sum or difference', exact: true }).click();
   const sum = card.getByRole('region', { name: 'Weighted sum or difference' });
@@ -1107,7 +1177,7 @@ test('a reagent comes back at the front of the feed when it is due', async ({ pa
   await expect(first.getByRole('heading').first()).toHaveText(name);
   // The feed goes on past the first few cards, without repeating the one just seen.
   for (let i = 2; i <= 9; i++) {
-    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('j');
     const card = page.getByRole('region', { name: `Reagent ${i}`, exact: true });
     await expect(card).toBeInViewport({ ratio: 0.9 });
     await expect(card.getByRole('heading').first()).not.toHaveText(name);
@@ -1831,7 +1901,7 @@ test('a wrong GCSE answer says what kind of slip it was and at which step, and s
   const card = page.getByRole('region', { name: 'Question 1' });
   await card.getByRole('button', { name: '+ Operation' }).click();
   const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
-  await sheet.getByRole('tab', { name: 'maths' }).click();
+  await sheet.getByRole('tab', { name: 'Maths' }).click();
   await sheet.getByRole('button', { name: 'Divide', exact: true }).click();
   // The salt left behind over the crystals: the percentage of salt, not of water.
   const divide = card.getByRole('region', { name: 'Divide' });
@@ -1881,7 +1951,7 @@ test('GCSE Exam: no formulas, only arithmetic, with numbers to type in', async (
   const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
   // Practice keeps the formulas.
   await card.getByRole('button', { name: '+ Operation' }).click();
-  await expect(sheet.getByRole('tab', { name: 'formulas' })).toBeVisible();
+  await expect(sheet.getByRole('tab', { name: 'Formulas' })).toBeVisible();
   await sheet.getByRole('button', { name: 'Close' }).last().click();
 
   await page.getByRole('button', { name: 'Exam', exact: true }).click();
@@ -1977,7 +2047,7 @@ test('C3L6 case studies: the stem shows above part (a), and part (b) folds it aw
   const first = page.getByRole('region', { name: 'Question 1' });
   await expect(first.getByText(/Case study: .* part \(a\) of 3/)).toBeVisible();
   await expect(first.locator('details')).toHaveAttribute('open', '');
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('j');
   const second = page.getByRole('region', { name: 'Question 2' });
   await expect(second.getByText(/part \(b\) of 3/)).toBeVisible();
   await expect(second.locator('details')).not.toHaveAttribute('open', '');
@@ -2000,7 +2070,7 @@ test('the Exam switch times questions, survives a reload, and hides for Mechanis
   await expect(page.getByRole('region', { name: 'Question 1' }).getByLabel(/^Time on this question, target/)).toBeVisible();
   // Only GCSE hides the formulas in Exam.
   await page.getByRole('region', { name: 'Question 1' }).getByRole('button', { name: '+ Operation' }).click();
-  await expect(page.getByRole('dialog', { name: 'Choose an operation' }).getByRole('tab', { name: 'formulas' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Choose an operation' }).getByRole('tab', { name: 'Formulas' })).toBeVisible();
   await page.reload();
   await expect(exam).toHaveAttribute('aria-pressed', 'true');
   const questions = page.getByRole('combobox', { name: 'Questions' });
@@ -2051,7 +2121,7 @@ test('Past papers: pick a problem, its tasks follow in order, and each shows the
   await expect(first.getByText(/The Competition Problems from the International Chemistry Olympiads/)).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations).toEqual([]);
-  await page.locator('body').press('ArrowDown');
+  await page.locator('body').press('j');
   await expect(page.getByRole('region', { name: 'Question 2' }).getByText(/task 5\.4/)).toBeVisible();
   await page.reload();
   await expect(problem.locator('option:checked')).toHaveText(/2022 Problem 5/);

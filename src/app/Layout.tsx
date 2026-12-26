@@ -12,9 +12,11 @@ import { useFullScreen } from '@/features/calc/view';
 import { AccountButton } from '@/features/account/AccountButton';
 import { CountryPrompt } from '@/features/account/CountryPrompt';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
+import { PublicSnowSwitch } from '@/features/snow/PublicSnowSwitch';
 import { snowSeason } from '@/features/snow/season';
 import { useSnow } from '@/features/snow/store';
 import { HEADER_BUTTON } from './headerButton';
+import { Optional } from './LoadFailed';
 import { TabBar } from './TabBar';
 import { useTheme } from './theme';
 import { tr } from '@/i18n';
@@ -91,6 +93,7 @@ export function Layout() {
         <main ref={mainRef} id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
           {/* Hold the screen until the level is known (one IndexedDB read), so feeds start at the right level. */}
           <Suspense fallback={null}>{loaded && <Outlet />}</Suspense>
+          {loaded && <PublicSnowSwitch path={pathname} />}
         </main>
         {!full && <TabBar />}
         <SuggestSheet />
@@ -98,7 +101,9 @@ export function Layout() {
         {!picker && <CountryPrompt />}
       </div>
       {picker && <LevelPicker />}
-      <Suspense fallback={null}>{snow && <Snow />}</Suspense>
+      <Optional>
+        <Suspense fallback={null}>{snow && <Snow />}</Suspense>
+      </Optional>
     </>
   );
 }

@@ -12,20 +12,22 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
     difficulty: 3,
     params: {
       nc: { unit: '1', choices: [2, 3, 4, 5, 6], decimals: 0 },
-      nh: { unit: '1', choices: [4, 6, 8, 10, 12], decimals: 0 },
+      // Rings and double bonds: H = 2C + 2 − 2u, so no formula has more hydrogen than carbon can hold.
+      u: { unit: '1', choices: [0, 1, 2], decimals: 0 },
       no: { unit: '1', choices: [1, 2, 3], decimals: 0 },
       m: { unit: 'g', min: 0.1, max: 0.4, decimals: 4 },
     },
     masses: { MC: 'C', MH: 'H', MO: 'O', MCO2: 'CO2', MH2O: 'H2O' },
     setup: [
+      { id: 'nh', op: 'sum', inputs: ['p.nc', 'p.u', '#2'], coefs: [2, -2, 1] },
       { id: 'a', op: 'mul', inputs: ['p.nc', 'p.MC'] },
-      { id: 'b', op: 'mul', inputs: ['p.nh', 'p.MH'] },
+      { id: 'b', op: 'mul', inputs: ['n.nh', 'p.MH'] },
       { id: 'c', op: 'mul', inputs: ['p.no', 'p.MO'] },
       { id: 'M', op: 'sum', inputs: ['n.a', 'n.b', 'n.c'], coefs: [1, 1, 1] },
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.m', M: 'n.M' } },
       { id: 'nCO2', op: 'mul', inputs: ['n.n', 'p.nc'] },
       { id: 'mCO2', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.nCO2', M: 'p.MCO2' } },
-      { id: 'nH', op: 'mul', inputs: ['n.n', 'p.nh'] },
+      { id: 'nH', op: 'mul', inputs: ['n.n', 'n.nh'] },
       { id: 'nH2O', op: 'scale', inputs: ['n.nH'], coef: 0.5 },
       { id: 'mH2O', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.nH2O', M: 'p.MH2O' } },
     ],
@@ -237,7 +239,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       Ksp: { unit: '1', min: 1.5e-10, max: 1.8e-10, sig: 2 },
-      cCl: { unit: 'mol/dm3', min: 1e-4, max: 0.1, log: true, sig: 2 },
+      // Below 2 × 10⁻⁴ the approximation s = Ksp ÷ c is close to 1% out.
+      cCl: { unit: 'mol/dm3', min: 2e-4, max: 0.1, log: true, sig: 2 },
     },
     given: [
       { key: 'Ksp', label: 'Ksp(AgCl)', from: 'p.Ksp' },

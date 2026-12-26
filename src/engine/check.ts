@@ -3,13 +3,15 @@
  */
 import { D, eqDim, isDimensionless } from './dims';
 import { evaluateGraph } from './graph';
-import { asRelativeMass, formatAnswer, type Quantity } from './quantity';
+import { asRelativeMass, displayValue, formatAnswer, fromSI, type Quantity } from './quantity';
 import { overStandard, standardPowers } from './ops';
 import { standardOf } from './standardK';
 import { getUnit } from './units';
-import { relClose, startingValues, type CalcInstance, type CalcTemplate, type Tolerance } from './template';
+import { relClose, roundSig, startingValues, withinTolerance, type CalcInstance, type CalcTemplate } from './template';
 import { locateGiven, locateSlip, type Mistake, type MistakeType } from './mistakes';
 import { tr } from '@/i18n';
+
+export { withinTolerance };
 
 export interface CheckResult {
   correct: boolean;
@@ -22,11 +24,6 @@ export interface CheckResult {
   /** Reference steps whose value you also computed (any order, any route). */
   matched: string[];
   missed: string[];
-}
-
-export function withinTolerance(submitted: number, expected: number, tol: Tolerance = 0.01): boolean {
-  if (typeof tol === 'number') return relClose(submitted, expected, tol);
-  return Math.abs(submitted - expected) <= tol.abs;
 }
 
 const unitName = (q: Quantity) => getUnit(q.unit).symbol || tr('no units');
@@ -53,6 +50,8 @@ interface Perturbation {
   apply: (q: Quantity) => Quantity;
   message: (label: string) => string;
   applies: (q: Quantity) => boolean;
+  /** A factor of 1000. */
+  prefix?: true;
 }
 
 const isTemp = (q: Quantity) => eqDim(q.dim, D.temperature);
@@ -68,12 +67,14 @@ const PERTURBATIONS: Perturbation[] = [
   {
     type: 'units',
     applies: (q) => !isTemp(q) && !isDimensionless(q.dim),
+    prefix: true,
     apply: (q) => ({ ...q, value: q.value * 1000 }),
     message: (l) => tr('{0} is out by a factor of 1000: check the unit prefix (kJ vs J, kPa vs Pa, dm³ vs cm³)', l),
   },
   {
     type: 'units',
     applies: (q) => !isTemp(q) && !isDimensionless(q.dim),
+    prefix: true,
     apply: (q) => ({ ...q, value: q.value / 1000 }),
     message: (l) => tr('{0} is out by a factor of 1000: check the unit prefix (kJ vs J, kPa vs Pa, dm³ vs cm³)', l),
   },
@@ -113,17 +114,31 @@ const RATIOS: { r: number; type: MistakeType; message: string }[] = [
   ]),
 ];
 
+/** Is this the right answer, rounded further than the question allows? */
+function isRounded(submitted: Quantity, expected: Quantity, figures: readonly number[]): boolean {
+  const shown = displayValue(submitted);
+  const right = fromSI(expected.value, submitted.unit, submitted.kind);
+  return figures.some((n) => relClose(shown, roundSig(right, n), 1e-9));
+}
+
 /** Explain a wrong answer, most specific first. `solved`: the right answer is in the student's working. */
 export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantity, solved = false): Mistake[] {
   // Not a gap in what they know, so it has no type.
   const unsubmitted = { message: tr('You worked out the right answer, {0}, but did not submit it.', formatAnswer(inst.expected)) };
-  if (!eqDim(submitted.dim, inst.expected.dim)) {
-    if (solved) return [unsubmitted];
-    const message = tr('Your answer has units of {0}, but the question asks for {1}.', unitName(submitted), unitName(inst.expected));
-    return [{ message, type: 'units' }];
-  }
+  const dimOk = eqDim(submitted.dim, inst.expected.dim);
   const tol = t.tolerance ?? 0.01;
-  const near = (v: number) => withinTolerance(v, submitted.value, typeof tol === 'number' ? Math.max(tol, 0.01) : tol);
+  const rounded = dimOk && isRounded(submitted, inst.expected, [3, 4, 5, 6]);
+  const roughly = dimOk && isRounded(submitted, inst.expected, [2]);
+  /**
+   * Does a wrong route that gives `v` explain the answer? Not if the answer is as likely to be the right one, rounded:
+   * a wrong route may end closer to it than 1%.
+   */
+  const near = (v: number) => {
+    if (rounded) return false;
+    if (relClose(v, submitted.value, 1e-9)) return true;
+    if (roughly || !withinTolerance(v, submitted.value, typeof tol === 'number' ? Math.max(tol, 0.01) : tol)) return false;
+    return !dimOk || 3 * Math.abs(v - submitted.value) < Math.abs(inst.expected.value - submitted.value);
+  };
   const genv = startingValues(inst);
 
   // Keyed by message: two routes to the same message are one mistake.
@@ -132,12 +147,19 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
   const found = () => (out.size === 1 ? [...out.values()] : [...out.values()].map(({ restRight: _, ...m }) => m));
 
   for (const v of inst.misconceptionValues) {
-    if (!near(v.q.value)) continue;
+    // A wrong route may end in the wrong units too.
+    const q = eqDim(v.q.dim, submitted.dim) ? v.q : withStandard(t, v.q, inst.expected);
+    if (!eqDim(q.dim, submitted.dim) || !near(q.value)) continue;
     const m = t.misconceptions?.find((x) => x.message === v.message);
     const labels = m?.type && { type: m.type, ...(m.skill && { skill: m.skill }), ...locateSlip(m, t.reference, t.answer.node, genv) };
     out.set(v.message, { message: v.message, ...labels });
   }
   if (out.size) return found();
+  if (!dimOk) {
+    if (solved) return [unsubmitted];
+    const message = tr('Your answer has units of {0}, but the question asks for {1}.', unitName(submitted), unitName(inst.expected));
+    return [{ message, type: 'units' }];
+  }
   // From here on the checks only guess from the size of the answer.
   if (solved) return [unsubmitted];
 
@@ -145,9 +167,15 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
     for (const p of PERTURBATIONS) {
       if (!p.applies(g.q)) continue;
       const ref = `g.${g.key}`;
-      const res = evaluateGraph(t.reference, { ...genv, [ref]: p.apply(g.q) });
-      const v = res.ok ? res.value[`n.${t.answer.node}`]?.value : undefined;
+      const answerWith = (q: Quantity) => {
+        const res = evaluateGraph(t.reference, { ...genv, [ref]: q });
+        return res.ok ? res.value[`n.${t.answer.node}`]?.value : undefined;
+      };
+      const v = answerWith(p.apply(g.q));
       if (v !== undefined && !withinTolerance(v, inst.expected.value, tol) && near(v)) {
+        // Going 1000 times further changes nothing: the value drops out of the sum, so it was more likely left out.
+        const further = p.prefix && answerWith(p.apply(p.apply(g.q)));
+        if (typeof further === 'number' && near(further)) continue;
         const message = p.message(g.label);
         out.set(message, { message, type: p.type, ...locateGiven(ref, t.reference) });
       }

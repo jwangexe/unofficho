@@ -97,6 +97,8 @@ const papers: PaperProblem[] = [
           { id: 'A', label: 'A', op: 'add', inputs: ['n.A1', 'n.A2'] },
         ],
         answer: { node: 'A', label: 'A', unit: '1' },
+        // Taking c − x as c is 0.8% low, and leaving out In⁻ is 1.6% low.
+        tolerance: 0.006,
         misconceptions: [
           {
             reference: [{ id: 'A', formula: 'beer-lambert', solveFor: 'A', inputs: { eps: 'g.e1', l: 'g.l', c: 'g.c' } }],

@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ALL_TEMPLATES, calcTemplateById, CASE_PARTS, CASE_STUDIES } from '@/data/templates';
-import { PAPER_LIST, PAPER_TASK_LIST, questionFormulas, type Question } from '@/data/templates/papers/catalogue';
+import { calcTemplateById, CASE_STUDIES } from '@/data/templates';
+import { PAPER_LIST, type Question } from '@/data/templates/papers/catalogue';
 import { templateOf } from '@/data/templates/papers/load';
 import { instantiateCase, type CaseStudy } from '@/engine/caseStudy';
 import { instantiate, type CalcInstance } from '@/engine/template';
 import { templateAt } from '@/engine/standardK';
-import { itemId } from '@/storage/progress';
 import { EmptyFocus, FocusBanner, useDueIds, useFocus, type Focus } from '../focus';
 import { Feed, type FeedHandle } from '@/ui/Feed';
-import { MECHANISMS } from '@/data/mechanisms';
 import type { Mechanism } from '@/engine/mechanism';
 import { MechanismCard, type MechanismItem } from '../mechanisms/MechanismCard';
 import { DealtFeed, useDealt, type Batch } from './dealt';
@@ -24,16 +22,15 @@ import { MECHANISMS_BLOCKS_TOUR, MECHANISMS_TOUR } from './tours';
 import { usePaperMarks } from './paperMarks';
 import { useOnboarding } from './onboarding';
 import { LEVELS, type CalcModeId } from '@/data/levels';
-import { inLevel, pickWeighted, weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
+import { pickWeighted, weightedPool, type LevelPrefs, type Weighted } from '@/data/levels/pool';
 import { LevelChip } from '../level/LevelChip';
 import { useLevelPrefs, useLevelStore } from '../level/store';
 import { FILTERS, filterPool } from './filters';
+import { focusMechanisms, focusMode, focusPool, type TemplateMode } from './focusPool';
 import { create } from 'zustand';
 import { tr } from '@/i18n';
 
 type Mode = CalcModeId;
-/** The filters dealt from a pool of templates (Case studies, Past papers and Mechanisms deal their own cards). */
-type TemplateMode = Exclude<Mode, 'case' | 'papers' | 'mechanisms'>;
 
 /** A filter's questions at a level: core ones, plus warm-ups from easier levels if that is on. */
 const levelModePool = (mode: TemplateMode, prefs: LevelPrefs, exam: boolean) => weightedPool(filterPool(mode, prefs.level, exam), prefs);
@@ -60,18 +57,6 @@ const useExam = create<{ on: boolean; set: (on: boolean) => void }>((set) => ({
     set({ on });
   },
 }));
-
-/** Mechanisms matching a focus (only topic, item and due focuses apply). */
-function focusMechanisms(focus: Focus | null, due: Set<string> | null, prefs: LevelPrefs): Mechanism[] {
-  if (!focus) return MECHANISMS.filter((m) => inLevel(m.levels, prefs));
-  if (focus.formula) return [];
-  return MECHANISMS.filter(
-    (m) =>
-      (!focus.topic || m.topic === focus.topic) &&
-      (!focus.ids || focus.ids.includes(itemId.mech(m.id))) &&
-      (!focus.due || !!due?.has(itemId.mech(m.id))),
-  );
-}
 
 let mechCounter = 0;
 /** One shuffled pass over the mechanisms, each with a random challenge. */
@@ -106,28 +91,7 @@ function MechanismFeed({ pool }: { pool: readonly Mechanism[] }) {
   );
 }
 
-/** The version of a question for a level. Past-paper tasks have only one. */
-const atLevel = (q: Question, level: LevelPrefs['level']): Question => ('formulas' in q ? q : templateAt(q, level));
-
 const MODE_KEY = 'unofficho.calcMode';
-
-/**
- * Templates matching a focus within a mode. A focused feed draws from every template,
- * multi-step problems included, since a weak spot may be one. Topic and formula focuses stay
- * within the level; due items and specific items are the student's own, so any level.
- */
-function focusPool(mode: TemplateMode, focus: Focus, due: Set<string> | null, prefs: LevelPrefs): Weighted<Question>[] {
-  const base: readonly Question[] =
-    mode === 'feed' ? [...ALL_TEMPLATES, ...CASE_PARTS, ...PAPER_TASK_LIST] : filterPool(mode, prefs.level, false);
-  const ownItems = !!focus.ids || focus.due;
-  return (ownItems ? base.map((item) => ({ item, weight: 1 })) : weightedPool(base, prefs)).filter(
-    ({ item: t }) =>
-      (!focus.topic || t.topic === focus.topic) &&
-      (!focus.formula || [t, atLevel(t, prefs.level)].some((x) => questionFormulas(x).includes(focus.formula!))) &&
-      (!focus.ids || focus.ids.includes(itemId.calc(t.id))) &&
-      (!focus.due || !!due?.has(itemId.calc(t.id))),
-  );
-}
 
 const randomSeed = () => {
   try {
@@ -261,16 +225,19 @@ export default function CalcHome() {
   // A focus (a weak spot, "Practise this") is for learning: not timed, units converted as usual.
   const exam = examOn && !focus;
   const due = useDueIds('calc', !!focus?.due);
-  // A focus on mechanisms only (e.g. a weak spot) opens Mechanisms mode without changing the saved choice.
   // A mode the level does not have (saved from another level) falls back to the level's first.
-  // A focus in Case studies or Past papers (e.g. one weak part) is shown as single questions in Feed.
   const levelMode = modes.some((m) => m.id === chosen) ? chosen : modes[0]!.id;
-  const mode: Mode =
-    focus?.ids?.length && focus.ids.every((id) => id.startsWith('mech:'))
-      ? 'mechanisms'
-      : focus && (levelMode === 'case' || levelMode === 'papers')
-        ? 'feed'
-        : levelMode;
+  // A focus opens the filter that has what it asks for. Another can be picked while it lasts; neither changes the saved choice.
+  const opens = useMemo(() => focus && focusMode(focus, due, prefs), [focus, due, prefs]);
+  const [picked, setPicked] = useState<{ focus: Focus; mode: Mode } | null>(null);
+  const narrowed = picked && picked.focus === focus ? picked.mode : null;
+  const mode: Mode = opens ? (narrowed ?? opens) : levelMode;
+  const choose = (m: Mode) => {
+    // Case studies and Past papers deal whole problems in order, so they end the focus.
+    if (focus && m !== 'case' && m !== 'papers') return setPicked({ focus, mode: m });
+    pick(m);
+    if (focus) clearFocus();
+  };
   const waiting = !!focus?.due && !due;
   const mechPool = useMemo(
     () => (mode === 'mechanisms' && !waiting ? focusMechanisms(focus, due, prefs) : []),
@@ -322,13 +289,16 @@ export default function CalcHome() {
     <div
       className={`flex h-full flex-col ${blocks ? '[--w-app:120rem]' : ''} ${full ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : ''}`}
     >
-      <div className={`mx-auto flex w-full max-w-(--w-app) items-center gap-1 px-4 pt-2 ${full ? 'hidden' : ''}`} data-tour="modes">
+      <div
+        className={`mx-auto flex w-full max-w-(--w-app) items-center gap-1 px-4 pt-2 max-[359px]:px-3 ${full ? 'hidden' : ''}`}
+        data-tour="modes"
+      >
         {/* One feed: which questions it deals, and whether they are timed. */}
         <label className="min-w-0 shrink">
           <span className="sr-only">{tr('Questions')}</span>
           <select
             value={mode}
-            onChange={(e) => pick(e.target.value as Mode)}
+            onChange={(e) => choose(e.target.value as Mode)}
             className="min-h-11 max-w-full rounded-md border border-border bg-surface-2 px-2 text-base"
           >
             {/* A focus can open a filter the level does not list (a mechanism weak spot at A-Level): show it, so the label is right. */}
@@ -356,7 +326,7 @@ export default function CalcHome() {
           type="button"
           onClick={() => (mode === 'mechanisms' ? startTour() : useOnboarding.getState().replayHints())}
           aria-label={mode === 'mechanisms' ? tr('How Mechanisms works') : tr('How Calculations works')}
-          className="grid size-9 shrink-0 place-items-center rounded-md bg-surface-2 text-sm font-semibold text-muted"
+          className="grid size-11 shrink-0 place-items-center rounded-md bg-surface-2 text-sm font-semibold text-muted"
         >
           ?
         </button>
@@ -376,7 +346,7 @@ export default function CalcHome() {
         {!ready ? null : count === 0 ? (
           <EmptyFocus
             message={
-              focus?.due
+              focus?.due && !narrowed
                 ? tr('Nothing is due for review in Calculations today.')
                 : tr('No questions in this filter match the focus. Try another filter.')
             }

@@ -69,11 +69,11 @@ export function useDueIds(section: Section, enabled: boolean): Set<string> | nul
 export function FocusBanner({ focus, count, onClear, wide = false }: { focus: Focus; count: number; onClear: () => void; wide?: boolean }) {
   const what = focus.label ?? (focus.due ? tr('Due for review') : (focus.topic ?? focus.formula ?? tr('Selected items')));
   return (
-    <div className={`mx-auto mt-2 flex w-full items-center gap-2 px-4 ${wide ? 'max-w-(--w-app)' : 'max-w-xl'}`}>
+    <div className={`mx-auto flex w-full items-center gap-2 px-4 ${wide ? 'max-w-(--w-app)' : 'max-w-xl'}`}>
       <p className="min-w-0 flex-1 truncate rounded-md bg-accent/15 px-3 py-1.5 text-sm text-accent">
         <span className="font-semibold">{tr('Focus:')}</span> {what} · {count === 1 ? tr('1 item') : tr('{0} items', count)}
       </p>
-      <button type="button" onClick={onClear} className="min-h-9 shrink-0 rounded-md bg-surface-2 px-3 text-sm text-muted">
+      <button type="button" onClick={onClear} className="min-h-11 shrink-0 rounded-md bg-surface-2 px-3 text-sm text-muted">
         {tr('Clear')}
       </button>
     </div>

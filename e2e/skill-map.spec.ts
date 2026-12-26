@@ -149,7 +149,7 @@ test('a right answer left in the working, with something else submitted, is save
   const card = page.getByRole('region', { name: 'Question 1' });
   await card.getByRole('button', { name: '+ Operation' }).click();
   const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
-  await sheet.getByRole('tab', { name: 'maths' }).click();
+  await sheet.getByRole('tab', { name: 'Maths' }).click();
   await sheet.getByRole('button', { name: 'Divide', exact: true }).click();
   const chips = card.getByLabel('Givens and results');
   await chips.getByRole('button').nth(0).click();

@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { LoadFailed } from '@/app/LoadFailed';
 import { replayEarlyTap } from '@/app/earlyTap';
 import { loadLocale } from '@/i18n';
 import '@/index.css';
@@ -15,4 +16,10 @@ void loadLocale()
         <App />
       </StrictMode>,
     );
+  })
+  .catch((e: unknown) => {
+    console.error(e);
+    const root = document.getElementById('root')!;
+    // The app itself did not arrive. A pre-rendered page still reads and links on without it; an empty one says so.
+    if (!root.hasChildNodes()) createRoot(root).render(<LoadFailed />);
   });

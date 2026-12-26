@@ -2,6 +2,28 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { tr } from '@/i18n';
 
+/** The open sheets, the one on top last. */
+const stack: symbol[] = [];
+
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
+/** What Tab reaches in a sheet, in order. */
+const tabStops = (panel: HTMLElement) =>
+  [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (e) => e.tabIndex >= 0 && !e.matches(':disabled') && e.getClientRects().length > 0,
+  );
+
+/** Keep Tab in the sheet: from its last control to its first, and back in if the focus has got out. */
+function holdTab(e: KeyboardEvent, panel: HTMLElement) {
+  const stops = tabStops(panel);
+  const at = document.activeElement;
+  const [first, last] = [stops[0] ?? panel, stops.at(-1) ?? panel];
+  const inside = at !== panel && panel.contains(at);
+  const to = !inside ? (e.shiftKey ? last : first) : e.shiftKey && at === first ? last : !e.shiftKey && at === last ? first : null;
+  if (!to) return;
+  e.preventDefault();
+  to.focus();
+}
+
 /**
  * Bottom sheet: thumb-reachable panel over the current screen. Portalled to <body> so it can
  * be opened from inline content (e.g. a link inside a paragraph) without invalid nesting.
@@ -31,13 +53,32 @@ export function Sheet({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  // Only when the sheet opens: focus the close button (or the sheet, if it has none) and listen for Escape.
+  // Only when the sheet opens: focus the close button (or the sheet, if it has none), and listen for Escape and Tab. When it
+  // closes, the focus goes back to what opened it.
   useEffect(() => {
     if (!open) return;
-    (closeRef.current ?? panelRef.current)?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current?.();
+    const panel = panelRef.current!;
+    const opener = document.activeElement;
+    const me = Symbol();
+    stack.push(me);
+    (closeRef.current ?? panel).focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || stack.at(-1) !== me) return;
+      if (e.key === 'Tab') holdTab(e, panel);
+      if (e.key !== 'Escape') return;
+      // Used up here, so that it does not also close the sheet below or leave full screen.
+      e.preventDefault();
+      onCloseRef.current?.();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      stack.splice(stack.indexOf(me), 1);
+      // Unless something else has taken it since.
+      const at = document.activeElement;
+      const lost = !at || at === document.body || panel.contains(at);
+      if (lost && opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
   }, [open]);
 
   if (!open) return null;

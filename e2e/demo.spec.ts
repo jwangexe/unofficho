@@ -101,3 +101,16 @@ test('on the owner’s device the demo ends with the totals', async ({ page }) =
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await axe(page);
 });
+
+test('a signed-out visitor can stop the snow once the Christmas card has gone', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-28T12:00:00'));
+  // These tests ask for less motion, which starts with the snow off.
+  await page.addInitScript(() => localStorage.setItem('unofficho.snow', '1'));
+  await page.route('**/api/**', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/about');
+  await page.getByRole('button', { name: 'Turn the snow off' }).click();
+  await expect(page.locator('canvas[data-snow]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Let it snow' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

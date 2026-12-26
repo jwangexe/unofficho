@@ -8,7 +8,7 @@ minutes: 3
 quickChecks:
   - id: fast-second-step
     type: mcq
-    prompt: "For A ⇌ I → P, suppose $k_2 \\gg k_{-1}$. Which rate law does the steady-state result reduce to?"
+    prompt: "For A ⇌ I → P, I stays scarce because $k_1 \\ll k_{-1} + k_2$. Suppose also that $k_2 \\gg k_{-1}$. Which rate law does the steady-state result reduce to?"
     options:
       - "$\\text{rate} = k_1[\\mathrm{A}]$"
       - "$\\text{rate} = \\dfrac{k_1k_2}{k_{-1}}[\\mathrm{A}]$"
@@ -44,7 +44,7 @@ The exact rate equations are coupled, so we approximate. There are two standard 
 
 ## The steady-state approximation
 
-If I is consumed about as fast as it is made, its concentration stays small and nearly constant after a short induction period. Set its net rate of change to zero:
+If I is consumed much faster than A turns into it, so that $k_1 \ll k_{-1} + k_2$, its concentration stays small and nearly constant after a short induction period. Set its net rate of change to zero:
 
 $$
 \frac{\mathrm{d}[\mathrm{I}]}{\mathrm{d}t} = k_1[\mathrm{A}] - k_{-1}[\mathrm{I}] - k_2[\mathrm{I}] \approx 0
@@ -62,7 +62,7 @@ $$
 \text{rate} = k_2[\mathrm{I}] = \frac{k_1k_2}{k_{-1}+k_2}\,[\mathrm{A}]
 $$
 
-This is the steady-state result. Notice what it does **not** assume: nothing about which step is faster.
+This is the steady-state result. Notice what it does **not** assume: nothing about whether I mostly falls back to A or goes on to P. It does need I to stay scarce. If $k_1$ is not small beside $k_{-1} + k_2$, I builds up and this rate law fails.
 
 ## The pre-equilibrium approximation
 

@@ -3,28 +3,32 @@ import { useId, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { TITLES } from '@/app/seo';
 import { BOARD_IDS, BOARDS, changeBoard, hasCombined, GCSE_SKILLS, skillName, type BoardId, type Course } from '@/data/levels/courses';
-import { describeNode } from '@/engine/approach';
+import { nodeLatex } from '@/engine/approach';
 import { formatNumber } from '@/engine/format';
 import { formatAnswer, formatQuantity } from '@/engine/quantity';
-import type { CalcInstance } from '@/engine/template';
-import { MassesUsed } from '@/features/calc/MassesUsed';
+import { massesUsed, type CalcInstance } from '@/engine/template';
 import { MathText } from '@/ui/MathText';
 import { Page } from '@/ui/Page';
 import { Tex } from '@/ui/Tex';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import printCss from './print.css?inline';
 import {
+  answerText,
   buildSheet,
   COUNTS,
+  englishCaption,
   GCSE_NA,
   needsAvogadro,
   parseOptions,
   serialiseOptions,
+  sheetVersion,
   skillsWithQuestions,
   templateOf,
   type SheetOptions,
 } from './worksheet';
 
+const CHANGED =
+  'The questions have changed since this link was made, so this is not the same sheet. Do not use these answers for copies printed earlier.';
 const UNCHECKED = 'These questions have not all been checked by a chemist yet, so check the answers before use.';
 
 const button = 'min-h-12 rounded-xl px-5 font-semibold disabled:opacity-50';
@@ -131,25 +135,45 @@ function Answer({ inst, number }: { inst: CalcInstance; number: number }) {
   const t = templateOf(inst);
   // With the Avogadro constant, a fourth figure would show which value of it was used.
   const sig = needsAvogadro(t) ? 3 : 4;
+  const answer = answerText(inst);
+  const masses = massesUsed(t, inst);
   return (
     <li className="worksheet-item pb-3">
       <h3 className="font-semibold">
-        {number}. {t.answer.label} = {formatAnswer(inst.expected)}
+        {number}. {t.answer.label} = {answer}
       </h3>
       <ul className="mt-1 space-y-1 border-l-2 border-border pl-3 text-sm">
-        <MassesUsed template={t} inst={inst} />
+        {/* MassesUsed, but in English: the key is, like the questions. */}
+        {masses.length > 0 && (
+          <li className="rounded-xl bg-surface-2 p-3 text-sm">
+            <p className="text-muted">From the periodic table</p>
+            {masses.map((m) => (
+              <p key={m} className="font-semibold">
+                {m}
+              </p>
+            ))}
+          </li>
+        )}
         {t.reference.map((n) => {
-          const step = describeNode(t, n);
+          const latex = nodeLatex(t, n);
           const value = inst.referenceValues[n.id];
+          const shown = value && formatQuantity(value, sig);
+          // The last step of a whole-number answer says which number its working is near.
+          const near = n.id === t.answer.node && answer !== formatAnswer(inst.expected);
           return (
             <li key={n.id}>
-              <p className="text-muted">{step.caption}</p>
-              {step.latex && (
+              <p className="text-muted">{englishCaption(t, n)}</p>
+              {latex && (
                 <div className="overflow-x-auto overflow-y-hidden" tabIndex={0}>
-                  <Tex>{step.latex}</Tex>
+                  <Tex>{latex}</Tex>
                 </div>
               )}
-              {value && <p>= {formatQuantity(value, sig)}</p>}
+              {shown && (
+                <p>
+                  = {shown}
+                  {near && ` ≈ ${answer}`}
+                </p>
+              )}
             </li>
           );
         })}
@@ -157,6 +181,9 @@ function Answer({ inst, number }: { inst: CalcInstance; number: number }) {
     </li>
   );
 }
+
+/** The link to a sheet: its options, then the version that says what it came out as. */
+const linkQuery = (query: string, version: string) => `${query}&v=${version}`;
 
 /** The link to this sheet, copied, or shown to copy by hand. */
 function CopyLink({ query }: { query: string }) {
@@ -179,7 +206,10 @@ function CopyLink({ query }: { query: string }) {
         Copy link
       </button>
       <p role="status" className="order-last w-full text-sm text-muted empty:hidden">
-        {result && (result.copied ? 'Link copied. It opens this same sheet.' : 'Couldn’t copy. Select the link below.')}
+        {result &&
+          (result.copied
+            ? 'Link copied. It opens this same sheet, and says so if the questions have changed.'
+            : 'Couldn’t copy. Select the link below.')}
       </p>
       {result && !result.copied && (
         <div className="order-last w-full">
@@ -204,15 +234,19 @@ export default function Worksheets() {
   const [options, setOptions] = useState(() => parseOptions(params));
   const { course, skills, count } = options;
   const query = serialiseOptions(options);
+  // What the link we arrived by said its sheet was. Links made before versions have none, and open without a word.
+  const [arrived] = useState(() => ({ query, version: params.get('v') }));
   const update = (change: Partial<SheetOptions>) => {
     const next = { ...options, ...change };
     setOptions(next);
-    setParams(new URLSearchParams(serialiseOptions(next)), { replace: true });
+    setParams(new URLSearchParams(linkQuery(serialiseOptions(next), sheetVersion(buildSheet(next)))), { replace: true });
   };
 
   const offered = skillsWithQuestions(course);
   const chosen = skills.filter((s) => offered.includes(s));
   const sheet = buildSheet(options);
+  const version = sheetVersion(sheet);
+  const changed = arrived.version !== null && arrived.query === query && arrived.version !== version;
   const templates = sheet.map(templateOf);
   const unchecked = templates.some((t) => !t.reviewed);
   const subtitle = courseName(course);
@@ -266,7 +300,7 @@ export default function Worksheets() {
             <button type="button" onClick={() => update({ seed: 1 + Math.floor(Math.random() * 999_999) })} className={secondary}>
               New numbers
             </button>
-            <CopyLink query={query} />
+            <CopyLink query={linkQuery(query, version)} />
             <button
               type="button"
               disabled={sheet.length === 0}
@@ -278,6 +312,11 @@ export default function Worksheets() {
           </div>
         </div>
 
+        {changed && (
+          <p role="alert" className="mt-3 rounded-xl border border-warn p-3 text-sm text-warn">
+            {CHANGED}
+          </p>
+        )}
         {unchecked && <p className="mt-3 text-sm text-warn">{UNCHECKED}</p>}
       </div>
 

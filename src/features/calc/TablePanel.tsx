@@ -697,7 +697,7 @@ export function TablePanel({
                           aria-label={tr('Decrease {0}', v.name)}
                           disabled={n <= v.stepper!.min}
                           onClick={() => set(n - 1)}
-                          className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                          className="min-h-11 min-w-11 rounded-lg bg-surface-2 disabled:opacity-40"
                         >
                           −
                         </button>
@@ -707,7 +707,7 @@ export function TablePanel({
                           aria-label={tr('Increase {0}', v.name)}
                           disabled={n >= v.stepper!.max}
                           onClick={() => set(n + 1)}
-                          className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                          className="min-h-11 min-w-11 rounded-lg bg-surface-2 disabled:opacity-40"
                         >
                           +
                         </button>

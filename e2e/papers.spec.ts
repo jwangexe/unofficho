@@ -70,7 +70,7 @@ test('Past papers download the year picked, and the next year when the feed runs
   const chosen = problems(page).locator('option:checked');
   for (let n = 2; !(await chosen.innerText()).includes('1980 Problem'); n++) {
     expect(n).toBeLessThan(60);
-    await page.locator('body').press('ArrowDown');
+    await page.locator('body').press('j');
     await expect(
       question(page, n)
         .getByText(/IChO 19\d\d, Problem/)
@@ -133,7 +133,7 @@ test('offline at the end of a year: the feed ends with the message, and trying a
         .first(),
     ).toBeVisible();
     await expect(question(page, n)).not.toHaveAttribute('inert');
-    await page.locator('body').press('ArrowDown');
+    await page.locator('body').press('j');
   }
   await expect(question(page, last + 1)).not.toHaveAttribute('inert');
   await expect(question(page, last + 1).getByText(FAILED)).toBeInViewport();

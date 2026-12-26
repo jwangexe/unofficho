@@ -80,7 +80,7 @@ export function LevelChip({ className = '' }: { className?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={tr('Level: {0}, change level', LEVELS[level].name)}
-        className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-muted ${className}`}
+        className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-muted ${className}`}
       >
         {/* No room for it beside the question filter on the narrowest phones. */}
         <span className="hidden min-[360px]:contents">

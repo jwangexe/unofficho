@@ -41,3 +41,13 @@ test('nothing is pressed when the student tapped something else since', async ({
   await page.waitForTimeout(500);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('a button tapped before the app starts is pressed in another language too', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.language', 'fr'));
+  const start = await heldBack(page, '/book/diels-alder');
+  await page.getByRole('button', { name: 'Think, then show answer' }).click();
+  start();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  // "Got it" (src/i18n/fr.json): the quick check's answer is showing.
+  await expect(page.getByRole('button', { name: 'Compris', exact: true })).toBeVisible();
+});

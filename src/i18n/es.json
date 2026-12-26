@@ -886,5 +886,10 @@
   "Your latest answers could not be saved to your account. If you sign out now, they are deleted from this device.": "No se han podido guardar tus últimas respuestas en tu cuenta. Si cierras sesión ahora, se borrarán de este dispositivo.",
   "Stay signed in": "Seguir con la sesión iniciada",
   "Sign out anyway": "Cerrar sesión de todos modos",
-  "Step {0} runs almost equally both ways. Its small net rate is set by how the other steps form or use {1}": "El paso {0} ocurre casi a la misma velocidad en ambos sentidos. Su pequeña velocidad neta depende de cómo los demás pasos forman o consumen {1}"
+  "Step {0} runs almost equally both ways. Its small net rate is set by how the other steps form or use {1}": "El paso {0} ocurre casi a la misma velocidad en ambos sentidos. Su pequeña velocidad neta depende de cómo los demás pasos forman o consumen {1}",
+  "Type the exponent as a number, such as 0.5": "Escribe el exponente como un número, por ejemplo 0.5",
+  "This page did not load": "Esta página no se ha cargado",
+  "Check your connection, then reload the page.": "Comprueba tu conexión y vuelve a cargar la página.",
+  "Reload": "Volver a cargar",
+  "The email could not be sent. Try again in a few minutes.": "No se ha podido enviar el correo. Inténtalo de nuevo en unos minutos."
 }

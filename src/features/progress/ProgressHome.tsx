@@ -32,7 +32,7 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
 /** Accuracy meter: accent fill on a lighter accent track; the number is in normal ink. */
 function Meter({ label, tally, href }: { label: string; tally: Tally; href?: string }) {
   const name = href ? (
-    <Link to={href} className="underline decoration-border underline-offset-4">
+    <Link to={href} className="block truncate leading-11 underline decoration-border underline-offset-4">
       {label}
     </Link>
   ) : (
@@ -187,7 +187,7 @@ export default function ProgressHome() {
         <select
           value={levelFilter}
           onChange={(e) => setLevelFilter(e.target.value as LevelId | 'all')}
-          className="min-h-9 rounded-md border border-border bg-surface px-3 text-text"
+          className="min-h-11 rounded-md border border-border bg-surface px-3 text-text"
         >
           <option value="all">{tr('All levels')}</option>
           {LEVEL_LIST.map((l) => (
@@ -228,12 +228,12 @@ export default function ProgressHome() {
                     {stats.due[s].length > 0 ? (
                       <Link
                         to={`${SECTION_PATH[s]}${focusQuery({ due: true })}`}
-                        className="grid min-h-9 place-items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-ink"
+                        className="grid min-h-11 place-items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-ink"
                       >
                         {tr('Review')}
                       </Link>
                     ) : (
-                      <span className="min-h-9 px-3 text-sm leading-9 text-muted">{tr('Done')}</span>
+                      <span className="px-3 text-sm text-muted">{tr('Done')}</span>
                     )}
                   </li>
                 ))}
@@ -244,10 +244,10 @@ export default function ProgressHome() {
                     {stats.due.book.length === 0 && <span className="px-3 text-sm text-muted">{tr('Done')}</span>}
                   </div>
                   {bookDuePages.length > 0 && (
-                    <ul className="mt-1 space-y-1 text-sm">
+                    <ul className="text-sm">
                       {bookDuePages.map((id) => (
                         <li key={id}>
-                          <Link to={`/book/${id}`} className="text-accent underline underline-offset-4">
+                          <Link to={`/book/${id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">
                             {itemName(`book:${id}:`)}
                           </Link>
                         </li>
@@ -291,7 +291,7 @@ export default function ProgressHome() {
                   const topics = [...stats.byTopic].filter(([k]) => k.startsWith(`${s}|`)).sort(([, a], [, b]) => a.accuracy - b.accuracy);
                   return (
                     <details key={s} className="group border-t border-border first:border-t-0">
-                      <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
                         <div className="min-w-0 flex-1">
                           <Meter label={SECTION_LABEL[s]} tally={stats.bySection.get(s)!} />
                         </div>

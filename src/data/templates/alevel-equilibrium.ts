@@ -136,13 +136,21 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
     params: {
       a: { unit: 'mol', min: 0.2, max: 1, sig: 3 },
       b: { unit: 'mol', min: 0.2, max: 1, sig: 3 },
-      f: { unit: '1', min: 0.5, max: 0.85 },
+      // About 50 for this reaction at 700 K.
+      K: { unit: '1', min: 35, max: 65 },
       V: { unit: 'dm3', choices: [1, 2, 5], decimals: 2 },
     },
     setup: [
-      { id: 'lim', op: 'sum', inputs: ['p.a', 'p.b'], coefs: [0.5, 0.5] },
-      // HI formed: twice the H₂ used, at most twice the smaller reactant.
-      { id: 'x', op: 'mul', inputs: ['p.f', 'n.lim'] },
+      { id: 'cA', formula: 'concentration', solveFor: 'c', inputs: { n: 'p.a', V: 'p.V' } },
+      { id: 'cB', formula: 'concentration', solveFor: 'c', inputs: { n: 'p.b', V: 'p.V' } },
+      {
+        id: 'xi',
+        formula: 'ice',
+        solveFor: 'xi',
+        inputs: { K: 'p.K', nu1: '#-1', X01: 'n.cA', nu2: '#-1', X02: 'n.cB', nu3: '#2', X03: '#0@mol/dm3' },
+      },
+      { id: 'used', formula: 'concentration', solveFor: 'n', inputs: { c: 'n.xi', V: 'p.V' } },
+      { id: 'x', op: 'scale', inputs: ['n.used'], coef: 2 },
     ],
     given: [
       { key: 'a', label: 'n(H₂) at start', from: 'p.a' },
@@ -150,7 +158,8 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
       { key: 'x', label: 'n(HI) at equilibrium', from: 'n.x', unit: 'mol', sig: 3 },
       { key: 'V', label: 'V', from: 'p.V' },
     ],
-    constraint: (v) => v.x! / 2 < 0.95 * Math.min(v.a!, v.b!),
+    // With one reactant nearly used up, rounding n(HI) would change Kc a lot.
+    constraint: (v) => v.x! / 2 < 0.95 * Math.min(v.a!, v.b!) && v.answer! > 30 && v.answer! < 70,
     reference: [
       { id: 'used', label: 'H₂ (and I₂) used = ½ n(HI)', op: 'scale', inputs: ['g.x'], coef: 0.5 },
       { id: 'nH', label: 'n(H₂) at equilibrium', op: 'sub', inputs: ['g.a', 'n.used'] },
@@ -172,10 +181,10 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
         reference: [
           { id: 'nH', op: 'sub', inputs: ['g.a', 'g.x'] },
           { id: 'nI', op: 'sub', inputs: ['g.b', 'g.x'] },
-          { id: 'cH', formula: 'concentration', solveFor: 'c', inputs: { n: 'n.nH', V: 'g.V' } },
-          { id: 'cI', formula: 'concentration', solveFor: 'c', inputs: { n: 'n.nI', V: 'g.V' } },
-          { id: 'cHI', formula: 'concentration', solveFor: 'c', inputs: { n: 'g.x', V: 'g.V' } },
-          { id: 'K', formula: 'kc', solveFor: 'K', inputs: { nu1: '#-1', X1: 'n.cH', nu2: '#-1', X2: 'n.cI', nu3: '#2', X3: 'n.cHI' } },
+          // By arithmetic, as both amounts can come out negative. The volume cancels.
+          { id: 'top', op: 'pow', inputs: ['g.x'], exponent: 2 },
+          { id: 'bottom', op: 'mul', inputs: ['n.nH', 'n.nI'] },
+          { id: 'K', op: 'div', inputs: ['n.top', 'n.bottom'] },
         ],
         answer: 'K',
         message: 'Forming 2 mol of HI uses only 1 mol each of H₂ and I₂: subtract half the HI formed.',

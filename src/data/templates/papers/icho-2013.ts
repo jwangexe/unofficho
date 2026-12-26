@@ -149,7 +149,8 @@ const papers: PaperProblem[] = [
           },
         ],
         answer: { node: 'T', label: 'T', unit: 'K' },
-        tolerance: { abs: 0.5 },
+        // Leaving out the air pressure is 0.33 K low.
+        tolerance: { abs: 0.3 },
         explanation:
           'Above the melting point the hydrate gives liquid water, so by Hess’s law $\\Delta H = 17.47 + 6 \\times 6.01 = 53.53\\,\\mathrm{kJ\\,mol^{-1}}$. The pressure at the depth is $3.75\\,\\mathrm{MPa}$. The Clausius-Clapeyron equation, started from the point where ice and water coexist, gives about $4\\,{}^\\circ\\mathrm{C}$.',
         reviewed: false,

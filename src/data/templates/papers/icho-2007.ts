@@ -747,7 +747,8 @@ const papers: PaperProblem[] = [
           { id: 'M', label: 'M(P₁)', op: 'sum', inputs: ['g.ME', 'n.P', 'g.ML', 'n.Q', 'g.MCl'], coefs: [1, 1, 1, 1, 1] },
         ],
         answer: { node: 'M', label: 'M(P₁)', unit: 'g/mol' },
-        tolerance: 0.005,
+        // Leaving out the CH₃ end is 0.35% low.
+        tolerance: 0.002,
         explanation:
           'Add up the parts of the chain: the $\\ce{CH3}$ end, the ethylene oxide units, the $\\ce{O-CO-CH-CH3}$ link ($\\ce{C3H4O2}$), the styrene units and the $\\ce{Cl}$ end.',
         reviewed: false,
@@ -771,7 +772,8 @@ const papers: PaperProblem[] = [
           { id: 'M', label: 'M(P₂)', op: 'sum', inputs: ['g.ME', 'n.P', 'g.ML', 'n.Q', 'g.MCl'], coefs: [1, 1, 1, 1, 1] },
         ],
         answer: { node: 'M', label: 'M(P₂)', unit: 'g/mol' },
-        tolerance: 0.005,
+        // Leaving out the CH₃ end is 0.3% low.
+        tolerance: 0.002,
         explanation:
           'Add the mass of the $p$-chloromethylstyrene units, $\\ce{C9H9Cl}$, to that of the macroinitiator. Branching does not change the total, because each unit adds whole to a C-Cl bond.',
         reviewed: false,

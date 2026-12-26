@@ -39,10 +39,11 @@
         };
         var note = function (e) {
           var b = e.target.closest && e.target.closest('button');
-          last = b && {
-            name: name(b),
-            nth: [].filter.call(document.querySelectorAll('#root button'), function (x) { return name(x) === name(b); }).indexOf(b),
-          };
+          if (!b) return (last = null);
+          var all = [].slice.call(document.querySelectorAll('#root button'));
+          var named = all.filter(function (x) { return name(x) === name(b); });
+          var alike = all.filter(function (x) { return x.className === b.className; });
+          last = { name: name(b), nth: named.indexOf(b), cls: b.className, at: alike.indexOf(b), of: alike.length };
         };
         document.addEventListener('click', note, true);
         window.takeEarlyTap = function () {

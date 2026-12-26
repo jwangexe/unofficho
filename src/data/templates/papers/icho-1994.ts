@@ -400,6 +400,8 @@ const papers: PaperProblem[] = [
           { id: 'pH', label: 'pH', formula: 'ph', solveFor: 'pH', inputs: { H: 'n.H' } },
         ],
         answer: { node: 'pH', label: 'pH', unit: '1' },
+        // Leaving out the volume of alkali is 0.07 low.
+        tolerance: { abs: 0.05 },
         explanation:
           'The strong acid is used up, and only the weak acid $\\ce{NH4+}$ is left: $3.024\\,\\mathrm{mmol}$ in $69.30\\,\\mathrm{cm^3}$, or $0.0436\\,\\mathrm{mol\\,dm^{-3}}$. Then $[\\ce{H+}] = \\sqrt{K_\\mathrm{a}c}$. An indicator that changes near this pH suits the back-titration.',
         reviewed: false,
@@ -432,6 +434,8 @@ const papers: PaperProblem[] = [
           { id: 'pH', label: 'pH', op: 'add', inputs: ['n.pK', 'n.l'] },
         ],
         answer: { node: 'pH', label: 'pH', unit: '1' },
+        // Not taking away the NH₄⁺ that reacted is 0.18 low.
+        tolerance: { abs: 0.05 },
         explanation:
           'The $1.01\\,\\mathrm{mmol}$ of sodium hydroxide added beyond the endpoint turns $\\ce{NH4+}$ into $\\ce{NH3}$ and leaves $2.01\\,\\mathrm{mmol}$ of $\\ce{NH4+}$. This is a buffer: $\\mathrm{pH} = 9.24 + \\log_{10}(1.01/2.01)$.',
         reviewed: false,

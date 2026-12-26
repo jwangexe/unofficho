@@ -69,6 +69,7 @@ import {
   removeSpecies,
   removeTerm,
   solvableVars,
+  typedPower,
   type ArithData,
   type BlockData,
   type BlockValue,
@@ -350,7 +351,7 @@ function Canvas({
     solved,
     answer,
   };
-  const tidied = useTidy({ solved, pane, sink: ANSWER, nodes, edges: drawn });
+  const tidied = useTidy({ solved, pane, sink: ANSWER, keep: PROBLEM, nodes, edges: drawn });
 
   apiRef.current = {
     add: (item, at) => {
@@ -521,7 +522,7 @@ function Canvas({
 /* ----------------------------------------------------------------------------- the blocks */
 
 const shell = 'min-w-36 max-w-80 rounded-xl border border-border border-l-4 bg-surface text-sm text-text shadow-sm';
-const small = 'nodrag nopan min-h-9 rounded-md border border-border bg-surface-2 px-2 text-sm';
+const small = 'nodrag nopan min-h-11 rounded-md border border-border bg-surface-2 px-2 text-sm';
 
 function BlockView({ id, data }: NodeProps<BlockNode>) {
   const { values, remove, update, locked, solved, problem, links, sigOf } = useFlow();
@@ -674,7 +675,7 @@ function TypedInput({
 
 /** What is typed in a block's text box. */
 const typedText = (d: BlockData, term = 0) =>
-  d.kind === 'number' ? d.text : d.kind === 'arith' ? (d.coefs ? (d.coefs[term] ?? '') : String(d.param)) : '';
+  d.kind === 'number' ? d.text : d.kind === 'arith' ? (d.coefs ? (d.coefs[term] ?? '') : (d.text ?? String(d.param))) : '';
 
 /** The block's output: its value, and the dot arrows are dragged from. `short`: no name for it once solved. */
 function Output({ id, label, short = false }: { id: string; label: string; short?: boolean }) {
@@ -754,7 +755,7 @@ function FormulaBlock({
   return (
     <div className={`${shell} border-l-accent`} role="group" aria-label={f.name}>
       {header(
-        <div className="flex flex-wrap items-center gap-1.5 py-1">
+        <div className={`flex flex-wrap items-center gap-1.5 ${solved ? 'py-1' : ''}`}>
           {solved ? (
             <Tex>{varSpec(f, data.solveFor).latex}</Tex>
           ) : (
@@ -794,13 +795,13 @@ function FormulaBlock({
         const set = (x: number) =>
           update(id, { ...data, steps: { ...data.steps, [s.sym]: Math.min(s.stepper!.max, Math.max(s.stepper!.min, x)) } });
         return (
-          <div key={s.sym} className="flex items-center gap-2 py-1 pr-3 pl-4" role="group" aria-label={s.name}>
+          <div key={s.sym} className="flex items-center gap-2 pr-3 pl-4" role="group" aria-label={s.name}>
             <span className="w-12 text-right">
               <Tex>{s.latex}</Tex>
             </span>
             <button
               type="button"
-              className={small}
+              className={`${small} min-w-11`}
               aria-label={tr('Decrease {0}', s.name)}
               disabled={n <= s.stepper!.min}
               onClick={() => set(n - 1)}
@@ -810,7 +811,7 @@ function FormulaBlock({
             <span className="w-6 text-center tabular-nums">{n}</span>
             <button
               type="button"
-              className={small}
+              className={`${small} min-w-11`}
               aria-label={tr('Increase {0}', s.name)}
               disabled={n >= s.stepper!.max}
               onClick={() => set(n + 1)}
@@ -1062,22 +1063,19 @@ function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: Ret
       )}
       {solved && data.op === 'pow' && <p className="py-0.5 pl-4 text-xs text-muted">n = {data.param}</p>}
       {!solved && data.op === 'pow' && (
-        <label className="flex items-center gap-2 py-1 pr-3 pl-4 text-xs text-muted">
+        <label className="flex items-center gap-2 pr-3 pl-4 text-xs text-muted">
           {tr('n (0.5 for √)')}
           <TypedInput
             className={`${small} w-20 text-text`}
             inputMode="decimal"
             block={id}
             value={typedText(data)}
-            onChange={(e) => {
-              const x = Number(e.target.value.replace('−', '-'));
-              if (Number.isFinite(x) && e.target.value.trim() !== '') update(id, { ...data, param: x });
-            }}
+            onChange={(e) => update(id, { ...data, ...typedPower(e.target.value) })}
           />
         </label>
       )}
       {!solved && data.op === 'convert' && (
-        <label className="flex items-center gap-2 py-1 pr-3 pl-4 text-xs text-muted">
+        <label className="flex items-center gap-2 pr-3 pl-4 text-xs text-muted">
           {tr('To')}
           <select
             className={`${small} text-text`}

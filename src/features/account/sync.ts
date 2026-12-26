@@ -1,15 +1,15 @@
 /**
  * Keeps this device's progress (IndexedDB) and the account's copy on the server in step. Each sync downloads the
- * account's copy, merges it in (src/storage/exportImport.ts: answers are combined, the latest review of each item
- * wins), and uploads the result. The server refuses an upload based on an old version, so two devices never
- * overwrite each other's answers: the loser merges again.
+ * account's copy, merges it in (src/storage/exportImport.ts: answers are combined, the latest review of each item and
+ * the latest choice of each setting win), and uploads the result. The server refuses an upload based on an old version,
+ * so two devices never overwrite each other's answers: the loser merges again.
  */
 import { create } from 'zustand';
 import { db } from '@/storage/db';
 import { exportAll, importAll, type ExportFile } from '@/storage/exportImport';
 import { useOnboarding } from '../calc/onboarding';
 import { usePaperMarks } from '../calc/paperMarks';
-import { useLevelStore } from '../level/store';
+import { clearLevelMirror, useLevelStore } from '../level/store';
 import { api } from './api';
 import { useAccount } from './store';
 
@@ -46,21 +46,35 @@ async function quietly(write: () => Promise<unknown>) {
   }
 }
 
+/** Where the student had got to, kept in localStorage by LearnFeed, PaperFeed and BookHome. */
+const PLACES = ['unofficho.lesson', 'unofficho.paperProblem', 'unofficho.bookChapter'];
+function clearPlaces() {
+  try {
+    for (const key of PLACES) localStorage.removeItem(key);
+  } catch {
+    // Nothing stored.
+  }
+}
+
 /** Wipe this device's progress (signing out, or someone else signing in here). */
 export async function clearLocalProgress() {
   clearTimeout(timer);
   dirty = false;
   await quietly(() => db.transaction('rw', tables(), () => Promise.all(tables().map((t) => t.clear()))));
+  clearLevelMirror();
+  clearPlaces();
   reloadStores();
 }
 
 /**
  * Before the first sync on this device: progress made here without an account (or before accounts existed) joins the
- * account; progress belonging to a different account is wiped first.
+ * account; progress belonging to a different account is wiped first. Settings picked before signing in (the homepage and
+ * the Book ask for a level) only fill gaps: `at` -1 is older than anything the account holds, times or not.
  */
 export async function adoptLocalProgress(userId: string) {
   const owner = (await db.settings.get(OWNER))?.value;
   if (owner && owner !== userId) await clearLocalProgress();
+  if (!owner) await db.settings.toCollection().modify({ at: -1 });
   await db.settings.put({ key: OWNER, value: userId });
 }
 
@@ -79,11 +93,13 @@ async function run(): Promise<boolean> {
     const got = await api<{ version: number; data: ExportFile | null }>('GET', '/api/progress');
     if (!got.data) return fail(got.status);
     dirty = false;
-    if (got.data.data) await quietly(() => importAll(got.data!.data, 'merge'));
+    if (got.data.data) {
+      await quietly(() => importAll(got.data!.data, 'merge'));
+      reloadStores();
+    }
     const put = await api<{ version: number }>('PUT', '/api/progress', { baseVersion: got.data.version, data: await exportAll() });
     if (put.data) {
       useSync.setState({ status: 'saved', at: Date.now() });
-      if (got.data.data) reloadStores();
       return true;
     }
     if (put.status !== 409) return fail(put.status);
@@ -99,7 +115,12 @@ export function syncNow(): Promise<boolean> {
       useSync.setState({ status: 'error' });
       return false;
     })
-    .finally(() => (running = null));
+    .then((ok) => {
+      running = null;
+      // The pause after an answer given meanwhile may have ended while this sync was still running.
+      if (ok && dirty) saveSoon();
+      return ok;
+    });
   return running;
 }
 
@@ -116,6 +137,10 @@ export async function saveEverything(): Promise<boolean> {
 function changed() {
   if (applying) return;
   dirty = true;
+  saveSoon();
+}
+
+function saveSoon() {
   clearTimeout(timer);
   timer = setTimeout(() => void syncNow(), DEBOUNCE_MS);
 }

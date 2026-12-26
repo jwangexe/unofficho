@@ -13,6 +13,7 @@ import {
   newBlock,
   removeSpecies,
   removeTerm,
+  typedPower,
   type Block,
   type FormulaData,
   type Wire,
@@ -213,6 +214,19 @@ describe('Blocks view: formulas over any number of species (Kc, Kp, ICE)', () =>
     expect(v.f!.label).toBe('Kc');
     expect(v.f!.value!.unit).toBe('dm6/mol2');
     expect(toUnit(v.f!.value!)).toBeCloseTo(0.3 ** 2 / (0.5 * 1.2 ** 3), 8);
+  });
+
+  it('a power takes a decimal comma, and says so when it is not a number', () => {
+    const root = (text: string) => {
+      const pow: Block = { id: 'p', data: { ...newBlock('arith', 'pow'), ...typedPower(text) } as Block['data'] };
+      return evaluateBlocks([{ id: 'n', data: { kind: 'number', text: '9' } }, pow], [wire('n', 'p', 'a')], []).p!;
+    };
+    expect(root('0,5').value!.value).toBeCloseTo(3, 9);
+    expect(root('−1').value!.value).toBeCloseTo(1 / 9, 9);
+    for (const text of ['1/2', '', '1,000']) {
+      expect(root(text).value).toBeUndefined();
+      expect(root(text).error).toBe('Type the exponent as a number, such as 0.5');
+    }
   });
 
   it('removing a species moves the later ones, and their arrows, down one', () => {

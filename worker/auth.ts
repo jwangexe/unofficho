@@ -81,9 +81,10 @@ const getUser = (env: AuthEnv, id: string) => env.DB.prepare('SELECT * FROM user
 
 // ---- Emailed links
 
-async function emailLink(env: AuthEnv, origin: string, user: UserRow, purpose: 'verify' | 'reset') {
+/** False if the email could not be sent. */
+async function emailLink(env: AuthEnv, origin: string, user: UserRow, purpose: 'verify' | 'reset'): Promise<boolean> {
   const now = Date.now();
-  if (now - user.last_email_at < EMAIL_GAP_MS) return;
+  if (now - user.last_email_at < EMAIL_GAP_MS) return true;
   const token = randomToken();
   await env.DB.batch([
     env.DB.prepare('DELETE FROM email_tokens WHERE user_id = ? AND (purpose = ? OR expires_at < ?)').bind(user.id, purpose, now),
@@ -96,7 +97,7 @@ async function emailLink(env: AuthEnv, origin: string, user: UserRow, purpose: '
     env.DB.prepare('UPDATE users SET last_email_at = ? WHERE id = ?').bind(now, user.id),
   ]);
   const url = `${origin}/${purpose}?token=${token}`;
-  await sendLinkEmail(
+  const sent = await sendLinkEmail(
     env,
     user.email,
     purpose === 'verify'
@@ -114,7 +115,16 @@ async function emailLink(env: AuthEnv, origin: string, user: UserRow, purpose: '
           url,
           outro: 'The link works for 1 hour. If you did not ask for this, ignore this email: your password has not changed.',
         },
-  ).catch((e) => console.error(e));
+  ).catch((e) => {
+    console.error(e);
+    return false;
+  });
+  // Nothing went out, so the student need not wait a minute to try again.
+  if (!sent)
+    await env.DB.prepare('UPDATE users SET last_email_at = ? WHERE id = ? AND last_email_at = ?')
+      .bind(user.last_email_at, user.id, now)
+      .run();
+  return sent;
 }
 
 /** The user a still-valid emailed token belongs to; the token is used up. */
@@ -184,21 +194,26 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     const password = typeof b?.password === 'string' ? b.password : '';
     const user = email ? await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first<UserRow>() : null;
     const now = Date.now();
-    if (user && user.locked_until > now) return err('Too many wrong passwords. Try again in 15 minutes, or reset your password.', 429);
+    const locked = () => err('Too many wrong passwords. Try again in 15 minutes, or reset your password.', 429);
+    if (user && user.locked_until > now) return locked();
     if (user && !user.password_hash) {
       return err('This account signs in with Google. Use "Continue with Google", or reset your password to add one.', 400);
     }
+    // Count this try before checking the password, in one statement: guesses sent at once each take one of the ten.
+    // The tenth locks the account, and the right password clears the count and the lock.
+    if (user) {
+      const res = (await env.DB.prepare(
+        `UPDATE users SET locked_until = CASE WHEN failed_logins + 1 >= ? THEN ? ELSE 0 END,
+           failed_logins = CASE WHEN failed_logins + 1 >= ? THEN 0 ELSE failed_logins + 1 END
+         WHERE id = ? AND locked_until <= ?`,
+      )
+        .bind(LOCK_AFTER, now + LOCK_MS, LOCK_AFTER, user.id, now)
+        .run()) as { meta?: { changes?: number } };
+      if (res.meta?.changes === 0) return locked();
+    }
     // Hash even when there is no such account, so the response time does not reveal which emails have one.
     const ok = await verifyPassword(password, user?.password_hash ?? 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AA==');
-    if (!user || !ok) {
-      if (user) {
-        const fails = user.failed_logins + 1;
-        await env.DB.prepare('UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?')
-          .bind(fails >= LOCK_AFTER ? 0 : fails, fails >= LOCK_AFTER ? now + LOCK_MS : 0, user.id)
-          .run();
-      }
-      return err('Wrong email or password.', 401);
-    }
+    if (!user || !ok) return err('Wrong email or password.', 401);
     await env.DB.prepare('UPDATE users SET failed_logins = 0, locked_until = 0 WHERE id = ?').bind(user.id).run();
     return signedIn(user, await startSession(env, user.id));
   }
@@ -278,7 +293,7 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     if (user.email_verified) return json({ ok: true });
     if (Date.now() - user.last_email_at < EMAIL_GAP_MS)
       return err('An email was sent less than a minute ago. Check your inbox and spam folder.', 429);
-    await emailLink(env, origin, user, 'verify');
+    if (!(await emailLink(env, origin, user, 'verify'))) return err('The email could not be sent. Try again in a few minutes.', 502);
     return json({ ok: true });
   }
 

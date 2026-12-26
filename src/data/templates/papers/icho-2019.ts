@@ -704,6 +704,8 @@ const papers: PaperProblem[] = [
           { id: 'n', label: 'n', op: 'div', inputs: ['n.u', 'n.e'] },
         ],
         answer: { node: 'n', label: 'n', unit: '1' },
+        // Not taking away signal c is 0.45% high.
+        tolerance: 0.003,
         misconceptions: [
           {
             reference: [

@@ -203,6 +203,12 @@ export function QuestionCard({
     onSheetChange(m !== null);
   };
 
+  /** An open operation holds the feed still, so it closes before the card is left. */
+  const next = () => {
+    setSheet(null);
+    onNext();
+  };
+
   const tapChip = (chip: Chip) => {
     const picker = pickers.current.at(-1);
     if (picker) picker.pick(chip);
@@ -408,7 +414,11 @@ export function QuestionCard({
           <button
             type="button"
             aria-pressed={blocks}
-            onClick={() => setView(blocks ? 'chips' : 'blocks')}
+            onClick={() => {
+              // Blocks has no place for an open operation.
+              setSheet(null);
+              setView(blocks ? 'chips' : 'blocks');
+            }}
             className={`min-h-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
           >
             {tr('Blocks')}
@@ -439,7 +449,7 @@ export function QuestionCard({
           <button
             type="button"
             className="min-h-11 min-w-11 rounded-xl bg-surface-2"
-            onClick={onNext}
+            onClick={next}
             aria-label={tr('Skip to next question')}
           >
             ↓
@@ -646,7 +656,7 @@ export function QuestionCard({
             <button
               type="button"
               className={`${barBtn} flex-1 bg-accent text-accent-ink ${blocks ? 'lg:max-w-[22rem]' : ''}`}
-              onClick={onNext}
+              onClick={next}
             >
               {tr('Next ↓')}
             </button>
@@ -682,7 +692,7 @@ export function QuestionCard({
             >
               {tr('+ Operation')}
             </button>
-            <button type="button" className={`${barBtn} bg-surface-2`} onClick={onNext} aria-label={tr('Skip to next question')}>
+            <button type="button" className={`${barBtn} bg-surface-2`} onClick={next} aria-label={tr('Skip to next question')}>
               ↓
             </button>
           </>

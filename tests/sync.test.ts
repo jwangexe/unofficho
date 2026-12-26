@@ -1,5 +1,6 @@
 /** Signing out must not lose answers the server does not have, nor leave a session open on a shared device. */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import Dexie from 'dexie';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { User } from '@/features/account/api';
 
 const store = new Map<string, string>();
@@ -12,11 +13,12 @@ vi.stubGlobal('localStorage', {
 const { useAccount } = await import('@/features/account/store');
 const { startSync, syncNow } = await import('@/features/account/sync');
 const { db } = await import('@/storage/db');
+const { useLevelStore } = await import('@/features/level/store');
 
 const user = { id: 'u1', email: 'a@example.com', name: 'A', country: 'GB', emailVerified: true, hasPassword: true, google: false } as User;
 
 /** A server that holds one account's progress; `down` names the calls that get no answer. */
-let server: { version: number; data: { tables?: unknown } | null; session: boolean; calls: string[] };
+let server: { version: number; data: object | null; session: boolean; calls: string[] };
 let down: (call: string) => boolean;
 let onPut: (() => Promise<unknown>) | undefined;
 const reply = (status: number, body: unknown) =>
@@ -108,5 +110,99 @@ describe('signing out', () => {
     await useAccount.getState().refresh();
     expect(server.session).toBe(true);
     expect(useAccount.getState().user).toEqual(user);
+  });
+});
+
+const file = (data: object) => ({
+  format: 'unofficho-progress',
+  version: 1,
+  exportedAt: 1,
+  data: { srs: [], attempts: [], flags: [], settings: [], ...data },
+});
+const serverSetting = (key: string) =>
+  (server.data as ReturnType<typeof file> | null)?.data.settings.find((s: { key: string }) => s.key === key) as
+    { value: unknown } | undefined;
+const levelLoaded = () => useLevelStore.getState().load();
+
+describe('the next student on a shared device', () => {
+  const ben = { ...user, id: 'u2', name: 'Ben' };
+
+  it("keeps their own level, and starts without the last one's place in the app", async () => {
+    await useLevelStore.getState().setLevel('icho');
+    for (const k of ['lesson', 'paperProblem', 'bookChapter']) store.set(`unofficho.${k}`, 'x');
+    store.set('unofficho.theme', 'dark');
+    await useAccount.getState().signOut();
+    await levelLoaded();
+    expect(useLevelStore.getState().level).toBeNull();
+    expect([...store.keys()]).toEqual(['unofficho.theme']);
+
+    server = { version: 1, data: file({ settings: [{ key: 'level', value: 'gcse' }] }), session: true, calls: [] };
+    await useAccount.getState().signedIn(ben);
+    await syncNow();
+    await levelLoaded();
+    expect(useLevelStore.getState().level).toBe('gcse');
+    expect(serverSetting('level')?.value).toBe('gcse');
+  });
+
+  it('gets the level saved in the account, not one picked here before signing in', async () => {
+    await useAccount.getState().signOut();
+    await useLevelStore.getState().setLevel('ukcho1');
+    server = { version: 1, data: file({ settings: [{ key: 'level', value: 'gcse' }] }), session: true, calls: [] };
+    await useAccount.getState().signedIn(ben);
+    await syncNow();
+    expect(serverSetting('level')?.value).toBe('gcse');
+  });
+
+  it('keeps a level picked before signing up, when the account has none', async () => {
+    await useAccount.getState().signOut();
+    await useLevelStore.getState().setLevel('c3l6');
+    server = { version: 0, data: null, session: true, calls: [] };
+    await useAccount.getState().signedIn(ben);
+    await syncNow();
+    expect(serverSetting('level')?.value).toBe('c3l6');
+  });
+});
+
+describe('changes on two devices', () => {
+  it('brings a newer level here, and sends a newer one from here', async () => {
+    await useLevelStore.getState().setLevel('gcse');
+    const at = Date.now() + 1000;
+    server.data = file({ settings: [{ key: 'level', value: 'icho', at }] });
+    await syncNow();
+    await levelLoaded();
+    expect(useLevelStore.getState().level).toBe('icho');
+    await useLevelStore.getState().setLevel('alevel');
+    await syncNow();
+    expect(serverSetting('level')?.value).toBe('alevel');
+  });
+});
+
+describe('an answer given while a sync is running', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('is saved afterwards, even if the upload outlasts the pause', async () => {
+    await answer('one');
+    onPut = async () => {
+      await answer('two');
+      await vi.advanceTimersByTimeAsync(5000);
+    };
+    await syncNow();
+    expect(saved('two')).toBe(false);
+    await vi.advanceTimersByTimeAsync(5000);
+    await vi.waitFor(() => expect(saved('two')).toBe(true));
+  });
+
+  it('is saved when it lands in the middle of a merge', async () => {
+    server.data = file({ attempts: [{ itemId: 'calc:remote', section: 'calc', topic: 'stoich', ts: 1, score: 1 }] });
+    let given: Promise<unknown> | undefined;
+    const during = () => void (given ??= Dexie.ignoreTransaction(() => answer('two')) as unknown as Promise<unknown>);
+    db.attempts.hook('creating', during);
+    await syncNow();
+    db.attempts.hook('creating').unsubscribe(during);
+    expect(given).toBeDefined();
+    await given;
+    await vi.advanceTimersByTimeAsync(5000);
+    await vi.waitFor(() => expect(saved('two')).toBe(true));
   });
 });

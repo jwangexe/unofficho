@@ -886,5 +886,10 @@
   "Your latest answers could not be saved to your account. If you sign out now, they are deleted from this device.": "你最近的答案未能保存到账户。如果现在退出登录，这些答案会从此设备上删除。",
   "Stay signed in": "保持登录",
   "Sign out anyway": "仍要退出登录",
-  "Step {0} runs almost equally both ways. Its small net rate is set by how the other steps form or use {1}": "步骤 {0} 的正、逆反应速率几乎相等。其微小的净速率由其他步骤生成或消耗 {1} 的快慢决定"
+  "Step {0} runs almost equally both ways. Its small net rate is set by how the other steps form or use {1}": "步骤 {0} 的正、逆反应速率几乎相等。其微小的净速率由其他步骤生成或消耗 {1} 的快慢决定",
+  "Type the exponent as a number, such as 0.5": "请输入数字作为指数，例如 0.5",
+  "This page did not load": "此页面未能加载",
+  "Check your connection, then reload the page.": "请检查网络连接，然后重新加载页面。",
+  "Reload": "重新加载",
+  "The email could not be sent. Try again in a few minutes.": "邮件未能发送。请过几分钟再试。"
 }

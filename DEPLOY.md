@@ -164,8 +164,8 @@ sent, so a student who forgets their password is stuck.
    a few minutes or more to apply.
 
 **Looking at accounts:** D1 → unofficho-feedback → `users` (no passwords: only salted hashes) and `progress`
-(gzipped, base64). To remove someone by hand: delete their rows from `users`, `sessions`, `email_tokens` and
-`progress` (`user_id` = their `id`). Students can do this themselves from Settings → Delete account.
+(gzipped, base64). To remove someone by hand: delete their rows from `sessions`, `email_tokens`, `progress` and
+`usage` (`user_id` = their `id`), then their row in `users`. Students can do this themselves from Settings → Delete account.
 
 **Trying it locally:** `npm run build`, then `npx wrangler dev`. Without `RESEND_API_KEY` in `.dev.vars`, emails are
 printed in the terminal instead, links included.

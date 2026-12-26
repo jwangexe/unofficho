@@ -71,6 +71,11 @@ export interface Formula {
   rearranged: Record<string, string>;
   /** Optional search interval for an unknown, given the other values (SI). */
   bracket?: (unknown: string, v: Record<string, number>) => readonly [number, number] | undefined;
+  /**
+   * The unknown when the search finds nothing because the root is closer to an end of the bracket than a double can tell
+   * (SI), such as the extent of a reaction that uses up its limiting reactant.
+   */
+  atLimit?: (unknown: string, v: Record<string, number>) => number | undefined;
   /** Physical constraint on a full solution; return a message if violated. */
   constraint?: (v: Record<string, number>) => string | null;
   /** Advisory warnings on a full solution (e.g. "approximation not valid"). */
@@ -278,6 +283,9 @@ export function solveFormula(f: Formula, unknown: string, assigned: Record<strin
   const sides = (x: number) => f.relation({ ...known, [unknown]: x });
   const bracket = f.bracket?.(unknown, known);
   let roots = findRoots(sides, { positive: sign === 'positive', ...(bracket && { bracket }) });
+
+  const limit = roots.length === 0 ? f.atLimit?.(unknown, known) : undefined;
+  if (limit !== undefined) roots = [limit];
 
   if (sign === 'nonneg') roots = roots.filter((r) => r >= 0);
   // Whole-number unknowns (electron counts): data given to 3–4 s.f. never lands exactly on an

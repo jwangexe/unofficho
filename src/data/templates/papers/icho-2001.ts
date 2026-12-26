@@ -675,6 +675,8 @@ const papers: PaperProblem[] = [
           { id: 'G', label: 'ΔG°', formula: 'gibbs', solveFor: 'dG', inputs: { dH: 'n.H', T: 'g.T', dS: 'n.S' } },
         ],
         answer: { node: 'G', label: 'ΔG°', unit: 'kJ/mol' },
+        // Leaving out the entropy of graphite is 1.4% low.
+        tolerance: 0.01,
         misconceptions: [
           {
             reference: [

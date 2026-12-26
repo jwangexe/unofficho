@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { ANY_COURSE, BOARD_IDS, courseChoices, GCSE_SKILLS, onCourse, type Course, type GcseSkill } from '@/data/levels/courses';
 import { gcseTemplates } from '@/data/templates/gcse';
-import { formatQuantity, qty } from '@/engine/quantity';
-import type { CalcInstance } from '@/engine/template';
+import { formatAnswer, formatQuantity, qty } from '@/engine/quantity';
+import { instantiate, type CalcInstance } from '@/engine/template';
 import {
+  answerText,
   buildSheet,
   COUNTS,
   DEFAULT_OPTIONS,
   needsAvogadro,
   parseOptions,
   serialiseOptions,
+  sheetVersion,
   skillsWithQuestions,
   templateOf,
   type SheetOptions,
@@ -115,6 +117,63 @@ describe('buildSheet', () => {
       }
     }
     expect(used).toBeGreaterThan(0);
+  });
+});
+
+describe('whole-number answers', () => {
+  // The numbers each of these questions is built from.
+  const whole: Record<string, number[]> = {
+    'calc-gc-empirical-chloride': [2, 3, 4],
+    'calc-gc-empirical-hydrocarbon': [1, 2, 3, 4],
+    'calc-gc-molecular-formula': [2, 4, 6],
+    'calc-gc-balance-combustion': [2, 5, 8],
+    'calc-gc-water-of-crystallisation': [2, 5, 6, 7, 10],
+  };
+
+  it('prints the whole number the rounded data lead to, not 8.01', () => {
+    for (const [id, numbers] of Object.entries(whole)) {
+      const t = gcseTemplates.find((x) => x.id === id)!;
+      for (let seed = 1; seed <= 500; seed++) {
+        const r = instantiate(t, seed);
+        if (!r.ok) continue;
+        const printed = answerText(r.value);
+        expect(numbers.map(String), r.value.text).toContain(printed);
+        // The data shown still lead there: far closer to it than to the next whole number.
+        expect(Math.abs(r.value.expected.value / Number(printed) - 1), r.value.text).toBeLessThan(0.01);
+      }
+    }
+  });
+
+  it('covers every question marked as having one', () => {
+    for (const t of gcseTemplates) if (t.answer.unit === '1' && t.tolerance === 0.03) expect(Object.keys(whole)).toContain(t.id);
+  });
+
+  it('leaves other answers as they were', () => {
+    for (const inst of buildSheet(DEFAULT_OPTIONS)) expect(answerText(inst)).toBe(formatAnswer(inst.expected));
+  });
+});
+
+describe('the version in a link', () => {
+  const sheet = buildSheet(DEFAULT_OPTIONS);
+
+  it('is short, and the same for the same sheet', () => {
+    expect(sheetVersion(sheet)).toMatch(/^[0-9a-z]{1,7}$/);
+    expect(sheetVersion(buildSheet(DEFAULT_OPTIONS))).toBe(sheetVersion(sheet));
+  });
+
+  it('changes when a question, its answer or the order changes', () => {
+    const [first, ...rest] = sheet;
+    const edited = [
+      [{ ...first!, text: `${first!.text} Show your working.` }, ...rest],
+      [{ ...first!, expected: qty(first!.expected.value * 2, first!.expected.unit) }, ...rest],
+      [...rest, first!],
+      rest,
+    ];
+    for (const other of edited) expect(sheetVersion(other)).not.toBe(sheetVersion(sheet));
+  });
+
+  it('is not taken for one of the options', () => {
+    expect(parseOptions(new URLSearchParams(`${serialiseOptions(DEFAULT_OPTIONS)}&v=abc`))).toEqual(DEFAULT_OPTIONS);
   });
 });
 

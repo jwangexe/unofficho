@@ -41,6 +41,8 @@ export interface Flag {
 export interface Setting {
   key: string;
   value: unknown;
+  /** Epoch ms when the student chose it: the latest choice wins. Missing on rows from before this was kept. */
+  at?: number;
 }
 
 export class UnoffIChODB extends Dexie {

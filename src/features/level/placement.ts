@@ -7,7 +7,7 @@ import { LEVEL_IDS, levelRank, type LevelId } from '@/data/levels';
 import { CALC_TEMPLATES } from '@/data/templates';
 import { convert, displayValue, formatQuantity, toSI, type Quantity } from '@/engine/quantity';
 import { getUnit } from '@/engine/units';
-import { instantiate, rng, usesMasses, type CalcInstance, type CalcTemplate } from '@/engine/template';
+import { instantiate, relClose, rng, usesMasses, type CalcInstance, type CalcTemplate } from '@/engine/template';
 
 export interface PlacementQuestion {
   level: LevelId;
@@ -31,6 +31,10 @@ function nearMisses(x: number, logScale: boolean): number[] {
   return [x * 10, x / 10, ...(x < 0 ? [-x] : []), x * 2, x / 2, x * 1000];
 }
 
+/** A mistake can end within 2% of the right answer: fine to explain in a card, unfair as an option here. */
+export const tooClose = (t: CalcTemplate, wrong: Quantity, right: Quantity) =>
+  typeof t.tolerance === 'object' ? Math.abs(wrong.value - right.value) <= 2 * t.tolerance.abs : relClose(wrong.value, right.value, 0.02);
+
 export function buildQuestion(level: LevelId, t: CalcTemplate, seed: number): PlacementQuestion | null {
   const res = instantiate(t, seed);
   if (!res.ok) return null;
@@ -48,7 +52,7 @@ export function buildQuestion(level: LevelId, t: CalcTemplate, seed: number): Pl
   };
   for (const m of inst.misconceptionValues) {
     const c = convert(m.q, inst.expected.unit);
-    if (c.ok) add(fmt(c.value));
+    if (c.ok && !tooClose(t, m.q, inst.expected)) add(fmt(c.value));
   }
   const x = displayValue(inst.expected);
   // A dimensionless answer between 0 and 14 is probably a log scale (pH, pKa): near misses are additive.
