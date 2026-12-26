@@ -557,7 +557,7 @@ const papers: PaperProblem[] = [
           { id: 'n', label: 'n', op: 'div', inputs: ['n.c', 'n.Mu'] },
           { id: 'X', label: 'X', op: 'scale', inputs: ['n.n'], coef: 2 },
         ],
-        answer: { node: 'X', label: 'X', unit: '1' },
+        answer: { node: 'X', label: 'X', unit: '1', decimals: 2 },
         tolerance: 0.002,
         misconceptions: [
           {
@@ -595,7 +595,7 @@ const papers: PaperProblem[] = [
           { id: 'q', label: '1 − p', op: 'div', inputs: ['#1', 'g.X'] },
           { id: 'p', label: 'p', op: 'sub', inputs: ['#1', 'n.q'] },
         ],
-        answer: { node: 'p', label: 'p', unit: '1' },
+        answer: { node: 'p', label: 'p', unit: '1', decimals: 5 },
         tolerance: { abs: 0.00002 },
         explanation:
           'For an equimolar mixture $r = 1$, and the equation becomes $X = 1/(1 - p)$. Long chains need almost complete reaction.',

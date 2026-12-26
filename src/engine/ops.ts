@@ -1,10 +1,12 @@
 /**
  * Arithmetic and conversion operations on quantities. Each checks dimensions and keeps
  * track of temperature kinds (absolute T vs ΔT), so e.g. T₂ − T₁ gives a ΔT chip.
+ * A temperature made from other quantities has no kind, because its units cannot say: ΔH/ΔS is absolute, q/C is a
+ * change. It fits either use, and is refused only where neither would make sense.
  */
 import { D, type Dim, divDim, eqDim, isDimensionless, isIntegral, mulDim, powDim } from './dims';
 import { C_STD, P_STD } from './constants';
-import { convert as convertQ, type QKind, type Quantity } from './quantity';
+import { asRelativeMass, convert as convertQ, type QKind, type Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
 import { combinedUnit, getUnit, isComfortable, powUnit, unitForDim } from './units';
 import { tr } from '@/i18n';
@@ -20,36 +22,39 @@ function make(value: number, dim: Dim, preferUnit?: string, kind?: QKind): Resul
   if (!isIntegral(dim)) return fail('dimension', tr('That gives fractional units; check the operation'));
   const unit =
     preferUnit && eqDim(getUnit(preferUnit).dim, dim) && getUnit(preferUnit).offset === undefined ? preferUnit : unitForDim(dim, value).id;
-  const k = kind ?? (isTemp(dim) ? 'abs-temp' : undefined);
-  return ok({ value, dim, unit, ...(k && { kind: k }) });
+  return ok({ value, dim, unit, ...(kind && { kind }) });
 }
 
 /** Kept unit for add/sub: the first operand's, unless it is °C (an offset scale) — then K. */
 const addUnit = (q: Quantity) => (getUnit(q.unit).offset !== undefined ? 'K' : q.unit);
 
-/** A plain 0 is 0 in any unit: next to a quantity with units, it takes them. */
-const zeroLike = (q: Quantity, other: Quantity): Quantity =>
-  q.value === 0 && q.unit === '1' && !isDimensionless(other.dim) && !isTemp(other.dim) ? { ...other, value: 0 } : q;
+/** A plain 0 is 0 in any unit: next to a quantity with units, it takes them. So does any number next to an Ar or Mr. */
+const numberLike = (q: Quantity, other: Quantity): Quantity =>
+  q.value === 0 && q.unit === '1' && !isDimensionless(other.dim) && !isTemp(other.dim)
+    ? { ...other, value: 0 }
+    : asRelativeMass(q, other.unit);
 
 export function add(x: Quantity, y: Quantity): Result<Quantity> {
-  const [a, b] = [zeroLike(x, y), zeroLike(y, x)];
+  const [a, b] = [numberLike(x, y), numberLike(y, x)];
   if (!eqDim(a.dim, b.dim)) return fail('dimension', tr('Cannot add {0} and {1}', unitLabel(a), unitLabel(b)));
   if (a.kind === 'abs-temp' && b.kind === 'abs-temp') {
-    return fail('kind', 'Adding two absolute temperatures is meaningless. Did you mean to subtract?');
+    return fail('kind', tr('Adding two absolute temperatures is meaningless. Did you mean to subtract?'));
   }
-  const kind = a.kind === 'abs-temp' || b.kind === 'abs-temp' ? 'abs-temp' : a.kind;
+  const kind = a.kind === 'abs-temp' || b.kind === 'abs-temp' ? 'abs-temp' : (a.kind ?? b.kind) && 'delta-temp';
   return make(a.value + b.value, a.dim, addUnit(a), kind);
 }
 
 export function sub(x: Quantity, y: Quantity): Result<Quantity> {
-  const [a, b] = [zeroLike(x, y), zeroLike(y, x)];
+  const [a, b] = [numberLike(x, y), numberLike(y, x)];
   if (!eqDim(a.dim, b.dim)) return fail('dimension', tr('Cannot subtract {0} from {1}', unitLabel(b), unitLabel(a)));
   let kind: QKind | undefined;
   if (isTemp(a.dim)) {
     if (a.kind === 'delta-temp' && b.kind === 'abs-temp') {
-      return fail('kind', 'Subtracting an absolute temperature from a temperature change is meaningless');
+      return fail('kind', tr('Subtracting an absolute temperature from a temperature change is meaningless'));
     }
-    kind = a.kind === 'abs-temp' && b.kind === 'abs-temp' ? 'delta-temp' : a.kind;
+    // Anything less an absolute temperature is a change, as is a change less anything. T less an unknown may be either.
+    if (b.kind === 'abs-temp' || a.kind === 'delta-temp') kind = 'delta-temp';
+    else kind = b.kind && a.kind;
   }
   return make(a.value - b.value, a.dim, addUnit(a), kind);
 }
@@ -109,7 +114,7 @@ export function pow(a: Quantity, p: number, standard?: Standard): Result<Quantit
     const n = standardPowers(powDim(a.dim, p), like, standard);
     if (n !== undefined) return make(overStandard(a.value ** p, n, standard), like, standard === 'c°' ? 'mol/dm3' : 'kPa');
   }
-  return make(a.value ** p, powDim(a.dim, p), powUnit(a.unit, p));
+  return make(a.value ** p, powDim(a.dim, p), powUnit(a.unit, p), p === 1 ? a.kind : undefined);
 }
 
 const needsDimensionless = (name: string, a: Quantity) =>
@@ -138,7 +143,9 @@ export function pow10(a: Quantity): Result<Quantity> {
 }
 
 /** Σ νᵢ·qᵢ, e.g. Hess's law: ΔrH = Σ ν ΔfH(products) − Σ ν ΔfH(reactants) with signed ν. */
-export function weightedSum(terms: readonly { coef: number; q: Quantity }[]): Result<Quantity> {
+export function weightedSum(given: readonly { coef: number; q: Quantity }[]): Result<Quantity> {
+  const relative = given.some((t) => t.q.unit === 'rel');
+  const terms = relative ? given.map((t) => ({ ...t, q: asRelativeMass(t.q, 'rel') })) : given;
   const first = terms[0];
   if (!first) return fail('missing', tr('Add at least one term'));
   for (const t of terms) {
@@ -148,12 +155,12 @@ export function weightedSum(terms: readonly { coef: number; q: Quantity }[]): Re
     if (t.q.kind === 'abs-temp') return fail('kind', tr('Absolute temperatures cannot be summed'));
   }
   const value = terms.reduce((s, t) => s + t.coef * t.q.value, 0);
-  return make(value, first.q.dim, addUnit(first.q), first.q.kind);
+  return make(value, first.q.dim, addUnit(first.q), terms.find((t) => t.q.kind)?.q.kind);
 }
 
 /** Multiply by a stoichiometric coefficient (or any pure number). */
 export function scale(a: Quantity, coef: number): Result<Quantity> {
-  if (a.kind === 'abs-temp' && coef !== 1) return fail('kind', 'Scaling an absolute temperature is meaningless');
+  if (a.kind === 'abs-temp' && coef !== 1) return fail('kind', tr('Scaling an absolute temperature is meaningless'));
   return make(a.value * coef, a.dim, addUnit(a), a.kind);
 }
 

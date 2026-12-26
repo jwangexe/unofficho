@@ -10,6 +10,7 @@ import { usePaperMarks } from '../paperMarks';
 import { QuestionCard } from '../QuestionCard';
 import { useCalcStore } from '../store';
 import { Coach, OnYourOwn } from './Coach';
+import { keptLessons } from './kept';
 import { exampleFor, lessonTemplate, ownQuestion, workedQuestion } from './lessons';
 
 const LESSON_KEY = 'unofficho.lesson';
@@ -38,15 +39,31 @@ interface Item {
 }
 
 let dealt = 0;
-/** A lesson's two questions: one worked with Rad, then one like it. */
-function dealLesson(lessons: readonly Lesson[], lesson: number, course: Course): Item[] {
-  dealt++;
+/**
+ * A lesson's two questions: one worked with Rad, then one like it. A lesson left before its second question was solved
+ * comes back as it was, unless it is in the feed (`shown`) already.
+ */
+function dealLesson(lessons: readonly Lesson[], lesson: number, course: Course, shown: readonly Item[] = []): Item[] {
+  const { id } = lessons[lesson]!;
   const t = lessonTemplate(exampleFor(lessons[lesson]!, course)!);
-  return [workedQuestion(t), ownQuestion(t, Math.floor(Math.random() * 2 ** 32))].map((made, i) => {
+  const kept = keptLessons.get(id);
+  const { cards } = useCalcStore.getState();
+  if (
+    kept?.every((inst) => inst.templateId === t.id && cards[inst.key] && !shown.some((x) => x.inst === inst)) &&
+    !cards[kept[1]!.key]!.result?.correct
+  )
+    return kept.map((inst, i) => ({ lesson, inst, own: i === 1 }));
+  dealt++;
+  const items = [workedQuestion(t), ownQuestion(t, Math.floor(Math.random() * 2 ** 32))].map((made, i) => {
     const inst = { ...made, key: `${made.key}~learn${dealt}.${i}` };
     useCalcStore.getState().ensure(inst);
     return { lesson, inst, own: i === 1 };
   });
+  keptLessons.set(
+    id,
+    items.map((x) => x.inst),
+  );
+  return items;
 }
 
 /** A list of lessons to pick from (hidden at full screen), and a feed that runs on from the one picked. */
@@ -116,12 +133,15 @@ function Lessons({
   onLesson: (index: number) => void;
 }) {
   const after = (i: number) => (i + 1) % lessons.length;
-  const [items, setItems] = useState<Item[]>(() => [...dealLesson(lessons, first, course), ...dealLesson(lessons, after(first), course)]);
+  const [items, setItems] = useState<Item[]>(() => {
+    const now = dealLesson(lessons, first, course);
+    return [...now, ...dealLesson(lessons, after(first), course, now)];
+  });
   const [locked, setLocked] = useState(false);
   const feed = useRef<FeedHandle>(null);
   const onIndexChange = (i: number) => {
     onLesson(items[i]!.lesson);
-    if (i >= items.length - 2) setItems([...items, ...dealLesson(lessons, after(items.at(-1)!.lesson), course)]);
+    if (i >= items.length - 2) setItems([...items, ...dealLesson(lessons, after(items.at(-1)!.lesson), course, items)]);
   };
   return (
     <Feed

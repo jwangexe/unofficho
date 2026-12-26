@@ -1,38 +1,26 @@
-import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAuth, currentUser, type AuthEnv } from '../worker/auth';
 import { hashPassword, verifyPassword } from '../worker/crypto';
-import type { Db, Stmt } from '../worker/db';
+import type { Db } from '../worker/db';
 import { crossOrigin, safeNext } from '../worker/http';
 import { handleProgress, summarise } from '../worker/progress';
 import { handleStats, handleUsage } from '../worker/stats';
-
-/** D1's interface over Node's built-in SQLite, so the real handlers run against a real database. */
-function memoryD1(): Db {
-  const sqlite = new DatabaseSync(':memory:');
-  const stmt = (sql: string, params: unknown[] = []): Stmt => {
-    const args = params.map((v) => (typeof v === 'boolean' ? Number(v) : v)) as never[];
-    return {
-      bind: (...v) => stmt(sql, v),
-      first: async <T>() => (sqlite.prepare(sql).get(...args) as T | undefined) ?? null,
-      all: async <T>() => ({ results: sqlite.prepare(sql).all(...args) as T[] }),
-      run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }),
-    };
-  };
-  return { prepare: (sql) => stmt(sql), batch: async (all) => Promise.all(all.map((s) => s.all())) };
-}
+import { memoryD1 } from './memoryD1';
 
 const ORIGIN = 'https://unofficho.org';
 let env: AuthEnv;
 let emails: { to: string; text: string }[];
 let google: Record<string, unknown> | null;
+let emailDown: boolean;
 
 beforeEach(() => {
   env = { DB: memoryD1(), RESEND_API_KEY: 'test', GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsecret' };
   emails = [];
   google = null;
+  emailDown = false;
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     if (url === 'https://api.resend.com/emails') {
+      if (emailDown) return new Response('quota', { status: 429 });
       const b = JSON.parse(init.body as string);
       emails.push({ to: b.to[0], text: b.text });
       return new Response('{}');
@@ -115,6 +103,44 @@ describe('sign up, confirm the email, sign in and out', () => {
     expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'correct horse' })).status).toBe(429);
   });
 
+  it('tries at most ten of many passwords sent at once, and none after the lock', async () => {
+    await signup();
+    const login = (password: string) => call('POST', '/api/auth/login', { email: 'sam@example.com', password });
+    const guesses = await Promise.all([...Array.from({ length: 29 }, (_, i) => login(`wrong pass ${i}`)), login('correct horse')]);
+    const count = (status: number) => guesses.filter((r) => r.status === status).length;
+    expect([count(200), count(401), count(429)]).toEqual([0, 10, 20]);
+    expect((await login('correct horse')).status).toBe(429);
+    // Once the lock has passed, the right password signs in and the count starts again.
+    await env.DB.prepare('UPDATE users SET locked_until = 1').run();
+    expect((await login('correct horse')).status).toBe(200);
+    expect(await env.DB.prepare('SELECT failed_logins, locked_until FROM users').first()).toEqual({ failed_logins: 0, locked_until: 0 });
+  });
+
+  it('lets the right password in on the tenth try, and does not leave the account locked', async () => {
+    await signup();
+    const login = (password: string) => call('POST', '/api/auth/login', { email: 'sam@example.com', password });
+    for (let i = 0; i < 9; i++) await login('wrong pass');
+    expect((await login('correct horse')).status).toBe(200);
+    expect((await login('correct horse')).status).toBe(200);
+  });
+
+  it('says so when a confirmation email could not be sent, and allows another try at once', async () => {
+    emailDown = true;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { sid, status } = await signup();
+    expect(status).toBe(201);
+    expect(await call('POST', '/api/auth/resend-verification', undefined, sid)).toMatchObject({
+      status: 502,
+      body: { error: 'The email could not be sent. Try again in a few minutes.' },
+    });
+    // Asking for a reset link still gives nothing away about who has an account.
+    expect((await call('POST', '/api/auth/forgot', { email: 'sam@example.com' })).body).toEqual({ ok: true });
+    emailDown = false;
+    expect((await call('POST', '/api/auth/resend-verification', undefined, sid)).status).toBe(200);
+    expect(emails).toHaveLength(1);
+    expect((await call('POST', '/api/auth/resend-verification', undefined, sid)).status).toBe(429);
+  });
+
   it('signing out ends that session', async () => {
     const { sid } = await signup();
     expect((await call('POST', '/api/auth/logout', undefined, sid)).setCookies[0]).toMatch(/Max-Age=0/);
@@ -195,6 +221,13 @@ describe('Google sign-in', () => {
     expect(answered.body.user).toMatchObject({ country: 'IE', countryAsked: true });
     expect((await call('GET', '/api/auth/me', undefined, r.sid)).body.user.countryAsked).toBe(true);
     expect((await call('POST', '/api/auth/login', { email: 'sam@example.com', password: 'anything1' })).status).toBe(400);
+  });
+
+  it('never sends the student to another site afterwards', async () => {
+    const started = await call('GET', '/api/auth/google?next=/%09/evil.example/x');
+    google = claims();
+    const r = await finish(new URL(started.location!).searchParams.get('state')!, started.setCookies[0]!.split(';')[0]!);
+    expect(r.location).toBe('/calc');
   });
 
   it('refuses a forged state, another app’s token, or an unconfirmed Google email', async () => {
@@ -427,5 +460,8 @@ describe('request checks', () => {
     expect(safeNext('//evil.example')).toBe('/calc');
     expect(safeNext('https://evil.example')).toBe('/calc');
     expect(safeNext('/\\evil.example')).toBe('/calc');
+    // Browsers drop tabs and line breaks from an address, which would leave //evil.example.
+    for (const c of ['\t', '\n', '\r', '\0']) expect(safeNext(`/${c}/evil.example/x`)).toBe('/calc');
+    expect(safeNext('/calc?mode=papers#top')).toBe('/calc?mode=papers#top');
   });
 });

@@ -6,6 +6,7 @@ import { ChipButton } from './ChipButton';
 import { ChipTray, flipSign } from './ChipTray';
 import type { ComputeOutput } from './FormulaPanel';
 import type { Chip } from './store';
+import { typedNumber } from './typedNumber';
 import { tr } from '@/i18n';
 
 export interface ArithDef {
@@ -62,7 +63,6 @@ export function resultLabel(op: ArithOp, labels: string[], param: string): strin
   }
 }
 
-const num = (s: string) => (s.trim() === '' ? NaN : Number(s.replace('−', '-')));
 const field = 'min-h-11 w-24 rounded-lg border border-border bg-surface-2 px-2 text-base';
 
 export function ArithPanel({
@@ -95,6 +95,11 @@ export function ArithPanel({
   const [unit, setUnit] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const typeCoef = (i: number, change: (was: string) => string) => {
+    setCoefs((c) => c.map((x, j) => (j === i ? change(x) : x)));
+    setError(null);
+  };
+
   const pick = (chip: Chip) => {
     const next = [...slots];
     const target = active < next.length ? active : next.findIndex((s) => !s);
@@ -117,11 +122,20 @@ export function ArithPanel({
       setError(tr('Exam mode: convert these to the same units first.'));
       return;
     }
-    const p = Number.isFinite(num(param)) ? num(param) : 1;
+    const p = typedNumber(param);
+    if (Number.isNaN(p)) {
+      setError(def.op === 'pow' ? tr('Type the exponent as a number, such as 0.5') : tr('Type a number'));
+      return;
+    }
+    const terms = used.map(([, i]) => typedNumber(coefs[i]!));
+    if (terms.some(Number.isNaN)) {
+      setError(tr('Type a number for each term'));
+      return;
+    }
     const res = runOp(def.op, qs, {
       exponent: p,
       coef: p,
-      coefs: used.map(([, i]) => (Number.isFinite(num(coefs[i]!)) ? num(coefs[i]!) : 1)),
+      coefs: terms,
       ...(unit && { unit }),
       ...(standard && { standard }),
     });
@@ -147,7 +161,7 @@ export function ArithPanel({
                   type="button"
                   aria-label={tr('Subtract term {0}', i + 1)}
                   aria-pressed={/^\s*[-−]/.test(coefs[i]!)}
-                  onClick={() => setCoefs((c) => c.map((x, j) => (j === i ? flipSign(x) : x)))}
+                  onClick={() => typeCoef(i, flipSign)}
                   className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-2 text-lg"
                 >
                   {/^\s*[-−]/.test(coefs[i]!) ? '−' : '+'}
@@ -157,7 +171,7 @@ export function ArithPanel({
                   inputMode="decimal"
                   value={coefs[i]}
                   aria-label={tr('Coefficient {0}', i + 1)}
-                  onChange={(e) => setCoefs((c) => c.map((x, j) => (j === i ? e.target.value : x)))}
+                  onChange={(e) => typeCoef(i, () => e.target.value)}
                 />
               </>
             )}
@@ -197,7 +211,15 @@ export function ArithPanel({
       {(def.op === 'pow' || def.op === 'scale') && (
         <label className="flex items-center gap-3 text-sm">
           {def.op === 'pow' ? tr('Exponent n (0.5 for a square root)') : tr('Coefficient ν')}
-          <input className={field} inputMode="decimal" value={param} onChange={(e) => setParam(e.target.value)} />
+          <input
+            className={field}
+            inputMode="decimal"
+            value={param}
+            onChange={(e) => {
+              setParam(e.target.value);
+              setError(null);
+            }}
+          />
         </label>
       )}
 

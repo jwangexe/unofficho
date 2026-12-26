@@ -4,7 +4,8 @@
  * Strategy:
  * 1. Scan a grid for sign changes of the normalised residual (lhs − rhs) / max(|lhs|, |rhs|).
  *    Positive-only unknowns are scanned on a logarithmic grid (10⁻⁸⁰…10⁸⁰), because
- *    chemistry quantities such as K or k span tens of orders of magnitude; signed unknowns on
+ *    chemistry quantities such as K or k span tens of orders of magnitude, then out to 10^±280 if
+ *    nothing is there (ΔG° = −474 kJ mol⁻¹ makes K about 10⁸³); signed unknowns on
  *    ±10⁻⁶⁰…10⁶⁰ plus zero. A formula can supply a tighter bracket (e.g. 0 < x < c).
  * 2. Refine each bracket with Newton's method (numerical derivative), falling back to
  *    bisection whenever a Newton step leaves the bracket or stalls.
@@ -22,6 +23,7 @@ export interface RootOptions {
 }
 
 const POS_RANGE = [-80, 80] as const; // log10 bounds for positive unknowns
+const FAR = 280; // how far out to look when POS_RANGE holds no root; doubles end near 10^±308
 const SIGNED_RANGE = [-60, 60] as const; // log10 bounds of |x| for signed unknowns
 const STEP = 0.1; // decades per grid step
 const MAX_ITER = 200;
@@ -56,6 +58,8 @@ function bracketGrid(lo: number, hi: number, positive: boolean): number[] {
     pts.push(lo + width * 10 ** -k, hi - width * 10 ** -k);
   }
   if (positive || lo >= 0) {
+    // A tiny K leaves a root next to nothing: a few points further down.
+    if (lo <= 0 && Number.isFinite(hi)) for (let k = 41; k <= 140; k++) pts.push(hi * 10 ** -k);
     const a = Math.log10(Math.max(lo, hi * 1e-40, Number.MIN_VALUE));
     const b = Math.log10(hi);
     if (Number.isFinite(a) && Number.isFinite(b) && b > a) {
@@ -109,8 +113,20 @@ export function findRoots(sides: Sides, opts: RootOptions = {}): number[] {
   const grid = opts.bracket
     ? bracketGrid(opts.bracket[0], opts.bracket[1], positive)
     : defaultGrid(positive);
-  const f = (x: number) => normalised(sides(x));
+  const roots = search(sides, grid);
+  if (roots.length > 0 || opts.bracket || !positive) return roots;
+  const [lo, hi] = POS_RANGE;
+  // Out here both sides may be too small for a double, which is no root.
+  const far = (x: number): readonly [number, number] => {
+    const s = sides(x);
+    return magnitude(s) === 0 ? [NaN, NaN] : s;
+  };
+  return [...search(far, logSpace(-FAR, lo)), ...search(far, logSpace(hi, FAR))];
+}
 
+/** The roots between the points of a grid, ascending. */
+function search(sides: Sides, grid: readonly number[]): number[] {
+  const f = (x: number) => normalised(sides(x));
   const roots: number[] = [];
   let px = NaN;
   let pf = NaN;

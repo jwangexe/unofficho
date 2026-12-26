@@ -761,6 +761,8 @@ const papers: PaperProblem[] = [
           },
         ],
         answer: { node: 'H', label: 'ΔH', unit: 'kJ/mol' },
+        // Melting one mole of aluminium instead of two is 1.5% out.
+        tolerance: 0.01,
         misconceptions: [
           {
             reference: [{ id: 'H', op: 'sum', inputs: ['g.H1', 'g.H3', 'g.H2'], coefs: [3, 1, -3] }],

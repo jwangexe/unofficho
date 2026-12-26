@@ -76,7 +76,7 @@ export function ClassifyCard({ cardKey, r, demo = false, onNext }: { cardKey: st
 
   return (
     <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={tr('Classify {0}', r.name)}>
-      <CardTop topic={r.topic} reviewed={r.reviewed} itemId={itemId.reagent(r.id)} context="classify" />
+      <CardTop topic={result ? r.topic : undefined} reviewed={r.reviewed} itemId={itemId.reagent(r.id)} context="classify" />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
         <ReagentIdentity r={r} />
         {result && (
@@ -126,7 +126,7 @@ export function FastCard({ cardKey, r, onNext }: { cardKey: string; r: Reagent; 
 
   return (
     <article className="mx-auto flex h-full max-w-xl flex-col" aria-label={tr('Main role of {0}', r.name)}>
-      <CardTop topic={r.topic} reviewed={r.reviewed} itemId={itemId.reagent(r.id)} context="fast" />
+      <CardTop topic={verdict ? r.topic : undefined} reviewed={r.reviewed} itemId={itemId.reagent(r.id)} context="fast" />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
         <ReagentIdentity r={r} compact />
         {verdict && (

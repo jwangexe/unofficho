@@ -214,18 +214,18 @@ const papers: PaperProblem[] = [
         ],
         answer: { node: 't', label: 't(residence)', unit: 's' },
         tolerance: 0.06,
-        misconceptions: [
+        // The paper gave full credit for the half-life.
+        accept: [
           {
             reference: [
               { id: 'k', formula: 'arrhenius', solveFor: 'k', inputs: { A: 'g.A', Ea: 'g.E', T: 'g.T' } },
               { id: 't', formula: 'half-life-first', solveFor: 'thalf', inputs: { k: 'n.k' } },
             ],
             answer: 't',
-            message: 'That is the half-life. The average residence time is 1/k. (The paper gave full credit for the half-life too.)',
           },
         ],
         explanation:
-          'The rate constant is $4.6\\times10^{-20}\\,\\mathrm{s^{-1}}$, and the average time before a first-order event is $1/k$. This is about $7\\times10^{11}$ years, far longer than the age of the universe. The book rounds $k$ to $5\\times10^{-20}\\,\\mathrm{s^{-1}}$ and gets $2\\times10^{19}\\,\\mathrm{s}$.',
+          'The rate constant is $4.6\\times10^{-20}\\,\\mathrm{s^{-1}}$, and the average time before a first-order event is $1/k$. This is about $7\\times10^{11}$ years, far longer than the age of the universe. The book rounds $k$ to $5\\times10^{-20}\\,\\mathrm{s^{-1}}$ and gets $2\\times10^{19}\\,\\mathrm{s}$. The half-life, $\\ln 2/k$, was given full credit too.',
         reviewed: false,
         official: { value: 2e19, within: 0.1, note: 'The book works to one significant figure.' },
       },

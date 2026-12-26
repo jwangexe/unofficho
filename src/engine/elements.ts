@@ -84,6 +84,9 @@ export function atomsIn(formula: string): Map<string, number> {
   return stack[0]!;
 }
 
+/** The unit those masses are shown in: GCSE uses Ar and Mr, which have none; later levels use molar masses. */
+export const massUnit = (table: MassTable) => (table === 'gcse' ? 'rel' : 'g/mol');
+
 /** Molar mass in g/mol, from the table's own rounded masses, as a student would add it up. */
 export function molarMass(formula: string, table: MassTable): number {
   let sum = 0;
@@ -101,6 +104,10 @@ export const massDecimals = (formula: string, table: MassTable) =>
 
 /** Mg(NO3)2 → Mg(NO₃)₂ */
 export const prettyFormula = (formula: string) => formula.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]!);
+
+/** What the app calls a mass from the table: Ar(N) or Mr(CaCO₃) at GCSE, M(CaCO₃) above it. */
+export const massLabel = (formula: string, table: MassTable) =>
+  `${table !== 'gcse' ? 'M' : elementBySymbol.has(formula) ? 'Ar' : 'Mr'}(${prettyFormula(formula)})`;
 
 /** Where an element sits: rows 1–7, with the lanthanides and actinides set below as rows 9 and 10. */
 export function place(z: number): { row: number; col: number } {

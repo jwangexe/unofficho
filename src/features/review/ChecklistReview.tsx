@@ -46,7 +46,7 @@ function Checklist({ checks, checked, toggle }: { checks: Check[]; checked: Set<
                   c.el!.scrollIntoView({ block: 'center' });
                   c.el!.animate([{ outline: '3px solid var(--accent)' }, { outline: '3px solid transparent' }], { duration: 1500 });
                 }}
-                className="shrink-0 text-xs text-accent underline underline-offset-2"
+                className="min-h-11 min-w-11 shrink-0 text-xs text-accent underline underline-offset-2"
               >
                 show
               </button>

@@ -32,6 +32,7 @@ export function useTidy<N extends Node, E extends Edge>({
   solved,
   pane,
   sink,
+  keep,
   nodes,
   edges,
   label,
@@ -40,6 +41,8 @@ export function useTidy<N extends Node, E extends Edge>({
   pane: PaneSize;
   solved: boolean;
   sink: string;
+  /** A block to show even when no arrow leads from it to the sink. */
+  keep?: string;
   nodes: N[];
   edges: E[];
   label?: (e: E) => string | undefined;
@@ -74,7 +77,7 @@ export function useTidy<N extends Node, E extends Edge>({
           .getNodes()
           .filter((n) => n.measured?.width && n.measured.height)
           .map((n) => ({ id: n.id, w: n.measured!.width!, h: n.measured!.height! }));
-        setLayout(tidy(boxes, wires, sink));
+        setLayout(tidy(boxes, wires, sink, keep));
       });
     });
     return () => cancelAnimationFrame(frame);

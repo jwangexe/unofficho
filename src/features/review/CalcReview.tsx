@@ -222,7 +222,9 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
                   const v = i.misconceptionValues.find((x) => x.message === m.message);
                   return (
                     <li key={m.message} className="rounded-xl bg-surface-2 p-3">
-                      <p>{m.message}</p>
+                      <p>
+                        <MathText>{m.message}</MathText>
+                      </p>
                       <p className="text-muted">
                         {v
                           ? `This route gives ${formatQuantity(v.q, 4)}`

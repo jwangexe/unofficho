@@ -5,11 +5,12 @@ import { MathText } from '@/ui/MathText';
 import { Rad } from '@/ui/Rad';
 import { tr } from '@/i18n';
 import { useCalcStore } from '../store';
-import { canvasValues, coachSteps, slipOn, stepsDone } from './steps';
+import { useLearnView } from '../view';
+import { coachSteps, slipOn, stepsDone, workedValues } from './steps';
 
 const stepButton = 'min-h-11 min-w-11 rounded-xl px-3 text-sm font-medium active:opacity-70 disabled:opacity-40';
 
-/** Rad's words under the canvas. Folded, they leave a small screen's room to the canvas. */
+/** Rad's words under the working. Folded, they leave a small screen's room to it. */
 function Panel({
   title,
   pose,
@@ -22,6 +23,7 @@ function Panel({
   children: ReactNode;
 }) {
   const [folded, setFolded] = useState(false);
+  const chips = useLearnView((s) => s.view === 'chips');
   return (
     <aside aria-label={tr('Rad’s guide')} className="border-t border-border bg-surface px-3 py-1.5">
       <div className="flex items-center gap-2">
@@ -45,7 +47,8 @@ function Panel({
           tabIndex={0}
           role="group"
           aria-label={title}
-          className="max-h-[26dvh] space-y-1 overflow-y-auto text-sm leading-snug sm:pl-10"
+          // The Chips view has a bar for the answer under it as well.
+          className={`${chips ? 'max-h-[16dvh]' : 'max-h-[26dvh]'} space-y-1 overflow-y-auto text-sm leading-snug sm:pl-10`}
         >
           {children}
         </div>
@@ -54,11 +57,12 @@ function Panel({
   );
 }
 
-/** Talks the student through a question one step at a time. It moves on by itself as each value appears on their canvas. */
+/** Talks the student through a question one step at a time. It moves on by itself as each value is worked out. */
 export function Coach({ inst, template, idea, say }: { inst: CalcInstance; template: CalcTemplate; idea: string; say: Example['say'] }) {
   const card = useCalcStore((s) => s.cards[inst.key]);
-  const steps = useMemo(() => coachSteps(template, inst), [template, inst]);
-  const values = useMemo(() => (card ? canvasValues(card) : []), [card]);
+  const view = useLearnView((s) => s.view);
+  const steps = useMemo(() => coachSteps(template, inst, view), [template, inst, view]);
+  const values = useMemo(() => (card ? workedValues(card, view) : []), [card, view]);
   const done = stepsDone(steps, values);
   const slip = slipOn(inst, steps, values);
   // Where the student has paged to, -1 for the idea; it lasts until another step is done, then the coach leads again.
@@ -89,11 +93,16 @@ export function Coach({ inst, template, idea, say }: { inst: CalcInstance; templ
         <p>
           <MathText>{idea}</MathText>
         </p>
-        <p className="text-muted">{tr('To connect blocks, drag from a dot to a gap, or tap one and then the other.')}</p>
+        <p className="text-muted">
+          {view === 'chips'
+            ? tr('Tap a chip to select it, or start an operation.')
+            : tr('To connect blocks, drag from a dot to a gap, or tap one and then the other.')}
+        </p>
       </Panel>
     );
 
   const step = steps[at];
+  const answer = steps.find((s) => s.id === template.answer.node)!.label;
   const buttons = (
     <>
       <button type="button" className={`${stepButton} bg-surface-2`} aria-label={tr('Previous step')} onClick={() => go(at - 1)}>
@@ -113,7 +122,11 @@ export function Coach({ inst, template, idea, say }: { inst: CalcInstance; templ
   if (!step)
     return (
       <Panel title={tr('Last step: submit')} pose="pointing" buttons={buttons}>
-        <p>{tr('Connect {0} to the Answer block, then tap Submit.', steps.find((s) => s.id === template.answer.node)!.label)}</p>
+        <p>
+          {view === 'chips'
+            ? tr('Tap the chip for {0}, then tap Submit.', answer)
+            : tr('Connect {0} to the Answer block, then tap Submit.', answer)}
+        </p>
       </Panel>
     );
   return (
@@ -139,7 +152,7 @@ export function Coach({ inst, template, idea, say }: { inst: CalcInstance; templ
 export function OnYourOwn({ inst }: { inst: CalcInstance }) {
   const started = useCalcStore((s) => {
     const card = s.cards[inst.key];
-    return !!card?.result || !!card?.flow?.nodes.some((n) => n.data.kind === 'formula' || n.data.kind === 'arith');
+    return !!card?.result || !!card?.steps.length || !!card?.flow?.nodes.some((n) => n.data.kind === 'formula' || n.data.kind === 'arith');
   });
   if (started) return null;
   return (

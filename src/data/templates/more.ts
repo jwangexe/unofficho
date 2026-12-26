@@ -215,6 +215,8 @@ export const moreTemplates: CalcTemplate[] = [
       { key: 'x', label: 'x', from: 'p.x' },
       { key: 'y', label: 'y', from: 'p.y' },
     ],
+    // M₂X₂ is written MX.
+    constraint: (v) => !(v.x === 2 && v.y === 2),
     reference: [{ id: 's', formula: 'ksp-solubility', solveFor: 's', inputs: { Ksp: 'g.Ksp', x: 'g.x', y: 'g.y' } }],
     answer: { node: 's', label: 's', unit: 'mol/dm3' },
     wordings: [

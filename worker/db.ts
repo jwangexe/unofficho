@@ -28,7 +28,9 @@ const SCHEMA = [
     created_at INTEGER NOT NULL,
     failed_logins INTEGER NOT NULL DEFAULT 0,
     locked_until INTEGER NOT NULL DEFAULT 0,
-    last_email_at INTEGER NOT NULL DEFAULT 0
+    last_email_at INTEGER NOT NULL DEFAULT 0,
+    admin INTEGER NOT NULL DEFAULT 0, -- 1 for the site's owner (worker/reviews.ts)
+    review_levels TEXT -- levels this account may review questions at, with commas, or null
   )`,
   `CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
@@ -57,6 +59,19 @@ const SCHEMA = [
     PRIMARY KEY (user_id, day)
   )`,
   `CREATE INDEX IF NOT EXISTS usage_day ON usage (day)`,
+  // What reviewers said about questions (worker/reviews.ts).
+  `CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    item TEXT NOT NULL, -- 'template:calc-…', as in src/features/review
+    title TEXT NOT NULL,
+    verdict TEXT NOT NULL, -- 'ok' or 'problem'
+    note TEXT NOT NULL,
+    instance TEXT, -- JSON: the numbers the question had
+    created_at INTEGER NOT NULL
+  )`,
+  // Requests from one network this hour (worker/limit.ts). `key` is a hash, not an address.
+  `CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)`,
 ];
 
 /** Columns added after the first tables were made; each fails harmlessly once it exists. */
@@ -65,6 +80,8 @@ const MIGRATIONS = [
   'ALTER TABLE progress ADD COLUMN summary TEXT',
   'ALTER TABLE users ADD COLUMN country_asked INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE users ADD COLUMN heard TEXT',
+  'ALTER TABLE users ADD COLUMN admin INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE users ADD COLUMN review_levels TEXT',
 ];
 
 const ready = new WeakMap<Db, Promise<unknown>>();
@@ -107,7 +124,11 @@ export interface UserRow {
   failed_logins: number;
   locked_until: number;
   last_email_at: number;
+  admin: number;
+  review_levels: string | null;
 }
+
+export const reviewLevels = (u: UserRow) => u.review_levels?.split(',') ?? [];
 
 /** What the app is told about the signed-in student. */
 export const publicUser = (u: UserRow) => ({
@@ -120,5 +141,7 @@ export const publicUser = (u: UserRow) => ({
   emailVerified: u.email_verified === 1,
   hasPassword: u.password_hash !== null,
   google: u.google_sub !== null,
+  admin: u.admin === 1,
+  reviewLevels: reviewLevels(u),
 });
 export type PublicUser = ReturnType<typeof publicUser>;

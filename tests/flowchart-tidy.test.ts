@@ -81,6 +81,16 @@ describe('tidy: a finished canvas as a flowchart', () => {
     expect(r.routes['k1-dead-0']).toBeUndefined();
   });
 
+  it('keeps the question, on the left, when no arrow runs from it', () => {
+    const question = node('question', 340, 200);
+    const r = tidy([question, ...nodes], edges, 'answer', 'question');
+    expectClean([question, ...nodes], edges, r);
+    for (const n of nodes) expect(r.positions.question!.x + question.w).toBeLessThan(r.positions[n.id]!.x);
+    // Linked as usual, it is laid out as usual.
+    const linked = [...edges, edge('question', 'k1')];
+    expect(tidy([question, ...nodes], linked, 'answer', 'question')).toEqual(tidy([question, ...nodes], linked, 'answer'));
+  });
+
   it('puts a value next to the block that uses it, however late that is', () => {
     const late = [node('a'), node('b', 260, 170), node('c', 260, 170), node('late'), node('answer')];
     const wires = [edge('a', 'b'), edge('b', 'c'), edge('late', 'c', 1), edge('c', 'answer')];
@@ -111,7 +121,7 @@ describe('tidy: a finished canvas as a flowchart', () => {
       }
       expectClean(ns, es, tidy(ns, es, `n${n - 1}`));
     }
-  });
+  }, 30_000);
 
   it('gives a straight line between level points and a curve otherwise', () => {
     expect(

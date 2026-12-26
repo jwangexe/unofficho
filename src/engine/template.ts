@@ -4,7 +4,8 @@
  * precision shown on its chip, and computes the expected answer by running the reference
  * graph on those rounded givens, so the answer always matches the numbers on screen.
  */
-import { massDecimals, massTableOf, molarMass, prettyFormula, spellMass } from './elements';
+import { massDecimals, massLabel, massTableOf, massUnit, molarMass, spellMass } from './elements';
+import { eqDim } from './dims';
 import { evaluateGraph, isFormulaNode, type GraphNode, type Ref } from './graph';
 import { convert, displayValue, formatQuantity, fromSI, qty, type QKind, type Quantity } from './quantity';
 import { formatQuantityTex } from './quantity';
@@ -12,6 +13,7 @@ import { fail, ok, type Result } from './result';
 import type { Standard } from './ops';
 import type { PaperRef } from './paper';
 import { getUnit } from './units';
+import type { MistakeType } from './mistakes';
 import type { GcseSkill } from '@/data/levels/courses';
 import type { LevelId } from '@/data/levels/types';
 
@@ -58,6 +60,17 @@ export interface Misconception {
   reference: GraphNode[];
   answer: string;
   message: string;
+  /** The kind of slip (see mistakes.ts). Every GCSE one has this and `skill`; the others are still to be labelled. */
+  type?: MistakeType;
+  /** The calculation type it shows a gap in: one of the question's own `skills`. */
+  skill?: GcseSkill;
+  /** The reference step it happens at. Worked out from the numbers; needed only where the wrong route skips earlier steps. */
+  step?: string;
+  /**
+   * The slip ends so near the answer that right working, rounded, can go further: no tolerance tells them apart. It is
+   * marked wrong only if the value submitted is exactly the slip's.
+   */
+  exact?: true;
 }
 
 export interface CalcTemplate {
@@ -78,10 +91,13 @@ export interface CalcTemplate {
   /** Reject an instance (redraw) unless this holds; receives SI values keyed by given key and 'answer'. */
   constraint?: (v: Record<string, number>) => boolean;
   reference: GraphNode[];
-  answer: { node: string; label: string; unit: string };
+  /** `decimals`: the decimal places the question asks for, if it says. */
+  answer: { node: string; label: string; unit: string; decimals?: number };
   /** Relative tolerance (default 0.01) or an absolute one, e.g. { abs: 0.02 } for pH. */
   tolerance?: Tolerance;
   misconceptions?: Misconception[];
+  /** Other routes the task gives full credit, such as a half-life where the average time was asked for. */
+  accept?: { reference: GraphNode[]; answer: string }[];
   /** Question text variants; {key} is replaced by the formatted given. */
   wordings: string[];
   /** Number-free statement of the situation, for approach mode. Defaults to the title. */
@@ -152,7 +168,9 @@ export interface CalcInstance {
   /** Value of every reference node, for path comparison. */
   referenceValues: Record<string, Quantity>;
   /** Values the template's misconceptions would produce. */
-  misconceptionValues: { message: string; q: Quantity }[];
+  misconceptionValues: { message: string; q: Quantity; exact?: true }[];
+  /** Other answers marked right (`accept` on the template). */
+  acceptedValues: Quantity[];
   /** Case-study parts: the stem with this instance's numbers. */
   intro?: string;
   /** The text and stem again, each given's number tagged with its key (data-given), for the Blocks view's arrows. */
@@ -239,6 +257,19 @@ export function relClose(a: number, b: number, rel: number) {
   return Math.abs(a - b) <= rel * Math.max(Math.abs(a), Math.abs(b));
 }
 
+export function withinTolerance(submitted: number, expected: number, tol: Tolerance = 0.01): boolean {
+  if (typeof tol === 'number') return relClose(submitted, expected, tol);
+  return Math.abs(submitted - expected) <= tol.abs;
+}
+
+/** The figures to show an answer to: what the question asks for, or enough to be marked right when typed in. */
+function answerFigures(t: CalcTemplate, q: Quantity): number | undefined {
+  const shown = displayValue(q);
+  if (t.answer.decimals !== undefined) return sigForDecimals(shown, t.answer.decimals);
+  const enough = [3, 4, 5, 6].find((n) => withinTolerance(qty(roundSig(shown, n), q.unit, q.kind).value, q.value, t.tolerance));
+  return enough === 3 ? undefined : enough;
+}
+
 /** The values a question's graphs start from: its givens, and the masses from the periodic table. */
 export const startingValues = (i: Pick<CalcInstance, 'givens' | 'masses'>): Record<Ref, Quantity> =>
   Object.fromEntries([...i.givens, ...i.masses].map((g) => [`g.${g.key}`, g.q]));
@@ -246,7 +277,7 @@ export const startingValues = (i: Pick<CalcInstance, 'givens' | 'masses'>): Reco
 /** Has a mass to find from the periodic table. */
 export const usesMasses = (t: CalcTemplate) => !!(t.masses ?? t.variants?.[0]?.masses);
 
-/** The masses the worked route takes from the periodic table: "Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100 g mol⁻¹". */
+/** The masses the worked route takes from the periodic table: "Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100". */
 export function massesUsed(t: CalcTemplate, i: CalcInstance): string[] {
   const refs = new Set(t.reference.flatMap((n) => (isFormulaNode(n) ? Object.values(n.inputs) : n.inputs)));
   return i.masses
@@ -260,14 +291,12 @@ function massChips(t: CalcTemplate, variant?: Variant): MassChip[] {
   const table = massTableOf(t.levels);
   return Object.entries({ ...t.masses, ...variant?.masses }).map(([key, formula]) => {
     const value = molarMass(formula, table);
-    const element = /^[A-Z][a-z]?$/.test(formula);
     return {
       key,
-      // GCSE papers say Ar and Mr; later ones M.
-      label: `${table === 'gcse' ? (element ? 'Ar' : 'Mr') : 'M'}(${prettyFormula(formula)})`,
+      label: massLabel(formula, table),
       formula,
       sum: spellMass(formula, table),
-      q: qty(value, 'g/mol'),
+      q: qty(value, massUnit(table)),
       sig: sigForDecimals(value, massDecimals(formula, table)),
     };
   });
@@ -317,7 +346,8 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
     const raw = ref.value[`n.${t.answer.node}`]!;
     const conv = convert(raw, t.answer.unit);
     if (!conv.ok) return fail('dimension', `Template ${t.id}: answer unit mismatch`);
-    const expected = conv.value;
+    const figures = answerFigures(t, conv.value);
+    const expected: Quantity = figures ? { ...conv.value, figures } : conv.value;
     if (!Number.isFinite(displayValue(expected))) continue;
 
     if (t.constraint) {
@@ -326,15 +356,26 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
     }
 
     const referenceValues: Record<string, Quantity> = {};
-    for (const n of t.reference) referenceValues[n.id] = ref.value[`n.${n.id}`]!;
+    for (const n of t.reference) {
+      // A step named as the answer is shown as the answer is: Mr = 44.0, not 44.0 g mol⁻¹.
+      const isAnswer = n.id === t.answer.node && n.label === t.answer.label && expected.unit === 'rel';
+      referenceValues[n.id] = isAnswer ? expected : ref.value[`n.${n.id}`]!;
+    }
 
     const misconceptionValues: CalcInstance['misconceptionValues'] = [];
     for (const m of t.misconceptions ?? []) {
       const res = evaluateGraph(m.reference, genv);
       const q = res.ok ? res.value[`n.${m.answer}`] : undefined;
-      // A misconception that happens to give the right answer for this instance is not useful.
-      if (q && !relClose(q.value, expected.value, 0.02)) misconceptionValues.push({ message: m.message, q });
+      // A misconception that happens to give an answer marked right for this instance is not useful.
+      const same = q && eqDim(q.dim, expected.dim) && withinTolerance(q.value, expected.value, t.tolerance);
+      if (q && (!same || m.exact)) misconceptionValues.push({ message: m.message, q, ...(m.exact && { exact: m.exact }) });
     }
+
+    const acceptedValues = (t.accept ?? []).flatMap((a) => {
+      const res = evaluateGraph(a.reference, genv);
+      const q = res.ok ? res.value[`n.${a.answer}`] : undefined;
+      return q ? [q] : [];
+    });
 
     const words = variant?.words ?? {};
     const wording = fillWords(pick(r, t.wordings), words);
@@ -349,6 +390,7 @@ export function instantiate(t: CalcTemplate, seed: number): Result<CalcInstance>
       expected,
       referenceValues,
       misconceptionValues,
+      acceptedValues,
       ...(intro !== undefined && { intro: fillText(intro, givens) }),
       tagged: {
         text: fillText(wording, givens, true),

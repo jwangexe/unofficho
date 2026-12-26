@@ -1,20 +1,13 @@
 /**
  * Private suggestion inbox at /inbox (not linked anywhere). Reads from the Worker with the
- * owner's password (the ADMIN_TOKEN secret); the password is kept on this device only.
+ * owner's password (the ADMIN_TOKEN secret), kept on this device only, or for an admin account without it.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { SUGGESTION_KIND_LABEL, SUGGESTION_KINDS, type SuggestionKind } from '../../../worker/suggestions';
+import { useAccount } from '@/features/account/store';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
-
-interface Row {
-  id: number;
-  created_at: string;
-  kind: SuggestionKind;
-  message: string;
-  name: string | null;
-  page: string | null;
-}
+import { toCsv, type Row } from './csv';
 
 const TOKEN_KEY = 'unofficho.inboxToken';
 
@@ -26,15 +19,9 @@ const readToken = () => {
   }
 };
 
-function toCsv(rows: Row[]): string {
-  const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  return [['id', 'created_at', 'kind', 'message', 'name', 'page'], ...rows.map((r) => [r.id, r.created_at, r.kind, r.message, r.name, r.page])]
-    .map((r) => r.map(cell).join(','))
-    .join('\n');
-}
-
 export default function Inbox() {
   useDocumentTitle('Suggestions inbox');
+  const admin = useAccount((s) => !!s.user?.admin);
   const [token, setToken] = useState(readToken);
   const [draft, setDraft] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -59,8 +46,8 @@ export default function Inbox() {
   }, []);
 
   useEffect(() => {
-    if (token) void load(token);
-  }, [token, load]);
+    if (token || admin) void load(token);
+  }, [token, admin, load]);
 
   const signIn = () => {
     try {
@@ -94,7 +81,7 @@ export default function Inbox() {
 
   return (
     <Page title="Suggestions">
-      {!token || (error && !rows) ? (
+      {(!token && !admin) || (error && !rows) ? (
         <div className="space-y-3">
           {error && (
             <p className="text-sm text-bad" role="alert">
@@ -112,7 +99,12 @@ export default function Inbox() {
               className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface-2 px-3 text-base text-text"
             />
           </label>
-          <button type="button" onClick={signIn} disabled={!draft} className="min-h-11 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40">
+          <button
+            type="button"
+            onClick={signIn}
+            disabled={!draft}
+            className="min-h-11 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
+          >
             Open inbox
           </button>
         </div>
@@ -138,13 +130,20 @@ export default function Inbox() {
             <button type="button" onClick={() => load(token)} className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm">
               {loading ? 'Loading…' : 'Refresh'}
             </button>
-            <button type="button" onClick={download} disabled={!rows?.length} className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm disabled:opacity-40">
+            <button
+              type="button"
+              onClick={download}
+              disabled={!rows?.length}
+              className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm disabled:opacity-40"
+            >
               Download CSV
             </button>
             <span className="flex-1" />
-            <button type="button" onClick={signOut} className="min-h-10 px-2 text-sm text-muted">
-              Sign out
-            </button>
+            {!admin && (
+              <button type="button" onClick={signOut} className="min-h-10 px-2 text-sm text-muted">
+                Sign out
+              </button>
+            )}
           </div>
           {rows && shown.length === 0 && <p className="text-sm text-muted">No suggestions yet.</p>}
           <ul className="space-y-2">

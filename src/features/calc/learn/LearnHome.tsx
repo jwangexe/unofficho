@@ -8,7 +8,7 @@ import { tr } from '@/i18n';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { useOnboarding } from '../onboarding';
 import { usePaperMarks } from '../paperMarks';
-import { useFullScreenPage } from '../view';
+import { useFullScreenPage, useLearnView } from '../view';
 import { LearnFeed } from './LearnFeed';
 import { lessonsFor } from './lessons';
 
@@ -35,11 +35,12 @@ function Lessons() {
   useEffect(() => void loadOnboarding(), [loadOnboarding]);
   const loadPaperMarks = usePaperMarks((s) => s.load);
   useEffect(() => void loadPaperMarks(), [loadPaperMarks]);
-  // Lessons are always in Blocks, which use the whole width of the screen, and at full screen its whole height too.
-  const full = useFullScreenPage(true);
+  // Blocks use the whole width of the screen, and at full screen its whole height too.
+  const blocks = useLearnView((s) => s.view === 'blocks');
+  const full = useFullScreenPage(blocks);
   return (
     <div
-      className={`flex h-full flex-col [--w-app:120rem] ${full ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : ''}`}
+      className={`flex h-full flex-col ${blocks ? '[--w-app:120rem]' : ''} ${full ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : ''}`}
     >
       <LearnFeed key={lessons.map((l) => l.id).join(',')} lessons={lessons} course={course} full={full} />
     </div>

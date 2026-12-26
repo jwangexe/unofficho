@@ -44,7 +44,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
         template: 'calc-gc-percent-oxygen',
         say: {
           Mr: 'Start with the mass of the whole formula. A carbonate has 1 metal atom, 1 C and 3 O.',
-          P: 'Now compare the oxygen with the whole. There are 3 oxygen atoms, so all 3 count. On paper, multiply by 100 to get a percentage. Here the block does that for you.',
+          P: 'Now compare the oxygen with the whole. There are 3 oxygen atoms, so all 3 count. On paper, multiply by 100 to get a percentage. Here the app does that for you.',
         },
       },
     ],
@@ -73,7 +73,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
       {
         template: 'calc-gc-particles-from-moles',
         say: {
-          N: 'Multiply the moles by the Avogadro constant, which is already in this block. The question asks for molecules, so there is no need to count the atoms in each one.',
+          N: 'Multiply the moles by the Avogadro constant, which is already in the formula. The question asks for molecules, so there is no need to count the atoms in each one.',
         },
       },
     ],
@@ -181,7 +181,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
       {
         template: 'calc-gc-concentration-mass',
         say: {
-          c: 'Divide the mass of solute by the volume of solution. On paper, change $\\mathrm{cm^3}$ into $\\mathrm{dm^3}$ first by dividing by 1000. Here the block does that for you.',
+          c: 'Divide the mass of solute by the volume of solution. On paper, change $\\mathrm{cm^3}$ into $\\mathrm{dm^3}$ first by dividing by 1000. Here the app does that for you.',
         },
       },
     ],
@@ -195,7 +195,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
       {
         template: 'calc-gc-concentration-moles',
         say: {
-          c: 'Divide the moles by the volume. On paper, change $\\mathrm{cm^3}$ into $\\mathrm{dm^3}$ first by dividing by 1000. Here the block does that for you.',
+          c: 'Divide the moles by the volume. On paper, change $\\mathrm{cm^3}$ into $\\mathrm{dm^3}$ first by dividing by 1000. Here the app does that for you.',
         },
       },
     ],
@@ -225,7 +225,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
       {
         template: 'calc-gc-gas-volume-from-moles',
         say: {
-          V: 'Multiply the moles of gas by the volume of one mole, which is already in this block. You do not need the $M_\\mathrm{r}$ of the gas.',
+          V: 'Multiply the moles of gas by the volume of one mole, which is already in the formula. You do not need the $M_\\mathrm{r}$ of the gas.',
         },
       },
     ],
@@ -239,7 +239,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
       {
         template: 'calc-gc-yield',
         say: {
-          Y: 'Divide the mass that was collected by the most that could be made. An answer over 100% usually means they are the wrong way round. On paper, multiply by 100 to get a percentage. Here the block does that for you.',
+          Y: 'Divide the mass that was collected by the most that could be made. An answer over 100% usually means they are the wrong way round. On paper, multiply by 100 to get a percentage. Here the app does that for you.',
         },
       },
     ],
@@ -255,7 +255,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
         say: {
           want: 'Start with the product you want. The equation makes 2 atoms of the metal, so double its $A_\\mathrm{r}$.',
           all: 'Now find the mass of all the reactants. The oxide has 2 metal atoms and 3 O, and there are 2 Al as well.',
-          AE: 'Divide the mass you want by the mass of all the reactants. On paper, multiply by 100 to get a percentage. Here the block does that for you.',
+          AE: 'Divide the mass you want by the mass of all the reactants. On paper, multiply by 100 to get a percentage. Here the app does that for you.',
         },
       },
     ],
@@ -326,7 +326,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
       {
         template: 'calc-gc-heat-water',
         say: {
-          q: 'Multiply the mass of water, its specific heat capacity and the temperature rise. Use the mass of the water, because the water is what gets hotter. On paper this gives joules, so divide by 1000 for kJ. Here the app does that for you.',
+          q: 'Multiply the mass of water, its specific heat capacity and the temperature rise. Use the mass of the water, because the water is what gets hotter. This gives joules, and the question asks for kJ, so on paper divide by 1000. Here you can submit the answer in joules: the app accepts either.',
         },
       },
     ],
@@ -342,7 +342,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
         say: {
           'g.M': 'You will need the moles of fuel, so start with its $M_\\mathrm{r}$.',
           n: 'Divide the mass of fuel by its $M_\\mathrm{r}$.',
-          dH: 'Divide the heat by the moles. This block adds the minus sign, because burning gives out heat and is exothermic.',
+          dH: 'Divide the heat by the moles. The formula adds the minus sign, because burning gives out heat and is exothermic.',
         },
       },
     ],
@@ -371,7 +371,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
       {
         template: 'calc-gc-purity',
         say: {
-          P: 'Divide the mass of pure copper by the mass of the whole sample. The larger mass goes on the bottom. On paper, multiply by 100 to get a percentage. Here the block does that for you.',
+          P: 'Divide the mass of pure copper by the mass of the whole sample. The larger mass goes on the bottom. On paper, multiply by 100 to get a percentage. Here the app does that for you.',
         },
       },
     ],
@@ -385,7 +385,7 @@ export const GCSE_LESSONS: readonly Lesson[] = [
       {
         template: 'calc-gc-solubility',
         say: {
-          S: 'Divide the mass of salt by the mass of water, then scale it up to 100 g of water. The block does the × 100. Use the mass of the water, not of the whole solution.',
+          S: 'Divide the mass of salt by the mass of water, then scale it up to 100 g of water. The formula does the × 100. Use the mass of the water, not of the whole solution.',
         },
       },
     ],

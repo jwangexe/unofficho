@@ -45,7 +45,7 @@ const ExportFile = z.object({
         createdAt: z.number(),
       }),
     ),
-    settings: z.array(z.object({ key: z.string(), value: z.unknown() })),
+    settings: z.array(z.object({ key: z.string(), value: z.unknown(), at: z.number().optional() })),
   }),
 });
 export type ExportFile = z.infer<typeof ExportFile>;
@@ -76,7 +76,8 @@ export async function exportFlags(db: UnoffIChODB = defaultDb) {
  * Import a progress file.
  * - `replace` wipes local progress first.
  * - `merge` keeps the more recently reviewed SRS state per item and de-duplicates
- *   attempts (itemId + ts) and flags (itemId + createdAt). Past-paper marks merge question by question.
+ *   attempts (itemId + ts) and flags (itemId + createdAt). Past-paper marks merge question by question,
+ *   and the latest choice of each other setting wins.
  */
 export async function importAll(
   raw: unknown,
@@ -114,12 +115,13 @@ export async function importAll(
     const flags = data.flags.filter((f) => !flagKeys.has(`${f.itemId}|${f.createdAt}`));
     await db.flags.bulkAdd(flags);
 
-    // Settings: local wins on merge, except past-paper marks, where the latest mark of each question wins.
+    // Settings: the latest choice wins, and this device's if neither says when. Past-paper marks go question by question.
     for (const s of data.settings) {
       const cur = await db.settings.get(s.key);
       if (!cur) await db.settings.put(s);
       else if (s.key === PAPERS_KEY)
         await db.settings.put({ key: PAPERS_KEY, value: mergeMarks(readMarks(cur.value), readMarks(s.value)) });
+      else if ((s.at ?? 0) > (cur.at ?? 0)) await db.settings.put(s);
     }
     return { srs: srs.length, attempts: attempts.length, flags: flags.length };
   });

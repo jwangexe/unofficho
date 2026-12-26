@@ -254,6 +254,8 @@ const papers: PaperProblem[] = [
           { id: 'c', label: 'c in ppm', op: 'div', inputs: ['n.d', 'g.m'] },
         ],
         answer: { node: 'c', label: 'c in ppm', unit: '1' },
+        // Leaving out b is 0.5% high, and leaving out the blank 1.1%.
+        tolerance: 0.004,
         misconceptions: [
           {
             reference: [
@@ -975,6 +977,8 @@ const papers: PaperProblem[] = [
           { id: 'x', label: 'extra mass', op: 'sum', inputs: ['n.mb', 'n.mp', 'g.mt'], coefs: [1, -1, -1] },
         ],
         answer: { node: 'x', label: 'extra mass', unit: 'kg' },
+        // Leaving out the empty tank is 0.9% high.
+        tolerance: 0.005,
         misconceptions: [
           {
             reference: [

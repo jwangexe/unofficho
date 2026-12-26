@@ -14,6 +14,7 @@ import { FORMULAS } from '@/engine/formulas';
 import { displayValue, qty, type Quantity } from '@/engine/quantity';
 import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
 import { getUnit, UNITS, type Unit } from '@/engine/units';
+import type { LevelId } from '@/data/levels/types';
 import type { ReviewKind } from '../../../scripts/review';
 
 // ---------- Queue ----------
@@ -41,12 +42,23 @@ export interface QueueItem {
   title: string;
   topic: string;
   difficulty?: number;
+  /** Levels a question belongs to; empty for what is not a question (reagents, Book pages, formulas). */
+  levels: readonly LevelId[];
   reviewed: boolean;
 }
 
 /** Every reviewable item, in the order students are most likely to meet them. */
 export function allItems(): QueueItem[] {
-  const item = (kind: ReviewKind, id: string, section: ReviewSection, title: string, topic: string, reviewed: boolean, difficulty?: number): QueueItem => ({
+  const item = (
+    kind: ReviewKind,
+    id: string,
+    section: ReviewSection,
+    title: string,
+    topic: string,
+    reviewed: boolean,
+    levels: readonly LevelId[] = [],
+    difficulty?: number,
+  ): QueueItem => ({
     key: `${kind}:${id}`,
     kind,
     id,
@@ -54,19 +66,22 @@ export function allItems(): QueueItem[] {
     title,
     topic,
     reviewed,
+    levels,
     ...(difficulty !== undefined && { difficulty }),
   });
   const byDifficulty = (a: CalcTemplate, b: CalcTemplate) => a.difficulty - b.difficulty || a.title.localeCompare(b.title);
   return [
-    ...[...CALC_TEMPLATES].sort(byDifficulty).map((t) => item('template', t.id, 'feed', t.title, t.topic, t.reviewed, t.difficulty)),
-    ...[...PROBLEMS].sort(byDifficulty).map((t) => item('template', t.id, 'multi', t.title, t.topic, t.reviewed, t.difficulty)),
+    ...[...CALC_TEMPLATES]
+      .sort(byDifficulty)
+      .map((t) => item('template', t.id, 'feed', t.title, t.topic, t.reviewed, t.levels, t.difficulty)),
+    ...[...PROBLEMS].sort(byDifficulty).map((t) => item('template', t.id, 'multi', t.title, t.topic, t.reviewed, t.levels, t.difficulty)),
     // In case order (a, b, c), so each part is checked with the one before it fresh in mind.
-    ...CASE_PARTS.map((t) => item('template', t.id, 'case', t.title, t.topic, t.reviewed, t.difficulty)),
-    ...PAPER_TASKS.map((t) => item('template', t.id, 'papers', t.title, t.topic, t.reviewed, t.difficulty)),
-    ...MECHANISMS.map((m) => item('mechanism', m.id, 'mechanisms', m.title, m.topic, m.reviewed)),
+    ...CASE_PARTS.map((t) => item('template', t.id, 'case', t.title, t.topic, t.reviewed, t.levels, t.difficulty)),
+    ...PAPER_TASKS.map((t) => item('template', t.id, 'papers', t.title, t.topic, t.reviewed, t.levels, t.difficulty)),
+    ...MECHANISMS.map((m) => item('mechanism', m.id, 'mechanisms', m.title, m.topic, m.reviewed, m.levels)),
     ...reagents.map((r) => item('reagent', r.id, 'reagents', r.name, r.topic, r.reviewed)),
-    ...reactItems.map((x) => item('react', x.id, 'reagents', `Will it react? ${x.substrate.name}`, x.topic, x.reviewed)),
-    ...conversions.map((c) => item('conversion', c.id, 'reagents', `${c.from.name} → ${c.to.name}`, c.topic, c.reviewed)),
+    ...reactItems.map((x) => item('react', x.id, 'reagents', `Will it react? ${x.substrate.name}`, x.topic, x.reviewed, x.levels)),
+    ...conversions.map((c) => item('conversion', c.id, 'reagents', `${c.from.name} → ${c.to.name}`, c.topic, c.reviewed, c.levels)),
     ...bookPages.filter((p) => !p.stub).map((p) => item('book', p.id, 'book', p.title, `${p.chapter}/${p.section}`, p.reviewed)),
     ...FORMULAS.map((f) => item('formula', f.id, 'formulas', f.name, f.topic, f.reviewed)),
   ];
@@ -82,7 +97,20 @@ export function progressBySection(items: readonly QueueItem[], marked: ReadonlyS
 
 // ---------- Typed answers ----------
 
-const SUPERSCRIPT: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
+const SUPERSCRIPT: Record<string, string> = {
+  '⁰': '0',
+  '¹': '1',
+  '²': '2',
+  '³': '3',
+  '⁴': '4',
+  '⁵': '5',
+  '⁶': '6',
+  '⁷': '7',
+  '⁸': '8',
+  '⁹': '9',
+  '⁻': '-',
+  '⁺': '+',
+};
 const normaliseText = (s: string) =>
   s
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, (c) => SUPERSCRIPT[c]!)
@@ -131,10 +159,12 @@ export function parseUnit(text: string): Unit | null {
   if (direct) return direct;
   const want = unitPowers(t);
   if (!want) return null;
-  return UNITS.find((u) => {
-    const have = unitPowers(u.id);
-    return have !== null && samePowers(have, want);
-  }) ?? null;
+  return (
+    UNITS.find((u) => {
+      const have = unitPowers(u.id);
+      return have !== null && samePowers(have, want);
+    }) ?? null
+  );
 }
 
 export type ParsedAnswer = { ok: true; q: Quantity; assumedUnit: boolean } | { ok: false; error: string };
@@ -171,7 +201,7 @@ export function compareAnswer(t: CalcTemplate, inst: CalcInstance, mine: Quantit
   const ref = inst.expected.value;
   return {
     dimOk,
-    agrees: withinTolerance(mine.value, ref, t.tolerance),
+    agrees: [ref, ...inst.acceptedValues.map((q) => q.value)].some((v) => withinTolerance(mine.value, v, t.tolerance)),
     relDiff: ref === 0 ? null : Math.abs(mine.value - ref) / Math.abs(ref),
     absDiff: Math.abs(mine.value - ref),
   };
@@ -269,10 +299,28 @@ export interface LocalMark {
   at: number;
 }
 
+/** What a reviewer sent (worker/reviews.ts); `by` and `email` only reach the owner. */
+export interface TeamReview {
+  id: number;
+  key: string;
+  title: string;
+  verdict: 'ok' | 'problem';
+  note: string;
+  instance: ReviewNote['instance'] | null;
+  at: number;
+  by?: string;
+  email?: string;
+}
+
 const one = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 /** A markdown list to paste back to Claude: problems first, then items marked reviewed on a device. */
-export function exportMarkdown(notes: readonly ReviewNote[], marks: readonly LocalMark[], date = new Date()): string {
+export function exportMarkdown(
+  notes: readonly ReviewNote[],
+  marks: readonly LocalMark[],
+  date = new Date(),
+  team: readonly TeamReview[] = [],
+): string {
   const lines = [`# UnoffIChO review notes (${date.toISOString().slice(0, 10)})`, ''];
   lines.push(`## Problems found (${notes.length})`, '');
   if (!notes.length) lines.push('None.', '');
@@ -290,5 +338,18 @@ export function exportMarkdown(notes: readonly ReviewNote[], marks: readonly Loc
   lines.push(`## Marked reviewed here, not yet in the source (${marks.length})`, '');
   if (!marks.length) lines.push('None.');
   for (const m of marks) lines.push(`- \`${m.kind}\` \`${m.id}\`: ${m.title} → set \`reviewed: true\``);
+  if (team.length) {
+    lines.push('', `## From reviewers (${team.length})`, '');
+    for (const r of team) {
+      lines.push(
+        `- \`${r.key.replace(':', '` `')}\`: ${one(r.title)}: ${r.verdict === 'ok' ? 'correct' : 'PROBLEM'}, says ${one(r.by ?? 'a reviewer')}`,
+      );
+      if (r.note) lines.push(`  - Note: ${one(r.note)}`);
+      if (r.instance) {
+        const mine = r.instance.myAnswer ? `; their answer ${one(r.instance.myAnswer)}` : '';
+        lines.push(`  - Instance: seed ${r.instance.seed}: ${one(r.instance.question)}${mine}; reference ${r.instance.reference}`);
+      }
+    }
+  }
   return `${lines.join('\n')}\n`;
 }

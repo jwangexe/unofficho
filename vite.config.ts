@@ -51,11 +51,27 @@ export default defineConfig({
       workbox: {
         // All content is bundled, so precaching the build output gives full offline support.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
-        // The link-preview image is only for crawlers and chat apps.
-        globIgnores: ['og.png'],
-        navigateFallback: '/index.html',
-        // The suggestions API must always reach the network.
-        navigateFallbackDenylist: [/^\/api\//],
+        // Not needed offline: the link-preview image, the author's own pages, and KaTeX fonts that no formula here uses.
+        // Files are saved one at a time, so each one left out makes the offline copy ready sooner.
+        globIgnores: ['og.png', 'assets/{Stats,Inbox,Review}-*.js', 'assets/KaTeX_{Caligraphic,Fraktur,SansSerif,Script,Typewriter}-*'],
+        // A page comes from the network, so a returning student sees the newest version. The saved one is for when they are
+        // offline, the server fails or it takes over 3 seconds. The precache must not answer for "/" first, hence `directoryIndex`.
+        navigateFallback: null,
+        directoryIndex: null,
+        runtimeCaching: [
+          {
+            // The API must always reach the network.
+            urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.pathname.startsWith('/api/'),
+            // Copied into the service worker as text, so it can use nothing from this file.
+            handler: async ({ request }) => {
+              const network = fetch(request);
+              const slow = new Promise<undefined>((resolve) => setTimeout(resolve, 3000));
+              const page = await Promise.race([network, slow]).catch(() => undefined);
+              if (page && page.status < 500) return page;
+              return (await caches.match('/index.html', { ignoreSearch: true })) ?? network;
+            },
+          },
+        ],
       },
     }),
   ],

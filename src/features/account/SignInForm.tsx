@@ -4,7 +4,7 @@ import { api, OFFLINE, type User } from './api';
 import { countries } from './countries';
 import type { HeardFrom } from './heard';
 import { HeardFromField } from './HeardFrom';
-import { useAccount } from './store';
+import { setSignOutDue, useAccount } from './store';
 import { tr } from '@/i18n';
 
 export const field = 'min-h-12 w-full rounded-xl border border-border bg-surface px-3 text-base';
@@ -129,6 +129,7 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
         <>
           <a
             href={`/api/auth/google?next=${encodeURIComponent(next)}`}
+            onClick={() => setSignOutDue(false)}
             className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-surface font-medium"
           >
             <GoogleMark />
@@ -218,12 +219,12 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
 
       <p className="text-center text-sm">
         {mode === 'forgot' ? (
-          <button type="button" className={linkBtn} onClick={() => switchTo('signin')}>
+          <button type="button" className={`min-h-11 ${linkBtn}`} onClick={() => switchTo('signin')}>
             {tr('Back to sign in')}
           </button>
         ) : (
           mode === 'signin' && (
-            <button type="button" className={linkBtn} onClick={() => switchTo('forgot')}>
+            <button type="button" className={`min-h-11 ${linkBtn}`} onClick={() => switchTo('forgot')}>
               {tr('Forgotten your password?')}
             </button>
           )

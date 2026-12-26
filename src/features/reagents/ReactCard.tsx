@@ -4,6 +4,7 @@ import { itemId } from '@/storage/progress';
 import { answer } from '../answer';
 import { Structure } from '@/ui/Structure';
 import { CardTop } from './ReagentHeader';
+import { shuffled } from './shuffle';
 import { emptyCard, useReagentStore } from './store';
 import { useShowResult } from './useShowResult';
 import { tr } from '@/i18n';
@@ -18,6 +19,12 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
   const done = state.product !== undefined;
   const productRight = done && item.products[state.product!]!.correct;
   const { scroller, explanation, justAnswered } = useShowResult(done);
+  // The data list the reacting groups and the right product first. Picks and scores keep the data's own product numbers.
+  const groups = shuffled(`${cardKey}:groups`, item.groups);
+  const products = shuffled(
+    cardKey,
+    item.products.map((p, i) => ({ ...p, i })),
+  );
 
   const toggleGroup = (name: string) => {
     if (state.groupsChecked) return;
@@ -61,7 +68,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
         <div>
           <p className="mb-2 text-sm font-semibold">{tr('1. Which group(s) react?')}</p>
           <div className="flex flex-wrap gap-2">
-            {item.groups.map((g) => {
+            {groups.map((g) => {
               const on = picked.has(g.name);
               const tone = !state.groupsChecked
                 ? on
@@ -99,7 +106,7 @@ export function ReactCard({ cardKey, item, onNext }: { cardKey: string; item: Re
           <div>
             <p className="mb-2 text-sm font-semibold">{tr('2. Which product forms?')}</p>
             <ul className="grid grid-cols-2 gap-2">
-              {item.products.map((p, i) => {
+              {products.map(({ i, ...p }) => {
                 const tone = !done
                   ? 'border-border'
                   : p.correct

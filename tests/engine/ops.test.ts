@@ -22,6 +22,26 @@ describe('operations', () => {
     expect(!bad.ok && bad.error.code).toBe('kind');
   });
 
+  it('a temperature worked out by arithmetic can be a rise: 20 °C + q/(mc)', () => {
+    const rise = v(op.div(qty(2000, 'J'), v(op.mul(qty(100, 'g'), qty(4.18, 'J/(g K)')))));
+    expect(displayValue(rise)).toBeCloseTo(4.785, 3);
+    for (const sum of [op.add(qty(20, 'degC'), rise), op.add(rise, qty(20, 'degC'))]) {
+      expect(v(sum).kind).toBe('abs-temp');
+      expect(v(sum).value).toBeCloseTo(297.935, 3);
+    }
+    const start = v(op.sub(qty(300, 'K'), rise));
+    expect(start.value).toBeCloseTo(295.215, 3);
+    expect(v(op.add(v(op.add(rise, rise)), qty(20, 'degC'))).kind).toBe('abs-temp');
+    expect(v(op.add(qty(20, 'degC'), v(op.scale(rise, 2)))).value).toBeCloseTo(302.72, 2);
+    expect(op.weightedSum([{ coef: 0.5, q: rise }, { coef: 0.5, q: rise }]).ok).toBe(true);
+  });
+
+  it('a temperature known to be absolute, or a change, stays one', () => {
+    expect(v(op.mul(qty(300, 'K'), qty(2, '1'))).kind).toBe('abs-temp');
+    expect(v(op.pow(qty(300, 'K'), 1)).kind).toBe('abs-temp');
+    expect(v(op.div(qty(10, 'K', 'delta-temp'), qty(2, '1'))).kind).toBe('delta-temp');
+  });
+
   it('adds kJ mol⁻¹ and J mol⁻¹ correctly, keeping the first unit', () => {
     const r = v(op.add(qty(-92.4, 'kJ/mol'), qty(59093, 'J/mol')));
     expect(r.unit).toBe('kJ/mol');
@@ -35,7 +55,7 @@ describe('operations', () => {
   it('ΔH / ΔS gives a temperature in K', () => {
     const T = v(op.div(qty(178, 'kJ/mol'), qty(161, 'J/(K mol)')));
     expect(T.unit).toBe('K');
-    expect(T.kind).toBe('abs-temp');
+    expect(v(op.sub(T, qty(298, 'K'))).kind).toBe('delta-temp');
     expect(displayValue(T)).toBeCloseTo(178000 / 161, 9);
   });
 

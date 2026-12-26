@@ -20,11 +20,28 @@ const keyIsTaken = (e: KeyboardEvent) => {
   );
 };
 
+const scrolls = (e: Element) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY);
+const hasMore = (e: Element, step: number) => (step > 0 ? e.scrollTop + e.clientHeight < e.scrollHeight - 2 : e.scrollTop > 2);
+
+/** What scrolls a card taller than the screen, if this one is: not a small box in it, or a palette down one side. The bars above and below take more than half of a short screen. */
+const longPart = (card: Element) =>
+  [...card.querySelectorAll('*')].find(
+    (e) => e.clientHeight >= card.clientHeight / 3 && e.clientWidth >= card.clientWidth / 2 && scrolls(e),
+  );
+
+/** The box round the focused element that the browser itself will scroll with this key. */
+function focusedBox(target: EventTarget | null, card: Element, step: number) {
+  for (let e = target instanceof Element ? target : null; e && e !== card && card.contains(e); e = e.parentElement)
+    if (scrolls(e) && hasMore(e, step)) return e;
+  return null;
+}
+
 /**
  * Vertical, snap-scrolling feed: one item per screen. Only items near the current one are
  * rendered, so long feeds stay cheap; neighbours are mounted ahead of time so the next card
  * appears instantly. Off-screen cards are inert (no focus, hidden from screen readers).
- * On a keyboard, ↓ / PageDown / J go to the next card and ↑ / PageUp / K to the previous one.
+ * On a keyboard, ↓ / PageDown / J go to the next card and ↑ / PageUp / K to the previous one. The arrow and page keys first
+ * read a card taller than the screen to its end.
  */
 export const Feed = forwardRef(function Feed<T>(
   {
@@ -82,12 +99,26 @@ export const Feed = forwardRef(function Feed<T>(
   }, []);
 
   useEffect(() => {
-    if (locked) return;
     const onKey = (e: KeyboardEvent) => {
       if (keyIsTaken(e)) return;
       const step = ['ArrowDown', 'PageDown', 'j'].includes(e.key) ? 1 : ['ArrowUp', 'PageUp', 'k'].includes(e.key) ? -1 : 0;
       if (!step) return;
+      const card = el.current?.children[index];
+      const long = card && e.key.length > 1 ? longPart(card) : undefined;
+      if (card && e.key.length > 1) {
+        if (focusedBox(e.target, card, step)) return;
+        if (long && hasMore(long, step)) {
+          e.preventDefault();
+          const by = e.key.startsWith('Page') ? long.clientHeight * 0.85 : 80;
+          // A key held down scrolls in many small jumps, which a smooth scroll would keep restarting.
+          long.scrollBy({ top: step * by, behavior: e.repeat || prefersReducedMotion() ? 'auto' : 'smooth' });
+          return;
+        }
+      }
+      if (locked) return;
       e.preventDefault();
+      // Held down to read a long card: stop at its end.
+      if (long && e.repeat) return;
       scrollTo(Math.min(items.length - 1, Math.max(0, index + step)));
     };
     window.addEventListener('keydown', onKey);

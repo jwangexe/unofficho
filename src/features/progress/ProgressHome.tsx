@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { templateFormulas } from '@/data/templates';
-import { templateById } from '@/data/templates/papers';
+import { questionById, questionFormulas } from '@/data/templates/papers/catalogue';
 import { db, type Attempt, type Section, type SrsState } from '@/storage/db';
 import { downloadJson, exportAll, exportFlags, importAll } from '@/storage/exportImport';
 import { parseItemId } from '@/storage/itemIds';
@@ -9,6 +8,7 @@ import { DAY } from '@/storage/srs';
 import { Page } from '@/ui/Page';
 import { focusQuery } from '../focus';
 import { formulaHref, formulaName, itemHref, itemLevels, itemName, SECTION_LABEL, SECTION_PATH, topicHref, topicName } from './labels';
+import { SkillMap } from './SkillMap';
 import { dueToday, recent, RECENT_DAYS, streaks, tallyBy, weakSpots, type Tally } from './stats';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { LEVEL_LIST, type LevelId } from '@/data/levels';
@@ -32,7 +32,7 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
 /** Accuracy meter: accent fill on a lighter accent track; the number is in normal ink. */
 function Meter({ label, tally, href }: { label: string; tally: Tally; href?: string }) {
   const name = href ? (
-    <Link to={href} className="underline decoration-border underline-offset-4">
+    <Link to={href} className="block truncate leading-11 underline decoration-border underline-offset-4">
       {label}
     </Link>
   ) : (
@@ -96,6 +96,7 @@ export default function ProgressHome() {
   const fileRef = useRef<HTMLInputElement>(null);
   // Show progress on every item, or only on items tagged with one level.
   const [levelFilter, setLevelFilter] = useState<LevelId | 'all'>('all');
+  const level = useLevelStore((s) => s.level);
 
   const stats = useMemo(() => {
     if (!data) return null;
@@ -107,11 +108,15 @@ export default function ProgressHome() {
     const bySection = tallyBy(last, (a) => a.section);
     const byTopic = tallyBy(last, (a) => `${a.section}|${a.topic}`);
     const byItem = tallyBy(last, (a) => a.itemId);
-    const byFormula = tallyBy(last, (a) => {
+    const formulasOf = (a: Attempt) => {
       const p = parseItemId(a.itemId);
-      const t = p?.kind === 'calc' ? templateById.get(p.id) : undefined;
-      return t ? templateFormulas(t) : undefined;
-    });
+      const q = p?.kind === 'calc' ? questionById.get(p.id) : undefined;
+      return q ? questionFormulas(q) : undefined;
+    };
+    const byFormula = tallyBy(last, formulasOf);
+    // The questions each formula was practised on.
+    const questions = new Map<string, Set<string>>();
+    for (const a of last) for (const f of formulasOf(a) ?? []) questions.set(f, (questions.get(f) ?? new Set()).add(a.itemId));
 
     const weak: Weak[] = [
       ...weakSpots(byTopic, { minAttempts: 4 }).map(({ key, tally }) => {
@@ -143,13 +148,11 @@ export default function ProgressHome() {
       })),
     ]
       // A formula used by only one practised question just repeats that question's row.
-      .filter(
-        (w, _, all) =>
-          w.kind !== 'formula' ||
-          !all.some(
-            (o) => o.kind === 'item' && o.tally.n === w.tally.n && o.tally.accuracy === w.tally.accuracy && o.key.startsWith('calc:'),
-          ),
-      )
+      .filter((w, _, all) => {
+        if (w.kind !== 'formula') return true;
+        const [only, ...more] = questions.get(w.key.slice('f|'.length))!;
+        return more.length > 0 || !all.some((o) => o.key === only);
+      })
       .sort((a, b) => a.tally.accuracy - b.tally.accuracy || b.tally.n - a.tally.n)
       .slice(0, 8);
 
@@ -172,7 +175,8 @@ export default function ProgressHome() {
       // The file may carry a level choice.
       await useLevelStore.getState().load();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : String(e));
+      console.error(e);
+      setMsg(tr('That file could not be imported. Choose a progress file exported from UnoffIChO.'));
     }
   }
 
@@ -186,7 +190,7 @@ export default function ProgressHome() {
         <select
           value={levelFilter}
           onChange={(e) => setLevelFilter(e.target.value as LevelId | 'all')}
-          className="min-h-9 rounded-md border border-border bg-surface px-3 text-text"
+          className="min-h-11 rounded-md border border-border bg-surface px-3 text-text"
         >
           <option value="all">{tr('All levels')}</option>
           {LEVEL_LIST.map((l) => (
@@ -214,6 +218,8 @@ export default function ProgressHome() {
             <p className="-mt-2 mb-4 text-xs text-muted">{tr('Answer one question today to keep your streak.')}</p>
           )}
 
+          {data && (level === 'gcse' || levelFilter === 'gcse') && <SkillMap attempts={data.attempts} />}
+
           {/* A column drops its last card’s margin, so the columns keep their own gap below. */}
           <div className="lg:mb-4 lg:columns-2 lg:gap-4">
             <Card title={tr('Due today')} note={tr('Items come back on a spaced-repetition schedule after you answer them.')}>
@@ -225,12 +231,12 @@ export default function ProgressHome() {
                     {stats.due[s].length > 0 ? (
                       <Link
                         to={`${SECTION_PATH[s]}${focusQuery({ due: true })}`}
-                        className="grid min-h-9 place-items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-ink"
+                        className="grid min-h-11 place-items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-ink"
                       >
                         {tr('Review')}
                       </Link>
                     ) : (
-                      <span className="min-h-9 px-3 text-sm leading-9 text-muted">{tr('Done')}</span>
+                      <span className="px-3 text-sm text-muted">{tr('Done')}</span>
                     )}
                   </li>
                 ))}
@@ -241,10 +247,10 @@ export default function ProgressHome() {
                     {stats.due.book.length === 0 && <span className="px-3 text-sm text-muted">{tr('Done')}</span>}
                   </div>
                   {bookDuePages.length > 0 && (
-                    <ul className="mt-1 space-y-1 text-sm">
+                    <ul className="text-sm">
                       {bookDuePages.map((id) => (
                         <li key={id}>
-                          <Link to={`/book/${id}`} className="text-accent underline underline-offset-4">
+                          <Link to={`/book/${id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">
                             {itemName(`book:${id}:`)}
                           </Link>
                         </li>
@@ -288,7 +294,7 @@ export default function ProgressHome() {
                   const topics = [...stats.byTopic].filter(([k]) => k.startsWith(`${s}|`)).sort(([, a], [, b]) => a.accuracy - b.accuracy);
                   return (
                     <details key={s} className="group border-t border-border first:border-t-0">
-                      <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
                         <div className="min-w-0 flex-1">
                           <Meter label={SECTION_LABEL[s]} tally={stats.bySection.get(s)!} />
                         </div>

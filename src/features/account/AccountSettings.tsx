@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { api, OFFLINE, type User } from './api';
 import { countryName } from './countries';
 import { COUNTRY_CODES } from './countryCodes';
@@ -22,6 +23,7 @@ export function AccountSettings() {
   const [note, setNote] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
 
   const rename = async (e: FormEvent) => {
     e.preventDefault();
@@ -53,6 +55,12 @@ export function AccountSettings() {
           )}
         </p>
       </div>
+
+      {(user.admin || !!user.reviewLevels?.length) && (
+        <Link to="/review" className={`${btn} flex items-center justify-center`}>
+          {tr('Review questions')}
+        </Link>
+      )}
 
       <form onSubmit={rename} className="space-y-3">
         <Field label={tr('Your name (only shown to you)')}>
@@ -95,7 +103,8 @@ export function AccountSettings() {
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            await signOut();
+            setUnsaved(!(await signOut()));
+            setBusy(false);
           }}
         >
           {tr('Sign out')}
@@ -106,6 +115,29 @@ export function AccountSettings() {
           </button>
         )}
       </div>
+      {unsaved && (
+        <div className="rounded-2xl border border-bad/40 p-4" role="alert">
+          <p className="text-sm leading-relaxed">
+            {tr('Your latest answers could not be saved to your account. If you sign out now, they are deleted from this device.')}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className={btn} onClick={() => setUnsaved(false)}>
+              {tr('Stay signed in')}
+            </button>
+            <button
+              type="button"
+              className={`${btn} text-bad`}
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                await signOut(true);
+              }}
+            >
+              {tr('Sign out anyway')}
+            </button>
+          </div>
+        </div>
+      )}
       {confirming && (
         <div className="rounded-2xl border border-bad/40 p-4" role="alert">
           <p className="text-sm leading-relaxed">

@@ -115,7 +115,8 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
           { id: 'dH', op: 'scale', inputs: ['n.qn'], coef: -1 },
         ],
         answer: 'dH',
-        message: 'Both solutions are heated: the mass in q = mcΔT is that of the whole mixture (both volumes).',
+        message:
+          'That is half the right size. Check two things: both solutions are heated, so the mass in q = mcΔT is that of the whole mixture; and one mole of each makes one mole of water, so do not add the moles of HCl and NaOH together.',
       },
       {
         reference: [
@@ -436,7 +437,7 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
     ],
     approachText: 'Endothermic decomposition with positive ΔS: find where ΔG changes sign.',
     explanation:
-      'A reaction is feasible when $\\Delta G \\le 0$. Setting $\\Delta G = \\Delta H - T\\Delta S = 0$ gives $T = \\Delta H/\\Delta S$. Convert $\\Delta H$ to $\\mathrm{J\\,mol^{-1}}$ first (or $\\Delta S$ to $\\mathrm{kJ\\,K^{-1}\\,mol^{-1}}$); dividing 178 by 161 directly gives a meaningless $1.1\\,\\mathrm{K}$.',
+      'A reaction is feasible when $\\Delta G \\le 0$. Setting $\\Delta G = \\Delta H - T\\Delta S = 0$ gives $T = \\Delta H/\\Delta S$. Convert $\\Delta H$ to $\\mathrm{J\\,mol^{-1}}$ first (or $\\Delta S$ to $\\mathrm{kJ\\,K^{-1}\\,mol^{-1}}$); dividing the two numbers as they stand gives a meaningless $1.1\\,\\mathrm{K}$.',
     levels: ['alevel'],
     reviewed: false,
   },

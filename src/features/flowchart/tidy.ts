@@ -48,8 +48,8 @@ interface Link {
   ty: number;
 }
 
-export function tidy(allNodes: readonly TidyNode[], allEdges: readonly TidyEdge[], sink: string): TidyResult {
-  // Only what leads to the sink.
+export function tidy(allNodes: readonly TidyNode[], allEdges: readonly TidyEdge[], sink: string, keep?: string): TidyResult {
+  // Only what leads to the sink, and `keep`.
   const used = new Set([sink]);
   for (const id of used) for (const e of allEdges) if (e.target === id) used.add(e.source);
   const edges = allEdges.filter((e) => used.has(e.source) && used.has(e.target));
@@ -67,6 +67,11 @@ export function tidy(allNodes: readonly TidyNode[], allEdges: readonly TidyEdge[
   const layers: Item[][] = [];
   const put = (item: Item) => (layers[item.layer] ??= []).push(item);
   for (const n of allNodes) if (used.has(n.id)) items.set(n.id, { ...n, layer: layer(n.id), lane: false, y: 0 });
+
+  // Nothing runs from `keep` to the sink: it has a column of its own, on the far left.
+  const apart = used.has(keep!) ? undefined : allNodes.find((n) => n.id === keep);
+  const columns = 1 + Math.max(...[...items.values()].map((it) => it.layer));
+  if (apart) items.set(apart.id, { ...apart, layer: columns, lane: false, y: 0 });
 
   // Arrows cut into links between neighbouring columns, through lanes.
   const links: Link[] = [];
@@ -93,6 +98,7 @@ export function tidy(allNodes: readonly TidyNode[], allEdges: readonly TidyEdge[
     for (const l of links.filter((x) => x.to === item).sort((a, b) => a.ty - b.ty)) visit(l.from);
   };
   visit(items.get(sink)!);
+  if (apart) put(items.get(apart.id)!);
 
   // Then sort each column by where its arrows go or come from, keeping the order with the fewest crossings.
   const place = (order: Item[]) => {

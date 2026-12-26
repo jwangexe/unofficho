@@ -1,7 +1,8 @@
 import { lazy, type ReactNode } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router';
 import { RequireAccount } from '@/features/account/RequireAccount';
 import { Layout } from './Layout';
+import { PageBoundary } from './LoadFailed';
 
 const Home = lazy(() => import('@/features/home/Home'));
 const BookHome = lazy(() => import('@/features/book/BookHome'));
@@ -17,6 +18,7 @@ const Settings = lazy(() => import('@/features/settings/Settings'));
 const PracticePages = lazy(() => import('@/features/practice/PracticePages'));
 const GuidePages = lazy(() => import('@/features/guides/GuidePages'));
 const Inbox = lazy(() => import('@/features/feedback/Inbox'));
+const Worksheets = lazy(() => import('@/features/worksheets/Worksheets'));
 const Demo = lazy(() => import('@/features/demo/Demo'));
 const Stats = lazy(() => import('@/features/stats/Stats'));
 // Dev-only route; the ternary lets the production build drop the chunk entirely.
@@ -34,36 +36,49 @@ const signedIn = (page: ReactNode) => <RequireAccount>{page}</RequireAccount>;
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="book/*" element={<BookHome />} />
-          <Route path="reagents/*" element={signedIn(<ReagentsHome />)} />
-          <Route path="learn" element={signedIn(<LearnHome />)} />
-          <Route path="calc/*" element={signedIn(<CalcHome />)} />
-          <Route path="progress" element={signedIn(<ProgressHome />)} />
-          <Route path="about" element={<About />} />
-          <Route path="changelog" element={<Changelog />} />
-          <Route path="credits" element={<Credits />} />
-          <Route path="settings" element={signedIn(<Settings />)} />
-          <Route path="privacy" element={<Privacy />} />
-          <Route path="signin" element={<SignInPage />} />
-          <Route path="verify" element={<VerifyPage />} />
-          <Route path="reset" element={<ResetPage />} />
-          {/* Public worked examples, one per question type (search-engine landing pages). */}
-          <Route path="practice/*" element={<PracticePages />} />
-          <Route path="guides/*" element={<GuidePages />} />
-          {/* For showing people the app; not linked anywhere. */}
-          <Route path="demo" element={<Demo />} />
-          {/* Private: your suggestions inbox (password-protected by the Worker). */}
-          <Route path="inbox" element={<Inbox />} />
-          {/* Private: user, country and usage totals (password-protected by the Worker). */}
-          <Route path="stats" element={<Stats />} />
-          {Debug && <Route path="debug" element={<Debug />} />}
-          <Route path="review" element={<Review />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+      <PageBoundary>
+        <Routes>
+          <Route element={<Layout />}>
+            {/* Inside the layout, so the header and tabs stay when a page fails. */}
+            <Route
+              element={
+                <PageBoundary>
+                  <Outlet />
+                </PageBoundary>
+              }
+            >
+              <Route index element={<Home />} />
+              <Route path="book/*" element={<BookHome />} />
+              <Route path="reagents/*" element={signedIn(<ReagentsHome />)} />
+              <Route path="learn" element={signedIn(<LearnHome />)} />
+              <Route path="calc/*" element={signedIn(<CalcHome />)} />
+              <Route path="progress" element={signedIn(<ProgressHome />)} />
+              <Route path="about" element={<About />} />
+              <Route path="changelog" element={<Changelog />} />
+              <Route path="credits" element={<Credits />} />
+              <Route path="settings" element={signedIn(<Settings />)} />
+              <Route path="privacy" element={<Privacy />} />
+              <Route path="signin" element={<SignInPage />} />
+              <Route path="verify" element={<VerifyPage />} />
+              <Route path="reset" element={<ResetPage />} />
+              {/* Public worked examples, one per question type (search-engine landing pages). */}
+              <Route path="practice/*" element={<PracticePages />} />
+              <Route path="guides/*" element={<GuidePages />} />
+              {/* For teachers: printable GCSE sheets, no account needed. */}
+              <Route path="worksheets" element={<Worksheets />} />
+              {/* For showing people the app; not linked anywhere. */}
+              <Route path="demo" element={<Demo />} />
+              {/* Private: your suggestions inbox (password-protected by the Worker). */}
+              <Route path="inbox" element={<Inbox />} />
+              {/* Private: user, country and usage totals (password-protected by the Worker). */}
+              <Route path="stats" element={<Stats />} />
+              {Debug && <Route path="debug" element={<Debug />} />}
+              <Route path="review" element={<Review />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Route>
+        </Routes>
+      </PageBoundary>
     </BrowserRouter>
   );
 }

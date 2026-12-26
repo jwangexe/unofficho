@@ -21,7 +21,8 @@ export function CardTop({
   extra,
   end,
 }: {
-  topic: string;
+  /** Left out while the topic would give the answer away. */
+  topic?: string;
   reviewed: boolean;
   itemId: string;
   context?: string;
@@ -33,7 +34,7 @@ export function CardTop({
 }) {
   return (
     <header className="flex items-center gap-2 px-4 pt-2">
-      <span className="min-w-0 truncate rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{topicLabel(topic)}</span>
+      {topic && <span className="min-w-0 truncate rounded-md bg-surface-2 px-2.5 py-1 text-xs text-muted">{topicLabel(topic)}</span>}
       {!reviewed && (
         <span className="text-xs whitespace-nowrap text-muted" title={tr('Not yet checked for accuracy')}>
           {tr('unreviewed')}

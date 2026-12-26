@@ -16,7 +16,7 @@ import { QuestionCard } from '@/features/calc/QuestionCard';
 import { useCalcStore } from '@/features/calc/store';
 import { useCalcView, useFullScreenPage } from '@/features/calc/view';
 import { ClassifyCard } from '@/features/reagents/ClassifyCard';
-import { Tile } from '@/features/stats/Stats';
+import { Tile } from '@/features/stats/Tile';
 import { fetchStats, hours, n, readLast, readToken, type Stats } from '@/features/stats/totals';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 

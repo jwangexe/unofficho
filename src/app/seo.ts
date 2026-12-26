@@ -33,6 +33,7 @@ export const TITLES = {
   privacy: 'Privacy',
   practice: 'Chemistry calculation question types with worked examples',
   guides: 'Chemistry olympiad guides: UKChO, C3L6, IChO, A-Level and GCSE',
+  worksheets: 'GCSE chemistry calculation worksheets with answers',
 } as const;
 
 /** "<title> · UnoffIChO", or the title alone if it already names the app. */
@@ -88,6 +89,12 @@ export const STATIC_PAGES: PageMeta[] = [
     title: TITLES.guides,
     description:
       'How to prepare for each chemistry exam and competition, from GCSE and A-Level to C3L6 and the UK and International Chemistry Olympiads.',
+  },
+  {
+    path: '/worksheets',
+    title: TITLES.worksheets,
+    description:
+      'Free printable GCSE chemistry calculation worksheets for teachers. Choose your exam board and topics, then print a sheet with answers.',
   },
   {
     path: '/about',

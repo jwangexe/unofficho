@@ -12,20 +12,22 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
     difficulty: 3,
     params: {
       nc: { unit: '1', choices: [2, 3, 4, 5, 6], decimals: 0 },
-      nh: { unit: '1', choices: [4, 6, 8, 10, 12], decimals: 0 },
+      // Rings and double bonds: H = 2C + 2 − 2u, so no formula has more hydrogen than carbon can hold.
+      u: { unit: '1', choices: [0, 1, 2], decimals: 0 },
       no: { unit: '1', choices: [1, 2, 3], decimals: 0 },
       m: { unit: 'g', min: 0.1, max: 0.4, decimals: 4 },
     },
     masses: { MC: 'C', MH: 'H', MO: 'O', MCO2: 'CO2', MH2O: 'H2O' },
     setup: [
+      { id: 'nh', op: 'sum', inputs: ['p.nc', 'p.u', '#2'], coefs: [2, -2, 1] },
       { id: 'a', op: 'mul', inputs: ['p.nc', 'p.MC'] },
-      { id: 'b', op: 'mul', inputs: ['p.nh', 'p.MH'] },
+      { id: 'b', op: 'mul', inputs: ['n.nh', 'p.MH'] },
       { id: 'c', op: 'mul', inputs: ['p.no', 'p.MO'] },
       { id: 'M', op: 'sum', inputs: ['n.a', 'n.b', 'n.c'], coefs: [1, 1, 1] },
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'p.m', M: 'n.M' } },
       { id: 'nCO2', op: 'mul', inputs: ['n.n', 'p.nc'] },
       { id: 'mCO2', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.nCO2', M: 'p.MCO2' } },
-      { id: 'nH', op: 'mul', inputs: ['n.n', 'p.nh'] },
+      { id: 'nH', op: 'mul', inputs: ['n.n', 'n.nh'] },
       { id: 'nH2O', op: 'scale', inputs: ['n.nH'], coef: 0.5 },
       { id: 'mH2O', formula: 'moles-mass', solveFor: 'm', inputs: { n: 'n.nH2O', M: 'p.MH2O' } },
     ],
@@ -237,7 +239,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
     difficulty: 2,
     params: {
       Ksp: { unit: '1', min: 1.5e-10, max: 1.8e-10, sig: 2 },
-      cCl: { unit: 'mol/dm3', min: 1e-4, max: 0.1, log: true, sig: 2 },
+      // Below 2 × 10⁻⁴ the approximation s = Ksp ÷ c is close to 1% out.
+      cCl: { unit: 'mol/dm3', min: 2e-4, max: 0.1, log: true, sig: 2 },
     },
     given: [
       { key: 'Ksp', label: 'Ksp(AgCl)', from: 'p.Ksp' },
@@ -289,12 +292,12 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
     reference: [{ id: 't', label: 't', formula: 'second-order', solveFor: 't', inputs: { A: 'g.A', A0: 'g.A0', k: 'g.k' } }],
     answer: { node: 't', label: 't', unit: 's' },
     wordings: [
-      'Nitrogen dioxide decomposes, $\\ce{2NO2 -> 2NO + O2}$, with $\\text{rate} = k[\\ce{NO2}]^2$ and $k = {k}$. Starting from {A0}, how long does it take for $[\\ce{NO2}]$ to fall to {A}?',
-      'For the second-order decomposition of $\\ce{NO2}$ ($\\text{rate} = k[\\ce{NO2}]^2$, $k = {k}$), find the time for the concentration to drop from {A0} to {A}.',
+      'Nitrogen dioxide decomposes, $\\ce{2NO2 -> 2NO + O2}$, with $-\\mathrm{d}[\\ce{NO2}]/\\mathrm{d}t = k[\\ce{NO2}]^2$ and $k = {k}$. Starting from {A0}, how long does it take for $[\\ce{NO2}]$ to fall to {A}?',
+      'For the second-order decomposition of $\\ce{NO2}$ ($-\\mathrm{d}[\\ce{NO2}]/\\mathrm{d}t = k[\\ce{NO2}]^2$, $k = {k}$), find the time for the concentration to drop from {A0} to {A}.',
     ],
     approachText: 'Second-order decay with k known; find the time to reach a given concentration.',
     explanation:
-      'Integrating $\\text{rate} = k[\\mathrm{A}]^2$ gives $1/[\\mathrm{A}] = 1/[\\mathrm{A}]_0 + kt$, so $t = (1/[\\mathrm{A}] - 1/[\\mathrm{A}]_0) \\div k$. Unlike first order, the time to halve gets longer as the concentration falls.',
+      'Integrating $-\\mathrm{d}[\\mathrm{A}]/\\mathrm{d}t = k[\\mathrm{A}]^2$ gives $1/[\\mathrm{A}] = 1/[\\mathrm{A}]_0 + kt$, so $t = (1/[\\mathrm{A}] - 1/[\\mathrm{A}]_0) \\div k$. Unlike first order, the time to halve gets longer as the concentration falls.',
     levels: ['ukcho1'],
     reviewed: false,
   },
@@ -334,8 +337,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Dinitrogen pentoxide decomposes in the gas phase by a first-order reaction: $\\ce{2N2O5(g) -> 4NO2(g) + O2(g)}$. In a sealed vessel at constant temperature, pure $\\ce{N2O5}$ at {p0} gives a total pressure of {pt} after {t}. Calculate the rate constant.',
-      'Pure $\\ce{N2O5}$ ({p0}) decomposes at constant volume and temperature: $\\ce{2N2O5 -> 4NO2 + O2}$ (first order). After {t} the total pressure is {pt}. Find $k$ in $\\mathrm{s^{-1}}$.',
+      'Dinitrogen pentoxide decomposes in the gas phase by a first-order reaction: $\\ce{2N2O5(g) -> 4NO2(g) + O2(g)}$. In a sealed vessel at constant temperature, pure $\\ce{N2O5}$ at {p0} gives a total pressure of {pt} after {t}. Calculate the rate constant $k$ in $-\\mathrm{d}p(\\ce{N2O5})/\\mathrm{d}t = k\\,p(\\ce{N2O5})$.',
+      'Pure $\\ce{N2O5}$ ({p0}) decomposes at constant volume and temperature: $\\ce{2N2O5 -> 4NO2 + O2}$ (first order). After {t} the total pressure is {pt}. Find $k$, in $\\mathrm{s^{-1}}$, where $-\\mathrm{d}p(\\ce{N2O5})/\\mathrm{d}t = k\\,p(\\ce{N2O5})$.',
     ],
     approachText: 'Gas-phase first-order decomposition followed by total pressure; deduce the reactant pressure first.',
     explanation:

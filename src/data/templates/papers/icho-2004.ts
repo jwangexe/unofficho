@@ -174,6 +174,8 @@ const papers: PaperProblem[] = [
           { id: 'q', label: 'E released', op: 'sum', inputs: ['n.q1', 'n.q2'], coefs: [-1, -0.5] },
         ],
         answer: { node: 'q', label: 'E released', unit: 'kJ' },
+        // Not halving the enthalpy for ethane is 2% high.
+        tolerance: 0.01,
         explanation: 'The equation for ethane burns two moles, so each mole of ethane gives half of its reaction enthalpy.',
         reviewed: false,
         official: { value: 35881 },

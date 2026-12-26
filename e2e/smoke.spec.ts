@@ -32,6 +32,15 @@ test.beforeEach(async ({ page }) => {
   }, TEST_USER);
 });
 
+/** Pages arrive pre-rendered, and their buttons do nothing until the app starts. Only the running app knows who is signed in. */
+const appStarted = (page: Page) => expect(page.getByRole('link', { name: 'Signed in as Test' })).toBeVisible();
+
+/**
+ * One question, for tests that use its chips. The feed deals at random, and some questions have no givens, only
+ * masses to look up, so there is no chip to tap.
+ */
+const WITH_GIVENS = '/calc?ids=calc%3Acalc-second-order-half-life';
+
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
 
 test('tab bar reaches every section, and About shows the disclaimer', async ({ page }) => {
@@ -79,7 +88,7 @@ test('Rad’s three Calculations hints follow the first question, hide for good,
       localStorage.removeItem('unofficho.tutorial.calc');
     }
   });
-  await page.goto('/calc');
+  await page.goto(WITH_GIVENS);
   const card = page.getByRole('region', { name: 'Question 1' });
   const tip = card.getByRole('complementary', { name: 'Tip from Rad' });
   await expect(tip).toContainText('1 of 3');
@@ -261,7 +270,37 @@ test('creating an account needs a country', async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+/** A server that keeps the account's progress; without it, signing out stops because nothing could be saved. */
+const progressServer = async (page: Page) => {
+  await page.route('**/api/progress', (r) => r.fulfill({ json: { version: 1, ...(r.request().method() === 'GET' && { data: null }) } }));
+  await page.route('**/api/auth/logout', (r) => r.fulfill({ json: { ok: true } }));
+};
+
+test('signing out stops when the last answers cannot be saved, and can be forced', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.route('**/api/**', (route) => route.abort());
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  const warning = page.getByRole('alert').filter({ hasText: 'could not be saved to your account' });
+  await expect(warning).toBeVisible();
+  await expect(page.getByText('test@example.com')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await warning.getByRole('button', { name: 'Stay signed in' }).click();
+  await expect(warning).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await warning.getByRole('button', { name: 'Sign out anyway' }).click();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  // Back online: the server is told, rather than signing the student back in.
+  await page.unroute('**/api/**');
+  let told = 0;
+  await page.route('**/api/auth/logout', (r) => (told++, r.fulfill({ json: { ok: true } })));
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(() => told).toBe(1);
+});
+
 test('Settings shows the account, and signing out returns practice to the sign-in form', async ({ page }) => {
+  await progressServer(page);
   await page.goto('/book');
   await page.getByRole('banner').getByRole('link', { name: 'Signed in as Test' }).click();
   await expect(page.getByText('test@example.com')).toBeVisible();
@@ -282,17 +321,87 @@ test('an unknown address shows the not-found page with a way home', async ({ pag
 });
 
 test('a calculation card shows labelled chips and the keyboard moves the feed', async ({ page }) => {
-  await page.goto('/calc');
+  await page.goto(WITH_GIVENS);
   const first = page.getByRole('region', { name: 'Question 1' });
   await expect(first.getByRole('button', { name: /=/ }).first()).toBeVisible();
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('j');
   await expect(page.getByText('Question 2', { exact: true })).toBeAttached();
   // The card that scrolled away is inert, so its buttons leave the tab order.
   await expect(first).toHaveAttribute('inert', '');
 });
 
-test('dragging a chip onto the answer zone submits it, and a tapped chip turns the zone into Submit', async ({ page }) => {
+test('the arrow keys read a card taller than the screen to its end before moving on', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 420 });
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  const first = page.getByRole('region', { name: 'Question 1' });
+  await expect(first.getByRole('button', { name: /=/ }).first()).toBeVisible();
+  const scroller = first.locator('.overflow-y-auto').first();
+  const left = () => scroller.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+  const before = await left();
+  expect(before).toBeGreaterThan(10);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(left).toBeLessThan(before);
+  await expect(first).not.toHaveAttribute('inert');
+  await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }));
+  await page.keyboard.press('ArrowDown');
+  await expect(first).toHaveAttribute('inert', '');
+});
+
+test('a sheet holds the focus, and Escape gives it back to what opened it', async ({ page }) => {
   await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await card.getByRole('button', { name: '+ Operation' }).press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  const inside = () => sheet.evaluate((el) => el.contains(document.activeElement));
+  await expect.poll(inside).toBe(true);
+  await page.keyboard.press('Shift+Tab');
+  expect(await inside()).toBe(true);
+  await page.keyboard.press('Tab');
+  expect(await inside()).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(card.getByRole('button', { name: '+ Operation' })).toBeFocused();
+});
+
+test('skipping a question with an operation open leaves the keys working', async ({ page }) => {
+  await page.goto('/calc');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  await page.getByRole('dialog').getByRole('tab', { name: 'Maths' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Divide' }).click();
+  await expect(card.getByRole('region', { name: 'Divide' })).toBeVisible();
+  await card.getByRole('button', { name: 'Skip to next question' }).click();
+  await expect(card).toHaveAttribute('inert', '');
+  await page.keyboard.press('j');
+  await expect(page.getByRole('region', { name: 'Question 2', exact: true })).toHaveAttribute('inert', '');
+});
+
+test('a focus finds its question whichever filter was saved', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.calcMode', 'single'));
+  await page.goto('/calc?ids=calc%3Ams-methanol-k');
+  await expect(page.getByRole('region', { name: 'Question 1' }).getByRole('button', { name: /=/ }).first()).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('feed');
+  // The saved filter is back once the focus is cleared.
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByRole('combobox', { name: 'Questions' })).toHaveValue('single');
+});
+
+test.describe('without the offline copy', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('a page that does not arrive says so, and the rest of the app still works', async ({ page }) => {
+    await page.route('**/assets/About-*.js', (route) => route.abort());
+    await page.goto('/book');
+    await appStarted(page);
+    await page.getByRole('banner').getByRole('link', { name: 'Info' }).click();
+    await expect(page.getByRole('heading', { name: 'This page did not load', level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
+    await tab(page, 'Book').click();
+    await expect(page.getByRole('heading', { name: 'Book', level: 1 })).toBeVisible();
+  });
+});
+
+test('dragging a chip onto the answer zone submits it, and a tapped chip turns the zone into Submit', async ({ page }) => {
+  await page.goto(WITH_GIVENS);
   const card = page.getByRole('region', { name: 'Question 1' });
   const chips = card.getByRole('button', { name: /=/ });
   const zone = card.getByText('Answer: drag a chip here, or tap one');
@@ -416,7 +525,8 @@ test('blocks view: the question is a block, with a fixed arrow from each number 
 
 test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping, and the answer submitted', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('unofficho.calcView', 'blocks'));
-  await page.goto('/calc');
+  // Not a random question: some have no givens to drag, only masses to look up.
+  await page.goto('/calc?ids=calc%3Acalc-second-order-half-life');
   const card = page.getByRole('region', { name: 'Question 1' });
   await expect(card.getByRole('button', { name: 'Blocks' })).toHaveAttribute('aria-pressed', 'true');
   // The answer is the canvas's Answer block: no answer zone under the card.
@@ -432,9 +542,7 @@ test('blocks view: blocks on a canvas, wired with arrows by dragging or tapping,
 
   // An arrow by dragging, and one by tapping the dot and then the gap.
   await wire(page, givens.first(), 'a', divide);
-  // Some questions give one value: then it goes into both gaps.
-  const second = (await givens.count()) > 1 ? givens.nth(1) : givens.first();
-  await second.locator('.react-flow__handle.source').click();
+  await givens.nth(1).locator('.react-flow__handle.source').click();
   await divide.locator('[data-handleid="b"]').click();
   await expect(card.locator(ARROWS)).toHaveCount(2);
   await expect(divide).toContainText(' = ');
@@ -727,9 +835,10 @@ test('periodic table: opens from the corner, and elements make a formula mass, i
   // Straight into a waiting slot: 40 × 1 + 12 × 1.
   await card.getByRole('button', { name: '+ Operation' }).click();
   const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
-  await sheet.getByRole('tab', { name: 'maths' }).click();
-  await sheet.getByRole('button', { name: /^(Weighted sum|Hess)/ }).click();
-  const sum = card.getByRole('region', { name: /^(Weighted sum|Hess)/ });
+  await sheet.getByRole('tab', { name: 'Maths' }).click();
+  // Hess's law is not on GCSE courses, so its name stays out of the menu.
+  await sheet.getByRole('button', { name: 'Weighted sum or difference', exact: true }).click();
+  const sum = card.getByRole('region', { name: 'Weighted sum or difference' });
   await map.click();
   await element('Calcium').click();
   await element('Carbon').click();
@@ -747,7 +856,7 @@ test('periodic table: opens from the corner, and elements make a formula mass, i
   for (const e of ['Calcium', 'Carbon', 'Oxygen']) await element(e).click();
   await table.getByRole('button', { name: 'Close periodic table' }).click();
   const block = (name: string) => card.locator('.react-flow__node').filter({ has: page.getByRole('group', { name, exact: true }) });
-  await expect(block('Calcium')).toContainText('40 g mol');
+  await expect(block('Calcium')).toContainText(/40(?! g)/);
   const tools = card.getByRole('region', { name: 'Blocks' });
   await tools.getByRole('button', { name: 'Weighted sum', exact: true }).click();
   const sigma = block('Weighted sum');
@@ -767,7 +876,7 @@ test('periodic table: opens from the corner, and elements make a formula mass, i
   await shot('blocks-built');
   await card.getByRole('button', { name: 'Submit' }).click();
   await expect(card.getByText('From the periodic table')).toBeVisible();
-  await expect(card).toContainText('Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100 g mol⁻¹');
+  await expect(card).toContainText('Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100');
   // Answered: nothing more to look up.
   await expect(map).toHaveCount(0);
   await shot('blocks-solved');
@@ -1074,7 +1183,7 @@ test('a reagent comes back at the front of the feed when it is due', async ({ pa
   await expect(first.getByRole('heading').first()).toHaveText(name);
   // The feed goes on past the first few cards, without repeating the one just seen.
   for (let i = 2; i <= 9; i++) {
-    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('j');
     const card = page.getByRole('region', { name: `Reagent ${i}`, exact: true });
     await expect(card).toBeInViewport({ ratio: 0.9 });
     await expect(card.getByRole('heading').first()).not.toHaveText(name);
@@ -1448,6 +1557,7 @@ test('the suggestion button sends the message, the page and nothing else', async
     await route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' });
   });
   await page.goto('/book');
+  await appStarted(page);
   await page.getByRole('button', { name: 'Suggest' }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('radio', { name: 'Chemistry error' }).click();
@@ -1464,6 +1574,7 @@ test('the suggestion button sends the message, the page and nothing else', async
 
 test('typing a flag note keeps focus in the text box', async ({ page }) => {
   await page.goto('/book/diels-alder');
+  await appStarted(page);
   await page.getByRole('button', { name: 'Flag as wrong' }).click();
   const note = page.getByRole('dialog').getByRole('textbox');
   await note.click();
@@ -1489,6 +1600,28 @@ test('review mode is password-protected on the live build, then shows the review
   await page.getByRole('button', { name: 'Open review mode' }).click();
   await expect(page.getByRole('list', { name: 'Progress' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Your answer' })).toBeVisible();
+});
+
+test('a returning visitor gets the newest page when online, and the saved one when the network hangs', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+
+  // A deploy since the last visit: the server's page is no longer the one the service worker saved.
+  let hang = false;
+  await context.route('http://localhost:4173/', async (route) => {
+    if (hang) return;
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace('<head>', '<head><meta name="newer">') });
+  });
+  await page.reload();
+  await expect(page.locator('meta[name="newer"]')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Start practising' })).toBeVisible();
+
+  hang = true;
+  await page.reload();
+  await expect(page.locator('meta[name="newer"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Start practising' })).toBeVisible();
 });
 
 test('installable PWA that works offline after the first visit', async ({ page, context }) => {
@@ -1767,6 +1900,56 @@ test('GCSE: the exam board, tier and course decide the questions and formulas, a
   }
 });
 
+test('a wrong GCSE answer says what kind of slip it was and at which step, and saves that', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.level', 'gcse'));
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.goto('/calc?ids=calc%3Acalc-gc-percent-water');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  await card.getByRole('button', { name: '+ Operation' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
+  await sheet.getByRole('tab', { name: 'Maths' }).click();
+  await sheet.getByRole('button', { name: 'Divide', exact: true }).click();
+  // The salt left behind over the crystals: the percentage of salt, not of water.
+  const divide = card.getByRole('region', { name: 'Divide' });
+  const chips = card.getByLabel('Givens and results');
+  await chips.getByRole('button', { name: /^mass after heating/ }).click();
+  await chips.getByRole('button', { name: /^mass before heating/ }).click();
+  await divide.getByRole('button', { name: 'Compute' }).click();
+  await chips.getByRole('button').last().click();
+  await card.getByRole('button', { name: /^Submit/ }).click();
+
+  const status = card.getByRole('status');
+  await expect(status).toContainText('Concept · went wrong at step 1');
+  await expect(status).toContainText('That is the percentage of the salt left behind.');
+  await expect(status).toContainText('The rest of your working was right.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  // Half faded in, the text has too little contrast.
+  await status.evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)));
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  if (process.env.SHOTS) {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await status.scrollIntoViewIfNeeded();
+    await status.screenshot({ path: `${process.env.SHOTS}/typed-mistake.png` });
+  }
+
+  const saved = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const open = indexedDB.open('unofficho');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const get = open.result.transaction('attempts').objectStore('attempts').getAll();
+            get.onsuccess = () => {
+              open.result.close();
+              resolve(get.result.at(-1)?.meta.mistakes);
+            };
+          };
+        }),
+    );
+  await expect.poll(saved).toEqual([{ type: 'concept', step: 'w', skill: 'water' }]);
+});
+
 test('GCSE Exam: no formulas, only arithmetic, with numbers to type in', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('unofficho.level', 'gcse'));
   await page.goto('/calc');
@@ -1774,7 +1957,7 @@ test('GCSE Exam: no formulas, only arithmetic, with numbers to type in', async (
   const sheet = page.getByRole('dialog', { name: 'Choose an operation' });
   // Practice keeps the formulas.
   await card.getByRole('button', { name: '+ Operation' }).click();
-  await expect(sheet.getByRole('tab', { name: 'formulas' })).toBeVisible();
+  await expect(sheet.getByRole('tab', { name: 'Formulas' })).toBeVisible();
   await sheet.getByRole('button', { name: 'Close' }).last().click();
 
   await page.getByRole('button', { name: 'Exam', exact: true }).click();
@@ -1870,7 +2053,7 @@ test('C3L6 case studies: the stem shows above part (a), and part (b) folds it aw
   const first = page.getByRole('region', { name: 'Question 1' });
   await expect(first.getByText(/Case study: .* part \(a\) of 3/)).toBeVisible();
   await expect(first.locator('details')).toHaveAttribute('open', '');
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('j');
   const second = page.getByRole('region', { name: 'Question 2' });
   await expect(second.getByText(/part \(b\) of 3/)).toBeVisible();
   await expect(second.locator('details')).not.toHaveAttribute('open', '');
@@ -1893,7 +2076,7 @@ test('the Exam switch times questions, survives a reload, and hides for Mechanis
   await expect(page.getByRole('region', { name: 'Question 1' }).getByLabel(/^Time on this question, target/)).toBeVisible();
   // Only GCSE hides the formulas in Exam.
   await page.getByRole('region', { name: 'Question 1' }).getByRole('button', { name: '+ Operation' }).click();
-  await expect(page.getByRole('dialog', { name: 'Choose an operation' }).getByRole('tab', { name: 'formulas' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Choose an operation' }).getByRole('tab', { name: 'Formulas' })).toBeVisible();
   await page.reload();
   await expect(exam).toHaveAttribute('aria-pressed', 'true');
   const questions = page.getByRole('combobox', { name: 'Questions' });
@@ -1944,7 +2127,7 @@ test('Past papers: pick a problem, its tasks follow in order, and each shows the
   await expect(first.getByText(/The Competition Problems from the International Chemistry Olympiads/)).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations).toEqual([]);
-  await page.locator('body').press('ArrowDown');
+  await page.locator('body').press('j');
   await expect(page.getByRole('region', { name: 'Question 2' }).getByText(/task 5\.4/)).toBeVisible();
   await page.reload();
   await expect(problem.locator('option:checked')).toHaveText(/2022 Problem 5/);

@@ -41,5 +41,10 @@ export async function body(request: Request, limit = 16_384): Promise<Record<str
   }
 }
 
-/** Only same-site paths, so a sign-in link cannot send someone to another website afterwards. */
-export const safeNext = (next: unknown) => (typeof next === 'string' && /^\/(?![/\\])/.test(next) ? next : '/calc');
+/**
+ * Only same-site paths, so a sign-in link cannot send someone to another website afterwards. No control characters:
+ * browsers drop tabs and line breaks, which would turn "/<tab>/evil.example" into "//evil.example".
+ */
+export const safeNext = (next: unknown) =>
+  // eslint-disable-next-line no-control-regex
+  typeof next === 'string' && /^\/(?![/\\])[^\u0000-\u001f\u007f]*$/.test(next) ? next : '/calc';

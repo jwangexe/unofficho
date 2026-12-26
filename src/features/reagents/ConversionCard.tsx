@@ -1,9 +1,9 @@
 import type { Conversion } from '@/data/schemas';
-import { rng } from '@/engine/template';
 import { itemId } from '@/storage/progress';
 import { Structure } from '@/ui/Structure';
 import { answer } from '../answer';
 import { CardTop } from './ReagentHeader';
+import { shuffled } from './shuffle';
 import { emptyCard, useReagentStore } from './store';
 import { useShowResult } from './useShowResult';
 import { tr } from '@/i18n';
@@ -25,15 +25,6 @@ export function ConversionScheme({ c }: { c: Conversion }) {
       {side(c.to)}
     </div>
   );
-}
-
-/** The four options in an order of this card's own, the same each time it is drawn. */
-function optionsFor(cardKey: string, c: Conversion): string[] {
-  const rand = rng([...cardKey].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7));
-  return [c.reagents, ...c.wrong]
-    .map((text) => ({ text, at: rand() }))
-    .sort((a, b) => a.at - b.at)
-    .map(({ text }) => text);
 }
 
 /** A-Level conversions: one tap for the reagents and conditions. */
@@ -72,7 +63,7 @@ export function ConversionCard({ cardKey, c, onNext }: { cardKey: string; c: Con
         <ConversionScheme c={c} />
         <h2 className="text-sm font-semibold">{tr('Which reagents and conditions?')}</h2>
         <div className="grid gap-2" role="group" aria-label={tr('Options')}>
-          {optionsFor(cardKey, c).map((text) => (
+          {shuffled(cardKey, [c.reagents, ...c.wrong]).map((text) => (
             <button
               key={text}
               type="button"

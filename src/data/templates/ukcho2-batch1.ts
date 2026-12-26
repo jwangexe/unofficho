@@ -236,7 +236,7 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Part of the Latimer diagram for manganese in basic solution reads $\\ce{MnO4-} \\xrightarrow{({E1})} \\ce{MnO4^2-} \\xrightarrow{({E2})} \\ce{MnO2}$, with one and two electrons transferred in the two steps. Calculate $E^\\circ$ for $\\ce{MnO4- -> MnO2}$.',
+      'Part of the Latimer diagram for manganese in acidic solution reads $\\ce{MnO4-} \\xrightarrow{({E1})} \\ce{MnO4^2-} \\xrightarrow{({E2})} \\ce{MnO2}$, with one and two electrons transferred in the two steps. Calculate $E^\\circ$ for $\\ce{MnO4- -> MnO2}$.',
       'Given $E^\\circ(\\ce{MnO4-}/\\ce{MnO4^2-}) = {E1}$ ($1\\ce{e-}$) and $E^\\circ(\\ce{MnO4^2-}/\\ce{MnO2}) = {E2}$ ($2\\ce{e-}$), find the standard potential of the three-electron couple $\\ce{MnO4-}/\\ce{MnO2}$.',
     ],
     approachText: 'Two consecutive steps of a Latimer diagram with their electron counts; find the potential that skips the middle state.',

@@ -26,6 +26,16 @@ describe('findRoots', () => {
     expect(findRoots((x) => [x, 6.02e23], { positive: true })[0]! / 6.02e23).toBeCloseTo(1, 10);
   });
 
+  it('finds an equilibrium constant past 10⁸⁰ either way', () => {
+    for (const e of [83, -83, 200, -200, 270])
+      expect(Math.log10(findRoots((x) => [Math.log10(x), e], { positive: true })[0]!)).toBeCloseTo(e, 8);
+  });
+
+  it('finds nothing in the far range that is only both sides vanishing', () => {
+    expect(findRoots((x) => [x * x, -x], { positive: true })).toEqual([]);
+    expect(findRoots((x) => [1 / x, 0], { positive: true })).toEqual([]);
+  });
+
   it('returns nothing when there is no real solution', () => {
     expect(findRoots((x) => [x * x, -1])).toEqual([]);
   });

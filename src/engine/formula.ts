@@ -1,6 +1,6 @@
 import { type Dim, eqDim } from './dims';
 import { getUnit, unitForDim } from './units';
-import type { QKind, Quantity } from './quantity';
+import { asRelativeMass, type QKind, type Quantity } from './quantity';
 import { fail, ok, type Result } from './result';
 import { findRoots } from './solver';
 import type { SpeciesName } from './species';
@@ -71,6 +71,11 @@ export interface Formula {
   rearranged: Record<string, string>;
   /** Optional search interval for an unknown, given the other values (SI). */
   bracket?: (unknown: string, v: Record<string, number>) => readonly [number, number] | undefined;
+  /**
+   * The unknown when the search finds nothing because the root is closer to an end of the bracket than a double can tell
+   * (SI), such as the extent of a reaction that uses up its limiting reactant.
+   */
+  atLimit?: (unknown: string, v: Record<string, number>) => number | undefined;
   /** Physical constraint on a full solution; return a message if violated. */
   constraint?: (v: Record<string, number>) => string | null;
   /** Advisory warnings on a full solution (e.g. "approximation not valid"). */
@@ -155,8 +160,9 @@ const describeUnit = (spec: VarSpec) =>
  * Check one quantity against a slot, given the slots already filled.
  * This is the drop-time check for the chip UI.
  */
-export function checkAssignment(f: Formula, sym: string, q: Quantity, assigned: Record<string, Quantity>): Result<{ form: Form }> {
+export function checkAssignment(f: Formula, sym: string, given: Quantity, assigned: Record<string, Quantity>): Result<{ form: Form }> {
   const spec = varSpec(f, sym);
+  const q = asRelativeMass(given, spec.unit);
 
   const form = matchForm(spec, q);
   if (!form) {
@@ -227,8 +233,9 @@ export function solveFormula(f: Formula, unknown: string, assigned: Record<strin
   const checked: Record<string, Quantity> = {};
   for (const spec of f.vars) {
     if (spec.sym === unknown) continue;
-    const q = assigned[spec.sym];
-    if (!q) return fail('missing', tr('Fill {0} first', spec.label));
+    const given = assigned[spec.sym];
+    if (!given) return fail('missing', tr('Fill {0} first', spec.label));
+    const q = asRelativeMass(given, spec.unit);
     const res = checkAssignment(f, spec.sym, q, checked);
     if (!res.ok) return res;
     if (spec.flexUnit) form = res.value.form;
@@ -277,6 +284,9 @@ export function solveFormula(f: Formula, unknown: string, assigned: Record<strin
   const bracket = f.bracket?.(unknown, known);
   let roots = findRoots(sides, { positive: sign === 'positive', ...(bracket && { bracket }) });
 
+  const limit = roots.length === 0 ? f.atLimit?.(unknown, known) : undefined;
+  if (limit !== undefined) roots = [limit];
+
   if (sign === 'nonneg') roots = roots.filter((r) => r >= 0);
   // Whole-number unknowns (electron counts): data given to 3–4 s.f. never lands exactly on an
   // integer, so round anything within 0.1 and say so if the rounding was noticeable.
@@ -289,7 +299,9 @@ export function solveFormula(f: Formula, unknown: string, assigned: Record<strin
           roundingNotes.push(tr('{0} = {1}, rounded to {2}', target.label, r.toFixed(3), Math.round(r)));
         }
         return Math.round(r);
-      });
+      })
+      // Rounding may bring one down to 0.
+      .filter((r) => sign !== 'positive' || r > 0);
   }
   let violation: string | null = null;
   if (f.constraint) {
@@ -301,7 +313,7 @@ export function solveFormula(f: Formula, unknown: string, assigned: Record<strin
   }
 
   if (roots.length === 0) {
-    const why = violation ? ` (${violation})` : target.integer ? tr(' (no whole-number solution)') : '';
+    const why = violation ? tr(' ({0})', violation) : target.integer ? tr(' (no whole-number solution)') : '';
     return fail('no-solution', tr('No real solution for {0} with these values{1}', target.label, why));
   }
 

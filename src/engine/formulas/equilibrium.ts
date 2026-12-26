@@ -4,6 +4,8 @@ import { conc, dimensionless, temp } from './vars';
 import { D, powDim } from '../dims';
 import type { Quantity } from '../quantity';
 import type { SpeciesName } from '../species';
+import { powUnit } from '../units';
+import { tr } from '@/i18n';
 
 const ln = Math.log;
 const log10 = Math.log10;
@@ -59,13 +61,6 @@ const sumNu = (v: Record<string, Quantity | number>) => {
     n += typeof x === 'number' ? x : x.value;
   }
   return n;
-};
-
-/** Display units for (mol dm⁻³)^n and pressure^n, by power. */
-const CONC_UNITS: Record<number, string> = { [-3]: 'dm9/mol3', [-2]: 'dm6/mol2', [-1]: 'dm3/mol', 0: '1', 1: 'mol/dm3', 2: 'mol2/dm6', 3: 'mol3/dm9' };
-const PRESSURE_UNITS: Record<string, Record<number, string>> = {
-  kPa: { [-2]: '1/kPa2', [-1]: '1/kPa', 0: '1', 1: 'kPa', 2: 'kPa2' },
-  Pa: { [-2]: '1/Pa2', [-1]: '1/Pa', 0: '1', 1: 'Pa', 2: 'Pa2' },
 };
 
 /**
@@ -128,13 +123,13 @@ function kFormula(kind: 'c' | 'p', standard = false): Formula {
     anyDim: (sym: string, others: Record<string, Quantity>) => {
       if (sym !== 'K') return undefined;
       const n = Math.round(sumNu(others));
-      if (c) return { dim: powDim(D.concentration, n), unit: CONC_UNITS[n] ?? 'mol/dm3' };
+      if (c) return { dim: powDim(D.concentration, n), unit: powUnit('mol/dm3', n)! };
       const base = Object.entries(others).find(([k]) => /^X\d+$/.test(k))?.[1]?.unit === 'Pa' ? 'Pa' : 'kPa';
-      return { dim: powDim(D.pressure, n), unit: PRESSURE_UNITS[base]![n] ?? base };
+      return { dim: powDim(D.pressure, n), unit: powUnit(base, n)! };
     },
     }),
     constraint: (v) => {
-      for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return `ν${SUB[i]} is 0: remove that species instead`;
+      for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return tr('ν{0} is 0: remove that species instead', SUB[i]!);
       return null;
     },
     rearranged: {
@@ -168,6 +163,26 @@ function kFormula(kind: 'c' | 'p', standard = false): Formula {
 }
 
 /**
+ * How far the reaction can go each way: reactants limit how far forward ξ can go, products how far back. With only one
+ * kind (a solid that dissolves or precipitates), every |X_i| is at least |ξ| on the open side, so K bounds ξ there.
+ */
+function extentRange(v: Record<string, number>, std: number): readonly [number, number] | undefined {
+  let lo = -Infinity;
+  let hi = Infinity;
+  let n = 0;
+  for (let i = 1; `nu${i}` in v; i++) {
+    const nu = v[`nu${i}`]!;
+    const x0 = v[`X0${i}`]!;
+    n += nu;
+    if (nu < 0) hi = Math.min(hi, x0 / -nu);
+    if (nu > 0) lo = Math.max(lo, -x0 / nu);
+  }
+  if (n === 0 && !(Number.isFinite(lo) && Number.isFinite(hi))) return undefined;
+  const open = 2 * std * Math.exp(ln(v.K!) / n);
+  return [Number.isFinite(lo) ? lo : -open, Number.isFinite(hi) ? hi : open];
+}
+
+/**
  * An equilibrium from its starting concentrations, or partial pressures ('p'), and the extent of reaction ξ.
  * K has no units either way: it is relative to c° or p°.
  */
@@ -176,6 +191,19 @@ function iceFormula(kind: 'c' | 'p'): Omit<Formula, 'id' | 'reviewed'> {
   const K = c ? 'K' : 'K_\\mathrm{p}';
   const start = (i: number, name?: SpeciesName) => (c ? `[${texOf(i, name)}]_0` : `p_{${texOf(i, name)},0}`);
   const written = iceLatex(K, start);
+  const std = c ? C_STD : P_STD;
+  const relation = (v: Record<string, number>): readonly [number, number] => {
+    // ln Q = Σ ν_i ln(([X_i]₀ + ν_i ξ)/c°), or pressures over p°; every species must stay positive.
+    let lnQ = 0;
+    for (let i = 1; `nu${i}` in v; i++) {
+      const nu = v[`nu${i}`]!;
+      if (nu === 0) continue;
+      const x = (v[`X0${i}`]! + nu * v.xi!) / std;
+      if (!(x > 0)) return [ln(v.K!), NaN];
+      lnQ += nu * ln(x);
+    }
+    return [ln(v.K!), lnQ];
+  };
   const whole = `${K} = \\prod_i \\left(\\frac{${c ? '[\\mathrm{X}_i]_0' : 'p_{i,0}'} + \\nu_i\\,\\xi}{${c ? 'c' : 'p'}^\\circ}\\right)^{\\nu_i}`;
   return {
     name: c ? 'Equilibrium from initial concentrations (ICE)' : 'Equilibrium from initial partial pressures (ICE)',
@@ -207,33 +235,18 @@ function iceFormula(kind: 'c' | 'p'): Omit<Formula, 'id' | 'reviewed'> {
       coefficient: (i) => `nu${i}`,
       latexFor: c ? written : (nus, names) => written(nus, names) + pStdTex(nus),
     },
-    relation: (v) => {
-      // ln Q = Σ ν_i ln(([X_i]₀ + ν_i ξ)/c°), or pressures over p°; every species must stay positive.
-      let lnQ = 0;
-      for (let i = 1; `nu${i}` in v; i++) {
-        const nu = v[`nu${i}`]!;
-        if (nu === 0) continue;
-        const x = (v[`X0${i}`]! + nu * v.xi!) / (c ? C_STD : P_STD);
-        if (!(x > 0)) return [ln(v.K!), NaN];
-        lnQ += nu * ln(x);
-      }
-      return [ln(v.K!), lnQ];
-    },
-    bracket: (unknown, v) => {
-      if (unknown !== 'xi') return undefined;
-      // Reactants limit how far forward ξ can go, products how far backward.
-      let lo = -Infinity;
-      let hi = Infinity;
-      for (let i = 1; `nu${i}` in v; i++) {
-        const nu = v[`nu${i}`]!;
-        const x0 = v[`X0${i}`]!;
-        if (nu < 0) hi = Math.min(hi, x0 / -nu);
-        if (nu > 0) lo = Math.max(lo, -x0 / nu);
-      }
-      return Number.isFinite(lo) && Number.isFinite(hi) ? [lo, hi] : undefined;
+    relation,
+    bracket: (unknown, v) => (unknown === 'xi' ? extentRange(v, std) : undefined),
+    atLimit: (unknown, v) => {
+      const range = unknown === 'xi' ? extentRange(v, std) : undefined;
+      if (!range || !(range[0] < range[1])) return undefined;
+      // Q rises all the way from one end to the other, so the middle shows which end K is at.
+      const [lnK, lnQ] = relation({ ...v, xi: (range[0] + range[1]) / 2 });
+      const end = lnQ < lnK ? range[1] : range[0];
+      return end === 0 ? undefined : end;
     },
     constraint: (v) => {
-      for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return `ν${SUB[i]} is 0: remove that species instead`;
+      for (let i = 1; `nu${i}` in v; i++) if (v[`nu${i}`] === 0) return tr('ν{0} is 0: remove that species instead', SUB[i]!);
       return null;
     },
     rearranged: {
@@ -287,10 +300,10 @@ function weak(kind: 'acid' | 'base'): Formula[] {
     const out: string[] = [];
     const frac = v[ion]! / v.c!;
     if (frac > 0.05) {
-      out.push(`${ionLabel}/c = ${(100 * frac).toFixed(1)}% > 5%: the approximation c − x ≈ c fails; use the exact expression`);
+      out.push(tr('{0}/c = {1}% > 5%: the approximation c − x ≈ c fails; use the exact expression', ionLabel, (100 * frac).toFixed(1)));
     }
     if (v[ion]! < 1e-6 * C_STD) {
-      out.push(`${ionLabel} is below 10⁻⁶ mol dm⁻³: autoionisation of water is no longer negligible`);
+      out.push(tr('{0} is below 10⁻⁶ mol dm⁻³: autoionisation of water is no longer negligible', ionLabel));
     }
     return out;
   };
@@ -320,7 +333,7 @@ function weak(kind: 'acid' | 'base'): Formula[] {
       vars,
       relation: (v) => [v[Kx]!, (v[ion]! / C_STD) ** 2 / ((v.c! - v[ion]!) / C_STD)],
       bracket: (unknown, v) => (unknown === ion ? [0, v.c!] : undefined),
-      constraint: (v) => (v[ion]! < v.c! ? null : `${ionLabel} must be less than c`),
+      constraint: (v) => (v[ion]! < v.c! ? null : tr('{0} must be less than c', ionLabel)),
       rearranged: {
         [ion]: `${ionTex} = \\dfrac{-${KxTex} + \\sqrt{${KxTex}^2 + 4${KxTex}c}}{2}`,
         [Kx]: `${KxTex} = \\dfrac{${ionTex}^2}{c - ${ionTex}}`,
@@ -329,7 +342,7 @@ function weak(kind: 'acid' | 'base'): Formula[] {
       notes: 'Positive root of the quadratic. Still neglects water autoionisation.',
       warnings: (v) =>
         v[ion]! < 1e-6 * C_STD
-          ? [`${ionLabel} is below 10⁻⁶ mol dm⁻³: autoionisation of water is no longer negligible`]
+          ? [tr('{0} is below 10⁻⁶ mol dm⁻³: autoionisation of water is no longer negligible', ionLabel)]
           : [],
       examples: [{ [Kx]: 1.8e-5, c: 0.01 }],
       reviewed: false,

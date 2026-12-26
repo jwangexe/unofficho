@@ -25,6 +25,7 @@ import Home from '@/features/home/Home';
 import { topicLabel } from '@/features/reagents/ReagentHeader';
 import { Logo } from '@/ui/Logo';
 import { Page } from '@/ui/Page';
+import Worksheets from '@/features/worksheets/Worksheets';
 import PracticePages from '@/features/practice/PracticePages';
 import { PRACTICE, practiceDescription, practicePath } from '@/features/practice/practice';
 import GuidePages from '@/features/guides/GuidePages';
@@ -277,6 +278,7 @@ export function renderPages(): RenderedPage[] {
     { meta: meta('/reagents'), html: render('/reagents', <ReagentIndex />) },
     { meta: meta('/practice'), html: render('/practice', <PracticeRoutes />) },
     { meta: meta('/guides'), html: render('/guides', <GuideRoutes />) },
+    { meta: meta('/worksheets'), html: render('/worksheets', <Worksheets />) },
     ...GUIDE_LIST.map((g) => ({ meta: guideMeta(g), html: render(guidePath(g), <GuideRoutes />) })),
     ...PRACTICE.map((t) => ({ meta: practiceMeta(t), html: render(practicePath(t), <PracticeRoutes />) })),
     ...written().map((p) => ({

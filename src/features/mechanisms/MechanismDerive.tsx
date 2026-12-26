@@ -14,7 +14,7 @@ import {
   type Chip,
   type TermIssue,
 } from '@/engine/derive';
-import { challengeOptions, speciesMath, symbolOrder, symbolTex, type Choice, type Mechanism } from '@/engine/mechanism';
+import { challengeOptions, rateToSubstitute, speciesMath, symbolOrder, symbolTex, type Choice, type Mechanism } from '@/engine/mechanism';
 import { rng } from '@/engine/template';
 import { Tex } from '@/ui/Tex';
 import { texToSpeech } from '@/ui/texSpeech';
@@ -59,7 +59,7 @@ const useDerive = create<{ cards: Record<string, DeriveState>; set: (key: string
 }));
 
 const seg = (on: boolean, tone = 'accent') =>
-  `min-h-9 min-w-9 rounded-lg border px-2 text-sm ${on ? (tone === 'bad' ? 'border-bad bg-bad/15' : 'border-accent bg-accent text-accent-ink') : 'border-border bg-surface-2'}`;
+  `min-h-11 min-w-11 rounded-lg border px-2 text-sm ${on ? (tone === 'bad' ? 'border-bad bg-bad/15' : 'border-accent bg-accent text-accent-ink') : 'border-border bg-surface-2'}`;
 
 function Maths({ children }: { children: string }) {
   return (
@@ -151,6 +151,7 @@ export function MechanismDerive({
   const options = useMemo(() => challengeOptions(mech, choice, rng(seed)) ?? [], [mech, choice, seed]);
   const solving = st.equationsDone && st.mbDone;
   const allSolved = solving && work.equations.size === 0;
+  const fastNote = rateToSubstitute(mech, choice).note;
   const lhs = `${mech.rate.sign === -1 ? '-' : ''}\\frac{\\mathrm{d}${tex(`[${mech.rate.species}]`)}}{\\mathrm{d}t}`;
   const xTex = (x: string, power = 1) => `${tex(x)}${power === 1 ? '' : `^{${power}}`}`;
 
@@ -208,8 +209,8 @@ export function MechanismDerive({
                   const issue = issues.find((x) => x.index === i);
                   return (
                     <li key={i}>
-                      <div className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <span className="min-w-32 flex-1">
                           <span className="block text-xs text-muted">{term.label}</span>
                           <span className="block overflow-x-auto overflow-y-hidden">
                             <Tex>{term.tex}</Tex>
@@ -400,6 +401,11 @@ export function MechanismDerive({
               <Tex>{`${lhs} = ${polyTex(work.rate.num, tex, order)}`}</Tex>,
             )}
           </p>
+          {fastNote && (
+            <p className="text-sm text-muted">
+              <RichText>{`${fastNote}.`}</RichText>
+            </p>
+          )}
           <div className="grid gap-2" role="group" aria-label={tr('Rate laws')}>
             {options.map((o, i) => {
               const done = st.finalPick !== undefined;

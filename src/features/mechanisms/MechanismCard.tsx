@@ -91,6 +91,8 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
   };
 
   const finishDerive = (score: number, meta: Record<string, unknown>) => {
+    // Blocks and steps each keep their own working, so a card can be finished in both: only the first counts.
+    if (usePicks.getState().derived[key]) return;
     usePicks.getState().finishDerive(key);
     void answer({
       itemId: itemId.mech(mech.id),
@@ -128,7 +130,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             aria-pressed={style === s}
             disabled={picked !== undefined || derived}
             onClick={() => usePicks.getState().setStyle(s)}
-            className={`min-h-10 rounded-lg text-sm font-medium disabled:opacity-60 ${style === s ? 'bg-accent text-accent-ink' : 'text-muted'}`}
+            className={`min-h-11 rounded-lg text-sm font-medium disabled:opacity-60 ${style === s ? 'bg-accent text-accent-ink' : 'text-muted'}`}
           >
             {s === 'derive' ? tr('Derive it') : tr('Pick the rate law')}
           </button>
@@ -212,7 +214,16 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
               }
             />
           }
-          rest={done && explore}
+          rest={
+            done && (
+              <>
+                <p className="rounded-2xl border border-border p-4 text-sm leading-relaxed">
+                  <RichText>{mech.explanation}</RichText>
+                </p>
+                {explore}
+              </>
+            )
+          }
         />
       ) : (
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">

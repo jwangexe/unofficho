@@ -61,10 +61,34 @@ describe('past IChO papers', () => {
       .filter((t) => !NOT_DATA[t.id])
       .flatMap((t) => {
         const text = t.wordings[0]!.replace(/\\ce\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
-        const found = text.match(/\d[\d.]*(?:\\?%| percent|\\[ ,]\\mathrm\{(?:[mk]?g|[cd]?m\^3|m?mol)\})/g);
+        const found = text.match(/\d[\d.]*(?:\\?%| percent| litres?|\\[ ,]\\mathrm\{(?:[mk]?g|[cd]?m\^3|m?mol)\})/g);
         return found ? [`${t.id}: ${found.join(', ')}`] : [];
       });
     expect(typed).toEqual([]);
+  });
+
+  it('compare with the official answer closely enough to notice one half or twice as big', () => {
+    const blind = problems.flatMap((p) =>
+      p.tasks.flatMap((t) => {
+        const r = instantiate(t, 1);
+        if (!r.ok) throw new Error(r.error.message);
+        const ours = fromSI(r.value.expected.value, t.answer.unit, r.value.expected.kind);
+        const { value, within = 0.02 } = p.official[t.id]!;
+        return relClose(ours / 2, value, within) && relClose(ours * 2, value, within) ? [t.id] : [];
+      }),
+    );
+    expect(blind).toEqual([]);
+  });
+
+  it.runIf(!only || only === '1977')('1977 task 6.1 gives the volume its own numbers do, a tenth of the printed one', () => {
+    const p = problems.find((x) => x.id === 'icho-1977-6')!;
+    const r = instantiate(p.tasks[0]!, 1);
+    if (!r.ok) throw new Error(r.error.message);
+    const V = fromSI(r.value.expected.value, 'cm3');
+    // 50 cm³ × 0.1 less 16 cm³ × 0.15 is 2.6 mmol, at 20 °C and 102 658 Pa. The solution prints 617 cm³.
+    expect(V).toBeCloseTo(((2.6e-3 * 8.314 * 293.15) / 102658) * 1e6, 1);
+    expect(relClose(V * 10, 617, 0.001)).toBe(true);
+    expect(p.official['icho-1977-6-1']!.within ?? 0.02).toBeLessThanOrEqual(0.02);
   });
 
   for (const p of problems) {

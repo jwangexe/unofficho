@@ -1,4 +1,5 @@
 /** Calls to the Worker's account and progress routes (worker/auth.ts, worker/progress.ts). */
+import type { LevelId } from '@/data/levels/types';
 import { tr } from '@/i18n';
 
 export interface User {
@@ -12,6 +13,10 @@ export interface User {
   emailVerified: boolean;
   hasPassword: boolean;
   google: boolean;
+  /** The site's owner. Absent from a copy kept on the device before there were admins. */
+  admin?: boolean;
+  /** Levels this account may review questions at (/review). */
+  reviewLevels?: LevelId[];
 }
 
 /** `status` 0: no answer from the server (offline, or a build without the Worker such as `vite preview`). */

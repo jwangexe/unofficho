@@ -33,6 +33,12 @@ export function templateAt(t: CalcTemplate, level: LevelId): CalcTemplate {
   return out;
 }
 
+/** Formulas whose K is relative to c° or p° at every level. */
+const OWN: Record<string, Standard> = { 'ksp-solubility': 'c°', ice: 'c°', 'ice-p': 'p°' };
+
 /** What K is relative to in this version of a question (from `templateAt`); undefined where K carries units. */
-export const standardOf = (t: CalcTemplate): Standard | undefined =>
-  t.reference.some((n) => isFormulaNode(n) && n.formula.endsWith('-std')) ? t.standardK?.relativeTo : undefined;
+export const standardOf = (t: CalcTemplate): Standard | undefined => {
+  const used = t.reference.filter(isFormulaNode).map((n) => n.formula);
+  if (used.some((f) => f.endsWith('-std'))) return t.standardK?.relativeTo;
+  return used.map((f) => OWN[f]).find(Boolean);
+};

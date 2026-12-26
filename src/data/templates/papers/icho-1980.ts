@@ -46,10 +46,11 @@ const papers: PaperProblem[] = [
           lambda: { label: 'λ', value: 253.6, unit: 'nm', sig: 4 },
           P: { label: 'P(lamp)', value: 10, unit: 'W', sig: 2 },
           f: { label: 'fraction absorbed', value: 2, unit: '%', sig: 1 },
+          V: { label: 'V(vessel)', value: 10, unit: 'dm3', sig: 2 },
           t: { label: 't', value: 2.5, unit: 's', sig: 2 },
           n: { label: 'n(HCl)', value: 65, unit: 'mmol', sig: 2 },
         },
-        text: 'The mixture is irradiated with a mercury UV lamp of wavelength {lambda} and a power input of {P}. {f} of the energy supplied is absorbed by the gas mixture, which is in a 10 litre vessel. Within {t} of irradiation, {n} of $\\ce{HCl}$ is formed. How large is the quantum yield, the number of product molecules per absorbed photon?',
+        text: 'The mixture is irradiated with a mercury UV lamp of wavelength {lambda} and a power input of {P}. {f} of the energy supplied is absorbed by the gas mixture, which is in a vessel of volume {V}. Within {t} of irradiation, {n} of $\\ce{HCl}$ is formed. How large is the quantum yield, the number of product molecules per absorbed photon?',
         reference: [
           { id: 'Pa', label: 'power absorbed', op: 'mul', inputs: ['g.P', 'g.f'] },
           { id: 'Et', label: 'energy absorbed', op: 'mul', inputs: ['n.Pa', 'g.t'] },

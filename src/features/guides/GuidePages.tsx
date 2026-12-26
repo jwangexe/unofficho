@@ -179,13 +179,20 @@ export function GuideView({ g }: { g: Guide }) {
       </Section>
 
       {g.level === 'gcse' && <BoardTable />}
+      {g.level === 'gcse' && (
+        <p className="mt-3">
+          <Link to="/worksheets" className={`${link} inline-flex min-h-11 items-center`}>
+            Teachers: print a worksheet with answers
+          </Link>
+        </p>
+      )}
 
       {practice.length > 0 && (
         <Section title={`${scope.name} question types (${practice.length})`}>
           <ul className="space-y-1">
             {practice.map((t) => (
               <li key={t.id}>
-                <Link to={practicePath(t)} className={link}>
+                <Link to={practicePath(t)} className={`inline-flex min-h-11 items-center ${link}`}>
                   {t.title}
                 </Link>
               </li>
@@ -199,7 +206,7 @@ export function GuideView({ g }: { g: Guide }) {
           <ul className="space-y-1">
             {book.map((p) => (
               <li key={p.id}>
-                <Link to={`/book/${p.id}`} className={link}>
+                <Link to={`/book/${p.id}`} className={`inline-flex min-h-11 items-center ${link}`}>
                   {p.title}
                 </Link>
               </li>
@@ -223,7 +230,7 @@ export function GuideView({ g }: { g: Guide }) {
         <ul className="space-y-1">
           {GUIDE_LIST.filter((o) => o.slug !== g.slug).map((o) => (
             <li key={o.slug}>
-              <Link to={guidePath(o)} className={link}>
+              <Link to={guidePath(o)} className={`inline-flex min-h-11 items-center ${link}`}>
                 {o.title}
               </Link>
             </li>

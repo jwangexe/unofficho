@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <Page title="Privacy">
       <div className="space-y-3 text-sm leading-relaxed text-muted">
-        <p>Last updated 22 December 2026.</p>
+        <p>Last updated 27 December 2026.</p>
         <p>
           UnoffIChO needs an account for practice, so your progress follows you between your phone and your computer. This page lists
           everything that account stores.
@@ -20,7 +20,10 @@ export default function Privacy() {
 
         <h2 className={h2}>What is stored</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Your email address and the name you chose. The name is only shown to you.</li>
+          <li>
+            Your email address, the name you chose and when you made the account. The name is only shown to you, unless you review questions
+            (below).
+          </li>
           <li>The country you chose, and whether we have asked. You can change it in Settings.</li>
           <li>How you found UnoffIChO, if you told us. It is only counted in totals.</li>
           <li>
@@ -28,15 +31,28 @@ export default function Privacy() {
             your account instead.
           </li>
           <li>
-            Your progress: your answers, when each question is next due, which lessons and past-paper questions you have done, your level
-            and your settings.
+            Your progress: your answers, the kind of mistake in a wrong one, when each question is next due, which lessons and past-paper
+            questions you have done, your level, your settings and when each was last changed, and the questions you flagged, with your
+            notes.
           </li>
-          <li>Which devices are signed in, so you stay signed in until you sign out.</li>
+          <li>Which devices are signed in, so you stay signed in for 60 days or until you sign out.</li>
           <li>
             How long you use the app each day: the minutes it is open, in front and in use while you are signed in. Only the daily total is
             sent, not which pages you opened.
           </li>
+          <li>
+            If the author has asked you to review questions: which levels you review, and what you say about each question. The author sees
+            these with your name and email.
+          </li>
+          <li>
+            When an account is made, a password reset is asked for or a suggestion is sent, a scrambled form of your network address, to
+            stop too many at once. It counts for an hour, and is not linked to your account.
+          </li>
         </ul>
+        <p>
+          A suggestion is stored apart from your account: its type, your message, the name or contact you add if you want a reply, the page
+          you sent it from and the time. Deleting your account does not delete it; send another to ask for that.
+        </p>
 
         <h2 className={h2}>What it is used for</h2>
         <p>

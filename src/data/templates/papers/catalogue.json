@@ -1,0 +1,1458 @@
+[
+  {"id":"icho-2023-1","year":2023,"number":1,"title":"Molecular imaging","tasks":[
+    {"id":"icho-2023-1-3a","title":"IChO 2023, 1.3a: Missing technetium potential","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-1-3b","title":"IChO 2023, 1.3b: Missing rhenium potential","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-1-8","title":"IChO 2023, 1.8: Amount of technetium-99m in an eluate","topic":"kinetics","levels":["icho"],"formulas":["half-life-first","particles"]},
+    {"id":"icho-2023-1-9","title":"IChO 2023, 1.9: Waiting for the activity to fall","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]}
+  ]},
+  {"id":"icho-2023-2","year":2023,"number":2,"title":"Electrochemical carbon dioxide reduction","tasks":[
+    {"id":"icho-2023-2-2","title":"IChO 2023, 2.2: Standard cell potential for ethanol formation","topic":"electro","levels":["icho"],"formulas":["gibbs","gibbs-emf"]},
+    {"id":"icho-2023-2-5","title":"IChO 2023, 2.5: Faradaic efficiency of the metal deposition","topic":"electro","levels":["icho"],"formulas":["moles-mass","charge"]},
+    {"id":"icho-2023-2-6a","title":"IChO 2023, 2.6a: Current density for ethanol","topic":"electro","levels":["icho"],"formulas":["moles-mass","faraday","charge"]},
+    {"id":"icho-2023-2-6b","title":"IChO 2023, 2.6b: Current density for propanol","topic":"electro","levels":["icho"],"formulas":["moles-mass","faraday","charge"]},
+    {"id":"icho-2023-2-7","title":"IChO 2023, 2.7: Volume of hydrogen by-product","topic":"electro","levels":["icho"],"formulas":["charge","faraday","ideal-gas"]}
+  ]},
+  {"id":"icho-2023-3","year":2023,"number":3,"title":"Artificial photosynthesis","tasks":[
+    {"id":"icho-2023-3-1","title":"IChO 2023, 3.1: Enthalpy of forming aqueous protons","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-3-2a","title":"IChO 2023, 3.2a: Entropy of water splitting","topic":"thermo","levels":["icho"],"formulas":["gibbs-emf","gibbs"]},
+    {"id":"icho-2023-3-2b","title":"IChO 2023, 3.2b: Thermoneutral voltage","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-3-6a","title":"IChO 2023, 3.6a: Cell potential for water oxidation","topic":"electro","levels":["icho"],"formulas":["ecell"]},
+    {"id":"icho-2023-3-6b","title":"IChO 2023, 3.6b: Cell potential for water reduction","topic":"electro","levels":["icho"],"formulas":["ecell"]},
+    {"id":"icho-2023-3-8a","title":"IChO 2023, 3.8a: Photons needed per second","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-3-8b","title":"IChO 2023, 3.8b: Chlorophyll concentration needed","topic":"other","levels":["icho"],"formulas":["beer-lambert"]}
+  ]},
+  {"id":"icho-2023-4","year":2023,"number":4,"title":"Fluorinated and hypervalent compounds","tasks":[
+    {"id":"icho-2023-4-9","title":"IChO 2023, 4.9: Rotation around the C–I bond","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]}
+  ]},
+  {"id":"icho-2023-5","year":2023,"number":5,"title":"Hydrodesulfurisation","tasks":[
+    {"id":"icho-2023-5-3a","title":"IChO 2023, 5.3a: Abundance of doubly deuterated hydrogen sulfide","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-5-3b","title":"IChO 2023, 5.3b: Abundance of singly deuterated hydrogen sulfide","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-5-4","title":"IChO 2023, 5.4: Exchanged surface sulfur","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-2023-5-5","title":"IChO 2023, 5.5: Radius of the particles","topic":"stoich","levels":["icho"],"formulas":["moles-mass","particles"]},
+    {"id":"icho-2023-5-6","title":"IChO 2023, 5.6: Diffusion coefficient of sulfur","topic":"kinetics","levels":["icho"],"formulas":["moles-mass","particles"]}
+  ]},
+  {"id":"icho-2023-6","year":2023,"number":6,"title":"Direct conversion of methane to methanol","tasks":[
+    {"id":"icho-2023-6-2","title":"IChO 2023, 6.2: Percentage of copper that reacted","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-2023-6-8","title":"IChO 2023, 6.8: Rate constant for the S2 sites","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2023-7","year":2023,"number":7,"title":"Enzyme kinetics","tasks":[
+    {"id":"icho-2023-7-5a","title":"IChO 2023, 7.5a: Turnover number for substrate A","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-7-5b","title":"IChO 2023, 7.5b: Dissociation rate constant for substrate C","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-7-5c","title":"IChO 2023, 7.5c: Michaelis constant for substrate C","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-7-5d","title":"IChO 2023, 7.5d: Michaelis constant for substrates A and B","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-7-5e","title":"IChO 2023, 7.5e: Dissociation rate constant for substrate B","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2023-7-5f","title":"IChO 2023, 7.5f: Binding rate constant for substrates A and B","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2022-1","year":2022,"number":1,"title":"Rapid and visual nucleic acid testing for COVID-19","tasks":[
+    {"id":"icho-2022-1-3","title":"IChO 2022, 1.3: Gold atoms in one nanoparticle","topic":"stoich","levels":["icho"],"formulas":["moles-mass","particles"]},
+    {"id":"icho-2022-1-4","title":"IChO 2022, 1.4: Molar absorptivity of the nanoparticles","topic":"other","levels":["icho"],"formulas":["moles-mass","concentration","beer-lambert"]},
+    {"id":"icho-2022-1-5","title":"IChO 2022, 1.5: Viral nucleic acid by standard addition","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2022-2","year":2022,"number":2,"title":"Chromium in ancient and modern times","tasks":[
+    {"id":"icho-2022-2-3","title":"IChO 2022, 2.3: Iron(III) in the B sites of a spinel","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2022-2-8","title":"IChO 2022, 2.8: Crystal field stabilisation of chromium(II)","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2022-2-9","title":"IChO 2022, 2.9: Magnetic moment of chromium(II)","topic":"other","levels":["icho"],"formulas":["spin-only"]}
+  ]},
+  {"id":"icho-2022-3","year":2022,"number":3,"title":"Capture and transformation of carbon dioxide","tasks":[
+    {"id":"icho-2022-3-6","title":"IChO 2022, 3.6: Rate of carbon dioxide release in a cell","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2022-3-9","title":"IChO 2022, 3.9: Inner surface area of ZIF-8","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2022-3-10a","title":"IChO 2022, 3.10a: Porosity of ZIF-8","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2022-3-10b","title":"IChO 2022, 3.10b: Pore volume of ZIF-8","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2022-4","year":2022,"number":4,"title":"A new journey for ancient sulfur","tasks":[
+    {"id":"icho-2022-4-3","title":"IChO 2022, 4.3: Sulfur lost as sulfur dioxide","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-2022-4-5","title":"IChO 2022, 4.5: Mass ratio of the electrode materials","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2022-4-6","title":"IChO 2022, 4.6: Playing time on a lithium-sulfur battery","topic":"electro","levels":["icho"],"formulas":["moles-mass","faraday"]},
+    {"id":"icho-2022-4-8","title":"IChO 2022, 4.8: Ratio of two conformers","topic":"equilibrium","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2022-4-9","title":"IChO 2022, 4.9: Apparent dissociation constant","topic":"equilibrium","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2022-4-11","title":"IChO 2022, 4.11: Lithium electrode potential in another solvent","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2022-4-12","title":"IChO 2022, 4.12: Lithium sulfide from a polysulfide mixture","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-2022-5","year":2022,"number":5,"title":"Interconversion among nitrogen oxides","tasks":[
+    {"id":"icho-2022-5-3","title":"IChO 2022, 5.3: Rate constant at another temperature","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]},
+    {"id":"icho-2022-5-4","title":"IChO 2022, 5.4: Equilibrium constant of nitrogen monoxide oxidation","topic":"thermo","levels":["icho"],"formulas":["gibbs","gibbs-k"]},
+    {"id":"icho-2022-5-5","title":"IChO 2022, 5.5: Internal energy change","topic":"thermo","levels":["icho"],"formulas":["dh-du"]},
+    {"id":"icho-2022-5-6","title":"IChO 2022, 5.6: Rate constant of the reverse reaction","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2022-5-7","title":"IChO 2022, 5.7: Total pressure at equilibrium","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2021-1","year":2021,"number":1,"title":"Hydrogen at a metal surface","tasks":[
+    {"id":"icho-2021-1-4","title":"IChO 2021, 1.4: Rate of absorption per unit area","topic":"kinetics","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-2021-1-5","title":"IChO 2021, 1.5: Rate constant for absorption","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2021-2","year":2021,"number":2,"title":"Isotope time capsule","tasks":[
+    {"id":"icho-2021-2-1","title":"IChO 2021, 2.1: Equilibrium constant at very high temperature","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-2-2","title":"IChO 2021, 2.2: Enthalpy change from molecular vibrations","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-2-3","title":"IChO 2021, 2.3: Change of the molar ratio of D₂","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-2-4","title":"IChO 2021, 2.4: Temperature from fossil plankton","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2021-3","year":2021,"number":3,"title":"Lambert–Beer law?","tasks":[
+    {"id":"icho-2021-3-1","title":"IChO 2021, 3.1: Ratio of absorption coefficients","topic":"equilibrium","levels":["icho"],"formulas":["ph","ice"]}
+  ]},
+  {"id":"icho-2021-4","year":2021,"number":4,"title":"The redox chemistry of zinc","tasks":[
+    {"id":"icho-2021-4-1a","title":"IChO 2021, 4.1a: Lower end of the pH range","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-4-1b","title":"IChO 2021, 4.1b: Upper end of the pH range","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-4-2","title":"IChO 2021, 4.2: Percentage of zinc precipitated","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-4-3","title":"IChO 2021, 4.3: Upper limit for the pressure of water vapour","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2021-4-4","title":"IChO 2021, 4.4: Change in mass of the anode","topic":"electro","levels":["icho"],"formulas":["charge","faraday","moles-mass"]},
+    {"id":"icho-2021-4-5","title":"IChO 2021, 4.5: Zinc-air battery on Mt. Fuji","topic":"electro","levels":["icho"],"formulas":["gibbs-emf","nernst"]},
+    {"id":"icho-2021-4-6","title":"IChO 2021, 4.6: Gibbs energy of dehydration of zinc hydroxide","topic":"electro","levels":["icho"],"formulas":["gibbs-k","gibbs-emf"]}
+  ]},
+  {"id":"icho-2021-5","year":2021,"number":5,"title":"Mysterious silicon","tasks":[
+    {"id":"icho-2021-5-2a","title":"IChO 2021, 5.2a: Aromatic stabilisation energy of benzene","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-5-2b","title":"IChO 2021, 5.2b: Aromatic stabilisation energy of a disilabenzene","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-5-3","title":"IChO 2021, 5.3: Enthalpy of isomerisation","topic":"thermo","levels":["icho"],"formulas":["vant-hoff"]},
+    {"id":"icho-2021-5-6a","title":"IChO 2021, 5.6a: Mass of sodium chloride produced","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration"]},
+    {"id":"icho-2021-5-6b","title":"IChO 2021, 5.6b: Mass of sodium hexafluorosilicate used","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration"]},
+    {"id":"icho-2021-5-7","title":"IChO 2021, 5.7: Mass of chlorotrifluoromethane generated","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-2021-6","year":2021,"number":6,"title":"The solid-state chemistry of transition metals","tasks":[
+    {"id":"icho-2021-6-1a","title":"IChO 2021, 6.1a: Crystal-field stabilisation of chromium(II)","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-6-1b","title":"IChO 2021, 6.1b: Crystal-field stabilisation of cobalt(II)","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-6-2","title":"IChO 2021, 6.2: Distribution coefficient of cobalt(II)","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-6-4a","title":"IChO 2021, 6.4a: Water of crystallisation in complex B","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-6-4b","title":"IChO 2021, 6.4b: Squarate ions in complex B","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-6-5","title":"IChO 2021, 6.5: Cu–O length along the z-axis","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-6-7","title":"IChO 2021, 6.7: Percentage of strontium","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2021-6-9","title":"IChO 2021, 6.9: Side of a cubic unit cell","topic":"other","levels":["icho"],"formulas":["unit-cell-density"]},
+    {"id":"icho-2021-6-10","title":"IChO 2021, 6.10: Carbon dioxide molecules per pore","topic":"stoich","levels":["icho"],"formulas":["moles-mass","ideal-gas"]}
+  ]},
+  {"id":"icho-2020-5","year":2020,"number":5,"title":"Konya, carrot, beta-carotene, vitamin A, immune system, vision","tasks":[
+    {"id":"icho-2020-5-2a","title":"IChO 2020, 5.2a: Lowest energy level in a one-dimensional box","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-5-2b","title":"IChO 2020, 5.2b: Second energy level in a one-dimensional box","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-5-5","title":"IChO 2020, 5.5: Total π-energy of the molecule","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-5-6","title":"IChO 2020, 5.6: Transition wavelength in a one-dimensional box","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2020-5-7a","title":"IChO 2020, 5.7a: Highest occupied level in a two-dimensional box","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-5-7b","title":"IChO 2020, 5.7b: Lowest unoccupied level in a two-dimensional box","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-5-7c","title":"IChO 2020, 5.7c: Transition wavelength in a two-dimensional box","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2020-5-8","title":"IChO 2020, 5.8: Box length that matches the experiment","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]}
+  ]},
+  {"id":"icho-2020-6","year":2020,"number":6,"title":"Thermodynamics through an interstellar journey","tasks":[
+    {"id":"icho-2020-6-1","title":"IChO 2020, 6.1: Enthalpy of sublimation of boric acid","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-6-2a","title":"IChO 2020, 6.2a: Internal energy change of reaction (2)","topic":"thermo","levels":["icho"],"formulas":["dh-du"]},
+    {"id":"icho-2020-6-3a","title":"IChO 2020, 6.3a: Work produced by the heat engine","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-6-3b","title":"IChO 2020, 6.3b: Heat released to the cold sink","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-6-4","title":"IChO 2020, 6.4: Efficiency of the heat engine","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-6-5a","title":"IChO 2020, 6.5a: Entropy change of the isothermal expansion","topic":"thermo","levels":["icho"],"formulas":["entropy-qrev"]},
+    {"id":"icho-2020-6-5b","title":"IChO 2020, 6.5b: Entropy change of the isothermal compression","topic":"thermo","levels":["icho"],"formulas":["entropy-qrev"]},
+    {"id":"icho-2020-6-6a","title":"IChO 2020, 6.6a: Gibbs energy change of the isothermal expansion","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2020-6-6b","title":"IChO 2020, 6.6b: Gibbs energy change of the isothermal compression","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2020-6-7","title":"IChO 2020, 6.7: Ratio of the pressures at A and B","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-6-8","title":"IChO 2020, 6.8: Hydrogen produced for one cycle of the engine","topic":"thermo","levels":["icho"],"formulas":["mole-ratio"]},
+    {"id":"icho-2020-6-9a","title":"IChO 2020, 6.9a: Equilibrium constant at 8930 K","topic":"equilibrium","levels":["icho"],"formulas":["ideal-gas","kp-std"]},
+    {"id":"icho-2020-6-9b","title":"IChO 2020, 6.9b: Equilibrium constant at 9005 K","topic":"equilibrium","levels":["icho"],"formulas":["ideal-gas","kp-std"]},
+    {"id":"icho-2020-6-10a","title":"IChO 2020, 6.10a: Standard Gibbs energy change at 8930 K","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2020-6-10b","title":"IChO 2020, 6.10b: Standard Gibbs energy change at 9005 K","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2020-6-11a","title":"IChO 2020, 6.11a: Standard Gibbs energy change at 298 K","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2020-6-11b","title":"IChO 2020, 6.11b: Standard enthalpy change of the combustion","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2020-6-11c","title":"IChO 2020, 6.11c: Standard entropy change of the combustion","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-6-13a","title":"IChO 2020, 6.13a: Enthalpy of formation of steam","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-6-13b","title":"IChO 2020, 6.13b: Standard entropy of steam","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2020-7","year":2020,"number":7,"title":"Phthalocyanines","tasks":[
+    {"id":"icho-2020-7-9","title":"IChO 2020, 7.9: Energy to excite triplet oxygen","topic":"other","levels":["icho"],"formulas":["photon-molar"]}
+  ]},
+  {"id":"icho-2020-8","year":2020,"number":8,"title":"Boron compounds and hydrogen storage","tasks":[
+    {"id":"icho-2020-8-4a","title":"IChO 2020, 8.4a: Hydrogen content of sodium borohydride","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-8-4b","title":"IChO 2020, 8.4b: Hydrogen content of ammonia borane","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-8-14","title":"IChO 2020, 8.14: Turnover frequency of the catalyst","topic":"kinetics","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-2020-8-17","title":"IChO 2020, 8.17: Density of a copper–platinum alloy","topic":"other","levels":["icho"],"formulas":["unit-cell-density"]}
+  ]},
+  {"id":"icho-2020-9","year":2020,"number":9,"title":"Quantification of heavy metal ions","tasks":[
+    {"id":"icho-2020-9-3","title":"IChO 2020, 9.3: Scan rate","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2020-9-4","title":"IChO 2020, 9.4: Standard potential of the silver chloride electrode","topic":"electro","levels":["icho"],"formulas":["nernst"]},
+    {"id":"icho-2020-9-7","title":"IChO 2020, 9.7: Concentration of nickel in the wastewater","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration"]},
+    {"id":"icho-2020-9-8","title":"IChO 2020, 9.8: Lowest pH at which nickel sulfide precipitates","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration"]}
+  ]},
+  {"id":"icho-2019-2","year":2019,"number":2,"title":"Hydrogen production by water-splitting","tasks":[
+    {"id":"icho-2019-2-2","title":"IChO 2019, 2.2: Gibbs energy of water splitting","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2019-2-4","title":"IChO 2019, 2.4: Minimum voltage for water splitting","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2019-2-5","title":"IChO 2019, 2.5: Efficiency of electrolysis","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2019-2-6a","title":"IChO 2019, 2.6a: Light that activates titanium dioxide","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2019-2-6b","title":"IChO 2019, 2.6b: Light that activates cadmium sulfide","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2019-2-6c","title":"IChO 2019, 2.6c: Light that activates silicon","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2019-2-9","title":"IChO 2019, 2.9: Efficiency of direct photocatalysis","topic":"thermo","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-2019-2-10","title":"IChO 2019, 2.10: Efficiency of indirect photo-electrolysis","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2019-3","year":2019,"number":3,"title":"About silver chloride","tasks":[
+    {"id":"icho-2019-3-2","title":"IChO 2019, 3.2: Solubility of silver chloride","topic":"equilibrium","levels":["icho"],"formulas":["p-function","ksp-solubility"]},
+    {"id":"icho-2019-3-4","title":"IChO 2019, 3.4: Dissolving silver chloride in ammonia","topic":"equilibrium","levels":["icho"],"formulas":["p-function"]},
+    {"id":"icho-2019-3-5","title":"IChO 2019, 3.5: Stoichiometry of the ammonia complex","topic":"equilibrium","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-2019-3-7","title":"IChO 2019, 3.7: Seawater in a silver bowl","topic":"electro","levels":["icho"],"formulas":["ecell","gibbs-emf","gibbs-k","p-function"]},
+    {"id":"icho-2019-3-10","title":"IChO 2019, 3.10: Chloride by the Mohr method","topic":"stoich","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-2019-3-11","title":"IChO 2019, 3.11: When silver chloride starts to precipitate","topic":"equilibrium","levels":["icho"],"formulas":["p-function","dilution","kc-std"]},
+    {"id":"icho-2019-3-12","title":"IChO 2019, 3.12: Chloride left at the end point","topic":"equilibrium","levels":["icho"],"formulas":["dilution","p-function","kc-std"]}
+  ]},
+  {"id":"icho-2019-4","year":2019,"number":4,"title":"From gunpowder to the discovery of iodine","tasks":[
+    {"id":"icho-2019-4-1a","title":"IChO 2019, 4.1a: The metal in nitrate A","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2019-4-1b","title":"IChO 2019, 4.1b: The metal in nitrate B: lowest molar mass","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2019-4-1c","title":"IChO 2019, 4.1c: The metal in nitrate B: highest molar mass","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2019-4-2","title":"IChO 2019, 4.2: Composition of the nitrate mixture","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-2019-4-3","title":"IChO 2019, 4.3: Identifying the precipitate","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]},
+    {"id":"icho-2019-4-7","title":"IChO 2019, 4.7: Mass of iodine","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration","mole-ratio"]},
+    {"id":"icho-2019-4-8","title":"IChO 2019, 4.8: Equilibrium constant of triiodide","topic":"equilibrium","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass","kc-std"]}
+  ]},
+  {"id":"icho-2019-5","year":2019,"number":5,"title":"Azobenzene–β-cyclodextrin complexes for the formation of nanomachines","tasks":[
+    {"id":"icho-2019-5-6","title":"IChO 2019, 5.6: Association constant of the trans complex","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2019-5-9","title":"IChO 2019, 5.9: Association constant of the cis complex","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2019-6","year":2019,"number":6,"title":"Characterisation of a block-copolymer","tasks":[
+    {"id":"icho-2019-6-2","title":"IChO 2019, 6.2: Degree of polymerisation of the first block","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2019-6-5","title":"IChO 2019, 6.5: Molar mass of the copolymer","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2019-6-7","title":"IChO 2019, 6.7: Second block from size-exclusion chromatography","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2013-1","year":2013,"number":1,"title":"Clathrate gun","tasks":[
+    {"id":"icho-2013-1-1","title":"IChO 2013, 1.1: Composition of a methane hydrate","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-2013-1-3","title":"IChO 2013, 1.3: Decomposition pressure below freezing","topic":"thermo","levels":["icho"],"formulas":["clausius-clapeyron"]},
+    {"id":"icho-2013-1-4","title":"IChO 2013, 1.4: Least depth of water for a stable hydrate","topic":"thermo","levels":["icho"],"formulas":["clausius-clapeyron"]},
+    {"id":"icho-2013-1-5","title":"IChO 2013, 1.5: Temperature of Lake Baikal","topic":"thermo","levels":["icho"],"formulas":["clausius-clapeyron"]},
+    {"id":"icho-2013-1-6","title":"IChO 2013, 1.6: Heating the atmosphere by burning methane","topic":"thermo","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-2013-2","year":2013,"number":2,"title":"Break down photosynthesis: the Hill reaction","tasks":[
+    {"id":"icho-2013-2-3a","title":"IChO 2013, 2.3a: Ratio of iron to oxygen","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2013-2-3c","title":"IChO 2013, 2.3c: Gibbs energy of the Hill reaction","topic":"electro","levels":["icho"],"formulas":["gibbs-emf","gibbs-q"]},
+    {"id":"icho-2013-2-4b","title":"IChO 2013, 2.4b: Chlorophyll molecules for each oxygen molecule","topic":"stoich","levels":["icho"],"formulas":["moles-mass","ideal-gas"]},
+    {"id":"icho-2013-2-5","title":"IChO 2013, 2.5: Quantum requirement of the Hill reaction","topic":"other","levels":["icho"],"formulas":["photon-molar","ideal-gas"]}
+  ]},
+  {"id":"icho-2013-3","year":2013,"number":3,"title":"Meerwein-Schmidt-Ponndorf-Verley reaction","tasks":[
+    {"id":"icho-2013-3-1a","title":"IChO 2013, 3.1a: Excess of isopropanol for a high yield","topic":"equilibrium","levels":["icho"],"formulas":["gibbs","gibbs-k"]},
+    {"id":"icho-2013-3-4","title":"IChO 2013, 3.4: Enantiomeric excess with an impure catalyst","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2013-4","year":2013,"number":4,"title":"A simple inorganic experiment","tasks":[
+    {"id":"icho-2013-4-1a","title":"IChO 2013, 4.1a: Molar mass of the metal X","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2013-4-1b","title":"IChO 2013, 4.1b: Molar mass of compound A","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2013-4-2","title":"IChO 2013, 4.2: Mass of C that holds one mole of silver","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2013-4-3","title":"IChO 2013, 4.3: Molar mass of compound D","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2013-5","year":2013,"number":5,"title":"Simple estimates of graphene properties","tasks":[
+    {"id":"icho-2013-5-1","title":"IChO 2013, 5.1: Specific surface area of graphene","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2013-5-2a","title":"IChO 2013, 5.2a: Mass of nitrogen adsorbed on graphene","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2013-5-2b","title":"IChO 2013, 5.2b: Volume of the desorbed nitrogen","topic":"stoich","levels":["icho"],"formulas":["moles-mass","ideal-gas"]},
+    {"id":"icho-2013-5-3","title":"IChO 2013, 5.3: Tetrachloromethane adsorbed on graphene","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2013-5-4","title":"IChO 2013, 5.4: Least ethane a graphene sensor detects","topic":"equilibrium","levels":["icho"],"formulas":["particles"]}
+  ]},
+  {"id":"icho-2013-7","year":2013,"number":7,"title":"Diverse permanganatometry","tasks":[
+    {"id":"icho-2013-7-3d","title":"IChO 2013, 7.3d: Crotonic acid by the cyanide method","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-2013-7-4","title":"IChO 2013, 7.4: Crotonic acid by the iodide method","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-2013-7-5a","title":"IChO 2013, 7.5a: Equivalent mass of the precipitate","topic":"stoich","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-2013-7-5b","title":"IChO 2013, 7.5b: Mass of tin in the sample","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-2013-8","year":2013,"number":8,"title":"Unique life of archaea","tasks":[
+    {"id":"icho-2013-8-2","title":"IChO 2013, 8.2: Molar mass of gas A","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2013-8-4a","title":"IChO 2013, 8.4a: Oxygen atoms in the amino acid X","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2013-8-4b","title":"IChO 2013, 8.4b: Hydrogen atoms in the amino acid X","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2012-1","year":2012,"number":1,"title":"Boron hydrides and other boron compounds","tasks":[
+    {"id":"icho-2012-1-1a","title":"IChO 2012, 1.1a: Boron atoms in hydride A","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-1-1b","title":"IChO 2012, 1.1b: Hydrogen atoms in hydride B","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-1-4","title":"IChO 2012, 1.4: Strength of the boron-boron bond","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-1-5","title":"IChO 2012, 1.5: Size of a molecule from freezing point depression","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-2012-2","year":2012,"number":2,"title":"Platinum complexes and a chemotherapy agent","tasks":[
+    {"id":"icho-2012-2-3","title":"IChO 2012, 2.3: Rate constant for direct substitution","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-2-5a","title":"IChO 2012, 2.5a: Mass of platinum on the nanoparticles","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-2012-2-5b","title":"IChO 2012, 2.5b: Mass of gold in the nanoparticles","topic":"stoich","levels":["icho"],"formulas":["concentration","particles"]}
+  ]},
+  {"id":"icho-2012-3","year":2012,"number":3,"title":"Thiomolybdate ions","tasks":[
+    {"id":"icho-2012-3-1","title":"IChO 2012, 3.1: Tetrathiomolybdate at equilibrium","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-3-2a","title":"IChO 2012, 3.2a: Tetrathiomolybdate from absorbance","topic":"other","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-2012-3-2b","title":"IChO 2012, 3.2b: Trithiomolybdate from absorbance","topic":"other","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-2012-3-2c","title":"IChO 2012, 3.2c: Dithiomolybdate from absorbance","topic":"other","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-2012-3-4a","title":"IChO 2012, 3.4a: Hydrogen sulfide after hydrolysis","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-3-4b","title":"IChO 2012, 3.4b: Molybdate after hydrolysis","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-3-4c","title":"IChO 2012, 3.4c: Monothiomolybdate after hydrolysis","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-3-4d","title":"IChO 2012, 3.4d: Dithiomolybdate after hydrolysis","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2012-4","year":2012,"number":4,"title":"The superconductor YBCO","tasks":[
+    {"id":"icho-2012-4-2a","title":"IChO 2012, 4.2a: Long edge of the unit cell","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-4-2b","title":"IChO 2012, 4.2b: Short edge of the unit cell","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-4-3","title":"IChO 2012, 4.3: Density of the superconductor","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-4-8","title":"IChO 2012, 4.8: Copper in the samples","topic":"stoich","levels":["icho"],"formulas":["mole-ratio"]},
+    {"id":"icho-2012-4-9","title":"IChO 2012, 4.9: Oxygen deficiency of the samples","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2012-8","year":2012,"number":8,"title":"Polycyclic aromatic hydrocarbons and graphene","tasks":[
+    {"id":"icho-2012-8-1","title":"IChO 2012, 8.1: Length of anthracene","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-8-5a","title":"IChO 2012, 8.5a: Energy gap of benzene","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-8-5b","title":"IChO 2012, 8.5b: Energy gap of anthracene","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-8-5c","title":"IChO 2012, 8.5c: Energy gap of pentacene","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-8-8","title":"IChO 2012, 8.8: Electrons in a sheet of graphene","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2012-8-9","title":"IChO 2012, 8.9: Fermi level of graphene","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2011-1","year":2011,"number":1,"title":"Kinetics of the reaction of nitric oxide with hydrogen","tasks":[
+    {"id":"icho-2011-1-1a","title":"IChO 2011, 1.1a: Order with respect to nitric oxide","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2011-1-1b","title":"IChO 2011, 1.1b: Order with respect to hydrogen","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2011-1-1c","title":"IChO 2011, 1.1c: Rate constant","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2011-1-2","title":"IChO 2011, 1.2: Initial rate of disappearance of nitric oxide","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2011-1-3","title":"IChO 2011, 1.3: Half-life of hydrogen in excess nitric oxide","topic":"kinetics","levels":["icho"],"formulas":["half-life-first"]}
+  ]},
+  {"id":"icho-2011-2","year":2011,"number":2,"title":"Ammonia as a fuel","tasks":[
+    {"id":"icho-2011-2-1","title":"IChO 2011, 2.1: Heat released at constant volume","topic":"thermo","levels":["icho"],"formulas":["dh-du","moles-mass"]},
+    {"id":"icho-2011-2-2","title":"IChO 2011, 2.2: pH of the solution after combustion","topic":"equilibrium","levels":["icho"],"formulas":["concentration","ice","poh","pkw"]},
+    {"id":"icho-2011-2-3a","title":"IChO 2011, 2.3a: Hydrolysis constant of the sulfate ion","topic":"equilibrium","levels":["icho"],"formulas":["ka-kb"]},
+    {"id":"icho-2011-2-3b","title":"IChO 2011, 2.3b: Hydrolysis constant of the ammonium ion","topic":"equilibrium","levels":["icho"],"formulas":["ka-kb"]}
+  ]},
+  {"id":"icho-2011-3","year":2011,"number":3,"title":"Energies of the hydrogen molecule","tasks":[
+    {"id":"icho-2011-3-1","title":"IChO 2011, 3.1: Enthalpy of an isotope exchange","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2011-3-2","title":"IChO 2011, 3.2: Frequency absorbed by HD","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2011-3-3","title":"IChO 2011, 3.3: Dissociation energy of hydrogen","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2011-3-4a","title":"IChO 2011, 3.4a: Kinetic energy of two ground-state atoms","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2011-3-4b","title":"IChO 2011, 3.4b: Kinetic energy with one excited atom","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2011-3-5","title":"IChO 2011, 3.5: Electron affinity of the hydrogen molecular ion","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2011-4","year":2011,"number":4,"title":"Hydrogen from sodium borohydride for a fuel cell","tasks":[
+    {"id":"icho-2011-4-1","title":"IChO 2011, 4.1: Mass of ruthenium catalyst needed","topic":"kinetics","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2011-4-2","title":"IChO 2011, 4.2: How long the hydrogen supply lasts","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","ideal-gas"]},
+    {"id":"icho-2011-4-3","title":"IChO 2011, 4.3: Temperature that halves the catalyst needed","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]},
+    {"id":"icho-2011-4-4","title":"IChO 2011, 4.4: Standard potential of the cathode","topic":"electro","levels":["icho"],"formulas":["gibbs-emf","ecell"]},
+    {"id":"icho-2011-4-5","title":"IChO 2011, 4.5: Volume of air for the fuel cell","topic":"electro","levels":["icho"],"formulas":["charge","faraday","ideal-gas"]},
+    {"id":"icho-2011-4-6","title":"IChO 2011, 4.6: Maximum efficiency of the fuel cell","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2011-4-7","title":"IChO 2011, 4.7: Hot reservoir of an equally efficient heat engine","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2011-5","year":2011,"number":5,"title":"Polynitrogen compounds","tasks":[
+    {"id":"icho-2011-5-4","title":"IChO 2011, 5.4: Ratio of the isomers of dinitrogen difluoride","topic":"thermo","levels":["icho"],"formulas":["gibbs","gibbs-k"]}
+  ]},
+  {"id":"icho-2011-6","year":2011,"number":6,"title":"Thiosulfate leaching of gold","tasks":[
+    {"id":"icho-2011-6-5","title":"IChO 2011, 6.5: Gold present as the thiosulfate complex","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2010-1","year":2010,"number":1,"title":"The discovery of argon and helium","tasks":[
+    {"id":"icho-2010-1-1","title":"IChO 2010, 1.1: Volume of Rayleigh's vessel","topic":"stoich","levels":["icho"],"formulas":["moles-mass","ideal-gas"]},
+    {"id":"icho-2010-1-2","title":"IChO 2010, 1.2: Mole fraction of argon in atmospheric nitrogen","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-1-3","title":"IChO 2010, 1.3: Photon energy of the helium line","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2010-1-7","title":"IChO 2010, 1.7: Molar mass of an unknown gas","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-1-8","title":"IChO 2010, 1.8: Heat capacity ratio from the speed of sound","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2010-2","year":2010,"number":2,"title":"Crystal structure of alkali metal halides","tasks":[
+    {"id":"icho-2010-2-2","title":"IChO 2010, 2.2: Density of sodium chloride","topic":"other","levels":["icho"],"formulas":["unit-cell-density"]},
+    {"id":"icho-2010-2-4","title":"IChO 2010, 2.4: Lattice formation enthalpy of sodium chloride","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2010-3","year":2010,"number":3,"title":"Chemical oxygen demand","tasks":[
+    {"id":"icho-2010-3-2","title":"IChO 2010, 3.2: Oxygen equivalent of permanganate","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]},
+    {"id":"icho-2010-3-4","title":"IChO 2010, 3.4: COD of the sample","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]}
+  ]},
+  {"id":"icho-2010-4","year":2010,"number":4,"title":"The lithium ion battery","tasks":[
+    {"id":"icho-2010-4-1","title":"IChO 2010, 4.1: Standard Gibbs energy of the battery reaction","topic":"electro","levels":["icho"],"formulas":["gibbs-emf"]},
+    {"id":"icho-2010-4-2","title":"IChO 2010, 4.2: Mass of the charged anode","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2010-4-3","title":"IChO 2010, 4.3: Energy per mass of the battery cell","topic":"electro","levels":["icho"],"formulas":["gibbs-emf"]}
+  ]},
+  {"id":"icho-2010-5","year":2010,"number":5,"title":"Photoelectron spectroscopy of hydrogen","tasks":[
+    {"id":"icho-2010-5-1a","title":"IChO 2010, 5.1a: Energy needed to ionise the hydrogen molecule","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-5-2","title":"IChO 2010, 5.2: Ionisation energy of the hydrogen atom","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-5-3","title":"IChO 2010, 5.3: Bond energy of the hydrogen molecule","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-5-4","title":"IChO 2010, 5.4: Bond energy of the hydrogen molecular ion","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-5-5","title":"IChO 2010, 5.5: Threshold energy of a dissociative ionisation","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-5-6","title":"IChO 2010, 5.6: Speed of the hydrogen atoms","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2010-8","year":2010,"number":8,"title":"Polycondensation","tasks":[
+    {"id":"icho-2010-8-2","title":"IChO 2010, 8.2: Degree of polymerisation of a nylon-6,6 sample","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-8-3","title":"IChO 2010, 8.3: Degree of reaction needed for the nylon-6,6 sample","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2010-8-5","title":"IChO 2010, 8.5: Mass of butane-1,4-diol for the oligoester","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-2010-9","year":2010,"number":9,"title":"Inclusion complexes of α-cyclodextrin","tasks":[
+    {"id":"icho-2010-9-3","title":"IChO 2010, 9.3: Equilibrium constant from peak areas","topic":"equilibrium","levels":["icho"],"formulas":["kc-std"]},
+    {"id":"icho-2010-9-5","title":"IChO 2010, 9.5: Equilibrium constant from an averaged signal","topic":"equilibrium","levels":["icho"],"formulas":["kc-std"]},
+    {"id":"icho-2010-9-6a","title":"IChO 2010, 9.6a: Enthalpy change of complexation","topic":"thermo","levels":["icho"],"formulas":["vant-hoff"]},
+    {"id":"icho-2010-9-6b","title":"IChO 2010, 9.6b: Entropy change of complexation","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]}
+  ]},
+  {"id":"icho-2009-1","year":2009,"number":1,"title":"Estimating the Avogadro constant","tasks":[
+    {"id":"icho-2009-1-2a","title":"IChO 2009, 1.2a: Volume of the gold unit cell","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-2b","title":"IChO 2009, 1.2b: Mass of the gold unit cell","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-3a","title":"IChO 2009, 1.3a: Mass of a gold atom","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-3b","title":"IChO 2009, 1.3b: The Avogadro constant from X-ray diffraction","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-6","title":"IChO 2009, 1.6: Number of α particles produced","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-7","title":"IChO 2009, 1.7: The Avogadro constant from radioactive decay","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-2009-1-8a","title":"IChO 2009, 1.8a: Radium atoms in the sample","topic":"stoich","levels":["icho"],"formulas":["moles-mass","particles"]},
+    {"id":"icho-2009-1-8b","title":"IChO 2009, 1.8b: Decay constant of radium-226","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-8c","title":"IChO 2009, 1.8c: Half-life of radium-226","topic":"kinetics","levels":["icho"],"formulas":["half-life-first"]},
+    {"id":"icho-2009-1-9i","title":"IChO 2009, 1.9i: Mass of a colloidal particle","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-9iii","title":"IChO 2009, 1.9iii: Effective mass of a particle in water","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-11a","title":"IChO 2009, 1.11a: Gradient of the graph","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-1-11b","title":"IChO 2009, 1.11b: The Avogadro constant from the dispersion of particles","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2009-2","year":2009,"number":2,"title":"Interstellar production of H₂","tasks":[
+    {"id":"icho-2009-2-1","title":"IChO 2009, 2.1: Rate of adsorption of H atoms","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-2","title":"IChO 2009, 2.2: Steady-state number of H atoms without reaction","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-3","title":"IChO 2009, 2.3: Steady-state number of H atoms in Model A","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-4","title":"IChO 2009, 2.4: Rate of production of H₂ in Model A","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-6a","title":"IChO 2009, 2.6a: Ratio of particles with two atoms and one atom","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-6b","title":"IChO 2009, 2.6b: Ratio of particles with one atom and none","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-7a","title":"IChO 2009, 2.7a: Fraction of particles with no atoms","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-7b","title":"IChO 2009, 2.7b: Fraction of particles with one atom","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-7c","title":"IChO 2009, 2.7c: Fraction of particles with two atoms","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-2-8","title":"IChO 2009, 2.8: Rate of production of H₂ in Model B","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2009-3","year":2009,"number":3,"title":"Protein folding","tasks":[
+    {"id":"icho-2009-3-1","title":"IChO 2009, 3.1: Fraction of unfolded protein from fluorescence","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-3-2","title":"IChO 2009, 3.2: Equilibrium constant for unfolding","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-3-3","title":"IChO 2009, 3.3: Melting temperature of the protein","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-3-4a","title":"IChO 2009, 3.4a: Enthalpy change of unfolding","topic":"thermo","levels":["icho"],"formulas":["vant-hoff"]},
+    {"id":"icho-2009-3-4b","title":"IChO 2009, 3.4b: Entropy change of unfolding","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-3-5","title":"IChO 2009, 3.5: Equilibrium constant at room temperature","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-3-6","title":"IChO 2009, 3.6: Rate constant for folding","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2009-3-7","title":"IChO 2009, 3.7: Rate constant for unfolding","topic":"kinetics","levels":["icho"],"formulas":["k-equilibrium"]},
+    {"id":"icho-2009-3-8","title":"IChO 2009, 3.8: Activation energy for folding","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]}
+  ]},
+  {"id":"icho-2009-6","year":2009,"number":6,"title":"Transition metal complexes","tasks":[
+    {"id":"icho-2009-6-6","title":"IChO 2009, 6.6: Percentage of chloride in H","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-2009-6-7","title":"IChO 2009, 6.7: Percentage of ammonia in H","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-2009-6-9","title":"IChO 2009, 6.9: Percentage of cobalt in H","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-2008-1","year":2008,"number":1,"title":"The damaged label","tasks":[
+    {"id":"icho-2008-1-3","title":"IChO 2008, 1.3: pH if the acid is acetic acid","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-1-4","title":"IChO 2008, 1.4: Concentration if the acid is EDTA","topic":"equilibrium","levels":["icho"],"formulas":["ph"]}
+  ]},
+  {"id":"icho-2008-6","year":2008,"number":6,"title":"Gas hydrates","tasks":[
+    {"id":"icho-2008-6-3","title":"IChO 2008, 6.3: Water molecules for each guest molecule","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-6-4","title":"IChO 2008, 6.4: Density of methane hydrate","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-6-5","title":"IChO 2008, 6.5: Water for each chlorine molecule","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-6-6a","title":"IChO 2008, 6.6a: Lower bound for the radius of cavity A","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-6-6b","title":"IChO 2008, 6.6b: Upper bound for the radius of cavity A","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2008-7","year":2008,"number":7,"title":"The dithionate ion","tasks":[
+    {"id":"icho-2008-7-3","title":"IChO 2008, 7.3: Water in the crystals","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-7-5a","title":"IChO 2008, 7.5a: Order with respect to dithionate","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-7-5b","title":"IChO 2008, 7.5b: Rate constant of the oxidation by bromine","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-7-7","title":"IChO 2008, 7.7: Rate constant without an oxidising agent","topic":"kinetics","levels":["icho"],"formulas":["half-life-first"]},
+    {"id":"icho-2008-7-8a","title":"IChO 2008, 7.8a: Time of the maximum iodine absorbance","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-7-8b","title":"IChO 2008, 7.8b: Ratio of the slopes of the absorbance curve","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2008-8","year":2008,"number":8,"title":"Bubbles in a cerium solution","tasks":[
+    {"id":"icho-2008-8-3a","title":"IChO 2008, 8.3a: Initial absorbance","topic":"other","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-2008-8-3b","title":"IChO 2008, 8.3b: Initial voltage of the chloride electrode","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-8-6","title":"IChO 2008, 8.6: Percentage of the light absorbed","topic":"other","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-2008-8-7","title":"IChO 2008, 8.7: Amount of gas collected","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-2008-8-10","title":"IChO 2008, 8.10: Quantum yield of hydrogen","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2008-9","year":2008,"number":9,"title":"Thallium and its iodides","tasks":[
+    {"id":"icho-2008-9-1a","title":"IChO 2008, 9.1a: Redox potential of thallium(III) and thallium(I)","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2008-9-1b","title":"IChO 2008, 9.1b: Redox potential of triiodide and iodide","topic":"electro","levels":["icho"],"formulas":["nernst"]},
+    {"id":"icho-2008-9-3","title":"IChO 2008, 9.3: Forming the tetraiodothallate(III) complex","topic":"electro","levels":["icho"],"formulas":["gibbs-emf","gibbs-k"]},
+    {"id":"icho-2008-9-4","title":"IChO 2008, 9.4: Formula of the black substance","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2007-1","year":2007,"number":1,"title":"Proton tunnelling","tasks":[
+    {"id":"icho-2007-1-6a","title":"IChO 2007, 1.6a: Time to move between the wells","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-1-6b","title":"IChO 2007, 1.6b: Mean speed of the proton","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-1-7","title":"IChO 2007, 1.7: Uncertainty of the proton speed","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2007-2","year":2007,"number":2,"title":"Nanochemistry","tasks":[
+    {"id":"icho-2007-2-1a","title":"IChO 2007, 2.1a: Standard Gibbs energy of the oxidation of cobalt","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-2-1b","title":"IChO 2007, 2.1b: Equilibrium constant with bulk cobalt","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2007-2-2a","title":"IChO 2007, 2.2a: Equilibrium constant with larger particles","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2007-2-2b","title":"IChO 2007, 2.2b: Equilibrium constant with very small particles","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2007-2-3a","title":"IChO 2007, 2.3a: Water needed to oxidise bulk cobalt","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2007-2-3b","title":"IChO 2007, 2.3b: Water needed to oxidise cobalt nanoparticles","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]}
+  ]},
+  {"id":"icho-2007-3","year":2007,"number":3,"title":"Unstable chemical reactions","tasks":[
+    {"id":"icho-2007-3-6","title":"IChO 2007, 3.6: Highest temperature for oscillations","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2007-4","year":2007,"number":4,"title":"Determination of water by Fischer titration","tasks":[
+    {"id":"icho-2007-4-2","title":"IChO 2007, 4.2: Titre from sodium tartrate dihydrate","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2007-4-3","title":"IChO 2007, 4.3: Titre from a standard solution of water","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-4-4","title":"IChO 2007, 4.4: Titre from two titrations with wet methanol","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-4-8","title":"IChO 2007, 4.8: Water of crystallisation of iron(III) sulfate","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-2007-5","year":2007,"number":5,"title":"A mysterious mixture","tasks":[
+    {"id":"icho-2007-5-3","title":"IChO 2007, 5.3: Yield of the ester from a 1:1 mixture","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2007-6","year":2007,"number":6,"title":"Silicates as the base of the Earth's crust","tasks":[
+    {"id":"icho-2007-6-7","title":"IChO 2007, 6.7: pH of copper sulfate solution","topic":"equilibrium","levels":["icho"],"formulas":["ice","ph"]}
+  ]},
+  {"id":"icho-2007-8","year":2007,"number":8,"title":"ATRP allows new polymers","tasks":[
+    {"id":"icho-2007-8-3","title":"IChO 2007, 8.3: Mass of the polymer","topic":"kinetics","levels":["icho"],"formulas":["first-order","moles-mass"]},
+    {"id":"icho-2007-8-4","title":"IChO 2007, 8.4: Degree of polymerisation of a copolymer","topic":"kinetics","levels":["icho"],"formulas":["moles-mass","first-order"]},
+    {"id":"icho-2007-8-7a","title":"IChO 2007, 8.7a: Mole fraction of styrene units","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-8-7b","title":"IChO 2007, 8.7b: Mole fraction of chloromethylstyrene units","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-8-7c","title":"IChO 2007, 8.7c: Molar mass of the styrene copolymer","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-8-7d","title":"IChO 2007, 8.7d: Molar mass of the chloromethylstyrene copolymer","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2007-8-9","title":"IChO 2007, 8.9: Branching of the chloromethylstyrene block","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2006-1","year":2006,"number":1,"title":"Avogadro’s number","tasks":[
+    {"id":"icho-2006-1-1","title":"IChO 2006, 1.1: Average kinetic energy of a water droplet","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-1-2","title":"IChO 2006, 1.2: Avogadro’s number from a heat capacity","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2006-2","year":2006,"number":2,"title":"Detection of hydrogen","tasks":[
+    {"id":"icho-2006-2-1","title":"IChO 2006, 2.1: Number of protons in the stars","topic":"stoich","levels":["icho"],"formulas":["moles-mass","particles"]},
+    {"id":"icho-2006-2-2","title":"IChO 2006, 2.2: Wavelength of the n = 1 to n = 2 line","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-2-3","title":"IChO 2006, 2.3: Surface temperature of a star","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-2-4","title":"IChO 2006, 2.4: Blackbody temperature for the 1420 MHz line","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2006-3","year":2006,"number":3,"title":"Interstellar chemistry","tasks":[
+    {"id":"icho-2006-3-1","title":"IChO 2006, 3.1: Residence time of CH on a dust grain","topic":"kinetics","levels":["icho"],"formulas":["arrhenius"]},
+    {"id":"icho-2006-3-2","title":"IChO 2006, 3.2: Time to cross to the far side of a grain","topic":"kinetics","levels":["icho"],"formulas":["arrhenius"]},
+    {"id":"icho-2006-3-3","title":"IChO 2006, 3.3: Formaldehyde formation in deep cold","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]}
+  ]},
+  {"id":"icho-2006-4","year":2006,"number":4,"title":"The chemistry of DNA","tasks":[
+    {"id":"icho-2006-4-1","title":"IChO 2006, 4.1: Hydrogen content of DNA","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2006-5","year":2006,"number":5,"title":"Acid-base chemistry","tasks":[
+    {"id":"icho-2006-5-1a","title":"IChO 2006, 5.1a: Hydrogen ions in very dilute sulfuric acid","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-5-1b","title":"IChO 2006, 5.1b: Hydroxide ions in very dilute sulfuric acid","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-5-1c","title":"IChO 2006, 5.1c: Hydrogensulfate ions in very dilute sulfuric acid","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-5-2","title":"IChO 2006, 5.2: Sodium hydroxide for a phosphate buffer","topic":"equilibrium","levels":["icho"],"formulas":["moles-mass","concentration"]},
+    {"id":"icho-2006-5-3","title":"IChO 2006, 5.3: Aspirin in the blood and in the stomach","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2006-6","year":2006,"number":6,"title":"Electrochemistry","tasks":[
+    {"id":"icho-2006-6-5","title":"IChO 2006, 6.5: Solubility product of copper(II) hydroxide","topic":"equilibrium","levels":["icho"],"formulas":["ph"]},
+    {"id":"icho-2006-6-6","title":"IChO 2006, 6.6: Standard potential of the copper(II) hydroxide electrode","topic":"electro","levels":["icho"],"formulas":["nernst"]},
+    {"id":"icho-2006-6-7","title":"IChO 2006, 6.7: Copper electrode potential in acid","topic":"electro","levels":["icho"],"formulas":["nernst"]},
+    {"id":"icho-2006-6-8","title":"IChO 2006, 6.8: Charge capacity of graphite in a lithium battery","topic":"electro","levels":["icho"],"formulas":["moles-mass","mole-ratio","faraday"]}
+  ]},
+  {"id":"icho-2006-7","year":2006,"number":7,"title":"Hydrogen economy","tasks":[
+    {"id":"icho-2006-7-1","title":"IChO 2006, 7.1: Density of compressed hydrogen","topic":"stoich","levels":["icho"],"formulas":["mass-concentration"]},
+    {"id":"icho-2006-7-2","title":"IChO 2006, 7.2: Heat from hydrogen and from carbon","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-7-3a","title":"IChO 2006, 7.3a: Maximum work from a hydrogen fuel cell","topic":"thermo","levels":["icho"],"formulas":["gibbs","moles-mass"]},
+    {"id":"icho-2006-7-3b","title":"IChO 2006, 7.3b: Maximum work from a hydrogen heat engine","topic":"thermo","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2006-7-3c","title":"IChO 2006, 7.3c: Running time of the electric motor","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-7-3d","title":"IChO 2006, 7.3d: Current from the fuel cell","topic":"electro","levels":["icho"],"formulas":["gibbs-emf"]}
+  ]},
+  {"id":"icho-2006-8","year":2006,"number":8,"title":"Chemistry of iron oxides","tasks":[
+    {"id":"icho-2006-8-2","title":"IChO 2006, 8.2: Equilibrium constant for reducing iron oxide","topic":"thermo","levels":["icho"],"formulas":["gibbs","gibbs-k"]}
+  ]},
+  {"id":"icho-2006-11","year":2006,"number":11,"title":"Enzyme reaction","tasks":[
+    {"id":"icho-2006-11-5a","title":"IChO 2006, 11.5a: How far an enzyme lowers the activation energy","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2006-11-5b","title":"IChO 2006, 11.5b: Temperature at which heat matches the enzyme","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2005-2","year":2005,"number":2,"title":"Organic synthesis and stereochemistry","tasks":[
+    {"id":"icho-2005-2-3","title":"IChO 2005, 2.3: Ratio of two enantiomers","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2005-4","year":2005,"number":4,"title":"Gold capital of Asia","tasks":[
+    {"id":"icho-2005-4-A2","title":"IChO 2005, 4.A-2: Potassium cyanide needed to extract gold","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]},
+    {"id":"icho-2005-4-A5","title":"IChO 2005, 4.A-5: Formation constant of the tetrachloridoaurate ion","topic":"electro","levels":["icho"],"formulas":["ecell","gibbs-emf","gibbs-k"]},
+    {"id":"icho-2005-4-B4","title":"IChO 2005, 4.B-4: Number of atoms in a gold nanoparticle","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2005-4-B5","title":"IChO 2005, 4.B-5: Share of the atoms on the surface","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2005-6","year":2005,"number":6,"title":"Alkalinity of water and solubility of carbon dioxide","tasks":[
+    {"id":"icho-2005-6-1a","title":"IChO 2005, 6.1a: Carbonic acid and hydrogencarbonate in natural water","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2005-6-1b","title":"IChO 2005, 6.1b: Carbonate and hydrogencarbonate in natural water","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2005-6-2","title":"IChO 2005, 6.2: Carbon dioxide dissolved in pure water","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2005-6-3","title":"IChO 2005, 6.3: Solubility of atmospheric carbon dioxide in pure water","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2005-6-4","title":"IChO 2005, 6.4: Solubility of carbon dioxide in sodium hydroxide solution","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2005-6-5","title":"IChO 2005, 6.5: Equilibrium constant for dissolving limestone","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2005-6-6","title":"IChO 2005, 6.6: Calcium in water saturated with limestone","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration"]},
+    {"id":"icho-2005-6-7","title":"IChO 2005, 6.7: Alkalinity of the saturated water","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration"]},
+    {"id":"icho-2005-6-8","title":"IChO 2005, 6.8: Carbon dioxide above an underground lake","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration"]}
+  ]},
+  {"id":"icho-2005-7","year":2005,"number":7,"title":"Kinetic behaviour of ozone","tasks":[
+    {"id":"icho-2005-7-5","title":"IChO 2005, 7.5: How much a chlorine catalyst speeds up ozone loss","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2004-1","year":2004,"number":1,"title":"Thermodynamics","tasks":[
+    {"id":"icho-2004-1-1a","title":"IChO 2004, 1.1a: Enthalpy of combustion of methane","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-1b","title":"IChO 2004, 1.1b: Entropy of combustion of methane","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-1c","title":"IChO 2004, 1.1c: Gibbs energy of combustion of methane","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2004-1-1d","title":"IChO 2004, 1.1d: Enthalpy of combustion of ethane","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-1e","title":"IChO 2004, 1.1e: Gibbs energy of combustion of ethane","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2004-1-2a","title":"IChO 2004, 1.2a: Methane in one cubic metre of natural gas","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2004-1-2b","title":"IChO 2004, 1.2b: Energy from one cubic metre of natural gas","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-2c","title":"IChO 2004, 1.2c: Deviation from the figure of the gas company","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-3a","title":"IChO 2004, 1.3a: Energy to heat the water in the pool","topic":"thermo","levels":["icho"],"formulas":["moles-mass","heat-molar"]},
+    {"id":"icho-2004-1-3b","title":"IChO 2004, 1.3b: Energy to heat the air in the house","topic":"thermo","levels":["icho"],"formulas":["ideal-gas","heat-molar"]},
+    {"id":"icho-2004-1-4","title":"IChO 2004, 1.4: Energy to keep the house warm","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-5a","title":"IChO 2004, 1.5a: Total energy for the winter swimming pool","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-5b","title":"IChO 2004, 1.5b: Natural gas needed","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-5c","title":"IChO 2004, 1.5c: Cost of heating with natural gas","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-1-5d","title":"IChO 2004, 1.5d: Cost of heating with electricity","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2004-2","year":2004,"number":2,"title":"Kinetics at catalyst surfaces","tasks":[
+    {"id":"icho-2004-2-3a","title":"IChO 2004, 2.3a: Surface coverage at a given pressure","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-2-3b","title":"IChO 2004, 2.3b: Pressure for a given surface coverage","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-2-3d","title":"IChO 2004, 2.3d: Gas needed to cover the metal surface","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2004-3","year":2004,"number":3,"title":"Monovalent alkaline earth compounds?","tasks":[
+    {"id":"icho-2004-3-3","title":"IChO 2004, 3.3: Hydrogen in the white product","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-3-5a","title":"IChO 2004, 3.5a: Radius ratio in calcium(I) chloride","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-3-5b","title":"IChO 2004, 3.5b: Enthalpy of formation of calcium(I) chloride","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-3-6","title":"IChO 2004, 3.6: Disproportionation of calcium(I) chloride","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2004-4","year":2004,"number":4,"title":"Determining atomic masses","tasks":[
+    {"id":"icho-2004-4-1","title":"IChO 2004, 4.1: Molar mass of X","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2004-4-2a","title":"IChO 2004, 4.2a: Molar mass of Y in argyrodite","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-2004-4-2b","title":"IChO 2004, 4.2b: Silver atoms in the formula of argyrodite","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-4-3a","title":"IChO 2004, 4.3a: Force constant of the C–H bond","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-4-3b","title":"IChO 2004, 4.3b: Force constant of the Z–H bond","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-4-3c","title":"IChO 2004, 4.3c: Molar mass of Z from its infrared spectrum","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2004-5","year":2004,"number":5,"title":"Biochemistry with thermodynamics","tasks":[
+    {"id":"icho-2004-5-1","title":"IChO 2004, 5.1: Gibbs energy of ATP hydrolysis in the red blood cell","topic":"thermo","levels":["icho"],"formulas":["gibbs-q"]},
+    {"id":"icho-2004-5-2a","title":"IChO 2004, 5.2a: Equilibrium constant for the phosphorylation of glucose","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2004-5-2b","title":"IChO 2004, 5.2b: Glucose 6-phosphate without ATP","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-5-3a","title":"IChO 2004, 5.3a: Gibbs energy of the coupled reaction","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-5-3b","title":"IChO 2004, 5.3b: Equilibrium constant of the coupled reaction","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2004-5-3c","title":"IChO 2004, 5.3c: Glucose 6-phosphate with ATP","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-5-4a","title":"IChO 2004, 5.4a: Mass of ATP made in a day","topic":"thermo","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2004-5-4b","title":"IChO 2004, 5.4b: Mass of ATP in the body","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2004-5-5a","title":"IChO 2004, 5.5a: Protons in a mitochondrion","topic":"equilibrium","levels":["icho"],"formulas":["ph","concentration","particles"]},
+    {"id":"icho-2004-5-5b","title":"IChO 2004, 5.5b: Protons that enter a mitochondrion","topic":"stoich","levels":["icho"],"formulas":["moles-mass","particles"]}
+  ]},
+  {"id":"icho-2004-8","year":2004,"number":8,"title":"Colloids","tasks":[
+    {"id":"icho-2004-8-1","title":"IChO 2004, 8.1: pH of the sodium carbonate solution","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration","weak-base-exact","poh"]},
+    {"id":"icho-2004-8-2a","title":"IChO 2004, 8.2a: Can calcium hydroxide precipitate?","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration","dilution"]},
+    {"id":"icho-2004-8-2b","title":"IChO 2004, 8.2b: Can calcium carbonate precipitate?","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration","dilution"]},
+    {"id":"icho-2004-8-4","title":"IChO 2004, 8.4: Polymer in the hybrid particles","topic":"equilibrium","levels":["icho"],"formulas":["dilution","poh","concentration","moles-mass"]},
+    {"id":"icho-2004-8-5","title":"IChO 2004, 8.5: Density of the calcium carbonate in the particles","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-6","year":2003,"number":6,"title":"Preparing a phosphate buffer","tasks":[
+    {"id":"icho-2003-6-1","title":"IChO 2003, 6.1: Volume of sodium hydroxide for the buffer","topic":"equilibrium","levels":["icho"],"formulas":["concentration"]}
+  ]},
+  {"id":"icho-2003-8","year":2003,"number":8,"title":"A fuel for space vehicles","tasks":[
+    {"id":"icho-2003-8-1","title":"IChO 2003, 8.1: Gas from one mole of fuel","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-9","year":2003,"number":9,"title":"Electrolysis of water","tasks":[
+    {"id":"icho-2003-9-1","title":"IChO 2003, 9.1: Charge to electrolyse water","topic":"electro","levels":["icho"],"formulas":["faraday"]}
+  ]},
+  {"id":"icho-2003-11","year":2003,"number":11,"title":"Neutralisation in a calorimeter","tasks":[
+    {"id":"icho-2003-11-1","title":"IChO 2003, 11.1: Temperature rise with half the alkali","topic":"thermo","levels":["icho"],"formulas":["concentration"]}
+  ]},
+  {"id":"icho-2003-16","year":2003,"number":16,"title":"Wavelengths of radiation","tasks":[
+    {"id":"icho-2003-16-b","title":"IChO 2003, 16b: Wavelength from a frequency","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-16-c","title":"IChO 2003, 16c: Wavelength from a wavenumber","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-22","year":2003,"number":22,"title":"Structure of silver","tasks":[
+    {"id":"icho-2003-22-c","title":"IChO 2003, 22c: Edge of the unit cell","topic":"other","levels":["icho"],"formulas":["unit-cell-density"]},
+    {"id":"icho-2003-22-d","title":"IChO 2003, 22d: Atomic radius of silver","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-24","year":2003,"number":24,"title":"Zinc and nitric acid","tasks":[
+    {"id":"icho-2003-24-1","title":"IChO 2003, 24.1: Nitric acid used by one mole of zinc","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-25","year":2003,"number":25,"title":"Muon","tasks":[
+    {"id":"icho-2003-25-a","title":"IChO 2003, 25a: Mass of the muon from its decay","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-25-b","title":"IChO 2003, 25b: Mass of the muon from a spectrum","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-26","year":2003,"number":26,"title":"Spectrum of CO","tasks":[
+    {"id":"icho-2003-26-b","title":"IChO 2003, 26b: Rotational constant of CO","topic":"other","levels":["icho"],"formulas":["photon-frequency"]},
+    {"id":"icho-2003-26-c","title":"IChO 2003, 26c: Bond length of CO","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-27","year":2003,"number":27,"title":"Hydrogen molecule","tasks":[
+    {"id":"icho-2003-27-2a","title":"IChO 2003, 27.2a: Binding energy of the hydrogen molecule","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-27-2b","title":"IChO 2003, 27.2b: Binding energy of the hydrogen molecular ion","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-27-3","title":"IChO 2003, 27.3: Ionisation energy of the hydrogen molecule","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-27-4","title":"IChO 2003, 27.4: Ionisation energy of the hydrogen atom","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-27-5","title":"IChO 2003, 27.5: Velocity of the ejected electrons","topic":"other","levels":["icho"],"formulas":["photon-frequency"]}
+  ]},
+  {"id":"icho-2003-29","year":2003,"number":29,"title":"Pool","tasks":[
+    {"id":"icho-2003-29-a","title":"IChO 2003, 29a: Heat delivered to the water","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-30","year":2003,"number":30,"title":"Gas velocity","tasks":[
+    {"id":"icho-2003-30-1","title":"IChO 2003, 30.1: Mean velocity of ethanol molecules","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2003-31","year":2003,"number":31,"title":"Ester identification","tasks":[
+    {"id":"icho-2003-31-a","title":"IChO 2003, 31a: Molar mass of the diester","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-2003-34","year":2003,"number":34,"title":"Aluminium","tasks":[
+    {"id":"icho-2003-34-3a","title":"IChO 2003, 34.3a: Enthalpy change for graphite and carbon dioxide","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-34-3b","title":"IChO 2003, 34.3b: Entropy change for graphite and carbon dioxide","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-34-3c","title":"IChO 2003, 34.3c: Gibbs energy change for graphite and carbon dioxide","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2003-34-4a","title":"IChO 2003, 34.4a: Enthalpy change for aluminium and carbon dioxide","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-34-4b","title":"IChO 2003, 34.4b: Gibbs energy change for aluminium and carbon dioxide","topic":"thermo","levels":["icho"],"formulas":["gibbs"]}
+  ]},
+  {"id":"icho-2003-35","year":2003,"number":35,"title":"Kinetics","tasks":[
+    {"id":"icho-2003-35-a","title":"IChO 2003, 35a: Rate constant for the iodination of propanone","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-2003-35-b","title":"IChO 2003, 35b: Time for most of the propanone to react","topic":"kinetics","levels":["icho"],"formulas":["first-order"]},
+    {"id":"icho-2003-35-d","title":"IChO 2003, 35d: Activation energy","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]}
+  ]},
+  {"id":"icho-2002-1","year":2002,"number":1,"title":"Oxygen in your life","tasks":[
+    {"id":"icho-2002-1-1","title":"IChO 2002, 1.1: Binding of carbon monoxide and oxygen","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-2002-1-2","title":"IChO 2002, 1.2: Oxygen delivered by normal haemoglobin","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-1-4","title":"IChO 2002, 1.4: Rate of oxygen supply to the tissue","topic":"stoich","levels":["icho"],"formulas":["mass-concentration"]},
+    {"id":"icho-2002-1-5","title":"IChO 2002, 1.5: Maximum power of the body","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2002-2","year":2002,"number":2,"title":"Nitrogen cycle in nature","tasks":[
+    {"id":"icho-2002-2-3","title":"IChO 2002, 2.3: Absorbance with stray light","topic":"other","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-2002-2-4a","title":"IChO 2002, 2.4a: Slope of the calibration line","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-2-4b","title":"IChO 2002, 2.4b: Intercept of the calibration line","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-2-5","title":"IChO 2002, 2.5: Nitrite nitrogen in a water sample","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2002-3","year":2002,"number":3,"title":"Inulin, a new renewable raw material","tasks":[
+    {"id":"icho-2002-3-4a","title":"IChO 2002, 3.4a: Amount of mannitol obtained","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-3-4b","title":"IChO 2002, 3.4b: Amount of sorbitol obtained","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-3-5","title":"IChO 2002, 3.5: Mannitol that precipitates","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-2002-4","year":2002,"number":4,"title":"Production of methanol","tasks":[
+    {"id":"icho-2002-4-1a","title":"IChO 2002, 4.1a: Carbon monoxide entering the methanol reactor","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-4-1b","title":"IChO 2002, 4.1b: Hydrogen entering the methanol reactor","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-4-2a","title":"IChO 2002, 4.2a: Carbon monoxide leaving the methanol reactor","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-4-2b","title":"IChO 2002, 4.2b: Hydrogen leaving the methanol reactor","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-4-4a","title":"IChO 2002, 4.4a: Partial pressure of carbon monoxide","topic":"stoich","levels":["icho"],"formulas":["partial-pressure"]},
+    {"id":"icho-2002-4-4b","title":"IChO 2002, 4.4b: Partial pressure of hydrogen","topic":"stoich","levels":["icho"],"formulas":["partial-pressure"]},
+    {"id":"icho-2002-4-4c","title":"IChO 2002, 4.4c: Partial pressure of methanol","topic":"stoich","levels":["icho"],"formulas":["partial-pressure"]},
+    {"id":"icho-2002-4-5","title":"IChO 2002, 4.5: Equilibrium constant in the methanol reactor","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2002-5","year":2002,"number":5,"title":"Aramids, high-performance polymeric materials","tasks":[
+    {"id":"icho-2002-5-2","title":"IChO 2002, 5.2: Conversion needed for long chains","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-5-4b","title":"IChO 2002, 5.4b: Average chain length at equilibrium","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2002-6","year":2002,"number":6,"title":"Phospholipids in membranes","tasks":[
+    {"id":"icho-2002-6-3","title":"IChO 2002, 6.3: Smallest cross-section of a head group","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2002-8","year":2002,"number":8,"title":"Lighting lamps","tasks":[
+    {"id":"icho-2002-8-2","title":"IChO 2002, 8.2: Enthalpy of sublimation of cerium bromide","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-8-4a","title":"IChO 2002, 8.4a: Separating the ions of the mixed bromide lattice","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-8-4b","title":"IChO 2002, 8.4b: Breaking the complex anion into ions","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-8-4c","title":"IChO 2002, 8.4c: Forming the cerium bromide molecule","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-8-4d","title":"IChO 2002, 8.4d: Forming the caesium bromide molecule","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-8-4e","title":"IChO 2002, 8.4e: Enthalpy of sublimation of the mixed bromide","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2002-9","year":2002,"number":9,"title":"Red ruby","tasks":[
+    {"id":"icho-2002-9-2","title":"IChO 2002, 9.2: Chromium ions in a laser rod","topic":"stoich","levels":["icho"],"formulas":["moles-mass","particles"]}
+  ]},
+  {"id":"icho-2002-10","year":2002,"number":10,"title":"Vehicle traction batteries","tasks":[
+    {"id":"icho-2002-10-4a","title":"IChO 2002, 10.4a: Extra mass of a lead–acid battery car","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-2002-10-4b","title":"IChO 2002, 10.4b: Extra mass of a lithium battery car","topic":"electro","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2001-1","year":2001,"number":1,"title":"Hydrogen atom and hydrogen molecule","tasks":[
+    {"id":"icho-2001-1-1","title":"IChO 2001, 1.1: Longest wavelength for the helium ion","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-1-2","title":"IChO 2001, 1.2: Ground state energy of hydrogen","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-2001-1-3a","title":"IChO 2001, 1.3a: Lowest energy of a muonic hydrogen atom","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-1-3b","title":"IChO 2001, 1.3b: First Bohr orbit of a muonic hydrogen atom","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-1-4","title":"IChO 2001, 1.4: Finding the electron in a thin shell","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-1-6a","title":"IChO 2001, 1.6a: Dissociation of the molecule into atoms","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-1-6b","title":"IChO 2001, 1.6b: Dissociation of the molecule into ions","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-1-7","title":"IChO 2001, 1.7: Removing an electron from the hydride ion","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-1-8","title":"IChO 2001, 1.8: Effective nuclear charge in the hydride ion","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2001-2","year":2001,"number":2,"title":"Phosphoric acid","tasks":[
+    {"id":"icho-2001-2-1","title":"IChO 2001, 2.1: Base constant of a phosphate ion","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-2-2","title":"IChO 2001, 2.2: pH of a cola","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration","p-function","ph"]},
+    {"id":"icho-2001-2-3a","title":"IChO 2001, 2.3a: Fraction of undissociated acid in soil","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-2-3b","title":"IChO 2001, 2.3b: Fraction of dihydrogenphosphate in soil","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-2-3c","title":"IChO 2001, 2.3c: Fraction of hydrogenphosphate in soil","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-2-3d","title":"IChO 2001, 2.3d: Fraction of phosphate ions in soil","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-2-4a","title":"IChO 2001, 2.4a: Zinc ions in soil water","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-2-4b","title":"IChO 2001, 2.4b: Phosphate ions in soil water","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2001-3","year":2001,"number":3,"title":"Second law of thermodynamics","tasks":[
+    {"id":"icho-2001-3-2","title":"IChO 2001, 3.2: Entropy change of an expanding gas","topic":"thermo","levels":["icho"],"formulas":["entropy-isothermal"]},
+    {"id":"icho-2001-3-3","title":"IChO 2001, 3.3: Entropy change of the surroundings","topic":"thermo","levels":["icho"],"formulas":["work-pv","entropy-qrev"]},
+    {"id":"icho-2001-3-4","title":"IChO 2001, 3.4: Entropy change of the universe","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-3-7","title":"IChO 2001, 3.7: Enthalpy of sublimation of carbon dioxide","topic":"thermo","levels":["icho"],"formulas":["clausius-clapeyron"]},
+    {"id":"icho-2001-3-8","title":"IChO 2001, 3.8: Gibbs energy of making carbon monoxide","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2001-3-9","title":"IChO 2001, 3.9: Temperature at which K is one","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2001-3-10","title":"IChO 2001, 3.10: Carbon monoxide at equilibrium","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2001-4","year":2001,"number":4,"title":"Nuclear chemistry of monazite","tasks":[
+    {"id":"icho-2001-4-1","title":"IChO 2001, 4.1: Age of the mineral","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]},
+    {"id":"icho-2001-4-2","title":"IChO 2001, 4.2: Lead from uranium","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]},
+    {"id":"icho-2001-4-4a","title":"IChO 2001, 4.4a: Molybdenum atoms left","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]},
+    {"id":"icho-2001-4-4b","title":"IChO 2001, 4.4b: Technetium atoms present","topic":"kinetics","levels":["icho"],"formulas":["half-life-first","radioactive-decay"]},
+    {"id":"icho-2001-4-4c","title":"IChO 2001, 4.4c: Ruthenium atoms formed","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2001-5","year":2001,"number":5,"title":"Halogen chemistry","tasks":[
+    {"id":"icho-2001-5-13","title":"IChO 2001, 5.13: Limiting radius ratio of the CsCl structure","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-5-14","title":"IChO 2001, 5.14: Lattice parameter of potassium chloride","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-5-15a","title":"IChO 2001, 5.15a: Second nearest neighbours in KCl","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-5-15b","title":"IChO 2001, 5.15b: Third nearest neighbours in KCl","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-5-16","title":"IChO 2001, 5.16: Lowest diffraction angle of KCl","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2001-7","year":2001,"number":7,"title":"Peptides and proteins","tasks":[
+    {"id":"icho-2001-7-4","title":"IChO 2001, 7.4: Folding of a mixed tripeptide segment","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-7-5","title":"IChO 2001, 7.5: Folding of an all-polar segment","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-7-6","title":"IChO 2001, 7.6: Minimum molar mass of the enzyme","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-7-9","title":"IChO 2001, 7.9: Molar mass of a tetrapeptide","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2001-7-10","title":"IChO 2001, 7.10: Effective concentration at the active site","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2000-2","year":2000,"number":2,"title":"The bridge between Denmark and Sweden","tasks":[
+    {"id":"icho-2000-2-1","title":"IChO 2000, 2.1: Heat to dehydrate gypsum","topic":"thermo","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2000-2-2","title":"IChO 2000, 2.2: Water vapour pressure over gypsum","topic":"equilibrium","levels":["icho"],"formulas":["gibbs","gibbs-k"]},
+    {"id":"icho-2000-2-3","title":"IChO 2000, 2.3: Temperature for a vapour pressure of 1 bar","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-2000-2-4","title":"IChO 2000, 2.4: Standard cell voltage","topic":"electro","levels":["icho"],"formulas":["ecell"]},
+    {"id":"icho-2000-2-6","title":"IChO 2000, 2.6: Equilibrium constant of the cell reaction","topic":"electro","levels":["icho"],"formulas":["gibbs-emf","gibbs-k"]},
+    {"id":"icho-2000-2-7","title":"IChO 2000, 2.7: Iron lost in a day","topic":"electro","levels":["icho"],"formulas":["charge","faraday","moles-mass"]},
+    {"id":"icho-2000-2-8","title":"IChO 2000, 2.8: Cell voltage away from standard conditions","topic":"electro","levels":["icho"],"formulas":["pkw","poh","nernst"]}
+  ]},
+  {"id":"icho-2000-3","year":2000,"number":3,"title":"Iron in transferrin","tasks":[
+    {"id":"icho-2000-3-5a","title":"IChO 2000, 3.5a: Binding the first iron at one site","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2000-3-5b","title":"IChO 2000, 3.5b: Binding the first iron at the other site","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2000-3-6a","title":"IChO 2000, 3.6a: Binding the second iron to one form","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2000-3-6b","title":"IChO 2000, 3.6b: Binding the second iron to the other form","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2000-4","year":2000,"number":4,"title":"A naturally occurring compound","tasks":[
+    {"id":"icho-2000-4-1","title":"IChO 2000, 4.1: Ratio of carbon to oxygen in A","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2000-4-2","title":"IChO 2000, 4.2: Carbon atoms in a molecule of A","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-2000-5","year":2000,"number":5,"title":"Protein and DNA","tasks":[
+    {"id":"icho-2000-5-1","title":"IChO 2000, 5.1: Molar mass of a DNA fragment","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-2000-5-2","title":"IChO 2000, 5.2: Mass of DNA made by PCR","topic":"stoich","levels":["icho"],"formulas":["particles","moles-mass"]},
+    {"id":"icho-2000-5-3","title":"IChO 2000, 5.3: Concentration of labelled DNA ends","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay","concentration"]},
+    {"id":"icho-2000-5-4","title":"IChO 2000, 5.4: Mass concentration of the enzyme","topic":"kinetics","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-2000-5-5","title":"IChO 2000, 5.5: Tryptophan units in the enzyme","topic":"other","levels":["icho"],"formulas":["beer-lambert"]}
+  ]},
+  {"id":"icho-2000-6","year":2000,"number":6,"title":"Hard water","tasks":[
+    {"id":"icho-2000-6-1","title":"IChO 2000, 6.1: Carbon dioxide gas that dissolves","topic":"stoich","levels":["icho"],"formulas":["concentration","ideal-gas"]},
+    {"id":"icho-2000-6-2a","title":"IChO 2000, 6.2a: Hydrogen ions in water saturated with CO₂","topic":"equilibrium","levels":["icho"],"formulas":["p-function","weak-acid-exact"]},
+    {"id":"icho-2000-6-2b","title":"IChO 2000, 6.2b: Dissolved CO₂ that has not reacted","topic":"equilibrium","levels":["icho"],"formulas":["p-function","weak-acid-exact"]},
+    {"id":"icho-2000-6-3","title":"IChO 2000, 6.3: Hydrogen ions in sodium hydrogencarbonate solution","topic":"equilibrium","levels":["icho"],"formulas":["henderson-hasselbalch","ph"]},
+    {"id":"icho-2000-6-4","title":"IChO 2000, 6.4: Hydrogen ions in sodium carbonate solution","topic":"equilibrium","levels":["icho"],"formulas":["henderson-hasselbalch","ph"]},
+    {"id":"icho-2000-6-5","title":"IChO 2000, 6.5: Calcium ions in pure water","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration"]},
+    {"id":"icho-2000-6-6","title":"IChO 2000, 6.6: Calcium ions in water with CO₂","topic":"equilibrium","levels":["icho"],"formulas":["p-function"]},
+    {"id":"icho-2000-6-7","title":"IChO 2000, 6.7: Calcium hydroxide saturated with CO₂","topic":"equilibrium","levels":["icho"],"formulas":["p-function"]},
+    {"id":"icho-2000-6-8","title":"IChO 2000, 6.8: Diluted calcium hydroxide saturated with CO₂","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-2000-6-9","title":"IChO 2000, 6.9: Solubility product of calcium carbonate","topic":"equilibrium","levels":["icho"],"formulas":["p-function"]}
+  ]},
+  {"id":"icho-1999-1","year":1999,"number":1,"title":"The unknown compound Q","tasks":[
+    {"id":"icho-1999-1-1a","title":"IChO 1999, 1.1a: Carbon atoms in Q","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1999-1-1b","title":"IChO 1999, 1.1b: Hydrogen atoms in Q","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1999-1-1c","title":"IChO 1999, 1.1c: Oxygen atoms in Q","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1999-1-2","title":"IChO 1999, 1.2: Heat capacity of the calorimeter","topic":"thermo","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1999-1-3","title":"IChO 1999, 1.3: Enthalpy of formation of Q","topic":"thermo","levels":["icho"],"formulas":["dh-du"]},
+    {"id":"icho-1999-1-4","title":"IChO 1999, 1.4: Association of Q in benzene","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1999-1-5","title":"IChO 1999, 1.5: Freezing point of the solution","topic":"thermo","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1999-2","year":1999,"number":2,"title":"A diprotic acid and an indicator","tasks":[
+    {"id":"icho-1999-2-2","title":"IChO 1999, 2.2: Product of the first addition of acid","topic":"stoich","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1999-2-4a","title":"IChO 1999, 2.4a: Amount of Na₂A at the start","topic":"equilibrium","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1999-2-4b","title":"IChO 1999, 2.4b: Amount of NaHA at the start","topic":"equilibrium","levels":["icho"],"formulas":["concentration","p-function","henderson-hasselbalch"]},
+    {"id":"icho-1999-2-5","title":"IChO 1999, 2.5: Acid needed for the second equivalence point","topic":"stoich","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1999-2-6","title":"IChO 1999, 2.6: Absorbance in ethanoic acid","topic":"equilibrium","levels":["icho"],"formulas":["weak-acid-approx"]},
+    {"id":"icho-1999-2-8","title":"IChO 1999, 2.8: Absorbance of a mixture","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1999-2-9","title":"IChO 1999, 2.9: Transmittance of the mixture","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1999-3","year":1999,"number":3,"title":"The thorium decay series","tasks":[
+    {"id":"icho-1999-3-1","title":"IChO 1999, 3.1: Beta decays in the series","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1999-3-2","title":"IChO 1999, 3.2: Energy released in the whole chain","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1999-3-3","title":"IChO 1999, 3.3: Power given out by thorium-232","topic":"kinetics","levels":["icho"],"formulas":["moles-mass","particles","half-life-first"]},
+    {"id":"icho-1999-3-4","title":"IChO 1999, 3.4: Helium from thorium-228","topic":"kinetics","levels":["icho"],"formulas":["moles-mass","radioactive-decay"]},
+    {"id":"icho-1999-3-5","title":"IChO 1999, 3.5: Half-life of another member","topic":"kinetics","levels":["icho"],"formulas":["half-life-first"]}
+  ]},
+  {"id":"icho-1999-4","year":1999,"number":4,"title":"Complexes of a bipyridine derivative","tasks":[
+    {"id":"icho-1999-4-1","title":"IChO 1999, 4.1: Oxygen atoms in L","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1999-4-5a","title":"IChO 1999, 4.5a: Ligands in complex A","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1999-4-5b","title":"IChO 1999, 4.5b: Chlorate(VII) ions in complex A","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1999-4-6a","title":"IChO 1999, 4.6a: Magnetic moment of A if high spin","topic":"other","levels":["icho"],"formulas":["spin-only"]},
+    {"id":"icho-1999-4-6b","title":"IChO 1999, 4.6b: Magnetic moment of A if low spin","topic":"other","levels":["icho"],"formulas":["spin-only"]},
+    {"id":"icho-1999-4-8","title":"IChO 1999, 4.8: Magnetic moment of B","topic":"other","levels":["icho"],"formulas":["spin-only"]},
+    {"id":"icho-1999-4-9a","title":"IChO 1999, 4.9a: Ligands in complex B","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1999-4-9b","title":"IChO 1999, 4.9b: Chloride ligands in complex B","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1999-6","year":1999,"number":6,"title":"The structure of a peptide","tasks":[
+    {"id":"icho-1999-6-7","title":"IChO 1999, 6.7: Isoelectric point of the peptide","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1998-1","year":1998,"number":1,"title":"Analysing an alloy of tin and lead","tasks":[
+    {"id":"icho-1998-1-10a","title":"IChO 1998, 1.10a: Percentage of tin in the alloy","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-1998-1-10b","title":"IChO 1998, 1.10b: Percentage of lead in the alloy","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]}
+  ]},
+  {"id":"icho-1998-2","year":1998,"number":2,"title":"Dating trees with lead-210","tasks":[
+    {"id":"icho-1998-2-1","title":"IChO 1998, 2.1: Age of the first pollen","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]}
+  ]},
+  {"id":"icho-1998-5","year":1998,"number":5,"title":"Extracting gold with cyanide","tasks":[
+    {"id":"icho-1998-5-2a","title":"IChO 1998, 5.2a: Gold left in solution","topic":"electro","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1998-5-2b","title":"IChO 1998, 5.2b: Silver left in solution","topic":"electro","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-1998-5-3","title":"IChO 1998, 5.3: Cyanide needed to hold the gold in solution","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1998-6","year":1998,"number":6,"title":"Tin halide ions in a mass spectrometer","tasks":[
+    {"id":"icho-1998-6-6","title":"IChO 1998, 6.6: Chlorine atoms in the ion detected","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1998-6-8","title":"IChO 1998, 6.8: Bromine atoms in a mixed ion","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1997-3","year":1997,"number":3,"title":"Making an asthma drug","tasks":[
+    {"id":"icho-1997-3-3","title":"IChO 1997, 3.3: Effect of concentration on the rate","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1997-4","year":1997,"number":4,"title":"Absorbance of an indicator","tasks":[
+    {"id":"icho-1997-4-4","title":"IChO 1997, 4.4: Absorbance between two wavelengths","topic":"other","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-1997-4-5a","title":"IChO 1997, 4.5a: Absorbance of the indicator in water at 490 nm","topic":"equilibrium","levels":["icho"],"formulas":["weak-acid-exact","beer-lambert"]},
+    {"id":"icho-1997-4-5b","title":"IChO 1997, 4.5b: Absorbance of the indicator in water at 625 nm","topic":"equilibrium","levels":["icho"],"formulas":["weak-acid-exact","beer-lambert"]}
+  ]},
+  {"id":"icho-1997-5","year":1997,"number":5,"title":"Iron and martensite","tasks":[
+    {"id":"icho-1997-5-1","title":"IChO 1997, 5.1: Atomic radius of iron","topic":"other","levels":["icho"],"formulas":["unit-cell-density"]},
+    {"id":"icho-1997-5-2","title":"IChO 1997, 5.2: Density of γ-iron","topic":"other","levels":["icho"],"formulas":["unit-cell-density"]},
+    {"id":"icho-1997-5-3","title":"IChO 1997, 5.3: Carbon atoms in the unit cell of martensite","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1997-5-4","title":"IChO 1997, 5.4: Density of martensite","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1997-6","year":1997,"number":6,"title":"An explosive yellow nitride","tasks":[
+    {"id":"icho-1997-6-2-i-a","title":"IChO 1997, 6.2 i (a): Molar mass of A from the chloride","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]},
+    {"id":"icho-1997-6-2-i-b","title":"IChO 1997, 6.2 i (b): Molar mass of A from the nitride","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1997-7","year":1997,"number":7,"title":"Expanding chlorine, and nickel complexes","tasks":[
+    {"id":"icho-1997-7-1-ii-a","title":"IChO 1997, 7.1 ii (a): Change in internal energy","topic":"thermo","levels":["icho"],"formulas":["heat-molar","ideal-gas","moles-mass","work-pv","first-law"]},
+    {"id":"icho-1997-7-1-ii-b","title":"IChO 1997, 7.1 ii (b): Change in entropy","topic":"thermo","levels":["icho"],"formulas":["entropy-heating","entropy-qrev"]},
+    {"id":"icho-1997-7-2a","title":"IChO 1997, 7.2a: Gibbs energy of the ligand exchange","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-1997-7-2b","title":"IChO 1997, 7.2b: Entropy of the ligand exchange","topic":"thermo","levels":["icho"],"formulas":["gibbs-k","gibbs"]},
+    {"id":"icho-1997-7-2c","title":"IChO 1997, 7.2c: Equilibrium constant of the ligand exchange","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1997-8","year":1997,"number":8,"title":"Copper layers on platinum","tasks":[
+    {"id":"icho-1997-8-2a","title":"IChO 1997, 8.2a: Hydrogen formed at the cathode","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-1997-8-2b","title":"IChO 1997, 8.2b: Copper deposited on the cathode","topic":"electro","levels":["icho"],"formulas":["faraday"]},
+    {"id":"icho-1997-8-3","title":"IChO 1997, 8.3: Number of copper monolayers","topic":"other","levels":["icho"],"formulas":["particles"]}
+  ]},
+  {"id":"icho-1996-1","year":1996,"number":1,"title":"Tellurium chloroaluminates","tasks":[
+    {"id":"icho-1996-1-1a","title":"IChO 1996, 1.1a: Tellurium and aluminium in compound II","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-1-1b","title":"IChO 1996, 1.1b: Tellurium and aluminium in compound III","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-1-1c","title":"IChO 1996, 1.1c: Tellurium and aluminium in compound I","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-1-2a","title":"IChO 1996, 1.2a: Molar mass of compound I","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-1-2b","title":"IChO 1996, 1.2b: Molar mass of compound II","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1996-2","year":1996,"number":2,"title":"Finding traces of bismuth","tasks":[
+    {"id":"icho-1996-2-2","title":"IChO 1996, 2.2: Detection limit of the Berg method","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1996-2-10a","title":"IChO 1996, 2.10a: Thiosulfate equivalent to bismuth","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-2-10b","title":"IChO 1996, 2.10b: Detection limit of the multiplicative method","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-1996-2-11","title":"IChO 1996, 2.11: Comparing the two methods","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1996-3","year":1996,"number":3,"title":"Avogadro’s number from radium","tasks":[
+    {"id":"icho-1996-3-2b","title":"IChO 1996, 3.2b: Rough number of helium atoms","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-3-3","title":"IChO 1996, 3.3: First estimate of Avogadro’s number","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-1996-3-7b","title":"IChO 1996, 3.7b: Radon atoms at the end","topic":"kinetics","levels":["icho"],"formulas":["half-life-first"]},
+    {"id":"icho-1996-3-9a","title":"IChO 1996, 3.9a: Better number of helium atoms","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-3-9b","title":"IChO 1996, 3.9b: Better value of Avogadro’s number","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]}
+  ]},
+  {"id":"icho-1996-4","year":1996,"number":4,"title":"Chromate and dichromate","tasks":[
+    {"id":"icho-1996-4-1a","title":"IChO 1996, 4.1a: Hydrolysis constant of chromate","topic":"equilibrium","levels":["icho"],"formulas":["ka-kb"]},
+    {"id":"icho-1996-4-1b","title":"IChO 1996, 4.1b: Dichromate and hydroxide","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-4-3a","title":"IChO 1996, 4.3a: pH of potassium chromate solution","topic":"equilibrium","levels":["icho"],"formulas":["ka-kb","weak-base-approx","poh","p-function"]},
+    {"id":"icho-1996-4-3b","title":"IChO 1996, 4.3b: pH of potassium dichromate solution","topic":"equilibrium","levels":["icho"],"formulas":["weak-acid-approx","ph"]},
+    {"id":"icho-1996-4-3c","title":"IChO 1996, 4.3c: pH of dichromate with ethanoic acid","topic":"equilibrium","levels":["icho"],"formulas":["weak-acid-exact","ph"]},
+    {"id":"icho-1996-4-4a","title":"IChO 1996, 4.4a: Chromate ions in the acidic solution","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-4-4b","title":"IChO 1996, 4.4b: Dichromate ions in the acidic solution","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1996-5","year":1996,"number":5,"title":"Iron ions and their cyanide complexes","tasks":[
+    {"id":"icho-1996-5-3","title":"IChO 1996, 5.3: Ratio of the stability constants","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-5-6a","title":"IChO 1996, 5.6a: Iron(II) in solution I","topic":"electro","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-1996-5-6b","title":"IChO 1996, 5.6b: Iron(III) in solution II","topic":"other","levels":["icho"],"formulas":["beer-lambert"]}
+  ]},
+  {"id":"icho-1996-6","year":1996,"number":6,"title":"Two isomeric hydrocarbons","tasks":[
+    {"id":"icho-1996-6-1","title":"IChO 1996, 6.1: Simplest formula of A and B","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1996-6-2","title":"IChO 1996, 6.2: Molar mass of the vapour of D","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","concentration","mass-concentration"]}
+  ]},
+  {"id":"icho-1996-7","year":1996,"number":7,"title":"Stereochemistry of a norbornene acid","tasks":[
+    {"id":"icho-1996-7-4","title":"IChO 1996, 7.4: Molar mass of compound A","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]}
+  ]},
+  {"id":"icho-1995-1","year":1995,"number":1,"title":"Rust on ancient bronze bells","tasks":[
+    {"id":"icho-1995-1-1-ii-a","title":"IChO 1995, 1.1 ii (a): Standard Gibbs energy of reaction (a)","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-1995-1-1-ii-b","title":"IChO 1995, 1.1 ii (b): Standard Gibbs energy of reaction (b)","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-1995-1-1-ii-c","title":"IChO 1995, 1.1 ii (c): Standard Gibbs energy of reaction (c)","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-1995-1-1-iii","title":"IChO 1995, 1.1 iii: Direction of reaction (a) in dilute acid","topic":"thermo","levels":["icho"],"formulas":["gibbs-q"]},
+    {"id":"icho-1995-1-2-i","title":"IChO 1995, 1.2 i: Activation energy of reaction (c)","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]},
+    {"id":"icho-1995-1-4","title":"IChO 1995, 1.4: Atomic radius in a copper–zinc alloy","topic":"other","levels":["icho"],"formulas":["unit-cell-density"]}
+  ]},
+  {"id":"icho-1995-2","year":1995,"number":2,"title":"Nitrate in milk serum","tasks":[
+    {"id":"icho-1995-2-2a","title":"IChO 1995, 2.2a: Chloride that can be tolerated","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1995-2-2b","title":"IChO 1995, 2.2b: Silver sulfate needed to remove chloride","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio"]},
+    {"id":"icho-1995-2-3","title":"IChO 1995, 2.3: Nitrate by standard addition","topic":"electro","levels":["icho"],"formulas":["concentration","p-function"]},
+    {"id":"icho-1995-2-4","title":"IChO 1995, 2.4: Upper limit of the pH with silver ethanoate","topic":"equilibrium","levels":["icho"],"formulas":["ph"]}
+  ]},
+  {"id":"icho-1994-1","year":1994,"number":1,"title":"Lactic acid in the blood","tasks":[
+    {"id":"icho-1994-1-1","title":"IChO 1994, 1.1: pH of a lactic acid solution","topic":"equilibrium","levels":["icho"],"formulas":["weak-acid-exact","ph"]},
+    {"id":"icho-1994-1-2","title":"IChO 1994, 1.2: Reaction of lactic acid with hydrogencarbonate","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1994-1-3a","title":"IChO 1994, 1.3a: pH of sodium hydrogencarbonate solution","topic":"equilibrium","levels":["icho"],"formulas":["p-function"]},
+    {"id":"icho-1994-1-3b","title":"IChO 1994, 1.3b: pH after lactic acid is added","topic":"equilibrium","levels":["icho"],"formulas":["concentration","p-function","henderson-hasselbalch"]},
+    {"id":"icho-1994-1-4","title":"IChO 1994, 1.4: Lactic acid that changes the pH of blood","topic":"equilibrium","levels":["icho"],"formulas":["ph","concentration"]},
+    {"id":"icho-1994-1-5a","title":"IChO 1994, 1.5a: Solubility of calcium carbonate","topic":"equilibrium","levels":["icho"],"formulas":["pkw","poh"]},
+    {"id":"icho-1994-1-5b","title":"IChO 1994, 1.5b: Solubility product of calcium carbonate","topic":"equilibrium","levels":["icho"],"formulas":["pkw","poh","kc-std"]},
+    {"id":"icho-1994-1-6","title":"IChO 1994, 1.6: Free calcium ions in the blood","topic":"equilibrium","levels":["icho"],"formulas":["ph","kc-std"]}
+  ]},
+  {"id":"icho-1994-2","year":1994,"number":2,"title":"Nitrogen by the Kjeldahl method","tasks":[
+    {"id":"icho-1994-2-1","title":"IChO 1994, 2.1: Nitrogen in a grain sample","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-1994-2-2a","title":"IChO 1994, 2.2a: pH before the back-titration","topic":"equilibrium","levels":["icho"],"formulas":["concentration","ph"]},
+    {"id":"icho-1994-2-2b","title":"IChO 1994, 2.2b: pH halfway to the endpoint","topic":"equilibrium","levels":["icho"],"formulas":["concentration","ph"]},
+    {"id":"icho-1994-2-2c","title":"IChO 1994, 2.2c: pH at the endpoint","topic":"equilibrium","levels":["icho"],"formulas":["concentration","weak-acid-approx","ph"]},
+    {"id":"icho-1994-2-2d","title":"IChO 1994, 2.2d: pH beyond the endpoint","topic":"equilibrium","levels":["icho"],"formulas":["concentration","p-function"]},
+    {"id":"icho-1994-2-5a","title":"IChO 1994, 2.5a: Amino acid with one nitrogen atom","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-1994-2-5b","title":"IChO 1994, 2.5b: Amino acid with two nitrogen atoms","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1994-3","year":1994,"number":3,"title":"A sulfur oxide halide","tasks":[
+    {"id":"icho-1994-3-5a","title":"IChO 1994, 3.5a: Precipitate expected from thionyl bromide chloride","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1994-3-5b","title":"IChO 1994, 3.5b: Precipitate expected from thionyl bromide","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-1994-4","year":1994,"number":4,"title":"Platinum as a catalyst","tasks":[
+    {"id":"icho-1994-4-9","title":"IChO 1994, 4.9: Entropy change of the reaction","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-1994-4-10a","title":"IChO 1994, 4.10a: Slope of ln K against 1/T","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1994-4-10b","title":"IChO 1994, 4.10b: Intercept of ln K against 1/T","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1994-7","year":1994,"number":7,"title":"Work done by an ideal gas","tasks":[
+    {"id":"icho-1994-7-1","title":"IChO 1994, 7.1: Work of an isothermal expansion","topic":"thermo","levels":["icho"],"formulas":["entropy-isothermal","entropy-qrev"]}
+  ]},
+  {"id":"icho-1994-8","year":1994,"number":8,"title":"Radioactive uranium and ruthenium","tasks":[
+    {"id":"icho-1994-8-3a","title":"IChO 1994, 8.3a: Activities of the two uranium isotopes","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-1994-8-3b","title":"IChO 1994, 8.3b: Activity of a uranium mineral","topic":"kinetics","levels":["icho"],"formulas":["moles-mass","particles","half-life-first"]},
+    {"id":"icho-1994-8-4a","title":"IChO 1994, 8.4a: Ruthenium source after a few days","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]},
+    {"id":"icho-1994-8-4b","title":"IChO 1994, 8.4b: Ruthenium source after thousands of years","topic":"kinetics","levels":["icho"],"formulas":["half-life-first","radioactive-decay"]}
+  ]},
+  {"id":"icho-1993-1","year":1993,"number":1,"title":"Iodine-131 in medicine","tasks":[
+    {"id":"icho-1993-1-2","title":"IChO 1993, 1.2: Half-life of iodine-131","topic":"kinetics","levels":["icho"],"formulas":["half-life-first"]},
+    {"id":"icho-1993-1-3","title":"IChO 1993, 1.3: Time for the activity to fall","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-1993-1-4","title":"IChO 1993, 1.4: Smallest mass a Geiger counter detects","topic":"kinetics","levels":["icho"],"formulas":["particles","moles-mass"]}
+  ]},
+  {"id":"icho-1993-2","year":1993,"number":2,"title":"Bile acids by liquid chromatography","tasks":[
+    {"id":"icho-1993-2-1a","title":"IChO 1993, 2.1a: Resolution of the two acids on column A","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1993-2-1b","title":"IChO 1993, 2.1b: Lowest resolution on column B","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1993-2-2a","title":"IChO 1993, 2.2a: Cholic acid in the extract","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1993-2-2b","title":"IChO 1993, 2.2b: Glycocholic acid in the extract","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1993-3","year":1993,"number":3,"title":"Carbon monoxide from a methane burner","tasks":[
+    {"id":"icho-1993-3-1a","title":"IChO 1993, 3.1a: Equilibrium constant of complete combustion","topic":"equilibrium","levels":["icho"],"formulas":["gibbs","gibbs-k"]},
+    {"id":"icho-1993-3-1b","title":"IChO 1993, 3.1b: Equilibrium constant of incomplete combustion","topic":"equilibrium","levels":["icho"],"formulas":["gibbs","gibbs-k"]},
+    {"id":"icho-1993-3-3","title":"IChO 1993, 3.3: Carbon monoxide with just enough air","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1993-3-4","title":"IChO 1993, 3.4: Carbon monoxide with twice the air","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1993-3-5a","title":"IChO 1993, 3.5a: Fumes after the water condenses, just enough air","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1993-3-5b","title":"IChO 1993, 3.5b: Fumes after the water condenses, twice the air","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1992-1","year":1992,"number":1,"title":"Diatoms and blue whales","tasks":[
+    {"id":"icho-1992-1-1","title":"IChO 1992, 1.1: Carbon dioxide behind a young whale","topic":"stoich","levels":["icho"],"formulas":["moles-mass","ideal-gas"]},
+    {"id":"icho-1992-1-2a","title":"IChO 1992, 1.2a: Sea water the diatoms process","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-1992-1-2b","title":"IChO 1992, 1.2b: Share of the oceans needed","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1992-1-3","title":"IChO 1992, 1.3: Ammonium from a dead whale","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1992-1-4","title":"IChO 1992, 1.4: Weathering of calcium silicate","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-1992-2","year":1992,"number":2,"title":"Pyrite and acidic streams","tasks":[
+    {"id":"icho-1992-2-4","title":"IChO 1992, 2.4: Pyrite needed to acidify pure water","topic":"stoich","levels":["icho"],"formulas":["ph","concentration","mole-ratio"]},
+    {"id":"icho-1992-2-5","title":"IChO 1992, 2.5: Iron(III) oxide on the bottom of a pond","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1992-5","year":1992,"number":5,"title":"Nitrogen dioxide and its dimer","tasks":[
+    {"id":"icho-1992-5-3","title":"IChO 1992, 5.3: Fraction of the dimer decomposed","topic":"equilibrium","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-1992-5-4","title":"IChO 1992, 5.4: Temperature that doubles the decomposition","topic":"equilibrium","levels":["icho"],"formulas":["vant-hoff"]},
+    {"id":"icho-1992-5-5","title":"IChO 1992, 5.5: Time for the dimer to decompose","topic":"kinetics","levels":["icho"],"formulas":["first-order"]},
+    {"id":"icho-1992-5-6","title":"IChO 1992, 5.6: Equilibrium constant from the rate constants","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1992-6","year":1992,"number":6,"title":"Carbon dioxide in air and water","tasks":[
+    {"id":"icho-1992-6-1","title":"IChO 1992, 6.1: Carbon dioxide dissolved in water","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1992-6-2","title":"IChO 1992, 6.2: pH of the water","topic":"equilibrium","levels":["icho"],"formulas":["gibbs-k","weak-acid-approx","ph"]},
+    {"id":"icho-1992-6-3","title":"IChO 1992, 6.3: Enthalpy of reaction with water","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1992-7","year":1992,"number":7,"title":"Chloride in Chesapeake Bay","tasks":[
+    {"id":"icho-1992-7-1","title":"IChO 1992, 7.1: Chloride by titration with silver nitrate","topic":"stoich","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1992-7-2","title":"IChO 1992, 7.2: Is there enough chloride for oysters?","topic":"stoich","levels":["icho"],"formulas":["mass-concentration"]},
+    {"id":"icho-1992-7-5","title":"IChO 1992, 7.5: Chloride left at the endpoint","topic":"equilibrium","levels":["icho"],"formulas":["kc-std"]},
+    {"id":"icho-1992-7-8a","title":"IChO 1992, 7.8a: Weak acid for the phosphate buffer","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-1992-7-8b","title":"IChO 1992, 7.8b: Conjugate base for the phosphate buffer","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]},
+    {"id":"icho-1992-7-9","title":"IChO 1992, 7.9: Chloride by the Volhard method","topic":"stoich","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1992-7-10","title":"IChO 1992, 7.10: Silver chloride in the light","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-1992-8","year":1992,"number":8,"title":"Manganese and Pourbaix diagrams","tasks":[
+    {"id":"icho-1992-8-8","title":"IChO 1992, 8.8: Reduction potential of permanganate","topic":"electro","levels":["icho"],"formulas":["nernst"]}
+  ]},
+  {"id":"icho-1991-1","year":1991,"number":1,"title":"Dissolving sulfides in acid","tasks":[
+    {"id":"icho-1991-1-1","title":"IChO 1991, 1.1: Thallium(I) sulfide in a strong acid","topic":"equilibrium","levels":["icho"],"formulas":["concentration","p-function"]},
+    {"id":"icho-1991-1-2a","title":"IChO 1991, 1.2a: Copper(II) sulfide in hydrochloric acid","topic":"equilibrium","levels":["icho"],"formulas":["concentration","p-function"]},
+    {"id":"icho-1991-1-2b","title":"IChO 1991, 1.2b: Oxidising sulfide with nitric acid","topic":"electro","levels":["icho"],"formulas":["ecell"]},
+    {"id":"icho-1991-1-2c","title":"IChO 1991, 1.2c: Copper(II) sulfide in nitric acid","topic":"equilibrium","levels":["icho"],"formulas":["concentration"]}
+  ]},
+  {"id":"icho-1991-2","year":1991,"number":2,"title":"A polymer and its monomer","tasks":[
+    {"id":"icho-1991-2-1a","title":"IChO 1991, 2.1a: Molar mass of Y","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-2-1b","title":"IChO 1991, 2.1b: Carbon atoms in Y","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-2-3","title":"IChO 1991, 2.3: Bromine added to Y","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-2-4a","title":"IChO 1991, 2.4a: Oxygen atoms in Z","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-2-4b","title":"IChO 1991, 2.4b: Degree of unsaturation of X","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1991-2-5a","title":"IChO 1991, 2.5a: Molar mass of the acid C","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1991-2-5b","title":"IChO 1991, 2.5b: Iodoform from the acid C","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1991-3","year":1991,"number":3,"title":"Silver chloride and calomel electrodes","tasks":[
+    {"id":"icho-1991-3-2","title":"IChO 1991, 3.2: Gibbs energy of the cell reaction","topic":"electro","levels":["icho"],"formulas":["gibbs-emf"]},
+    {"id":"icho-1991-3-3","title":"IChO 1991, 3.3: Enthalpy change of the cell reaction","topic":"electro","levels":["icho"],"formulas":["gibbs-emf","gibbs"]},
+    {"id":"icho-1991-3-4","title":"IChO 1991, 3.4: Potential of the silver chloride electrode","topic":"electro","levels":["icho"],"formulas":["nernst"]},
+    {"id":"icho-1991-3-5","title":"IChO 1991, 3.5: Solubility product of calomel","topic":"electro","levels":["icho"],"formulas":["ecell","nernst"]}
+  ]},
+  {"id":"icho-1991-4","year":1991,"number":4,"title":"Photons from hydrogen, electrons from copper","tasks":[
+    {"id":"icho-1991-4-1a","title":"IChO 1991, 4.1a: Energy from the second level to the first","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-4-1b","title":"IChO 1991, 4.1b: Energy from the seventh level to the first","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-4-2a","title":"IChO 1991, 4.2a: Longest wavelength of the Lyman series","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-1991-4-2b","title":"IChO 1991, 4.2b: Shortest wavelength of the Lyman series","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-1991-4-3","title":"IChO 1991, 4.3: Electrons knocked out of copper","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-4-4a","title":"IChO 1991, 4.4a: Wavelength of the electrons, first line","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-4-4b","title":"IChO 1991, 4.4b: Wavelength of the electrons, sixth line","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1991-5","year":1991,"number":5,"title":"Halogen derivatives of a hydrocarbon","tasks":[
+    {"id":"icho-1991-5-1a","title":"IChO 1991, 5.1a: Molar mass of the hydrocarbon A","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1991-5-1b","title":"IChO 1991, 5.1b: Molar mass of B","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1991-5-2a","title":"IChO 1991, 5.2a: Second isotopic peak of E","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1991-5-2b","title":"IChO 1991, 5.2b: Third isotopic peak of E","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1991-6","year":1991,"number":6,"title":"Making sulfuric acid","tasks":[
+    {"id":"icho-1991-6-1","title":"IChO 1991, 6.1: Water needed to make oleum","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1991-6-2a","title":"IChO 1991, 6.2a: Water needed to make concentrated acid","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1991-6-2b","title":"IChO 1991, 6.2b: Mass of concentrated acid made","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]}
+  ]},
+  {"id":"icho-1990-1","year":1990,"number":1,"title":"Fertiliser from apatite","tasks":[
+    {"id":"icho-1990-1-2","title":"IChO 1990, 1.2: Mass of apatite for the acid","topic":"stoich","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1990-1-3","title":"IChO 1990, 1.3: Theoretical mass of the dry product","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration"]},
+    {"id":"icho-1990-1-5","title":"IChO 1990, 1.5: Experimental yield","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration"]},
+    {"id":"icho-1990-1-6","title":"IChO 1990, 1.6: A more realistic yield","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration"]}
+  ]},
+  {"id":"icho-1990-2","year":1990,"number":2,"title":"Copper ions in water","tasks":[
+    {"id":"icho-1990-2-2","title":"IChO 1990, 2.2: Acidity of the hydrated copper(II) ion","topic":"equilibrium","levels":["icho"],"formulas":["ph","weak-acid-exact","p-function"]},
+    {"id":"icho-1990-2-3a","title":"IChO 1990, 2.3a: pH at which the hydroxide precipitates","topic":"equilibrium","levels":["icho"],"formulas":["p-function"]},
+    {"id":"icho-1990-2-3b","title":"IChO 1990, 2.3b: Is the conjugate base negligible?","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1990-2-4","title":"IChO 1990, 2.4: Disproportionation of copper(I)","topic":"electro","levels":["icho"],"formulas":["ecell","gibbs-emf","gibbs-k"]},
+    {"id":"icho-1990-2-5a","title":"IChO 1990, 2.5a: Copper(I) left in solution","topic":"equilibrium","levels":["icho"],"formulas":["concentration","ice"]},
+    {"id":"icho-1990-2-5b","title":"IChO 1990, 2.5b: Copper(II) formed in solution","topic":"equilibrium","levels":["icho"],"formulas":["concentration","ice"]},
+    {"id":"icho-1990-2-7","title":"IChO 1990, 2.7: Where copper(I) oxide becomes stable","topic":"electro","levels":["icho"],"formulas":["ecell","gibbs-emf","gibbs-k","p-function"]},
+    {"id":"icho-1990-2-8","title":"IChO 1990, 2.8: Potential of the copper(I) ammine","topic":"electro","levels":["icho"],"formulas":["nernst"]},
+    {"id":"icho-1990-2-9","title":"IChO 1990, 2.9: Stability of the copper(II) ammine","topic":"electro","levels":["icho"],"formulas":["nernst"]},
+    {"id":"icho-1990-2-10a","title":"IChO 1990, 2.10a: From the copper(II) to the copper(I) ammine","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-1990-2-10b","title":"IChO 1990, 2.10b: Does the copper(I) ammine disproportionate?","topic":"electro","levels":["icho"],"formulas":["ecell"]}
+  ]},
+  {"id":"icho-1990-4","year":1990,"number":4,"title":"Roasting zinc sulfide","tasks":[
+    {"id":"icho-1990-4-2","title":"IChO 1990, 4.2: Temperature reached by the reactants","topic":"thermo","levels":["icho"],"formulas":["heat-molar"]},
+    {"id":"icho-1990-4-3","title":"IChO 1990, 4.3: Poorest ore that still roasts by itself","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1990-5","year":1990,"number":5,"title":"Decomposition of nitramide","tasks":[
+    {"id":"icho-1990-5-7","title":"IChO 1990, 5.7: Rate constant from the gas pressure","topic":"kinetics","levels":["icho"],"formulas":["first-order"]}
+  ]},
+  {"id":"icho-1990-7","year":1990,"number":7,"title":"Hydrogenating benzene","tasks":[
+    {"id":"icho-1990-7-4","title":"IChO 1990, 7.4: Benzene lost each year","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1989-1","year":1989,"number":1,"title":"Copper(II) iodate by titration","tasks":[
+    {"id":"icho-1989-1-2a","title":"IChO 1989, 1.2a: Copper(II) in the saturated solution","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio"]},
+    {"id":"icho-1989-1-2b","title":"IChO 1989, 1.2b: Solubility product of copper(II) iodate","topic":"equilibrium","levels":["icho"],"formulas":["ksp-solubility"]}
+  ]},
+  {"id":"icho-1989-2","year":1989,"number":2,"title":"Synthesis gas","tasks":[
+    {"id":"icho-1989-2-2a","title":"IChO 1989, 2.2a: Work of compression in two steps","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-1989-2-2b","title":"IChO 1989, 2.2b: Work saved by compressing in two steps","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-1989-2-3","title":"IChO 1989, 2.3: Carbon monoxide left after conversion","topic":"equilibrium","levels":["icho"],"formulas":["ice"]}
+  ]},
+  {"id":"icho-1989-3","year":1989,"number":3,"title":"Sulfur dioxide in waste gases","tasks":[
+    {"id":"icho-1989-3-2a","title":"IChO 1989, 3.2a: Calcium carbonate used each day","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1989-3-2b","title":"IChO 1989, 3.2b: Gypsum recovered each day","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1989-3-3","title":"IChO 1989, 3.3: pH of the rain","topic":"equilibrium","levels":["icho"],"formulas":["ideal-gas","concentration","p-function","weak-acid-exact","ph"]}
+  ]},
+  {"id":"icho-1989-4","year":1989,"number":4,"title":"Labelled phosphorus pentachloride","tasks":[
+    {"id":"icho-1989-4-3","title":"IChO 1989, 4.3: Waiting for the activity to fall","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]},
+    {"id":"icho-1989-4-5","title":"IChO 1989, 4.5: Where the label goes","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1989-4-6","title":"IChO 1989, 4.6: Solubility of the phosphate at a fixed pH","topic":"equilibrium","levels":["icho"],"formulas":["p-function"]}
+  ]},
+  {"id":"icho-1988-2","year":1988,"number":2,"title":"Fluorides of an unknown element","tasks":[
+    {"id":"icho-1988-2-2","title":"IChO 1988, 2.2: Molar mass of A","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1988-2-6","title":"IChO 1988, 2.6: Composition of the fluoride mixture","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","concentration","mole-ratio"]}
+  ]},
+  {"id":"icho-1988-3","year":1988,"number":3,"title":"The engine of a family car","tasks":[
+    {"id":"icho-1988-3-1","title":"IChO 1988, 3.1: Air intake of the engine","topic":"stoich","levels":["icho"],"formulas":["moles-mass","ideal-gas"]},
+    {"id":"icho-1988-3-2a","title":"IChO 1988, 3.2a: Water vapour in the exhaust gas","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1988-3-2b","title":"IChO 1988, 3.2b: Enthalpy change in one burn cycle","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-1988-3-2c","title":"IChO 1988, 3.2c: Temperature just after combustion","topic":"thermo","levels":["icho"],"formulas":["heat-molar"]},
+    {"id":"icho-1988-3-3","title":"IChO 1988, 3.3: Temperature of the gases that leave","topic":"thermo","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-1988-3-4","title":"IChO 1988, 3.4: Carbon monoxide left after the catalyst","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1988-4","year":1988,"number":4,"title":"Chloride by precipitation, and two weak acids","tasks":[
+    {"id":"icho-1988-4-2","title":"IChO 1988, 4.2: Error caused by light","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1988-4-3","title":"IChO 1988, 4.3: pH of two weak acids","topic":"equilibrium","levels":["icho"],"formulas":["ph"]}
+  ]},
+  {"id":"icho-1987-1","year":1987,"number":1,"title":"Waste water in a sewage plant","tasks":[
+    {"id":"icho-1987-1-1","title":"IChO 1987, 1.1: Carbohydrate left in the sludge","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1987-1-2","title":"IChO 1987, 1.2: Energy from the methane","topic":"thermo","levels":["icho"],"formulas":["ideal-gas","mole-ratio"]},
+    {"id":"icho-1987-1-3","title":"IChO 1987, 1.3: Volume of waste water treated","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]}
+  ]},
+  {"id":"icho-1987-2","year":1987,"number":2,"title":"A hydrated sodium phosphate","tasks":[
+    {"id":"icho-1987-2-1","title":"IChO 1987, 2.1: Share of hydrogenphosphate at the end point","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1987-2-2","title":"IChO 1987, 2.2: Molar mass of the salt","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]}
+  ]},
+  {"id":"icho-1987-3","year":1987,"number":3,"title":"Titrating chloride and cyanide","tasks":[
+    {"id":"icho-1987-3-3a","title":"IChO 1987, 3.3a: Concentration of cyanide","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio"]},
+    {"id":"icho-1987-3-3b","title":"IChO 1987, 3.3b: Concentration of chloride","topic":"stoich","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1987-3-4a","title":"IChO 1987, 3.4a: Cell voltage at point A","topic":"electro","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1987-3-4b","title":"IChO 1987, 3.4b: Cell voltage at point C","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-1987-3-5a","title":"IChO 1987, 3.5a: Chloride to cyanide ratio in the solution","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1987-3-5b","title":"IChO 1987, 3.5b: Chloride to cyanide ratio in the precipitate","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1986-1","year":1986,"number":1,"title":"Platinum compounds against tumours","tasks":[
+    {"id":"icho-1986-1-8","title":"IChO 1986, 1.8: Can the platinum bridge two bases?","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1986-2","year":1986,"number":2,"title":"Triphosphate in detergents","tasks":[
+    {"id":"icho-1986-2-4","title":"IChO 1986, 2.4: Triphosphate needed in a washing machine","topic":"equilibrium","levels":["icho"],"formulas":["concentration","moles-mass"]}
+  ]},
+  {"id":"icho-1986-3","year":1986,"number":3,"title":"Why dyes are coloured","tasks":[
+    {"id":"icho-1986-3-5","title":"IChO 1986, 3.5: Carbon atoms needed for a colour","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1986-3-7","title":"IChO 1986, 3.7: Absorption of retinal in rhodopsin","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1986-6","year":1986,"number":6,"title":"Cutting DNA with an enzyme","tasks":[
+    {"id":"icho-1986-6-2","title":"IChO 1986, 6.2: How often the sequence occurs","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1986-6-3","title":"IChO 1986, 6.3: Length of the sequence Taq I recognises","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1986-7","year":1986,"number":7,"title":"A continuous gas reaction","tasks":[
+    {"id":"icho-1986-7-2","title":"IChO 1986, 7.2: Degree of conversion","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1985-1","year":1985,"number":1,"title":"Aluminium in an alloy","tasks":[
+    {"id":"icho-1985-1-6","title":"IChO 1985, 1.6: Percentage of aluminium in the alloy","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1985-3","year":1985,"number":3,"title":"Calcium sulfate and EDTA","tasks":[
+    {"id":"icho-1985-3-1","title":"IChO 1985, 3.1: Calcium ions in saturated calcium sulfate","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1985-3-2","title":"IChO 1985, 3.2: Free calcium ions in the complex","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1985-3-3","title":"IChO 1985, 3.3: Dissolving calcium sulfate in EDTA","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1985-4","year":1985,"number":4,"title":"Racemisation of pinene","tasks":[
+    {"id":"icho-1985-4-3","title":"IChO 1985, 4.3: Rate constant for the conversion","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-1985-4-4","title":"IChO 1985, 4.4: Activation energy","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]}
+  ]},
+  {"id":"icho-1985-5","year":1985,"number":5,"title":"Thermodynamics of a galvanic cell","tasks":[
+    {"id":"icho-1985-5-2","title":"IChO 1985, 5.2: Cell voltage at 298 K","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-1985-5-3","title":"IChO 1985, 5.3: Gibbs energy of the cell reaction","topic":"electro","levels":["icho"],"formulas":["gibbs-emf"]},
+    {"id":"icho-1985-5-4","title":"IChO 1985, 5.4: Enthalpy of the cell reaction","topic":"thermo","levels":["icho"],"formulas":["gibbs"]}
+  ]},
+  {"id":"icho-1985-8","year":1985,"number":8,"title":"Sugar phosphates in glycolysis","tasks":[
+    {"id":"icho-1985-8-2","title":"IChO 1985, 8.2: Fructose-6-phosphate at equilibrium","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1984-1","year":1984,"number":1,"title":"Dating with radioisotopes","tasks":[
+    {"id":"icho-1984-1-2","title":"IChO 1984, 1.2: Age of the wood of a Viking ship","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]},
+    {"id":"icho-1984-1-3","title":"IChO 1984, 1.3: Error in the age","topic":"kinetics","levels":["icho"],"formulas":["radioactive-decay"]},
+    {"id":"icho-1984-1-4a","title":"IChO 1984, 1.4a: Carbon-14 atoms in one gram","topic":"kinetics","levels":["icho"],"formulas":["half-life-first"]},
+    {"id":"icho-1984-1-4b","title":"IChO 1984, 1.4b: Ratio of carbon-12 to carbon-14","topic":"other","levels":["icho"],"formulas":["moles-mass","particles"]}
+  ]},
+  {"id":"icho-1984-2","year":1984,"number":2,"title":"Carbonyl compounds of iron","tasks":[
+    {"id":"icho-1984-2-7","title":"IChO 1984, 2.7: Carbonyl groups in compound D","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1984-3","year":1984,"number":3,"title":"A coloured acid anion","tasks":[
+    {"id":"icho-1984-3-2","title":"IChO 1984, 3.2: Concentration of the anion","topic":"other","levels":["icho"],"formulas":["beer-lambert"]},
+    {"id":"icho-1984-3-3","title":"IChO 1984, 3.3: pKa of the acid","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1984-4","year":1984,"number":4,"title":"Burning a gaseous hydrocarbon","tasks":[
+    {"id":"icho-1984-4-3","title":"IChO 1984, 4.3: Formula of the hydrocarbon","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1984-7","year":1984,"number":7,"title":"The length of DNA","tasks":[
+    {"id":"icho-1984-7-1","title":"IChO 1984, 7.1: A DNA thread from the Earth to the Moon","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1984-7-2","title":"IChO 1984, 7.2: Nucleotide pairs in human DNA","topic":"other","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1983-1","year":1983,"number":1,"title":"Short questions","tasks":[
+    {"id":"icho-1983-1-da","title":"IChO 1983, 1.Da: Solubility product of mercury(I) chloride","topic":"equilibrium","levels":["icho"],"formulas":["moles-mass","concentration"]},
+    {"id":"icho-1983-1-db","title":"IChO 1983, 1.Db: Solubility in sodium chloride solution","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1983-1-dc","title":"IChO 1983, 1.Dc: Volume that dissolves the same amount","topic":"equilibrium","levels":["icho"],"formulas":["concentration"]},
+    {"id":"icho-1983-1-j","title":"IChO 1983, 1.J: Combining electrode potentials","topic":"electro","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1983-2","year":1983,"number":2,"title":"A mixture of carbon oxides","tasks":[
+    {"id":"icho-1983-2-1","title":"IChO 1983, 2.1: Mass percentage of carbon dioxide","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1983-2-2","title":"IChO 1983, 2.2: Volume percentage of carbon dioxide","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1983-3","year":1983,"number":3,"title":"A mixture of sodium and potassium chlorides","tasks":[
+    {"id":"icho-1983-3-1","title":"IChO 1983, 3.1: Percentage of sodium chloride","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-1983-4","year":1983,"number":4,"title":"Alkaline hydrolysis of chlorinated compounds","tasks":[
+    {"id":"icho-1983-4-2","title":"IChO 1983, 4.2: Second-order rate constant","topic":"kinetics","levels":["icho"],"formulas":["second-order"]},
+    {"id":"icho-1983-4-3a","title":"IChO 1983, 4.3a: Rate constant at 35 °C","topic":"kinetics","levels":["icho"],"formulas":["half-life-second"]},
+    {"id":"icho-1983-4-3b","title":"IChO 1983, 4.3b: Activation energy of reaction a","topic":"kinetics","levels":["icho"],"formulas":["arrhenius-two-point"]},
+    {"id":"icho-1983-4-3c","title":"IChO 1983, 4.3c: Activation energy of reaction b","topic":"kinetics","levels":["icho"],"formulas":["half-life-first","arrhenius-two-point"]}
+  ]},
+  {"id":"icho-1983-5","year":1983,"number":5,"title":"Dehydration of ethanol","tasks":[
+    {"id":"icho-1983-5-2a","title":"IChO 1983, 5.2a: Equilibrium constant in mole fractions","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1983-5-2b","title":"IChO 1983, 5.2b: Equilibrium constant in concentrations","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1983-5-3","title":"IChO 1983, 5.3: Conversion at ten times the pressure","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1983-6","year":1983,"number":6,"title":"Building up a polyol","tasks":[
+    {"id":"icho-1983-6-1","title":"IChO 1983, 6.1: Acetic anhydride used by F","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1982-1","year":1982,"number":1,"title":"Four short calculations","tasks":[
+    {"id":"icho-1982-1-f","title":"IChO 1982, 1.F: Protolysis of acetic acid","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1982-1-g","title":"IChO 1982, 1.G: Solubility product of lead iodide","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1982-1-h","title":"IChO 1982, 1.H: Enthalpy of combustion of acetic acid","topic":"thermo","levels":["icho"],"formulas":[]},
+    {"id":"icho-1982-1-k","title":"IChO 1982, 1.K: Combining electrode potentials","topic":"electro","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1982-2","year":1982,"number":2,"title":"Combustion analysis by Liebig's method","tasks":[
+    {"id":"icho-1982-2-1a","title":"IChO 1982, 2.1a: Carbon in the compound","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1982-2-1b","title":"IChO 1982, 2.1b: Hydrogen in the compound","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]},
+    {"id":"icho-1982-2-3","title":"IChO 1982, 2.3: Molar mass from the vapour","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1982-2-6","title":"IChO 1982, 2.6: Molar mass of the acid","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]}
+  ]},
+  {"id":"icho-1982-3","year":1982,"number":3,"title":"Analysis of methanol and formaldehyde","tasks":[
+    {"id":"icho-1982-3-3a","title":"IChO 1982, 3.3a: Formaldehyde in the mixture","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]},
+    {"id":"icho-1982-3-3b","title":"IChO 1982, 3.3b: Methanol in the mixture","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1982-4","year":1982,"number":4,"title":"A chloride complex of chromium","tasks":[
+    {"id":"icho-1982-4-4a","title":"IChO 1982, 4.4a: Free chloride ions","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1982-4-4b","title":"IChO 1982, 4.4b: Water lost on gentle heating","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1982-5","year":1982,"number":5,"title":"Solubility of iodine in iodide solutions","tasks":[
+    {"id":"icho-1982-5-4a","title":"IChO 1982, 5.4a: Constant for solid iodine and iodide","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1982-5-4b","title":"IChO 1982, 5.4b: Constant for dissolved iodine and iodide","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1981-2","year":1981,"number":2,"title":"Dissociation of maleic acid","tasks":[
+    {"id":"icho-1981-2-1a","title":"IChO 1981, 2.1a: First dissociation constant","topic":"equilibrium","levels":["icho"],"formulas":["ph"]},
+    {"id":"icho-1981-2-1b","title":"IChO 1981, 2.1b: Second dissociation constant","topic":"equilibrium","levels":["icho"],"formulas":["ph"]},
+    {"id":"icho-1981-2-2","title":"IChO 1981, 2.2: Fraction of the doubly charged ion at low pH","topic":"equilibrium","levels":["icho"],"formulas":["ph"]},
+    {"id":"icho-1981-2-3a","title":"IChO 1981, 2.3a: pH where the hydrogen maleate ion peaks","topic":"equilibrium","levels":["icho"],"formulas":["ph"]},
+    {"id":"icho-1981-2-3b","title":"IChO 1981, 2.3b: Greatest fraction of hydrogen maleate","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1981-2-4","title":"IChO 1981, 2.4: pH at the second equivalence point","topic":"equilibrium","levels":["icho"],"formulas":["ph"]}
+  ]},
+  {"id":"icho-1981-6","year":1981,"number":6,"title":"Catalytic decomposition of isopropanol","tasks":[
+    {"id":"icho-1981-6-1","title":"IChO 1981, 6.1: Initial concentration of isopropanol","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-1981-6-2","title":"IChO 1981, 6.2: Overall rate constant","topic":"kinetics","levels":["icho"],"formulas":["first-order"]},
+    {"id":"icho-1981-6-3","title":"IChO 1981, 6.3: Half-life of isopropanol","topic":"kinetics","levels":["icho"],"formulas":["half-life-first"]},
+    {"id":"icho-1981-6-4","title":"IChO 1981, 6.4: Rate constant of one branch","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-1981-6-5","title":"IChO 1981, 6.5: Product B at the half-life","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1980-1","year":1980,"number":1,"title":"Dissociation of chlorine by light","tasks":[
+    {"id":"icho-1980-1-1","title":"IChO 1980, 1.1: Critical wavelength","topic":"other","levels":["icho"],"formulas":["photon-molar"]},
+    {"id":"icho-1980-1-3","title":"IChO 1980, 1.3: Energy of the critical photon","topic":"other","levels":["icho"],"formulas":["photon-wavelength"]},
+    {"id":"icho-1980-1-4","title":"IChO 1980, 1.4: Quantum yield of hydrogen chloride","topic":"other","levels":["icho"],"formulas":["photon-wavelength","particles"]}
+  ]},
+  {"id":"icho-1980-2","year":1980,"number":2,"title":"Water gas equilibrium","tasks":[
+    {"id":"icho-1980-2-1","title":"IChO 1980, 2.1: Gibbs energy at 1000 K","topic":"thermo","levels":["icho"],"formulas":["gibbs"]},
+    {"id":"icho-1980-2-2","title":"IChO 1980, 2.2: Equilibrium constant at 1000 K","topic":"thermo","levels":["icho"],"formulas":["gibbs-k"]},
+    {"id":"icho-1980-2-4","title":"IChO 1980, 2.4: Carbon dioxide at equilibrium","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1980-2-5","title":"IChO 1980, 2.5: Reaction enthalpy at 1400 K","topic":"thermo","levels":["icho"],"formulas":["kirchhoff"]}
+  ]},
+  {"id":"icho-1980-3","year":1980,"number":3,"title":"Chemistry of ions and redox reactions","tasks":[
+    {"id":"icho-1980-3-4","title":"IChO 1980, 3.4: Iodate or periodate?","topic":"stoich","levels":["icho"],"formulas":["moles-mass","concentration"]}
+  ]},
+  {"id":"icho-1980-5","year":1980,"number":5,"title":"Hydrolysis of a methylated disilane","tasks":[
+    {"id":"icho-1980-5-3","title":"IChO 1980, 5.3: Degree of substitution","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]}
+  ]},
+  {"id":"icho-1979-1","year":1979,"number":1,"title":"Three short calculations","tasks":[
+    {"id":"icho-1979-1-2","title":"IChO 1979, 1.2: Carbon dioxide from hydrogen carbonate","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]},
+    {"id":"icho-1979-1-7","title":"IChO 1979, 1.7: Potassium hydroxide to neutralise nitric acid","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1979-1-11","title":"IChO 1979, 1.11: Water in hydrated calcium nitrate","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1979-2","year":1979,"number":2,"title":"Analysis of a four-metal alloy","tasks":[
+    {"id":"icho-1979-2-1a","title":"IChO 1979, 2.1a: Tin in the alloy","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1979-2-1b","title":"IChO 1979, 2.1b: Cadmium in the alloy","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1979-2-1c","title":"IChO 1979, 2.1c: Lead by iodometric titration","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]},
+    {"id":"icho-1979-2-1d","title":"IChO 1979, 2.1d: Bismuth in the alloy","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1979-4","year":1979,"number":4,"title":"A compound of nitrogen and hydrogen","tasks":[
+    {"id":"icho-1979-4-1","title":"IChO 1979, 4.1: Mean molar mass of the absorbed gases","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1979-4-2","title":"IChO 1979, 4.2: Nitrogen and hydrogen in the gas left","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1979-6","year":1979,"number":6,"title":"An unknown metal in nitric acid","tasks":[
+    {"id":"icho-1979-6-1","title":"IChO 1979, 6.1: Relative atomic mass of the metal","topic":"stoich","levels":["icho"],"formulas":["mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1978-1","year":1978,"number":1,"title":"A chromium ore","tasks":[
+    {"id":"icho-1978-1-2a","title":"IChO 1978, 1.2a: Iron(II) chromite in the ore","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1978-1-2b","title":"IChO 1978, 1.2b: Magnesium chromite in the ore","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1978-1-2c","title":"IChO 1978, 1.2c: Magnesium carbonate in the ore","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1978-1-3","title":"IChO 1978, 1.3: Chromium oxide in the dried residue","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1978-1-4","title":"IChO 1978, 1.4: Mass of the absorption tube","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1978-2","year":1978,"number":2,"title":"Hard water","tasks":[
+    {"id":"icho-1978-2-1","title":"IChO 1978, 2.1: Molar ratio of iron to calcium","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]},
+    {"id":"icho-1978-2-2","title":"IChO 1978, 2.2: Mass of the phosphate precipitate","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-1978-3","year":1978,"number":3,"title":"Chromium plating","tasks":[
+    {"id":"icho-1978-3-1","title":"IChO 1978, 3.1: Charge used to deposit chromium","topic":"electro","levels":["icho"],"formulas":["charge","faraday","moles-mass","mole-ratio"]},
+    {"id":"icho-1978-3-2b","title":"IChO 1978, 3.2b: Current efficiency for hydrogen","topic":"electro","levels":["icho"],"formulas":[]},
+    {"id":"icho-1978-3-2a","title":"IChO 1978, 3.2a: Volume of hydrogen","topic":"electro","levels":["icho"],"formulas":["charge","faraday"]}
+  ]},
+  {"id":"icho-1978-4","year":1978,"number":4,"title":"Heating ethane","tasks":[
+    {"id":"icho-1978-4-1","title":"IChO 1978, 4.1: Pressure without decomposition","topic":"other","levels":["icho"],"formulas":[]},
+    {"id":"icho-1978-4-4a","title":"IChO 1978, 4.4a: Degree of conversion at 1000 K","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1978-4-4b","title":"IChO 1978, 4.4b: Equilibrium constant at 1000 K","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1978-4-5","title":"IChO 1978, 4.5: Mean enthalpy of reaction","topic":"thermo","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1978-5","year":1978,"number":5,"title":"A compound from coal tar","tasks":[
+    {"id":"icho-1978-5-1","title":"IChO 1978, 5.1: Carbon atoms in a molecule of X","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1978-5-6","title":"IChO 1978, 5.6: Molar mass of G","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1977-2","year":1977,"number":2,"title":"Permanganate and hydrogen peroxide","tasks":[
+    {"id":"icho-1977-2-3","title":"IChO 1977, 2.3: Potassium permanganate needed","topic":"stoich","levels":["icho"],"formulas":["mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1977-6","year":1977,"number":6,"title":"Determining amino acids","tasks":[
+    {"id":"icho-1977-6-1","title":"IChO 1977, 6.1: Nitrogen in Van Slyke's method","topic":"stoich","levels":["icho"],"formulas":["concentration","ideal-gas"]}
+  ]},
+  {"id":"icho-1977-7","year":1977,"number":7,"title":"Electricity from photosynthesis","tasks":[
+    {"id":"icho-1977-7-1","title":"IChO 1977, 7.1: Electromotive force of the cell","topic":"electro","levels":["icho"],"formulas":["gibbs","gibbs-emf"]},
+    {"id":"icho-1977-7-2","title":"IChO 1977, 7.2: Photons for each glucose","topic":"other","levels":["icho"],"formulas":["photon-molar"]},
+    {"id":"icho-1977-7-3","title":"IChO 1977, 7.3: Power of a swimming pool","topic":"electro","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1977-8","year":1977,"number":8,"title":"Haemoglobin and carbon monoxide","tasks":[
+    {"id":"icho-1977-8-1","title":"IChO 1977, 8.1: Rate of oxyhaemoglobin formation","topic":"kinetics","levels":["icho"],"formulas":[]},
+    {"id":"icho-1977-8-2","title":"IChO 1977, 8.2: Oxygen needed after poisoning","topic":"kinetics","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1976-2","year":1976,"number":2,"title":"Identifying a hydrated salt","tasks":[
+    {"id":"icho-1976-2-1a","title":"IChO 1976, 2.1a: Water in the sample","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1976-2-1b","title":"IChO 1976, 2.1b: Molar mass of the metal","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1976-3","year":1976,"number":3,"title":"Impure iron(II) sulfide","tasks":[
+    {"id":"icho-1976-3-1","title":"IChO 1976, 3.1: Volume of gas","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1976-3-2","title":"IChO 1976, 3.2: Hydrogen in the gas","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1976-6","year":1976,"number":6,"title":"A gas thermometer","tasks":[
+    {"id":"icho-1976-6-1","title":"IChO 1976, 6.1: Nitrogen in the tube","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]},
+    {"id":"icho-1976-6-3","title":"IChO 1976, 6.3: Average temperature of the room","topic":"stoich","levels":["icho"],"formulas":["ideal-gas"]}
+  ]},
+  {"id":"icho-1976-7","year":1976,"number":7,"title":"The lead accumulator","tasks":[
+    {"id":"icho-1976-7-3","title":"IChO 1976, 7.3: Sulfuric acid needed","topic":"electro","levels":["icho"],"formulas":["faraday","mole-ratio","moles-mass"]},
+    {"id":"icho-1976-7-4","title":"IChO 1976, 7.4: Change in volume of the acid","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1975-1","year":1975,"number":1,"title":"Crystallising alum","tasks":[
+    {"id":"icho-1975-1-1","title":"IChO 1975, 1.1: Mass of alum crystallised","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1975-2","year":1975,"number":2,"title":"An alloy of four elements","tasks":[
+    {"id":"icho-1975-2-1a","title":"IChO 1975, 2.1a: Silicon in the alloy","topic":"stoich","levels":["icho"],"formulas":["mole-ratio","moles-mass"]},
+    {"id":"icho-1975-2-1b","title":"IChO 1975, 2.1b: Aluminium in the alloy","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1975-3","year":1975,"number":3,"title":"Silver, copper and chromium","tasks":[
+    {"id":"icho-1975-3-1a","title":"IChO 1975, 3.1a: Chromium in the alloy","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]},
+    {"id":"icho-1975-3-1b","title":"IChO 1975, 3.1b: Copper in the alloy","topic":"electro","levels":["icho"],"formulas":["charge","faraday","moles-mass"]}
+  ]},
+  {"id":"icho-1975-4","year":1975,"number":4,"title":"Diluting formic acid","tasks":[
+    {"id":"icho-1975-4-1","title":"IChO 1975, 4.1: Dilution for ten times the ionisation","topic":"equilibrium","levels":["icho"],"formulas":["mass-concentration","ph"]}
+  ]},
+  {"id":"icho-1975-5","year":1975,"number":5,"title":"Two aldehydes and silver","tasks":[
+    {"id":"icho-1975-5-1","title":"IChO 1975, 5.1: Molar mass of aldehyde A","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1975-6","year":1975,"number":6,"title":"Hydrogen and iodine","tasks":[
+    {"id":"icho-1975-6-1a","title":"IChO 1975, 6.1a: Conversion from a 1 : 1 mixture","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1975-6-1b","title":"IChO 1975, 6.1b: Conversion from a 2 : 1 mixture","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1975-6-2","title":"IChO 1975, 6.2: Hydrogen for 99% conversion","topic":"equilibrium","levels":["icho"],"formulas":["mole-ratio"]}
+  ]},
+  {"id":"icho-1974-1","year":1974,"number":1,"title":"From water to methyl orange","tasks":[
+    {"id":"icho-1974-1-2","title":"IChO 1974, 1.2: Mass of aniline","topic":"electro","levels":["icho"],"formulas":["charge","faraday","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1974-3","year":1974,"number":3,"title":"Acids and bases in solution","tasks":[
+    {"id":"icho-1974-3-1","title":"IChO 1974, 3.1: Hydronium ions in ethanoic acid","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1974-3-2","title":"IChO 1974, 3.2: pH of hydrochloric acid","topic":"equilibrium","levels":["icho"],"formulas":["ph"]},
+    {"id":"icho-1974-3-7","title":"IChO 1974, 3.7: Neutralising sulfuric acid","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio"]},
+    {"id":"icho-1974-3-8","title":"IChO 1974, 3.8: Hydrogen chloride as a gas","topic":"stoich","levels":["icho"],"formulas":["concentration","ideal-gas"]}
+  ]},
+  {"id":"icho-1974-4","year":1974,"number":4,"title":"Two miscible organic compounds","tasks":[
+    {"id":"icho-1974-4-2","title":"IChO 1974, 4.2: Molar ratio in the mixture","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1973-1","year":1973,"number":1,"title":"Electroreduction of a nitro compound","tasks":[
+    {"id":"icho-1973-1-1a","title":"IChO 1973, 1.1a: Molar mass for each nitro group","topic":"electro","levels":["icho"],"formulas":["faraday","moles-mass"]},
+    {"id":"icho-1973-1-1b","title":"IChO 1973, 1.1b: Molar mass of the compound","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1973-2","year":1973,"number":2,"title":"Combustion in a closed vessel","tasks":[
+    {"id":"icho-1973-2-1a","title":"IChO 1973, 2.1a: Hydrogen atoms in the hydrocarbon","topic":"stoich","levels":["icho"],"formulas":["ideal-gas","moles-mass"]},
+    {"id":"icho-1973-2-1b","title":"IChO 1973, 2.1b: Carbon atoms in the hydrocarbon","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1973-3","year":1973,"number":3,"title":"Two weak acids in one solution","tasks":[
+    {"id":"icho-1973-3-1a","title":"IChO 1973, 3.1a: Ionisation of ethanoic acid","topic":"equilibrium","levels":["icho"],"formulas":["dilution"]},
+    {"id":"icho-1973-3-1b","title":"IChO 1973, 3.1b: Ionisation of HClO in the mixture","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1973-3-2","title":"IChO 1973, 3.2: Ionisation of HClO alone","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1973-3-3","title":"IChO 1973, 3.3: pH of the mixture","topic":"equilibrium","levels":["icho"],"formulas":["ph"]}
+  ]},
+  {"id":"icho-1973-4","year":1973,"number":4,"title":"Two unknown substances","tasks":[
+    {"id":"icho-1973-4-1","title":"IChO 1973, 4.1: The gaseous oxide","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1973-6","year":1973,"number":6,"title":"Hydration of two alkynes","tasks":[
+    {"id":"icho-1973-6-3","title":"IChO 1973, 6.3: Ethyne that was hydrated","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-1972-2","year":1972,"number":2,"title":"Iron and its oxides","tasks":[
+    {"id":"icho-1972-2-1","title":"IChO 1972, 2.1: Acid to dissolve the mixture","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1972-2-2","title":"IChO 1972, 2.2: Hydrogen released","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1972-3","year":1972,"number":3,"title":"Brine with copper electrodes","tasks":[
+    {"id":"icho-1972-3-1","title":"IChO 1972, 3.1: Sodium chloride after electrolysis","topic":"electro","levels":["icho"],"formulas":["concentration","moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-1972-4","year":1972,"number":4,"title":"Mixing acids with an alkali","tasks":[
+    {"id":"icho-1972-4-1","title":"IChO 1972, 4.1: Overall rise in temperature","topic":"thermo","levels":["icho"],"formulas":["heat-mass","moles-mass"]},
+    {"id":"icho-1972-4-2","title":"IChO 1972, 4.2: Dry residue","topic":"stoich","levels":["icho"],"formulas":["moles-mass","mole-ratio"]}
+  ]},
+  {"id":"icho-1972-5","year":1972,"number":5,"title":"One product with bromine","tasks":[
+    {"id":"icho-1972-5-1","title":"IChO 1972, 5.1: Molar mass of the hydrocarbon","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1970-2","year":1970,"number":2,"title":"Crystalline soda","tasks":[
+    {"id":"icho-1970-2-1","title":"IChO 1970, 2.1: Water of crystallisation","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]},
+    {"id":"icho-1970-2-2","title":"IChO 1970, 2.2: Molar mass of a second sample","topic":"stoich","levels":["icho"],"formulas":["concentration","mole-ratio","moles-mass"]}
+  ]},
+  {"id":"icho-1970-3","year":1970,"number":3,"title":"Carbon monoxide and steam","tasks":[
+    {"id":"icho-1970-3-1","title":"IChO 1970, 3.1: Carbon dioxide at equilibrium, by mass","topic":"equilibrium","levels":["icho"],"formulas":[]},
+    {"id":"icho-1970-3-2","title":"IChO 1970, 3.2: Water vapour at equilibrium, by volume","topic":"equilibrium","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1970-4","year":1970,"number":4,"title":"An alloy of rubidium","tasks":[
+    {"id":"icho-1970-4-2","title":"IChO 1970, 4.2: Rubidium in the alloy","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1970-5","year":1970,"number":5,"title":"Crystals of copper(II) sulfate","tasks":[
+    {"id":"icho-1970-5-1","title":"IChO 1970, 5.1: Mass of the crystals","topic":"stoich","levels":["icho"],"formulas":["moles-mass"]}
+  ]},
+  {"id":"icho-1970-6","year":1970,"number":6,"title":"Two oxides of a metal","tasks":[
+    {"id":"icho-1970-6-1","title":"IChO 1970, 6.1: Which metal?","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1969-1","year":1969,"number":1,"title":"Electrolysis of potassium sulfate solution","tasks":[
+    {"id":"icho-1969-1-1","title":"IChO 1969, 1.1: Volume of hydrogen","topic":"electro","levels":["icho"],"formulas":["moles-mass","ideal-gas"]}
+  ]},
+  {"id":"icho-1969-2","year":1969,"number":2,"title":"Heating a compound of potassium","tasks":[
+    {"id":"icho-1969-2-1","title":"IChO 1969, 2.1: Oxygen in compound A","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1969-3","year":1969,"number":3,"title":"An unknown gaseous hydrocarbon","tasks":[
+    {"id":"icho-1969-3-1","title":"IChO 1969, 3.1: Hydrogen atoms in the molecule","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1968-1","year":1968,"number":1,"title":"Hydrogen and chlorine in light","tasks":[
+    {"id":"icho-1968-1-1","title":"IChO 1968, 1.1: Chlorine in the starting mixture","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1968-3","year":1968,"number":3,"title":"Burning blast furnace gas","tasks":[
+    {"id":"icho-1968-3-1","title":"IChO 1968, 3.1: Air for complete combustion","topic":"stoich","levels":["icho"],"formulas":[]},
+    {"id":"icho-1968-3-2","title":"IChO 1968, 3.2: Nitrogen in the combustion products","topic":"stoich","levels":["icho"],"formulas":[]}
+  ]},
+  {"id":"icho-1968-4","year":1968,"number":4,"title":"An organic acid","tasks":[
+    {"id":"icho-1968-4-1","title":"IChO 1968, 4.1: Molar mass by titration","topic":"stoich","levels":["icho"],"formulas":["concentration","moles-mass"]}
+  ]}
+]

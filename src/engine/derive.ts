@@ -30,7 +30,7 @@ import {
 import {
   conc,
   elementarySteps,
-  netRate,
+  rateToSubstitute,
   preEquilibriumSpecies,
   rateOf,
   speciesMath,
@@ -97,18 +97,25 @@ export function checkEquation(mech: Mechanism, target: EquationTarget, given: re
   want.forEach((w, i) => {
     const g = given[i] ?? 0;
     if (g === w) return;
-    const what = terms[i]!.label;
+    const what = capital(terms[i]!.label);
+    const n = Math.abs(w);
     let message: string;
     if (target.kind === 'pe') {
       message =
         w === 0
-          ? `Only step ${target.step! + 1} belongs in this pre-equilibrium.`
-          : 'Forward rate on one side, backward rate on the other: one is +, the other −.';
-    } else if (w === 0) message = `${capital(what)} neither forms nor uses ${sp}.`;
-    else if (g === 0) message = `${capital(what)} ${w > 0 ? 'forms' : 'uses up'} ${sp}: it belongs in the equation.`;
+          ? tr('Only step {0} belongs in this pre-equilibrium.', target.step! + 1)
+          : tr('Forward rate on one side, backward rate on the other: one is +, the other −.');
+    } else if (w === 0) message = tr('{0} neither forms nor uses {1}.', what, sp);
+    else if (g === 0)
+      message =
+        w > 0 ? tr('{0} forms {1}: it belongs in the equation.', what, sp) : tr('{0} uses up {1}: it belongs in the equation.', what, sp);
     else if (Math.sign(g) !== Math.sign(w))
-      message = `${capital(what)} ${w > 0 ? 'forms' : 'uses up'} ${sp}, so its term is ${w > 0 ? 'positive' : 'negative'}.`;
-    else message = `${capital(what)} ${w > 0 ? 'forms' : 'uses up'} ${Math.abs(w)} ${sp} per event: its coefficient is ${Math.abs(w)}.`;
+      message = w > 0 ? tr('{0} forms {1}, so its term is positive.', what, sp) : tr('{0} uses up {1}, so its term is negative.', what, sp);
+    else
+      message =
+        w > 0
+          ? tr('{0} forms {1} {2} per event: its coefficient is {1}.', what, n, sp)
+          : tr('{0} uses up {1} {2} per event: its coefficient is {1}.', what, n, sp);
     issues.push({ index: i, message });
   });
   return issues;
@@ -137,7 +144,7 @@ export function startWork(mech: Mechanism, choice: Choice): WorkState {
   const targets = equationTargets(mech, choice);
   const terms = stepTerms(mech);
   let equations = new Map(targets.map((t) => [conc(t.species), add(...t.coefficients.map((c, i) => scale(terms[i]!.poly, c)))]));
-  let rate = rat(scale(netRate(mech, mech.rate.species), mech.rate.sign ?? 1));
+  let rate = rat(rateToSubstitute(mech, choice).rate);
   const mb = massBalanceTarget(mech);
   if (mb) {
     const value = rat(sub(sym(mb.parts[0]!), add(...mb.parts.slice(1).map((p) => sym(p)))));

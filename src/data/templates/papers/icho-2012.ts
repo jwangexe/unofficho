@@ -533,6 +533,8 @@ const papers: PaperProblem[] = [
           { id: 'rho', label: 'ρ', op: 'div', inputs: ['n.m', 'n.V'] },
         ],
         answer: { node: 'rho', label: 'ρ', unit: 'g/cm3' },
+        // Leaving out δ is 0.6% high.
+        tolerance: 0.003,
         explanation:
           'The cell holds one formula unit, $\\ce{YBa2Cu3O_{6.75}}$, so its mass is the molar mass divided by $N_\\mathrm{A}$, $1.10 \\times 10^{-21}\\,\\mathrm{g}$. Its volume is $a^2c$.',
         reviewed: false,

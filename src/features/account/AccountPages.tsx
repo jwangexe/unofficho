@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
+import { safeNext } from '../../../worker/http';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { api, OFFLINE, type User } from './api';
@@ -8,17 +9,13 @@ import { useAccount } from './store';
 import { tr } from '@/i18n';
 
 const link = 'text-accent underline underline-offset-4';
-const nextOf = (params: URLSearchParams) => {
-  const n = params.get('next');
-  return n && /^\/(?![/\\])/.test(n) ? n : '/calc';
-};
 
 /** /signin: where Google sign-in returns on failure, and a page to link to. */
 export function SignInPage() {
   useDocumentTitle(tr('Sign in'));
   const [params] = useSearchParams();
   const user = useAccount((s) => s.user);
-  const next = nextOf(params);
+  const next = safeNext(params.get('next'));
   if (user) return <Navigate to={next} replace />;
   return (
     <Page title={tr('Sign in')}>
@@ -51,7 +48,7 @@ export function VerifyPage() {
       </p>
       {state !== 'working' && (
         <p className="mt-4">
-          <Link to="/calc" className={link}>
+          <Link to="/calc" className={`inline-flex min-h-11 items-center ${link}`}>
             {tr('Start practising')}
           </Link>
         </p>

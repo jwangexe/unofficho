@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { eqDim, isDimensionless } from '@/engine/dims';
 import { formatNumber } from '@/engine/format';
-import { checkAssignment, type Formula } from '@/engine/formula';
+import { checkAssignment, varSpec, type Formula } from '@/engine/formula';
 import { fromSI, qty } from '@/engine/quantity';
-import type { Result } from '@/engine/result';
+import { fail, type Result } from '@/engine/result';
 import {
   arithmeticRow,
   divideBySmallest,
@@ -23,7 +23,7 @@ import { getUnit } from '@/engine/units';
 import { Tex } from '@/ui/Tex';
 import { ChipButton } from './ChipButton';
 import { ChipTray } from './ChipTray';
-import type { ComputeOutput } from './FormulaPanel';
+import { conversionNote, type ComputeOutput } from './FormulaPanel';
 import type { Chip } from './store';
 import { tr } from '@/i18n';
 
@@ -62,15 +62,24 @@ const stem = (label: string) => label.replace(/\s*\(.*\)\s*$/, '').trim() || lab
 /** "m(C)" → "C": the column a chip belongs in. */
 const part = (label: string) => /\(([^)]*)\)\s*$/.exec(label)?.[1]?.trim() || undefined;
 
+/** The table reads a whole row in one unit, which in Exam mode is the student's to do. */
+const mixedUnits = (qs: Cell['q'][]) => new Set(qs.map((q) => q.unit)).size > 1;
+
 /** Chips named alike, such as m(C), m(H), m(O): a ready-made row, one chip per column. */
-function chipGroups(chips: Chip[]): { stem: string; chips: Chip[] }[] {
+function chipGroups(chips: Chip[], strictUnits: boolean): { stem: string; chips: Chip[] }[] {
   const byStem = new Map<string, Chip[]>();
   for (const c of chips) {
     if (c.source === 'const' || !part(c.label)) continue;
     byStem.set(stem(c.label), [...(byStem.get(stem(c.label)) ?? []), c]);
   }
   return [...byStem]
-    .filter(([, cs]) => cs.length >= 2 && cs.length <= MAX_COLUMNS && cs.every((c) => eqDim(c.q.dim, cs[0]!.q.dim)))
+    .filter(
+      ([, cs]) =>
+        cs.length >= 2 &&
+        cs.length <= MAX_COLUMNS &&
+        cs.every((c) => eqDim(c.q.dim, cs[0]!.q.dim)) &&
+        !(strictUnits && mixedUnits(cs.map((c) => c.q))),
+    )
     .map(([name, cs]) => ({ stem: name, chips: cs }));
 }
 
@@ -189,12 +198,15 @@ export function TablePanel({
   table,
   onChange,
   chips,
+  strictUnits = false,
   formulas,
   onCompute,
 }: {
   table: CalcTable | undefined;
   onChange: (table: CalcTable | undefined) => void;
   chips: Chip[];
+  /** Exam mode: unit mismatches are rejected instead of converted. */
+  strictUnits?: boolean;
   /** Formulas that can fill a row (those listed for the student's level). */
   formulas: Formula[];
   onCompute: (out: ComputeOutput) => void;
@@ -230,7 +242,7 @@ export function TablePanel({
     setInputs({});
   };
 
-  const groups = chipGroups(chips);
+  const groups = chipGroups(chips, strictUnits);
   const newRow = (cells: Cell[], rowLabel: string, latex?: string, n = table?.rows.length ?? 0): TableRow => ({
     id: `r${n + 1}-${Date.now().toString(36)}`,
     label: short(rowLabel.trim() || tr('Row {0}', n + 1)),
@@ -336,19 +348,45 @@ export function TablePanel({
   };
 
   const a = rowById(rowA);
+  const mixed = () => fail('dimension', tr('Exam mode: convert these to the same units first.'));
+  /** What an input would have been converted to, as FormulaPanel refuses it. */
+  const wrongUnit = (f: Formula) => {
+    for (const [sym, s] of Object.entries(inputs)) {
+      const spec = varSpec(f, sym);
+      for (const q of 'row' in s ? s.row.cells.map((c) => c.q) : [s.chip.q]) {
+        const fits = checkAssignment(f, sym, q, {});
+        if (fits.ok && conversionNote(spec, q, fits.value.form))
+          return fail(
+            'dimension',
+            tr(
+              '{0} must be in {1}. Convert it first.',
+              spec.label,
+              getUnit(fits.value.form === 'flex' ? spec.flexUnit! : spec.unit).symbol,
+            ),
+          );
+      }
+    }
+    return undefined;
+  };
 
   const build = () => {
     switch (adding) {
       case 'chips': {
         const filled = slots.filter((s): s is Chip => !!s);
         if (filled.length < slots.length) return setError(tr('Fill every column first'));
-        return addRow(rowFromChips(filled), label || stem(filled[0]!.label));
+        return addRow(strictUnits && mixedUnits(filled.map((c) => c.q)) ? mixed() : rowFromChips(filled), label || stem(filled[0]!.label));
       }
       case 'arith': {
         if (!a || !source) return setError(tr('Choose both inputs'));
         const sym = OPS.find((o) => o.op === op)!.symbol;
         const other = 'row' in source ? source.row.label : (source.chip as Chip).label;
-        return addRow(arithmeticRow(op, a, source), label || `${a.label}${sym}${other}`, `\\text{${a.label}} ${sym} \\text{${other}}`);
+        const by = 'row' in source ? source.row.cells.map((c) => c.q) : [source.chip.q];
+        const clash = strictUnits && (op === 'add' || op === 'sub') && mixedUnits([...a.cells.map((c) => c.q), ...by]);
+        return addRow(
+          clash ? mixed() : arithmeticRow(op, a, source),
+          label || `${a.label}${sym}${other}`,
+          `\\text{${a.label}} ${sym} \\text{${other}}`,
+        );
       }
       case 'formula': {
         if (!formula || !unknown) return setError(tr('Choose a formula and what to solve for'));
@@ -358,7 +396,7 @@ export function TablePanel({
         const fixed = Object.fromEntries(
           formula.vars.filter((v) => v.stepper).map((v) => [v.sym, qty(steps[v.sym] ?? v.stepper!.initial, '1')]),
         );
-        const r = formulaRow(formula, unknown, inputs, table.columns.length, fixed);
+        const r = (strictUnits && wrongUnit(formula)) || formulaRow(formula, unknown, inputs, table.columns.length, fixed);
         const spec = formula.vars.find((v) => v.sym === unknown)!;
         return addRow(
           r.ok ? { ok: true, value: r.value.cells } : r,
@@ -472,7 +510,7 @@ export function TablePanel({
                           aria-pressed={on}
                           aria-label={`${r.label}, ${table.columns[j]}: ${cellText(c, unit, whole)} ${symbol}`}
                           onClick={() => tap(r.id, j)}
-                          className={`min-h-11 w-full rounded-lg px-2 text-right tabular-nums ${on ? 'bg-accent text-accent-ink' : 'bg-surface'}`}
+                          className={`min-h-11 w-full min-w-11 rounded-lg px-2 text-right tabular-nums ${on ? 'bg-accent text-accent-ink' : 'bg-surface'}`}
                         >
                           {cellText(c, unit, whole)}
                         </button>
@@ -697,7 +735,7 @@ export function TablePanel({
                           aria-label={tr('Decrease {0}', v.name)}
                           disabled={n <= v.stepper!.min}
                           onClick={() => set(n - 1)}
-                          className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                          className="min-h-11 min-w-11 rounded-lg bg-surface-2 disabled:opacity-40"
                         >
                           −
                         </button>
@@ -707,7 +745,7 @@ export function TablePanel({
                           aria-label={tr('Increase {0}', v.name)}
                           disabled={n >= v.stepper!.max}
                           onClick={() => set(n + 1)}
-                          className="min-h-10 min-w-10 rounded-lg bg-surface-2 disabled:opacity-40"
+                          className="min-h-11 min-w-11 rounded-lg bg-surface-2 disabled:opacity-40"
                         >
                           +
                         </button>

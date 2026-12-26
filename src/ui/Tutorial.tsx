@@ -120,7 +120,7 @@ export function Tutorial({ steps, label, onClose }: { steps: readonly TourStep[]
             <p className="mt-1 text-[0.95rem] leading-relaxed">{step.text}</p>
             <div className="mt-3 flex items-center gap-2 max-[359px]:flex-wrap max-[359px]:justify-end">
               {!last && (
-                <button type="button" onClick={onClose} className="min-h-10 px-1 text-sm text-muted">
+                <button type="button" onClick={onClose} className="min-h-11 min-w-11 px-1 text-sm text-muted">
                   {tr('Skip')}
                 </button>
               )}
@@ -129,7 +129,7 @@ export function Tutorial({ steps, label, onClose }: { steps: readonly TourStep[]
                 <button
                   type="button"
                   onClick={() => go(-1)}
-                  className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm font-medium max-[359px]:px-2"
+                  className="min-h-11 min-w-11 rounded-xl bg-surface-2 px-3 text-sm font-medium max-[359px]:px-2"
                 >
                   {tr('Back')}
                 </button>
@@ -138,7 +138,7 @@ export function Tutorial({ steps, label, onClose }: { steps: readonly TourStep[]
                 ref={next}
                 type="button"
                 onClick={() => (last ? onClose() : go(1))}
-                className="min-h-10 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink max-[359px]:px-2.5"
+                className="min-h-11 min-w-11 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink max-[359px]:px-2.5"
               >
                 {last ? tr('Got it') : tr('Next')}
               </button>

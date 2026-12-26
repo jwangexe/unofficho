@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { tr } from '@/i18n';
 import { useDone, usePaperMarks } from './paperMarks';
 
-const btn = 'min-h-11 shrink-0 px-1 text-sm text-accent sm:px-2';
+const btn = 'min-h-11 min-w-11 shrink-0 px-1 text-sm text-accent sm:px-2';
 
 /** On a past-paper question that has been done: its solution, and a way to take the mark off. */
 export function DoneBar({

@@ -5,6 +5,7 @@ import { exportAll, importAll } from '@/storage/exportImport';
 import { normaliseAttemptId } from '@/storage/itemIds';
 import { mergeMarks, PAPERS_KEY, readMarks, saveMark } from '@/storage/paperMarks';
 import { recordAttempt } from '@/storage/progress';
+import { putSetting } from '@/storage/settings';
 import { DAY, endOfDay, newState, quality, RELEARN_MS, review } from '@/storage/srs';
 
 let n = 0;
@@ -92,6 +93,43 @@ describe('export/import', () => {
       'icho-1988-3-2a': { done: true, at: 100 },
       'icho-1968-1-1': { done: true, at: 60 },
     });
+  });
+
+  it('takes the latest change of each setting, whichever device made it', async () => {
+    const level = async (d: UnoffIChODB) => (await d.settings.get('level'))?.value;
+    const other = new UnoffIChODB(`test-${n++}`);
+    await putSetting('level', 'gcse', db, 100);
+    await putSetting('level', 'icho', other, 200);
+    const old = await exportAll(db);
+    await importAll(JSON.parse(JSON.stringify(await exportAll(other))), 'merge', db);
+    expect(await level(db)).toBe('icho');
+    await importAll(old, 'merge', other);
+    expect(await level(other)).toBe('icho');
+    // A clock running slow cannot make a new choice look older than the one it replaces.
+    await putSetting('level', 'alevel', db, 50);
+    await importAll(await exportAll(db), 'merge', other);
+    expect(await level(other)).toBe('alevel');
+    await other.delete();
+  });
+
+  it("keeps this device's settings against a file with no times, and takes a timed change over an untimed one", async () => {
+    const file = async (at?: number) => {
+      const f = await exportAll(db);
+      f.data.settings = [
+        { key: 'level', value: 'icho', ...(at && { at }) },
+        { key: 'includeEasier', value: false },
+      ];
+      return f;
+    };
+    await db.settings.put({ key: 'level', value: 'gcse' });
+    await importAll(await file(), 'merge', db);
+    expect((await db.settings.get('level'))?.value).toBe('gcse');
+    // Not set here at all: taken from the file.
+    expect((await db.settings.get('includeEasier'))?.value).toBe(false);
+    await importAll(await file(5), 'merge', db);
+    expect(await db.settings.get('level')).toEqual({ key: 'level', value: 'icho', at: 5 });
+    await importAll(await file(), 'merge', db);
+    expect((await db.settings.get('level'))?.value).toBe('icho');
   });
 
   it('rejects files that are not progress exports', async () => {

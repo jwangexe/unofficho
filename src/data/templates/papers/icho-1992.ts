@@ -355,9 +355,9 @@ const papers: PaperProblem[] = [
         reference: [{ id: 'K', label: 'Kc', op: 'div', inputs: ['g.kf', 'g.kb'] }],
         answer: { node: 'K', label: 'Kc', unit: 'dm3/mol' },
         explanation:
-          'At equilibrium the two rates are equal, $k_\\mathrm{f}[\\ce{NO2}]^2 = k_\\mathrm{b}[\\ce{N2O4}]$, so $K_c = k_\\mathrm{f}/k_\\mathrm{b}$. The book prints $1.8\\times10^{2}$, cutting off 184.9.',
+          'At equilibrium the two rates are equal, $k_\\mathrm{f}[\\ce{NO2}]^2 = k_\\mathrm{b}[\\ce{N2O4}]$, so $K_c = k_\\mathrm{f}/k_\\mathrm{b}$. To two figures that is $1.8\\times10^{2}\\,\\mathrm{mol^{-1}\\,dm^3}$.',
         reviewed: false,
-        official: { value: 1.8e2, within: 0.03, note: 'The book cuts 184.9 off at two figures.' },
+        official: { value: 1.8e2, within: 0.03, note: 'The book rounds 184.9 to two figures.' },
       },
     ],
   }),

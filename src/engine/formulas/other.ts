@@ -100,7 +100,7 @@ export const other = [
     topic: 'other',
     latex: '\\mu_\\text{so} = \\sqrt{n(n+2)}\\;\\mu_\\mathrm{B}',
     vars: [
-      dimensionless('mu', 'μ', '\\mu_\\text{so}', 'Magnetic moment, in Bohr magnetons'),
+      dimensionless('mu', 'μ', '\\mu_\\text{so}', 'Magnetic moment, in Bohr magnetons', { sign: 'nonneg' }),
       dimensionless('n', 'n', 'n', 'Number of unpaired electrons', { sign: 'nonneg' }),
     ],
     relation: (v) => [v.mu! ** 2, v.n! * (v.n! + 2)],

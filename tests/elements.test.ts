@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_TEMPLATES } from '@/data/templates';
+import { ALL_TEMPLATES, CASE_PARTS } from '@/data/templates';
 import { atomicMass, ELEMENTS, massTableOf, massText, molarMass, place, prettyFormula, spellMass } from '@/engine/elements';
 import { buildPlacement } from '@/features/level/placement';
 import { evaluateBlocks } from '@/features/calc/flow/model';
@@ -51,11 +51,11 @@ describe('the periodic table', () => {
 describe('questions and the periodic table', () => {
   /** The mass is the clue to an unknown, so no table can give it. */
   const CLUES = new Set(['calc-gc-ar-from-mr', 'calc-gc-molecular-formula', 'case-hydrogencarbonate-c']);
-  for (const t of ALL_TEMPLATES)
+  for (const t of [...ALL_TEMPLATES, ...CASE_PARTS])
     it(`${t.id} gives no Ar or Mr that can be looked up`, () => {
       const r = instantiate(t, 5);
       if (!r.ok) throw new Error(r.error.message);
-      const masses = r.value.givens.filter((g) => g.q.unit === 'g/mol');
+      const masses = r.value.givens.filter((g) => ['g/mol', 'rel'].includes(g.q.unit));
       expect(masses.length, masses.map((g) => g.label).join()).toBe(CLUES.has(t.id) ? 1 : 0);
       // Every mass the route uses comes from the table.
       for (const m of r.value.masses) expect(m.q.value * 1000).toBeCloseTo(molarMass(m.formula, massTableOf(t.levels)), 6);
@@ -66,7 +66,7 @@ it('the worked route shows how each mass it needs adds up', () => {
   const t = ALL_TEMPLATES.find((x) => x.id === 'calc-gc-moles-from-mass')!;
   const r = instantiate(t, 5);
   if (!r.ok) throw new Error(r.error.message);
-  expect(massesUsed(t, r.value)).toEqual(['Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100 g mol⁻¹']);
+  expect(massesUsed(t, r.value)).toEqual(['Mr(CaCO₃) = 40 + 12 + 3 × 16 = 100']);
 });
 
 it('the placement quiz, which has no periodic table, asks nothing that needs one', () => {
@@ -82,5 +82,5 @@ it('an element block gives its relative atomic mass, and a weighted sum of them 
     true,
   );
   expect(v.Ca!.label).toBe('Ca');
-  expect(v.M!.value).toMatchObject({ value: 0.1, unit: 'g/mol' });
+  expect(v.M!.value).toMatchObject({ value: 0.1, unit: 'rel' });
 });

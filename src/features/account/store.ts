@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import { api, type User } from './api';
-import { clearLocalProgress, adoptLocalProgress, syncNow } from './sync';
+import { clearLocalProgress, adoptLocalProgress, saveEverything, syncNow } from './sync';
 import { clearUsage, flushUsage } from './usage';
 import { tr } from '@/i18n';
 
@@ -27,6 +27,25 @@ function writeCache(user: User | null) {
   }
 }
 
+/** Set when a student signed out but the server could not be told, so its session is still open. */
+const SIGN_OUT_DUE = 'unofficho.signOutDue';
+const signOutDue = () => {
+  try {
+    return localStorage.getItem(SIGN_OUT_DUE) !== null;
+  } catch {
+    return false;
+  }
+};
+/** Also called before Google sign-in: the new session replaces the old one, and must not be ended in its place. */
+export function setSignOutDue(due: boolean) {
+  try {
+    if (due) localStorage.setItem(SIGN_OUT_DUE, '1');
+    else localStorage.removeItem(SIGN_OUT_DUE);
+  } catch {
+    // Private mode: nothing is kept.
+  }
+}
+
 interface AccountState {
   user: User | null;
   /** Ask the server who is signed in; keeps the cached student if the server cannot be reached. */
@@ -34,13 +53,17 @@ interface AccountState {
   /** After sign-in or sign-up: take over this device's progress and sync it. */
   signedIn: (user: User) => Promise<void>;
   update: (user: User) => void;
-  signOut: () => Promise<void>;
+  /** Saves, then wipes this device. False, with nothing changed, if the last answers could not be saved and `anyway` is not set. */
+  signOut: (anyway?: boolean) => Promise<boolean>;
+  /** Tell the server about a sign-out it has not heard of; false if it still cannot be reached. */
+  finishSignOut: () => Promise<boolean>;
   deleteAccount: () => Promise<string | null>;
 }
 
 export const useAccount = create<AccountState>((set, get) => ({
   user: readCache(),
   refresh: async () => {
+    if (!(await get().finishSignOut())) return;
     const r = await api<{ user: User }>('GET', '/api/auth/me');
     if (r.status === 401 && get().user) {
       // The session ended (expired, or a password reset elsewhere). Keep this device's progress: it is still marked as
@@ -57,6 +80,7 @@ export const useAccount = create<AccountState>((set, get) => ({
     }
   },
   signedIn: async (user) => {
+    setSignOutDue(false);
     await adoptLocalProgress(user.id);
     writeCache(user);
     set({ user });
@@ -66,14 +90,25 @@ export const useAccount = create<AccountState>((set, get) => ({
     writeCache(user);
     set({ user });
   },
-  signOut: async () => {
+  signOut: async (anyway = false) => {
     // Save the last answers first: this device's copy is wiped, so the next person starts clean.
-    await Promise.all([syncNow(), flushUsage()]);
-    await api('POST', '/api/auth/logout');
+    const [saved] = await Promise.all([saveEverything(), flushUsage()]);
+    if (!saved && !anyway) return false;
+    setSignOutDue(true);
+    await get().finishSignOut();
     clearUsage();
     await clearLocalProgress();
     writeCache(null);
     set({ user: null });
+    return true;
+  },
+  finishSignOut: async () => {
+    if (!signOutDue()) return true;
+    const { status } = await api('POST', '/api/auth/logout');
+    // 401: that session had already ended.
+    if (status !== 200 && status !== 401) return false;
+    setSignOutDue(false);
+    return true;
   },
   deleteAccount: async () => {
     const r = await api('DELETE', '/api/auth/me');

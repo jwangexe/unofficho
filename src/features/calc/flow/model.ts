@@ -3,15 +3,25 @@
  * Pure (no React), so the values can be tested. A block's value is worked out from whatever is wired
  * into its gaps, so changing anything upstream changes everything downstream.
  */
-import { checkAssignment, fitZero, formulaForSymbols, solveFormula, varSpec, withNames, type Formula } from '@/engine/formula';
+import {
+  checkAssignment,
+  fitZero,
+  formulaForSymbols,
+  solveFormula,
+  varSpec,
+  withNames,
+  type Formula,
+  type SpeciesGroup,
+} from '@/engine/formula';
 import { formulaById } from '@/engine/formulas';
-import { atomicMass, type MassTable } from '@/engine/elements';
+import { atomicMass, massUnit, type MassTable } from '@/engine/elements';
 import { runOp, type ArithOp } from '@/engine/graph';
 import { qty, type Quantity } from '@/engine/quantity';
 import { nameSpecies, speciesIn, type Place, type QuestionSpecies, type SpeciesName } from '@/engine/species';
 import { getUnit } from '@/engine/units';
 import { ARITH, resultLabel } from '../ArithPanel';
 import { CONSTANT_CHIPS } from '../ChipTray';
+import { typedNumber } from '../typedNumber';
 import type { Chip } from '../store';
 import { tr } from '@/i18n';
 
@@ -29,8 +39,8 @@ export type BlockData =
    * number of species (Kc, Kp, ICE), the coefficients ν₁, ν₂…, one for each species on the block.
    */
   | { kind: 'formula'; formula: string; solveFor: string; steps: Record<string, number> }
-  /** `param`: the exponent of xⁿ; `unit`: the target of a conversion; `coefs`: a weighted sum's numbers, as typed, one a term. */
-  | { kind: 'arith'; op: ArithOp; param: number; unit?: string; coefs?: string[] }
+  /** `param`: the exponent of xⁿ, and `text` how it was typed; `unit`: the target of a conversion; `coefs`: a weighted sum's numbers, as typed, one a term. */
+  | { kind: 'arith'; op: ArithOp; param: number; text?: string; unit?: string; coefs?: string[] }
   | { kind: 'answer' };
 
 export type FormulaData = Extract<BlockData, { kind: 'formula' }>;
@@ -76,11 +86,8 @@ export const FLOW_ARITH = ARITH.filter((d) => d.op !== 'scale').map((d) =>
   d.op === 'sum' ? { ...d, symbol: 'Σ', name: tr('Weighted sum') } : d,
 );
 
-/** The number typed in a box; NaN if it is not one. */
-const typedNumber = (text: string) => {
-  const t = text.trim().replace('−', '-');
-  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) && Number.isFinite(Number(t)) ? Number(t) : NaN;
-};
+/** The exponent of xⁿ as typed: `param` is NaN while it is not a number. */
+export const typedPower = (text: string): Pick<ArithData, 'param' | 'text'> => ({ param: typedNumber(text), text });
 
 /** One more term on a weighted sum. */
 export const addTerm = (d: ArithData): ArithData => ({ ...d, coefs: [...(d.coefs ?? []), '1'] });
@@ -123,13 +130,18 @@ export function addSpecies(d: FormulaData): FormulaData {
   return { ...d, steps: { ...d.steps, [group.coefficient(coefficientsOf(d).length + 1)]: 1 } };
 }
 
+/** Where each variable goes when species i (from 1) of `count` is removed: later species move down one; null if it is gone. */
+export function afterRemoving(group: SpeciesGroup, count: number, i: number): (sym: string) => string | null {
+  const moved = new Map<string, string | null>();
+  for (let j = i; j <= count; j++) group.vars(j).forEach((v, at) => moved.set(v.sym, j === i ? null : group.vars(j - 1)[at]!.sym));
+  return (sym) => (moved.has(sym) ? moved.get(sym)! : sym);
+}
+
 /** Take species i (from 1) off a block. Later species move down one: `gap` says where each gap went, null if it is gone. */
 export function removeSpecies(d: FormulaData, i: number): { data: FormulaData; gap: (sym: string) => string | null } {
   const group = formulaById.get(d.formula)!.species!;
   const nus = coefficientsOf(d);
-  const moved = new Map<string, string | null>();
-  for (let j = i; j <= nus.length; j++) group.vars(j).forEach((v, at) => moved.set(v.sym, j === i ? null : group.vars(j - 1)[at]!.sym));
-  const gap = (sym: string) => (moved.has(sym) ? moved.get(sym)! : sym);
+  const gap = afterRemoving(group, nus.length, i);
   const left = nus.filter((_, j) => j !== i - 1);
   return {
     data: {
@@ -297,7 +309,7 @@ export function evaluateBlocks(
         return chip ? { ...v, value: chip.q, label: chip.label } : { ...v, error: tr('Unknown constant') };
       }
       case 'element':
-        return { ...v, value: qty(atomicMass(d.symbol, d.table), 'g/mol'), label: d.symbol };
+        return { ...v, value: qty(atomicMass(d.symbol, d.table), massUnit(d.table)), label: d.symbol };
       case 'number': {
         if (!d.text.trim()) return v;
         const x = typedNumber(d.text);
@@ -318,6 +330,7 @@ export function evaluateBlocks(
         const label = resultLabel(d.op, labels, String(d.param));
         const coefs = d.coefs?.map(typedNumber) ?? [];
         if (coefs.some(Number.isNaN)) return { ...v, label, error: tr('Type a number for each term') };
+        if (Number.isNaN(d.param)) return { ...v, label, error: tr('Type the exponent as a number, such as 0.5') };
         if (qs.some((q) => !q)) return { ...v, label };
         if (d.op === 'convert' && !d.unit) return { ...v, label, error: tr('Choose a unit to convert to') };
         // A plain 0 has no unit of its own.

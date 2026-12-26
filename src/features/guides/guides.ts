@@ -71,7 +71,7 @@ export const GUIDES: Record<LevelId, Guide> = {
       'Practice for the UK Chemistry Olympiad (UKChO) Round 1: thermodynamics, kinetics, electrochemistry and organic reagents at high A-Level standard.',
     about: [
       'UKChO, run by the Royal Society of Chemistry, is a written paper for Year 13 students, sat at school in late January.',
-      'It expects A-Level chemistry and goes beyond it: entropy and Gibbs energy, rate laws and half-lives, the Nernst equation, and organic chemistry with reagents you probably have not have met. The 30 best scorers are invited to Round 2.',
+      'It expects A-Level chemistry and goes beyond it: entropy and Gibbs energy, rate laws and half-lives, the Nernst equation, and organic chemistry with reagents you probably have not met. The 30 best scorers are invited to Round 2.',
     ],
     tips: [
       'Plan a route before any numbers: that is most of the work in a Round 1 calculation.',
@@ -107,7 +107,7 @@ export const GUIDES: Record<LevelId, Guide> = {
     ],
     tips: [
       'Plan your attack before the numbers, and derive rate laws in Mechanisms; any of the library formulas could come up.',
-      'Reviewing what Progress marks as due each day.',
+      'Review what Progress marks as due each day.',
       'At university level, K is unitless: see the Book page on Kc, Kp and activities for why. Functionally, just use bar for Kp and M for Kc.',
     ],
   },

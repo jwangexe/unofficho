@@ -85,6 +85,8 @@ const papers: PaperProblem[] = [
           { id: 'm', label: 'm(residue)', op: 'sum', inputs: ['n.mh', 'n.mg', 'n.mq'], coefs: [1, 1, 1] },
         ],
         answer: { node: 'm', label: 'm(residue)', unit: 'g' },
+        // Leaving out the silica is 1.8% low.
+        tolerance: 0.01,
         explanation:
           'There are 4.23 g of $\\ce{Ca(H2PO4)2}$ (18.1 mmol), 1.07 g of gypsum and 0.09 g of silica. Every mole of $\\ce{H2SO4}$ ends up as gypsum, and the calcium sulfate already in the apatite takes up water too. In the experiment the residue weighed 5.49 g, a little more, probably because of water and unreacted $\\ce{CaF2}$.',
         reviewed: false,

@@ -1,6 +1,6 @@
 # Deploying UnoffIChO
 
-UnoffIChO is a static site. There is no backend, database or API key. `npm run build` writes everything to `dist/`, and any static host can serve it. This guide uses **Cloudflare** (a Worker serving static files, which is what the dashboard's *Create* button sets up), with the custom domain **unofficho.org**.
+UnoffIChO is a site built into `dist/` by `npm run build`, plus a small Cloudflare Worker (`worker/`) with a D1 database for accounts, progress and suggestions. This guide uses **Cloudflare** (a Worker serving static files, which is what the dashboard's *Create* button sets up), with the custom domain **unofficho.org**.
 
 ## 1. Check the build locally
 
@@ -43,6 +43,8 @@ npm run e2e
 4. **Save and Deploy.** The first build gives you a `https://unofficho.<your-subdomain>.workers.dev` address. Check that it works before adding the domain.
 
 From then on, every push to `main` deploys to production.
+
+A push to any other branch builds a preview with its own address instead (`previews` in `wrangler.jsonc`). It has no database, so sign-in and the pages that need an account do not work there.
 
 How the files are served:
 
@@ -111,7 +113,13 @@ The speech-bubble button at the top of every screen lets anyone send a suggestio
 
 **Review mode:** the same password opens `https://<your site>/review`, for checking content accuracy on your phone. See CONTENT.md.
 
-**What is stored:** the type, the message, the optional name or contact, the app page it was sent from, and the time. Nothing else is stored: no IP address and no progress data.
+**An admin account:** sign in to your own account, open `/review`, enter the password, and press **Make this account an admin**. `/review`, `/inbox` and `/stats` then open without the password wherever that account is signed in. To take it back, run `UPDATE users SET admin = 0 WHERE email = '…'` in the D1 console.
+
+**Reviewers:** on `/review`, under **Reviewers**, enter the email of someone's account and tick the levels they may review. They need to have signed up and confirmed the email first. What they find appears under **From reviewers** and in the export.
+
+**What is stored:** the type, the message, the optional name or contact, the app page it was sent from, and the time. No IP address and no progress data are stored with it.
+
+**Limits:** one network can send 30 suggestions, make 60 accounts and ask for 20 password resets an hour (`worker/limit.ts`). They are high because a school can share one address. The count is kept under a hash of the address until the hour is over.
 
 **Trying it locally:** run `npm run build`, then `npx wrangler dev`. This serves the app and the API at <http://localhost:8787> with a local copy of D1. Put `ADMIN_TOKEN=…` in a `.dev.vars` file, which git ignores.
 
@@ -162,8 +170,8 @@ sent, so a student who forgets their password is stuck.
    a few minutes or more to apply.
 
 **Looking at accounts:** D1 → unofficho-feedback → `users` (no passwords: only salted hashes) and `progress`
-(gzipped, base64). To remove someone by hand: delete their rows from `users`, `sessions`, `email_tokens` and
-`progress` (`user_id` = their `id`). Students can do this themselves from Settings → Delete account.
+(gzipped, base64). To remove someone by hand: delete their rows from `sessions`, `email_tokens`, `progress`,
+`usage` and `reviews` (`user_id` = their `id`), then their row in `users`. Students can do this themselves from Settings → Delete account.
 
 **Trying it locally:** `npm run build`, then `npx wrangler dev`. Without `RESEND_API_KEY` in `.dev.vars`, emails are
 printed in the terminal instead, links included.
@@ -179,18 +187,13 @@ printed in the terminal instead, links included.
 
 ## 5. Updating
 
-Push to `main`. Cloudflare rebuilds and deploys in a minute or two. Users get the update in two steps:
-
-1. While the app is open online, its service worker downloads the new version in the background.
-2. The new version shows the next time they open or reload the app.
-
-No action is needed from them.
+Push to `main`. Cloudflare rebuilds and deploys in a minute or two. Anyone online gets the new version the next time they open or reload the app. The service worker shows its saved copy only when they are offline, the server fails, or a page takes over 3 seconds; it downloads the new version for that copy in the background.
 
 To roll back, open the project's **Deployments** list and roll back to an earlier version.
 
 ## 6. Get found on search engines
 
-The build pre-renders Home, About, Calculations, Reagents, the Book contents and every written Book page into their own HTML files (`scripts/prerender.ts`), each with its own title, description and structured data, and writes `sitemap.xml`. After the first deploy:
+The build pre-renders the public pages (Home, About, Calculations, Reagents, the Book, guides, worked examples, worksheets, privacy and the like) into their own HTML files (`scripts/prerender.ts`), each with its own title, description and structured data, and writes `sitemap.xml`. After the first deploy:
 
 1. **Google Search Console** (search.google.com/search-console): add a **Domain** property for `unofficho.org`. It asks for a DNS TXT record; add it in Cloudflare under **DNS → Records**, then click Verify.
 2. In Search Console, open **Sitemaps** and submit `https://unofficho.org/sitemap.xml`.
@@ -201,6 +204,6 @@ New Book pages join the sitemap automatically on the next deploy. Links from oth
 
 ## Notes
 
-- **Privacy.** The site has no analytics or adverts. Accounts store an email, a display name, a password hash (or a Google ID) and the student's progress; the one cookie is the sign-in session. The public /privacy page says this in plain words: keep it in step with any change to what is stored.
+- **Privacy.** The site has no analytics or adverts. Accounts store an email, a display name, a password hash (or a Google ID), a country, how the student found the app, their progress and daily minutes of use; the one cookie is the sign-in session. The public /privacy page says this in plain words: keep it in step with any change to what is stored.
 - **Branding.** UnoffIChO is unofficial. Keep the disclaimer in the footer and on the About screen, and don't use olympiad logos in the icon or the store listing.
-- **Other hosts.** On Netlify or classic Cloudflare Pages, add `public/_redirects` containing `/* /index.html 200` for the SPA fallback (`_headers` works as is). On Vercel or GitHub Pages, configure an SPA fallback to `index.html` and the same caching rules instead.
+- **Other hosts.** A static host can serve `dist/`, but without the Worker there are no accounts or suggestions, so practice cannot be used. On Netlify or classic Cloudflare Pages, add `public/_redirects` containing `/* /index.html 200` for the SPA fallback (`_headers` works as is). On Vercel or GitHub Pages, configure an SPA fallback to `index.html` and the same caching rules instead.
