@@ -246,6 +246,14 @@ describe('mechanism canvas Check', () => {
     expect(r.messages[wireId(s, 't0', 'e2', 'sub:[I1]')]).toBe('This needs [I1] from its Solve block.');
   });
 
+  test('the free enzyme comes from the mass balance, which has no Solve block', () => {
+    const ES: Choice = { ss: ['ES'], pe: [] };
+    let s = press('mech-michaelis-menten', ES, wireEquation(build('mech-michaelis-menten'), 'mech-michaelis-menten', ES, 'ES', 'e'));
+    s = wire(s, 't0', 'e', 'sub:[E]');
+    const r = checkCanvas(M('mech-michaelis-menten'), ES, s, 1);
+    expect(r.messages[wireId(s, 't0', 'e', 'sub:[E]')]).toBe('This needs [E] from the Mass balance block.');
+  });
+
   test('wires into an unlocked equation are not judged', () => {
     let s = wireEquation(build('mech-two-intermediates'), 'mech-two-intermediates', SS_TWO, 'I2', 'e2');
     s = wire(s, 't0', 'e2', 'sub:[I1]');

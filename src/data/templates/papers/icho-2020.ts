@@ -950,6 +950,16 @@ const papers: PaperProblem[] = [
             answer: 'E0',
             message: 'The cell reaction makes both H⁺ and Cl⁻, so the concentration of HCl counts twice in Q.',
           },
+          {
+            exact: true,
+            reference: [
+              { id: 'c1', op: 'div', inputs: ['g.c', 'c.cstd'] },
+              { id: 'Q', op: 'pow', inputs: ['n.c1'], exponent: 2 },
+              { id: 'E0', formula: 'nernst', solveFor: 'E0', inputs: { E: 'g.E', T: 'g.T', n: '#1', Q: 'n.Q' } },
+            ],
+            answer: 'E0',
+            message: 'Q has the pressure of H₂ in it too. It is not 1 bar here, so divide by the square root of p(H₂)/p°.',
+          },
         ],
         explanation:
           'The cell reaction is $\\ce{AgCl + 1/2H2 -> Ag + H+ + Cl-}$, so $Q = [\\ce{H+}][\\ce{Cl-}]/p(\\ce{H2})^{1/2}$ with one electron transferred. The Nernst equation then gives the standard cell potential. The standard hydrogen electrode is zero, so this is the potential of the silver chloride electrode.',

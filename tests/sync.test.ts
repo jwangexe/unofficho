@@ -130,6 +130,7 @@ describe('the next student on a shared device', () => {
   it("keeps their own level, and starts without the last one's place in the app", async () => {
     await useLevelStore.getState().setLevel('icho');
     for (const k of ['lesson', 'paperProblem', 'bookChapter']) store.set(`unofficho.${k}`, 'x');
+    for (const k of ['calcExam', 'calcView', 'calcMode', 'learnView']) store.set(`unofficho.${k}`, '1');
     store.set('unofficho.theme', 'dark');
     await useAccount.getState().signOut();
     await levelLoaded();

@@ -285,7 +285,7 @@ export function WorkPanel({
         <button
           type="button"
           onClick={() => setMode({ kind: 'pick' })}
-          className="mr-1 min-h-11 px-1 text-muted"
+          className="mr-1 min-h-11 min-w-11 px-1 text-muted"
           aria-label={tr('Back to operations')}
         >
           ‹
@@ -310,6 +310,7 @@ export function WorkPanel({
           table={table}
           onChange={onTableChange}
           chips={chips}
+          strictUnits={strictUnits}
           formulas={visible.filter((f) => !f.species)}
           onCompute={onCompute}
         />

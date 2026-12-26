@@ -2,63 +2,69 @@
  * Review mode (/review, not linked anywhere): check every item still marked `reviewed: false`.
  *
  * - On the dev server it opens directly, and "Correct, mark reviewed" edits the source file.
- * - On the live site it asks for the owner's password (ADMIN_TOKEN, checked by the Worker),
+ * - On the live site it opens for an admin account or the owner's password (ADMIN_TOKEN, checked by the Worker),
  *   and marks are kept on this device and included in the export.
+ * - A reviewer the owner has let in sees only questions at their levels, and their verdicts are sent to the owner (team.ts).
  *
  * Calculation templates are solved blind; everything else is checked against a checklist.
  * "Problem found" notes are exported as a markdown list to paste back to Claude.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router';
+import { LEVELS } from '@/data/levels';
+import type { LevelId } from '@/data/levels/types';
+import { useAccount } from '@/features/account/store';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { CalcReview } from './CalcReview';
 import { ChecklistReview } from './ChecklistReview';
-import { allItems, exportMarkdown, progressBySection, SECTION_LABEL, SECTIONS, type ReviewSection } from './reviewLogic';
+import { allItems, exportMarkdown, progressBySection, SECTION_LABEL, type ReviewSection, type TeamReview } from './reviewLogic';
 import { useReview } from './store';
+import { AsReviewer, readToken, TOKEN_KEY, useTeam } from './team';
+import { MyReviews, OwnerTeam } from './TeamPanels';
 
-const TOKEN_KEY = 'unofficho.inboxToken';
-const readToken = () => {
-  try {
-    return localStorage.getItem(TOKEN_KEY) ?? '';
-  } catch {
-    return '';
-  }
-};
+type Access = 'owner' | 'reviewer' | 'none';
 
-/** The dev server needs no password; the live site checks it with the Worker. */
-function useGate(): [boolean | null, (token: string) => Promise<string | null>] {
-  const [ok, setOk] = useState<boolean | null>(import.meta.env.DEV ? true : null);
+/**
+ * The dev server is the author's own. On the live site the Worker says whether this is the owner (the password, or an admin
+ * account); otherwise an account may have been given levels to review.
+ */
+function useGate(): [Access | null, (token: string) => Promise<string | null>] {
+  const user = useAccount((s) => s.user);
+  const [owner, setOwner] = useState<boolean | null>(import.meta.env.DEV ? true : null);
   const check = async (token: string) => {
     try {
-      const res = await fetch('/api/admin/check', { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch('/api/admin/check', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       if (res.status === 204) {
         try {
-          localStorage.setItem(TOKEN_KEY, token);
+          if (token) localStorage.setItem(TOKEN_KEY, token);
         } catch {
           // Kept for this visit only.
         }
-        setOk(true);
+        setOwner(true);
         return null;
       }
-      setOk(false);
+      setOwner(false);
       return res.status === 503 ? 'Set the ADMIN_TOKEN secret on Cloudflare first.' : 'Wrong password.';
     } catch {
-      setOk(false);
+      setOwner(false);
       return 'Could not reach the server.';
     }
   };
+  const admin = !!user?.admin;
   useEffect(() => {
     if (import.meta.env.DEV) return;
     const t = readToken();
-    if (t) void check(t);
-    else setOk(false);
-  }, []);
-  return [ok, check];
+    if (t || admin) void check(t);
+    else setOwner(false);
+  }, [admin]);
+  return [owner === null ? null : owner ? 'owner' : user?.reviewLevels?.length ? 'reviewer' : 'none', check];
 }
 
 function Gate({ check }: { check: (t: string) => Promise<string | null> }) {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
+  const user = useAccount((s) => s.user);
   const submit = async () => setError((await check(draft)) ?? '');
   return (
     <div className="space-y-3">
@@ -78,17 +84,35 @@ function Gate({ check }: { check: (t: string) => Promise<string | null> }) {
           className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface-2 px-3 text-base text-text"
         />
       </label>
-      <button type="button" onClick={submit} disabled={!draft} className="min-h-11 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40">
+      <button
+        type="button"
+        onClick={submit}
+        disabled={!draft}
+        className="min-h-11 w-full rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
+      >
         Open review mode
       </button>
+      <p className="text-sm text-muted">
+        {user ? (
+          'If you were asked to review questions, this account has not been let in yet. Tell the author which email you signed up with.'
+        ) : (
+          <>
+            Asked to review questions?{' '}
+            <Link to="/signin?next=/review" className="text-accent underline underline-offset-4">
+              Sign in
+            </Link>{' '}
+            with your own account.
+          </>
+        )}
+      </p>
     </div>
   );
 }
 
-function Notes() {
-  const { notes, marks, removeNote, clear } = useReview();
+function Notes({ team }: { team: TeamReview[] }) {
+  const { notes, marks, removeNote, unmark, clear } = useReview();
   const [copied, setCopied] = useState(false);
-  const md = exportMarkdown(notes, marks);
+  const md = exportMarkdown(notes, marks, new Date(), team);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(md);
@@ -120,7 +144,29 @@ function Notes() {
               <span className="min-w-0 flex-1">
                 <span className="font-semibold">{n.title}</span>: {n.note}
               </span>
-              <button type="button" onClick={() => removeNote(n.createdAt)} aria-label={`Delete note on ${n.title}`} className="shrink-0 px-1 text-muted">
+              <button
+                type="button"
+                onClick={() => removeNote(n.createdAt)}
+                aria-label={`Delete note on ${n.title}`}
+                className="min-h-11 min-w-11 shrink-0 text-muted"
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {marks.length > 0 && (
+        <ul className="mt-2 space-y-1 text-sm" aria-label="Marked here">
+          {marks.map((m) => (
+            <li key={m.key} className="flex items-center gap-2 rounded-lg bg-surface-2 pl-2">
+              <span className="min-w-0 flex-1">✓ {m.title}</span>
+              <button
+                type="button"
+                onClick={() => unmark(m.key)}
+                aria-label={`Unmark ${m.title}`}
+                className="min-h-11 min-w-11 shrink-0 text-muted"
+              >
                 ✕
               </button>
             </li>
@@ -128,14 +174,18 @@ function Notes() {
         </ul>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={copy} className="min-h-10 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink">
+        <button type="button" onClick={copy} className="min-h-11 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink">
           {copied ? 'Copied ✓' : 'Copy as markdown'}
         </button>
-        <button type="button" onClick={download} className="min-h-10 rounded-xl bg-surface-2 px-3 text-sm">
+        <button type="button" onClick={download} className="min-h-11 rounded-xl bg-surface-2 px-3 text-sm">
           Download .md
         </button>
         {(notes.length > 0 || marks.length > 0) && (
-          <button type="button" onClick={() => window.confirm('Delete all notes and marks in this browser?') && clear()} className="min-h-10 px-2 text-sm text-muted">
+          <button
+            type="button"
+            onClick={() => window.confirm('Delete all notes and marks in this browser?') && clear()}
+            className="min-h-11 px-2 text-sm text-muted"
+          >
             Clear
           </button>
         )}
@@ -144,9 +194,20 @@ function Notes() {
   );
 }
 
+const NO_LEVELS: LevelId[] = [];
+const LIVE = !import.meta.env.DEV;
+
 export default function Review() {
   useDocumentTitle('Review mode');
-  const [ok, check] = useGate();
+  const [access, check] = useGate();
+  const levels = useAccount((s) => s.user?.reviewLevels) ?? NO_LEVELS;
+  const reviewer = access === 'reviewer';
+  const { reviews, error } = useTeam();
+  useEffect(() => {
+    // Not the last account's, if another has signed in.
+    useTeam.setState({ reviews: null, error: null });
+    if (LIVE && (access === 'owner' || access === 'reviewer')) void useTeam.getState().load();
+  }, [access]);
   const { marks, written } = useReview();
   const [section, setSection] = useState<ReviewSection | 'all'>('all');
   const [topic, setTopic] = useState('all');
@@ -154,17 +215,33 @@ export default function Review() {
   const [message, setMessage] = useState('');
   const [skipped, setSkipped] = useState<string[]>([]);
 
-  const items = useMemo(allItems, []);
-  const done = useMemo(() => new Set([...marks.map((m) => m.key), ...written]), [marks, written]);
-  const progress = progressBySection(items, done);
+  const items = useMemo(() => allItems().filter((i) => !reviewer || i.levels.some((l) => levels.includes(l))), [reviewer, levels]);
+  // The author's own marks are no concern of a reviewer who shares the device.
+  const done = useMemo(
+    () => new Set(reviewer ? reviews?.map((r) => r.key) : [...marks.map((m) => m.key), ...written]),
+    [reviewer, reviews, marks, written],
+  );
+  const progress = progressBySection(items, done).filter((p) => p.total > 0);
+  const sections = progress.map((p) => p.section);
+  // Once a question is marked reviewed in the source, a verdict that it is correct has done its work.
+  const team = useMemo(() => {
+    const settled = new Set(items.filter((i) => i.reviewed).map((i) => i.key));
+    return (reviews ?? []).filter((r) => r.verdict === 'problem' || !settled.has(r.key));
+  }, [items, reviews]);
   const topics = [...new Set(items.filter((i) => section === 'all' || i.section === section).map((i) => i.topic))].sort();
-  const queue = items.filter((i) => !i.reviewed && !done.has(i.key) && (section === 'all' || i.section === section) && (topic === 'all' || i.topic === topic));
+  const queue = items.filter(
+    (i) => !i.reviewed && !done.has(i.key) && (section === 'all' || i.section === section) && (topic === 'all' || i.topic === topic),
+  );
   // Skipped items go to the back of the queue.
-  const ordered = [...queue.filter((i) => !skipped.includes(i.key)), ...skipped.map((k) => queue.find((i) => i.key === k)).filter((i) => !!i)];
-  const item = ordered.find((i) => i.key === current) ?? ordered[0];
+  const ordered = [
+    ...queue.filter((i) => !skipped.includes(i.key)),
+    ...skipped.map((k) => queue.find((i) => i.key === k)).filter((i) => !!i),
+  ];
+  // Opened from a list, a question need not be in the queue.
+  const item = ordered.find((i) => i.key === current) ?? items.find((i) => i.key === current) ?? ordered[0];
 
-  if (ok === null) return <Page title="Review mode">Checking…</Page>;
-  if (!ok) {
+  if (access === null) return <Page title="Review mode">Checking…</Page>;
+  if (access === 'none') {
     return (
       <Page title="Review mode">
         <Gate check={check} />
@@ -172,6 +249,33 @@ export default function Review() {
     );
   }
 
+  if (reviewer && !reviews)
+    return (
+      <Page title="Review mode">
+        {error ? (
+          <>
+            <p className="text-sm text-bad" role="alert">
+              {error}
+            </p>
+            <button
+              type="button"
+              onClick={() => void useTeam.getState().load()}
+              className="mt-3 min-h-11 rounded-xl bg-surface-2 px-4 text-sm"
+            >
+              Try again
+            </button>
+          </>
+        ) : (
+          'Loading your reviews…'
+        )}
+      </Page>
+    );
+
+  const open = (key: string) => {
+    setCurrent(key);
+    setMessage('');
+    document.querySelector('main')?.scrollTo(0, 0);
+  };
   const next = (msg: string, outcome: 'reviewed' | 'noted') => {
     setMessage(msg);
     if (outcome === 'noted' && item) setSkipped((s) => [...s.filter((k) => k !== item.key), item.key]);
@@ -183,7 +287,11 @@ export default function Review() {
     <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-10">
       <h1 className="text-2xl font-semibold">Review mode</h1>
       <p className="mt-1 text-sm text-muted">
-        {import.meta.env.DEV ? 'Dev server: marking an item reviewed edits its source file.' : 'Live site: marks are kept on this device and listed in the export.'}
+        {reviewer
+          ? `You are reviewing ${levels.map((l) => LEVELS[l].name).join(', ')} questions. Answer each one, compare with the app, then say if it is correct. The author sees what you send, with your name and email.`
+          : LIVE
+            ? 'Live site: marks are kept on this device and listed in the export.'
+            : 'Dev server: marking an item reviewed edits its source file.'}
       </p>
 
       <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Progress">
@@ -193,7 +301,14 @@ export default function Review() {
             <p className="font-semibold tabular-nums">
               {p.reviewed} / {p.total}
             </p>
-            <div className="mt-1 h-1.5 rounded-full bg-accent/15" role="meter" aria-label={`${SECTION_LABEL[p.section]} reviewed`} aria-valuemin={0} aria-valuemax={p.total} aria-valuenow={p.reviewed}>
+            <div
+              className="mt-1 h-1.5 rounded-full bg-accent/15"
+              role="meter"
+              aria-label={`${SECTION_LABEL[p.section]} reviewed`}
+              aria-valuemin={0}
+              aria-valuemax={p.total}
+              aria-valuenow={p.reviewed}
+            >
               <div className="h-full rounded-full bg-accent" style={{ width: `${p.total ? (100 * p.reviewed) / p.total : 0}%` }} />
             </div>
           </li>
@@ -202,7 +317,7 @@ export default function Review() {
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap gap-1" role="group" aria-label="Section">
-          {(['all', ...SECTIONS] as const).map((s) => (
+          {(['all', ...sections] as const).map((s) => (
             <button
               key={s}
               type="button"
@@ -212,7 +327,7 @@ export default function Review() {
                 setTopic('all');
                 setCurrent(null);
               }}
-              className={`min-h-9 rounded-md px-3 text-sm ${section === s ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
+              className={`min-h-11 rounded-md px-3 text-sm ${section === s ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
             >
               {s === 'all' ? 'All' : SECTION_LABEL[s]}
             </button>
@@ -226,7 +341,7 @@ export default function Review() {
               setTopic(e.target.value);
               setCurrent(null);
             }}
-            className="min-h-9 rounded-lg border border-border bg-surface-2 px-2 text-text"
+            className="min-h-11 rounded-lg border border-border bg-surface-2 px-2 text-text"
           >
             <option value="all">All</option>
             {topics.map((t) => (
@@ -260,12 +375,18 @@ export default function Review() {
                 setCurrent(null);
                 setMessage('');
               }}
-              className="min-h-9 shrink-0 rounded-lg bg-surface-2 px-3 text-sm"
+              className="min-h-11 shrink-0 rounded-lg bg-surface-2 px-3 text-sm"
             >
               Skip →
             </button>
           </div>
-          {item.kind === 'template' ? <CalcReview key={item.key} item={item} onDone={next} /> : <ChecklistReview key={item.key} item={item} onDone={next} />}
+          <AsReviewer.Provider value={reviewer ? { levels } : null}>
+            {item.kind === 'template' ? (
+              <CalcReview key={item.key} item={item} onDone={next} />
+            ) : (
+              <ChecklistReview key={item.key} item={item} onDone={next} />
+            )}
+          </AsReviewer.Provider>
         </section>
       )}
 
@@ -275,8 +396,16 @@ export default function Review() {
           <ol className="mt-2 max-h-80 space-y-1 overflow-y-auto text-sm">
             {ordered.slice(1).map((i) => (
               <li key={i.key}>
-                <button type="button" onClick={() => setCurrent(i.key)} className="w-full rounded-lg px-2 py-1 text-left hover:bg-surface-2">
-                  {i.title} <span className="text-xs text-muted">· {SECTION_LABEL[i.section]}{i.difficulty ? ` · d${i.difficulty}` : ''}</span>
+                <button
+                  type="button"
+                  onClick={() => setCurrent(i.key)}
+                  className="w-full rounded-lg px-2 py-1 text-left hover:bg-surface-2"
+                >
+                  {i.title}{' '}
+                  <span className="text-xs text-muted">
+                    · {SECTION_LABEL[i.section]}
+                    {i.difficulty ? ` · d${i.difficulty}` : ''}
+                  </span>
                 </button>
               </li>
             ))}
@@ -284,8 +413,15 @@ export default function Review() {
         </details>
       )}
 
-      <div className="mt-6">
-        <Notes />
+      <div className="mt-6 space-y-4">
+        {reviewer ? (
+          <MyReviews onOpen={open} />
+        ) : (
+          <>
+            {LIVE && <OwnerTeam reviews={team} onOpen={open} />}
+            <Notes team={team} />
+          </>
+        )}
       </div>
     </div>
   );

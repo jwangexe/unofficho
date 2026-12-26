@@ -3,7 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 
 const USER = { id: 'test', email: 'test@example.com', name: 'Test', country: null, emailVerified: true, hasPassword: true, google: false };
 
-async function start(page: Page, { language, signedIn = true }: { language?: string; signedIn?: boolean } = {}) {
+/** Outside the snow season and inside it: by the device's clock the header, homepage and settings differ. */
+const SPRING = new Date('2027-03-01T12:00:00');
+const WINTER = new Date('2026-12-28T12:00:00');
+
+async function start(
+  page: Page,
+  { language, signedIn = true, date = SPRING }: { language?: string; signedIn?: boolean; date?: Date } = {},
+) {
+  await page.clock.setFixedTime(date);
   await page.route('**/api/**', (route) => route.abort());
   await page.addInitScript(
     ([user, lang]) => {
@@ -78,16 +86,21 @@ for (const language of ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr']) {
 }
 
 for (const language of ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr']) {
-  test(`${language}: the signed-out header fits a phone`, async ({ page }) => {
-    await start(page, { language, signedIn: false });
-    await page.goto('/signin');
-    await expect(page.locator('#main[tabindex] h1')).toBeVisible();
-    for (const width of [320, 360, 375, 400, 412, 480, 540]) {
-      await page.setViewportSize({ width, height: 640 });
-      const fits = await page.getByRole('banner').evaluate((el) => el.scrollWidth <= el.clientWidth);
-      expect(fits, `${width} px`).toBe(true);
-    }
-  });
+  for (const [season, date] of [
+    ['spring', SPRING],
+    ['winter', WINTER],
+  ] as const) {
+    test(`${language}: the signed-out header fits a phone in ${season}`, async ({ page }) => {
+      await start(page, { language, signedIn: false, date });
+      await page.goto('/signin');
+      await expect(page.locator('#main[tabindex] h1')).toBeVisible();
+      for (const width of [320, 360, 375, 400, 412, 480, 540]) {
+        await page.setViewportSize({ width, height: 640 });
+        const fits = await page.getByRole('banner').evaluate((el) => el.scrollWidth <= el.clientWidth);
+        expect(fits, `${width} px`).toBe(true);
+      }
+    });
+  }
 }
 
 for (const language of ['zh-Hans', 'zh-Hant', 'es', 'fr']) {

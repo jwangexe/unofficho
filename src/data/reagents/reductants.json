@@ -249,8 +249,7 @@
     "id": "na-nh3",
     "name": "Sodium in liquid ammonia",
     "aliases": [
-      "Birch conditions",
-      "dissolving metal reduction"
+      "Birch conditions"
     ],
     "formula": "Na / NH₃(l)",
     "roles": [
@@ -262,7 +261,7 @@
       "note": "Na⁺/Na"
     },
     "typicalUses": [
-      "Alkyne → (E)-alkene (anti addition of H)",
+      "Dissolving metal reduction: alkyne → (E)-alkene (anti addition of H)",
       "Birch reduction of arenes to 1,4-cyclohexadienes (with an alcohol as proton source)"
     ],
     "chemoselectivity": [
@@ -347,7 +346,7 @@
     "id": "clemmensen",
     "name": "Zinc amalgam and hydrochloric acid",
     "aliases": [
-      "Clemmensen reduction"
+      "Clemmensen conditions"
     ],
     "formula": "Zn(Hg), conc. HCl",
     "roles": [
@@ -378,7 +377,6 @@
     "id": "wolff-kishner",
     "name": "Hydrazine and KOH (Wolff–Kishner)",
     "aliases": [
-      "Wolff–Kishner reduction",
       "N2H4/KOH"
     ],
     "formula": "N₂H₄, KOH, heat",

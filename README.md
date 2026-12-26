@@ -22,7 +22,7 @@ Existing resources are excellent but heavy: long past papers, thick textbooks, P
 - **brings mistakes back:** spaced repetition across every section (FSRS for reagents), so missed items return before they are forgotten
 - **is useful to others:** IChO participants and national camp qualifiers, not just its author
 
-It is free, with an account that keeps your progress in step across your devices, and no adverts or tracking.
+It is free, with an account that keeps your progress in step across your devices, and no adverts or third-party analytics.
 
 ---
 
@@ -36,7 +36,7 @@ Every given value is a **chip** carrying its unit. You build the answer by apply
 - **Feedback looks at your route:** your answer is compared with the reference solution step by step, and recognises **known misconceptions** ("that's the pre-equilibrium result, but k₋₁ is not ≫ k₂ here").
 - **One feed, with a filter:** All, Single questions, Multi-step (olympiad-length problems), Case studies (C3L6) and
   **Mechanisms** (below); each level offers the ones it covers.
-- **Exam switch:** timed, with strict units and no automatic conversion, and only the harder questions.
+- **Exam switch:** timed, with strict units and no automatic conversion, and only the harder questions (GCSE keeps them all).
 - **Stoichiometry basics are always one tap away:** n = m/M, c = n/V, mole ratio, dilution, pV = nRT, N = nN_A, percentage yield, mass concentration.
 - **A general ICE formula,** K = Π([X]₀ + νξ)^ν, for any reaction: set the stoichiometric coefficients with steppers.
 
@@ -80,7 +80,7 @@ Two-minute pages, written originally for this app, with:
 - links that open reagent cards and formulas
 - 2–3 quick checks per page, which feed spaced repetition
 
-7 pages are written and 36 more are outlined across physical, inorganic, organic and analytical chemistry. Two pages include the interactive mechanism tool.
+9 pages are written and 36 more are outlined across physical, inorganic, organic and analytical chemistry. Two pages include the interactive mechanism tool.
 
 ### Progress
 - **Overview:** streaks, items due today, and accuracy by section and topic.
@@ -152,7 +152,7 @@ src/
   features/   screens: home, calc, mechanisms, reagents, book, progress, feedback, review
   storage/    IndexedDB (Dexie), spaced repetition, export/import
   ui/         shared components: feed, sheets, KaTeX, structures, Rad, tutorial
-worker/       Cloudflare Worker: suggestions API (D1) and owner password check
+worker/       Cloudflare Worker: pages, accounts, progress sync, suggestions and totals (D1)
 scripts/      dev-only write-back used by review mode
 tests/        unit tests          e2e/  Playwright smoke and accessibility tests
 ```
@@ -165,7 +165,7 @@ tests/        unit tests          e2e/  Playwright smoke and accessibility tests
 - **Maths and structures:** KaTeX for maths, SmilesDrawer for structures, MDX for the Book.
 - **Data checks:** zod validates every data file.
 - **Tests:** Vitest for units, Playwright and axe for browser and accessibility checks.
-- **Hosting:** a Cloudflare Worker serves the static assets, plus a small API with a D1 database for suggestions.
+- **Hosting:** a Cloudflare Worker serves the static assets, plus a small API with a D1 database for accounts, progress and suggestions.
 
 ## Adding content
 
@@ -179,7 +179,7 @@ See **[DEPLOY.md](DEPLOY.md)**. It covers Cloudflare (connect the GitHub repo; e
 
 ## Privacy
 
-Practice needs an account (email and password, or Google). The server stores the email, a display name only the student sees, a salted password hash or Google ID, and the student's progress, so it follows them between devices. The only cookie is the sign-in session; there are no analytics or adverts. Students can delete their account and everything in it from Settings. Suggestions store their type, the message, an optional name and the page they were sent from. The public `/privacy` page explains this to students.
+Practice needs an account (email and password, or Google). The server stores the email, a display name only the student sees, a salted password hash or Google ID, the student's country and how they found the app, their progress (so it follows them between devices), which devices are signed in, and the minutes of use each day. The only cookie is the sign-in session; there are no adverts or third-party analytics. Students can delete their account and everything in it from Settings. Suggestions store their type, the message, an optional name and the page they were sent from. The public `/privacy` page explains this to students.
 
 ---
 

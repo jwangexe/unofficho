@@ -10,6 +10,7 @@ import { Feed, type FeedHandle } from '@/ui/Feed';
 import type { Mechanism } from '@/engine/mechanism';
 import { MechanismCard, type MechanismItem } from '../mechanisms/MechanismCard';
 import { DealtFeed, useDealt, type Batch } from './dealt';
+import { MODE_KEY, useExam } from './exam';
 import { QuestionCard } from './QuestionCard';
 import { PaperCard, PaperFeed } from './PaperFeed';
 import { useCalcStore } from './store';
@@ -27,36 +28,12 @@ import { LevelChip } from '../level/LevelChip';
 import { useLevelPrefs, useLevelStore } from '../level/store';
 import { FILTERS, filterPool } from './filters';
 import { focusMechanisms, focusMode, focusPool, type TemplateMode } from './focusPool';
-import { create } from 'zustand';
 import { tr } from '@/i18n';
 
 type Mode = CalcModeId;
 
 /** A filter's questions at a level: core ones, plus warm-ups from easier levels if that is on. */
 const levelModePool = (mode: TemplateMode, prefs: LevelPrefs, exam: boolean) => weightedPool(filterPool(mode, prefs.level, exam), prefs);
-
-const EXAM_KEY = 'unofficho.calcExam';
-/** The Exam switch, remembered on this device. */
-const useExam = create<{ on: boolean; set: (on: boolean) => void }>((set) => ({
-  on: (() => {
-    try {
-      // Someone who used the old Exam tab starts with the switch on.
-      if (localStorage.getItem('unofficho.calcMode') === 'exam') localStorage.setItem(EXAM_KEY, '1');
-      return localStorage.getItem(EXAM_KEY) === '1';
-    } catch {
-      return false;
-    }
-  })(),
-  set: (on) => {
-    try {
-      if (on) localStorage.setItem(EXAM_KEY, '1');
-      else localStorage.removeItem(EXAM_KEY);
-    } catch {
-      // Not persisted in private mode; fine.
-    }
-    set({ on });
-  },
-}));
 
 let mechCounter = 0;
 /** One shuffled pass over the mechanisms, each with a random challenge. */
@@ -90,8 +67,6 @@ function MechanismFeed({ pool }: { pool: readonly Mechanism[] }) {
     />
   );
 }
-
-const MODE_KEY = 'unofficho.calcMode';
 
 const randomSeed = () => {
   try {

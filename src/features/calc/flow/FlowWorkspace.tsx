@@ -50,6 +50,7 @@ import { usePaneSize } from '../../flowchart/usePaneSize';
 import { RouteView, useTidy } from '../../flowchart/useTidy';
 import { FullScreenControl, useFitToPane } from './canvasView';
 import { UndoControls, useHistory } from './useHistory';
+import { Dot as KeyDot, DotHint, KeyboardDots } from './keyboardDots';
 import { FROM_PROBLEM, LinkView, PROBLEM, ProblemBlock, problemHandle, type LinkEdge, type ProblemLink } from './ProblemBlock';
 import type { PaletteItem } from '../BlockPalette';
 import { PeriodicTable } from '../PeriodicTable';
@@ -87,6 +88,8 @@ export interface FlowApi {
 interface Ctx {
   values: Record<string, BlockValue>;
   inputOf: (id: string, gap: string) => Quantity | undefined;
+  /** Is there an arrow into this gap, with a value yet or not? */
+  isFilled: (id: string, gap: string) => boolean;
   /** `moved`: where each gap went, when they are renumbered (null if it is gone). */
   update: (id: string, data: BlockData, moved?: (gap: string) => string | null) => void;
   remove: (id: string) => void;
@@ -272,23 +275,21 @@ function Canvas({
   }, [nodes, wires, solved]);
   const linkEdges = useMemo(
     () =>
-      links.map(
-        ({ id, key, side }, order): LinkEdge => ({
-          id: `link-${key}`,
-          type: 'link',
-          className: 'flow-link',
-          source: PROBLEM,
-          sourceHandle: problemHandle(key, side),
-          target: id,
-          targetHandle: FROM_PROBLEM,
-          data: { side, order },
-          markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: 'var(--accent)' },
-          selectable: false,
-          deletable: false,
-          reconnectable: false,
-          focusable: false,
-        }),
-      ),
+      links.map(({ id, key, side }, order): LinkEdge => ({
+        id: `link-${key}`,
+        type: 'link',
+        className: 'flow-link',
+        source: PROBLEM,
+        sourceHandle: problemHandle(key, side),
+        target: id,
+        targetHandle: FROM_PROBLEM,
+        data: { side, order },
+        markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: 'var(--accent)' },
+        selectable: false,
+        deletable: false,
+        reconnectable: false,
+        focusable: false,
+      })),
     [links],
   );
   const drawn = useMemo<Edge[]>(() => [...linkEdges, ...edges], [linkEdges, edges]);
@@ -320,6 +321,7 @@ function Canvas({
       const w = wires.find((x) => x.target === id && x.targetHandle === gap);
       return w ? values[w.source]?.value : undefined;
     },
+    isFilled: (id, gap) => wires.some((x) => x.target === id && x.targetHandle === gap),
     update: (id, data, moved) => {
       setNodes((ns) => ns.map((n) => (n.id === id ? { ...n, data } : n)));
       // Gaps that no longer exist (another unknown chosen) lose their wires.
@@ -460,61 +462,78 @@ function Canvas({
   const intoFreeGap = (es: Edge[], c: { target: string; targetHandle?: string | null }, keep?: string) =>
     es.filter((e) => e.id === keep || !(e.target === c.target && e.targetHandle === c.targetHandle));
 
+  const wire = (c: Connection) => setEdges((es) => addEdge({ ...c, ...EDGE_DEFAULTS }, intoFreeGap(es, c)));
+  const wiring = {
+    paneRef,
+    last: ANSWER,
+    canConnect: (source: string, target: string, gap: string) =>
+      isValidConnection({ source, target, sourceHandle: 'out', targetHandle: gap }) &&
+      !wires.some((w) => w.source === source && w.target === target && w.targetHandle === gap),
+    connect: (source: string, target: string, gap: string) => wire({ source, target, sourceHandle: 'out', targetHandle: gap }),
+    disconnect: (target: string, gap: string) => setEdges((es) => es.filter((e) => !(e.target === target && e.targetHandle === gap))),
+  };
+
   return (
     <FlowCtx.Provider value={ctx}>
-      <div
-        ref={paneRef}
-        data-flow-pane
-        className={`${solved ? 'flow-tidy ' : ''}flow-canvas relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface-2/40`}
-      >
-        <ReactFlow<BlockNode, Edge>
-          nodes={tidied?.nodes ?? nodes}
-          edges={tidied?.edges ?? drawn}
-          nodeTypes={NODE_TYPES}
-          edgeTypes={EDGE_TYPES}
-          nodesDraggable={!solved}
-          nodesConnectable={!solved}
-          elementsSelectable={!solved}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={(c) => setEdges((es) => addEdge({ ...c, ...EDGE_DEFAULTS }, intoFreeGap(es, c)))}
-          onReconnect={(old, c) => setEdges((es) => reconnectEdge(old, c, intoFreeGap(es, c, old.id)))}
-          // An arrow end dropped on empty canvas removes the arrow.
-          onReconnectEnd={(_, edge, __, state) => {
-            if (!state.isValid) setEdges((es) => es.filter((e) => e.id !== edge.id));
-          }}
-          isValidConnection={isValidConnection}
-          defaultEdgeOptions={EDGE_DEFAULTS}
-          defaultMarkerColor="var(--muted)"
-          // Far enough out for a phone to show a whole finished flowchart.
-          minZoom={solved ? 0.1 : 0.2}
-          maxZoom={1.6}
-          // The wheel or two fingers move the canvas, never the feed behind it; zoom with the buttons or a pinch.
-          zoomOnScroll={false}
-          panOnScroll
-          zoomOnDoubleClick={false}
-          connectionRadius={28}
-          // On a phone the dots are near the edges, where the canvas would slide away from under the finger.
-          autoPanOnConnect={false}
-          deleteKeyCode={solved ? null : ['Delete', 'Backspace']}
-          proOptions={{ hideAttribution: true }}
+      <KeyboardDots {...wiring}>
+        <div
+          ref={paneRef}
+          data-flow-pane
+          className={`${solved ? 'flow-tidy ' : ''}flow-canvas relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface-2/40`}
         >
-          <Background gap={20} size={1} />
-          <Controls showInteractive={false} fitViewOptions={FIT} position="bottom-left" orientation="horizontal">
-            {!locked && <UndoControls history={history} />}
-            <FullScreenControl />
-          </Controls>
-          {tidied && (
-            <Panel position="top-right">
-              <SaveFlowchart title={title} paneRef={paneRef} width={tidied.width} height={tidied.height} />
-            </Panel>
+          <ReactFlow<BlockNode, Edge>
+            nodes={tidied?.nodes ?? nodes}
+            edges={tidied?.edges ?? drawn}
+            nodeTypes={NODE_TYPES}
+            edgeTypes={EDGE_TYPES}
+            nodesDraggable={!solved}
+            nodesConnectable={!solved}
+            elementsSelectable={!solved}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={wire}
+            // Answered: the result shown is this canvas's, so its working stays as it is until Try again. Blocks can still be moved.
+            {...(!locked && {
+              onReconnect: (old: Edge, c: Connection) => setEdges((es) => reconnectEdge(old, c, intoFreeGap(es, c, old.id))),
+            })}
+            // An arrow end dropped on empty canvas removes the arrow.
+            onReconnectEnd={(_, edge, __, state) => {
+              if (!state.isValid) setEdges((es) => es.filter((e) => e.id !== edge.id));
+            }}
+            isValidConnection={isValidConnection}
+            defaultEdgeOptions={EDGE_DEFAULTS}
+            defaultMarkerColor="var(--muted)"
+            // Far enough out for a phone to show a whole finished flowchart.
+            minZoom={solved ? 0.1 : 0.2}
+            maxZoom={1.6}
+            // The wheel or two fingers move the canvas, never the feed behind it; zoom with the buttons or a pinch.
+            zoomOnScroll={false}
+            panOnScroll
+            zoomOnDoubleClick={false}
+            connectionRadius={28}
+            // On a phone the dots are near the edges, where the canvas would slide away from under the finger.
+            autoPanOnConnect={false}
+            deleteKeyCode={locked ? null : ['Delete', 'Backspace']}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background gap={20} size={1} />
+            <Controls showInteractive={false} fitViewOptions={FIT} position="bottom-left" orientation="horizontal">
+              {!locked && <UndoControls history={history} />}
+              <FullScreenControl />
+            </Controls>
+            {tidied && (
+              <Panel position="top-right">
+                <SaveFlowchart title={title} paneRef={paneRef} width={tidied.width} height={tidied.height} />
+              </Panel>
+            )}
+          </ReactFlow>
+          <DotHint />
+          {/* On a phone it goes above the row of zoom buttons. */}
+          {!locked && (
+            <PeriodicTable table={table} used={new Set(elements.keys())} onTap={tapElement} className="bottom-[68px] sm:bottom-3" />
           )}
-        </ReactFlow>
-        {/* On a phone it goes above the row of zoom buttons. */}
-        {!locked && (
-          <PeriodicTable table={table} used={new Set(elements.keys())} onTap={tapElement} className="bottom-[68px] sm:bottom-3" />
-        )}
-      </div>
+        </div>
+      </KeyboardDots>
     </FlowCtx.Provider>
   );
 }
@@ -523,6 +542,14 @@ function Canvas({
 
 const shell = 'min-w-36 max-w-80 rounded-xl border border-border border-l-4 bg-surface text-sm text-text shadow-sm';
 const small = 'nodrag nopan min-h-11 rounded-md border border-border bg-surface-2 px-2 text-sm';
+
+/** A dot that arrows are drawn from or to, until the question is answered. */
+function Dot({ id, name, gap, sig = 4 }: { id: string; name: string; gap?: string; sig?: number }) {
+  const { locked, values, isFilled } = useFlow();
+  if (gap) return <KeyDot type="target" id={gap} name={name} enabled={!locked} filled={isFilled(id, gap)} />;
+  const v = values[id]?.value;
+  return <KeyDot type="source" id="out" name={v ? `${name}, ${formatQuantity(v, sig)}` : name} enabled={!locked} />;
+}
 
 function BlockView({ id, data }: NodeProps<BlockNode>) {
   const { values, remove, update, locked, solved, problem, links, sigOf } = useFlow();
@@ -581,7 +608,7 @@ function BlockView({ id, data }: NodeProps<BlockNode>) {
           {data.kind === 'given' && (
             <Handle type="target" position={Position.Left} id={FROM_PROBLEM} isConnectable={false} className="flow-fixed" />
           )}
-          <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
+          <Dot id={id} name={v?.label ?? ''} sig={data.kind === 'given' ? sigOf(data.chipId) : 4} />
         </div>
       );
     }
@@ -605,7 +632,7 @@ function BlockView({ id, data }: NodeProps<BlockNode>) {
             '',
             true,
           )}
-          <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
+          <Dot id={id} name={e.name} />
         </div>
       );
     }
@@ -638,7 +665,7 @@ function BlockView({ id, data }: NodeProps<BlockNode>) {
               {v.error}
             </p>
           )}
-          <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
+          <Dot id={id} name={tr('Constant')} />
         </div>
       );
     case 'answer':
@@ -678,7 +705,7 @@ const typedText = (d: BlockData, term = 0) =>
   d.kind === 'number' ? d.text : d.kind === 'arith' ? (d.coefs ? (d.coefs[term] ?? '') : (d.text ?? String(d.param))) : '';
 
 /** The block's output: its value, and the dot arrows are dragged from. `short`: no name for it once solved. */
-function Output({ id, label, short = false }: { id: string; label: string; short?: boolean }) {
+function Output({ id, block, label, short = false }: { id: string; block: string; label: string; short?: boolean }) {
   const { values, solved } = useFlow();
   const v = values[id];
   return (
@@ -694,20 +721,20 @@ function Output({ id, label, short = false }: { id: string; label: string; short
       ) : (
         <span className="text-xs text-muted">{tr('Connect every gap')}</span>
       )}
-      <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
+      <Dot id={id} name={block} />
     </div>
   );
 }
 
 /** One gap: a dot that takes an arrow, its symbol, and what is wired into it. */
-function GapRow({ id, gap, symbol }: { id: string; gap: { id: string; label: string }; symbol: ReactNode }) {
+function GapRow({ id, gap, symbol, name }: { id: string; gap: { id: string; label: string }; symbol: ReactNode; name: string }) {
   const { values, inputOf } = useFlow();
   const q = inputOf(id, gap.id);
   const error = values[id]?.gapErrors[gap.id];
   const note = values[id]?.gapNotes[gap.id];
   return (
     <div className="relative py-1 pr-3 pl-4">
-      <Handle type="target" position={Position.Left} id={gap.id} className="flow-handle" />
+      <Dot id={id} gap={gap.id} name={name} />
       <div className="flex min-h-8 items-center gap-2">
         <span className="w-12 shrink-0 text-right">{symbol}</span>
         <span
@@ -803,7 +830,7 @@ function FormulaBlock({
               type="button"
               className={`${small} min-w-11`}
               aria-label={tr('Decrease {0}', s.name)}
-              disabled={n <= s.stepper!.min}
+              disabled={locked || n <= s.stepper!.min}
               onClick={() => set(n - 1)}
             >
               −
@@ -813,7 +840,7 @@ function FormulaBlock({
               type="button"
               className={`${small} min-w-11`}
               aria-label={tr('Increase {0}', s.name)}
-              disabled={n >= s.stepper!.max}
+              disabled={locked || n >= s.stepper!.max}
               onClick={() => set(n + 1)}
             >
               +
@@ -824,10 +851,10 @@ function FormulaBlock({
       {gaps
         .filter((g) => !f.species || placeOf(f, nus.length, g.id) === undefined)
         .map((g) => (
-          <GapRow key={g.id} id={id} gap={g} symbol={<Tex>{varSpec(f, g.id).latex}</Tex>} />
+          <GapRow key={g.id} id={id} gap={g} name={`${g.label}, ${f.name}`} symbol={<Tex>{varSpec(f, g.id).latex}</Tex>} />
         ))}
       {f.species && <SpeciesRows id={id} data={data} f={f} gaps={gaps} names={names} />}
-      <Output id={id} label={values[id]?.label ?? data.solveFor} />
+      <Output id={id} block={f.name} label={values[id]?.label ?? data.solveFor} />
       {values[id]?.warnings.map((w) => (
         <p key={w} className="px-4 pb-1 text-xs text-warn">
           {w}
@@ -879,6 +906,7 @@ function SpeciesRows({
             {gap ? (
               <GapRow
                 id={id}
+                name={`${known === BLANK ? name : gap.label}, ${f.name}`}
                 gap={{
                   ...gap,
                   label: known === BLANK ? connectLabel(gap.label) : gap.label,
@@ -961,7 +989,7 @@ function TermRows({ id, data, gaps }: { id: string; data: ArithData; gaps: Retur
         const negative = /^\s*[-−]/.test(coefs[i]!);
         return (
           <div key={i} role="group" aria-label={gap.label} className="relative flex items-center gap-1 py-1 pr-1 pl-4">
-            <Handle type="target" position={Position.Left} id={gap.id} className="flow-handle" />
+            <Dot id={id} gap={gap.id} name={`${gap.label}, ${arithDef(data.op).name}`} />
             {solved ? (
               <span className="shrink-0 font-mono text-xs">{coefs[i]} ×</span>
             ) : (
@@ -1058,7 +1086,13 @@ function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: Ret
         <TermRows id={id} data={data} gaps={gaps} />
       ) : (
         gaps.map((g, i) => (
-          <GapRow key={g.id} id={id} gap={g} symbol={<span className="text-muted">{gaps.length > 1 ? (i === 0 ? 'a' : 'b') : 'x'}</span>} />
+          <GapRow
+            key={g.id}
+            id={id}
+            gap={g}
+            name={`${g.label}, ${def.name}`}
+            symbol={<span className="text-muted">{gaps.length > 1 ? (i === 0 ? 'a' : 'b') : 'x'}</span>}
+          />
         ))
       )}
       {solved && data.op === 'pow' && <p className="py-0.5 pl-4 text-xs text-muted">n = {data.param}</p>}
@@ -1070,6 +1104,7 @@ function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: Ret
             inputMode="decimal"
             block={id}
             value={typedText(data)}
+            disabled={locked}
             onChange={(e) => update(id, { ...data, ...typedPower(e.target.value) })}
           />
         </label>
@@ -1080,7 +1115,7 @@ function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: Ret
           <select
             className={`${small} text-text`}
             value={data.unit ?? ''}
-            disabled={!input}
+            disabled={!input || locked}
             onChange={(e) => update(id, { ...data, unit: e.target.value || undefined })}
           >
             <option value="">{input ? tr('Choose') : tr('Connect a value first')}</option>
@@ -1093,7 +1128,7 @@ function ArithBlock({ id, data, gaps }: { id: string; data: ArithData; gaps: Ret
           </select>
         </label>
       )}
-      <Output id={id} label={values[id]?.label ?? ''} short />
+      <Output id={id} block={def.name} label={values[id]?.label ?? ''} short />
     </div>
   );
 }
@@ -1112,7 +1147,12 @@ function AnswerBlock({ id }: { id: string }) {
           </span>
         )}
       </p>
-      <GapRow id={id} gap={{ id: 'in', label: tr('Connect your result') }} symbol={<span className="text-muted">=</span>} />
+      <GapRow
+        id={id}
+        name={tr('Answer')}
+        gap={{ id: 'in', label: tr('Connect your result') }}
+        symbol={<span className="text-muted">=</span>}
+      />
       {!solved && (
         <div className="px-3 pb-3">
           <button

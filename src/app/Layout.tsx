@@ -60,11 +60,10 @@ export function Layout() {
               <Logo />
             </Link>
             {/* Phones have no room for this; the About page links to it too. */}
-            <Link
-              to="/changelog"
-              className="rounded-md bg-accent/15 px-2 py-1 text-xs font-medium whitespace-nowrap text-accent max-[539px]:hidden"
-            >
-              {tr("What's new")}
+            <Link to="/changelog" className="flex min-h-11 items-center max-[539px]:hidden">
+              <span className="rounded-md bg-accent/15 px-2 py-1 text-xs font-medium whitespace-nowrap text-accent">
+                {tr("What's new")}
+              </span>
             </Link>
           </div>
           <div className="flex min-w-0 items-center">

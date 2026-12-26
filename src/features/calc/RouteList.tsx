@@ -1,9 +1,10 @@
 import { nodeLatex } from '@/engine/approach';
 import { formulaById } from '@/engine/formulas';
 import { isFormulaNode, nodeLabel } from '@/engine/graph';
-import { formatQuantity } from '@/engine/quantity';
+import { formatAnswer, formatQuantity } from '@/engine/quantity';
 import type { CalcInstance, CalcTemplate } from '@/engine/template';
 import { Tex } from '@/ui/Tex';
+import { answerText } from './answerText';
 import { ARITH } from './ArithPanel';
 import { FLOW_ARITH } from './flow/model';
 import { MassesUsed } from './MassesUsed';
@@ -11,6 +12,7 @@ import { tr } from '@/i18n';
 
 /** The reference chain of operations, optionally marking which steps you also reached. */
 export function RouteList({ template, inst, matched }: { template: CalcTemplate; inst: CalcInstance; matched?: string[] }) {
+  const answer = answerText(inst);
   return (
     <ol className="space-y-2">
       <MassesUsed template={template} inst={inst} />
@@ -20,6 +22,8 @@ export function RouteList({ template, inst, matched }: { template: CalcTemplate;
         let title: string;
         let latex: string | undefined;
         const label = nodeLabel(n);
+        // The last step of a whole-number answer says which number its working is near.
+        const near = n.id === template.answer.node && answer !== formatAnswer(inst.expected);
         if (isFormulaNode(n)) {
           const f = formulaById.get(n.formula)!;
           title = f.name;
@@ -50,6 +54,7 @@ export function RouteList({ template, inst, matched }: { template: CalcTemplate;
             )}
             <div className="font-semibold">
               {label} = {formatQuantity(value, 4)}
+              {near && ` ≈ ${answer}`}
             </div>
           </li>
         );

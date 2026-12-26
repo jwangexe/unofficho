@@ -18,6 +18,8 @@ export const kineticsTemplates2: CalcTemplate[] = [
       { key: 'km1', label: 'k₋₁', from: 'p.km1' },
       { key: 'k2', label: 'k₂', from: 'n.k2', sig: 2 },
     ],
+    // With k₂ = k₋₁, both slips below give the same answer.
+    constraint: (v) => Math.abs(v.k2! / v.km1! - 1) > 0.05,
     // Derived, not looked up: steady state on I gives k_eff = k₁k₂/(k₋₁ + k₂).
     reference: [
       { id: 'k12', label: 'k₁k₂', op: 'mul', inputs: ['g.k1', 'g.k2'] },
@@ -107,8 +109,11 @@ export const kineticsTemplates2: CalcTemplate[] = [
       { key: 'k2', label: 'k₂', from: 'p.k2' },
       { key: 'M', label: '[M]', from: 'p.M' },
     ],
-    // Keep to the fall-off region, where neither limit applies.
-    constraint: (v) => (v.km1! * v.M!) / v.k2! > 0.1 && (v.km1! * v.M!) / v.k2! < 10,
+    // Keep to the fall-off region, where neither limit applies. With k₋₁[M] = k₂, both limits are the same.
+    constraint: (v) => {
+      const x = (v.km1! * v.M!) / v.k2!;
+      return x > 0.1 && x < 10 && Math.abs(x - 1) > 0.05;
+    },
     // Steady state on A*: k_uni = k₁k₂[M]/(k₋₁[M] + k₂).
     reference: [
       { id: 'kM', label: 'k₋₁[M]', op: 'mul', inputs: ['g.km1', 'g.M'] },

@@ -205,14 +205,16 @@ export const c3l6Cases: CaseStudy[] = [
     topic: 'equilibrium',
     title: 'Pushing an esterification further',
     intro:
-      'Ethanoic acid and ethanol react reversibly: $\\ce{CH3COOH + C2H5OH <=> CH3COOC2H5 + H2O}$. In experiment 1, a mixture of total volume {V} reached equilibrium containing {na} of acid, {nb} of ethanol, {ne} of ester and {nw} of water. In experiment 2, {a2} of acid and {b2} of ethanol are mixed in the same volume and left to reach equilibrium at the same temperature.',
+      'Ethanoic acid and ethanol react reversibly: $\\ce{CH3COOH + C2H5OH <=> CH3COOC2H5 + H2O}$. In experiment 1, a mixture made up to {V} with an inert solvent reached equilibrium containing {na} of acid, {nb} of ethanol, {ne} of ester and {nw} of water. In experiment 2, {a2} of acid and {b2} of ethanol are made up to the same volume and left to reach equilibrium at the same temperature.',
     params: {
-      V: { unit: 'cm3', min: 100, max: 250, decimals: 0 },
-      a0: { unit: 'mol', min: 0.5, max: 1.5, sig: 3 },
-      b0: { unit: 'mol', min: 0.5, max: 1.5, sig: 3 },
+      // Large enough to hold the liquids: ethanoic acid is 57 cm³ mol⁻¹ and ethanol 58.
+      V: { unit: 'cm3', min: 300, max: 400, decimals: 0 },
+      // Near 1 : 1 here and at least 3 : 1 in experiment 2, so experiment 2 always converts far more of the acid.
+      a0: { unit: 'mol', min: 1, max: 1.25, sig: 3 },
+      b0: { unit: 'mol', min: 1, max: 1.25, sig: 3 },
       K: { unit: '1', min: 3.5, max: 4.5, sig: 3 },
-      a2: { unit: 'mol', min: 0.3, max: 1, sig: 2 },
-      b2: { unit: 'mol', min: 1.5, max: 4, sig: 2 },
+      a2: { unit: 'mol', min: 0.3, max: 0.8, sig: 2 },
+      b2: { unit: 'mol', min: 2.5, max: 4, sig: 2 },
     },
     setup: [
       { id: 'ca', formula: 'concentration', solveFor: 'c', inputs: { n: 'p.a0', V: 'p.V' } },

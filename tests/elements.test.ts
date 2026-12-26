@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_TEMPLATES } from '@/data/templates';
+import { ALL_TEMPLATES, CASE_PARTS } from '@/data/templates';
 import { atomicMass, ELEMENTS, massTableOf, massText, molarMass, place, prettyFormula, spellMass } from '@/engine/elements';
 import { buildPlacement } from '@/features/level/placement';
 import { evaluateBlocks } from '@/features/calc/flow/model';
@@ -51,7 +51,7 @@ describe('the periodic table', () => {
 describe('questions and the periodic table', () => {
   /** The mass is the clue to an unknown, so no table can give it. */
   const CLUES = new Set(['calc-gc-ar-from-mr', 'calc-gc-molecular-formula', 'case-hydrogencarbonate-c']);
-  for (const t of ALL_TEMPLATES)
+  for (const t of [...ALL_TEMPLATES, ...CASE_PARTS])
     it(`${t.id} gives no Ar or Mr that can be looked up`, () => {
       const r = instantiate(t, 5);
       if (!r.ok) throw new Error(r.error.message);

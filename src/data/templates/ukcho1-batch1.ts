@@ -292,12 +292,12 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
     reference: [{ id: 't', label: 't', formula: 'second-order', solveFor: 't', inputs: { A: 'g.A', A0: 'g.A0', k: 'g.k' } }],
     answer: { node: 't', label: 't', unit: 's' },
     wordings: [
-      'Nitrogen dioxide decomposes, $\\ce{2NO2 -> 2NO + O2}$, with $\\text{rate} = k[\\ce{NO2}]^2$ and $k = {k}$. Starting from {A0}, how long does it take for $[\\ce{NO2}]$ to fall to {A}?',
-      'For the second-order decomposition of $\\ce{NO2}$ ($\\text{rate} = k[\\ce{NO2}]^2$, $k = {k}$), find the time for the concentration to drop from {A0} to {A}.',
+      'Nitrogen dioxide decomposes, $\\ce{2NO2 -> 2NO + O2}$, with $-\\mathrm{d}[\\ce{NO2}]/\\mathrm{d}t = k[\\ce{NO2}]^2$ and $k = {k}$. Starting from {A0}, how long does it take for $[\\ce{NO2}]$ to fall to {A}?',
+      'For the second-order decomposition of $\\ce{NO2}$ ($-\\mathrm{d}[\\ce{NO2}]/\\mathrm{d}t = k[\\ce{NO2}]^2$, $k = {k}$), find the time for the concentration to drop from {A0} to {A}.',
     ],
     approachText: 'Second-order decay with k known; find the time to reach a given concentration.',
     explanation:
-      'Integrating $\\text{rate} = k[\\mathrm{A}]^2$ gives $1/[\\mathrm{A}] = 1/[\\mathrm{A}]_0 + kt$, so $t = (1/[\\mathrm{A}] - 1/[\\mathrm{A}]_0) \\div k$. Unlike first order, the time to halve gets longer as the concentration falls.',
+      'Integrating $-\\mathrm{d}[\\mathrm{A}]/\\mathrm{d}t = k[\\mathrm{A}]^2$ gives $1/[\\mathrm{A}] = 1/[\\mathrm{A}]_0 + kt$, so $t = (1/[\\mathrm{A}] - 1/[\\mathrm{A}]_0) \\div k$. Unlike first order, the time to halve gets longer as the concentration falls.',
     levels: ['ukcho1'],
     reviewed: false,
   },
@@ -337,8 +337,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       },
     ],
     wordings: [
-      'Dinitrogen pentoxide decomposes in the gas phase by a first-order reaction: $\\ce{2N2O5(g) -> 4NO2(g) + O2(g)}$. In a sealed vessel at constant temperature, pure $\\ce{N2O5}$ at {p0} gives a total pressure of {pt} after {t}. Calculate the rate constant.',
-      'Pure $\\ce{N2O5}$ ({p0}) decomposes at constant volume and temperature: $\\ce{2N2O5 -> 4NO2 + O2}$ (first order). After {t} the total pressure is {pt}. Find $k$ in $\\mathrm{s^{-1}}$.',
+      'Dinitrogen pentoxide decomposes in the gas phase by a first-order reaction: $\\ce{2N2O5(g) -> 4NO2(g) + O2(g)}$. In a sealed vessel at constant temperature, pure $\\ce{N2O5}$ at {p0} gives a total pressure of {pt} after {t}. Calculate the rate constant $k$ in $-\\mathrm{d}p(\\ce{N2O5})/\\mathrm{d}t = k\\,p(\\ce{N2O5})$.',
+      'Pure $\\ce{N2O5}$ ({p0}) decomposes at constant volume and temperature: $\\ce{2N2O5 -> 4NO2 + O2}$ (first order). After {t} the total pressure is {pt}. Find $k$, in $\\mathrm{s^{-1}}$, where $-\\mathrm{d}p(\\ce{N2O5})/\\mathrm{d}t = k\\,p(\\ce{N2O5})$.',
     ],
     approachText: 'Gas-phase first-order decomposition followed by total pressure; deduce the reactant pressure first.',
     explanation:

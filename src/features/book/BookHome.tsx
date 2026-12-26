@@ -64,7 +64,7 @@ function Contents() {
             type="button"
             onClick={() => pick(c)}
             aria-current={c === chapter ? 'page' : undefined}
-            className={`min-h-9 shrink-0 rounded-md px-3 text-sm ${c === chapter ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
+            className={`min-h-11 shrink-0 rounded-md px-3 text-sm ${c === chapter ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}
           >
             {BOOK_OUTLINE[c].title}
           </button>

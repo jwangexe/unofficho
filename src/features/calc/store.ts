@@ -43,6 +43,9 @@ export interface CardState {
   /** Recorded once per card: the first submission is what counts for progress. */
   recorded: boolean;
   revealed: boolean;
+  /** Exam: when the question was first on screen, and how long it had taken (ms) at the first answer. */
+  startedAt?: number;
+  answeredAfter?: number;
   /** Times the question was started again. */
   tries?: number;
   /** The working table, if one has been started. Kept apart from the steps; Undo does not touch it. */
@@ -67,6 +70,10 @@ interface Store {
   toggleElement: (key: string, chip: Chip) => void;
   setResult: (key: string, result: CheckResult | undefined, flowAnswered?: boolean) => void;
   markRecorded: (key: string) => void;
+  /** Start the question's clock, once: it runs on while the card is out of the feed. */
+  startClock: (key: string) => void;
+  /** Note the time taken, at the first answer only. */
+  stopClock: (key: string, ms: number) => void;
   /** Show the explanation, or hide it again. */
   reveal: (key: string, on?: boolean) => void;
   /** Start the question again, with a clean card. */
@@ -122,6 +129,16 @@ export const useCalcStore = create<Store>((set) => ({
   setResult: (key, result, flowAnswered = false) =>
     set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, result, flowAnswered } } })),
   markRecorded: (key) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, recorded: true } } })),
+  startClock: (key) =>
+    set((s) => {
+      const card = s.cards[key];
+      return !card || card.startedAt !== undefined ? s : { cards: { ...s.cards, [key]: { ...card, startedAt: Date.now() } } };
+    }),
+  stopClock: (key, ms) =>
+    set((s) => {
+      const card = s.cards[key]!;
+      return card.answeredAfter !== undefined ? s : { cards: { ...s.cards, [key]: { ...card, answeredAfter: ms } } };
+    }),
   reveal: (key, on = true) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, revealed: on } } })),
   restart: (inst) => set((s) => ({ cards: { ...s.cards, [inst.key]: { ...fresh(inst), tries: (s.cards[inst.key]?.tries ?? 0) + 1 } } })),
   setTable: (key, table) => set((s) => ({ cards: { ...s.cards, [key]: { ...s.cards[key]!, table } } })),

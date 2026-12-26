@@ -77,6 +77,17 @@ const papers: PaperProblem[] = [
         ],
         answer: { node: 'k3', label: 'k₃', unit: '1/s' },
         tolerance: 0.03,
+        misconceptions: [
+          {
+            exact: true,
+            reference: [
+              { id: 'atoms', op: 'mul', inputs: ['g.A', 'c.NA'] },
+              { id: 'k3', op: 'div', inputs: ['n.atoms', 'g.N'] },
+            ],
+            answer: 'k3',
+            message: 'That is r₃, the rate for each site. To get k₃, multiply it by 1 + √(1/(P·C)).',
+          },
+        ],
         explanation:
           'Multiplying $A$ by $N_\\mathrm{A}$ gives the number of atoms absorbed per unit area per second, and dividing by the number of sites per unit area gives $r_3$. Then $k_3 = r_3\\left(1 + \\sqrt{1/(P_{\\ce{H2}}C)}\\right)$. The surface is almost full, so $k_3$ is only 1% larger than $r_3$.',
         reviewed: false,

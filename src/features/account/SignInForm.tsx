@@ -219,12 +219,12 @@ export function SignInForm({ next, initialError }: { next: string; initialError?
 
       <p className="text-center text-sm">
         {mode === 'forgot' ? (
-          <button type="button" className={linkBtn} onClick={() => switchTo('signin')}>
+          <button type="button" className={`min-h-11 ${linkBtn}`} onClick={() => switchTo('signin')}>
             {tr('Back to sign in')}
           </button>
         ) : (
           mode === 'signin' && (
-            <button type="button" className={linkBtn} onClick={() => switchTo('forgot')}>
+            <button type="button" className={`min-h-11 ${linkBtn}`} onClick={() => switchTo('forgot')}>
               {tr('Forgotten your password?')}
             </button>
           )

@@ -11,8 +11,7 @@ function Strength({ r }: { r: Reagent }) {
   ].filter(Boolean);
   return (
     <p className="text-sm">
-      <span className="text-muted">{tr('Strength:')}</span>
-      {parts.join(' · ')}
+      <span className="text-muted">{tr('Strength:')}</span> {parts.join(' · ')}
       {s.note && <span className="text-muted"> ({s.note})</span>}
     </p>
   );
@@ -36,7 +35,7 @@ export function ReagentExplanation({ r }: { r: Reagent }) {
   return (
     <section className="space-y-3 rounded-2xl bg-surface p-4" aria-label={tr('Explanation')}>
       <p className="text-sm">
-        <span className="text-muted">{tr('Roles:')}</span>
+        <span className="text-muted">{tr('Roles:')}</span>{' '}
         {r.roles.map((x) => (x === r.primaryRole ? tr('{0} (main)', ROLE_LABELS[x]) : ROLE_LABELS[x])).join(', ')}
         {r.alsoAccept?.length ? (
           <span className="text-muted">{tr(' · also defensible: {0}', r.alsoAccept.map((x) => ROLE_LABELS[x]).join(', '))}</span>
@@ -44,8 +43,7 @@ export function ReagentExplanation({ r }: { r: Reagent }) {
       </p>
       {r.context && (
         <p className="rounded-xl border border-warn/40 px-3 py-2 text-sm">
-          <span className="font-semibold text-warn">{tr('Depends on conditions.')}</span>
-          {r.context}
+          <span className="font-semibold text-warn">{tr('Depends on conditions.')}</span> {r.context}
         </p>
       )}
       <Strength r={r} />

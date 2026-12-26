@@ -35,6 +35,12 @@ test.beforeEach(async ({ page }) => {
 /** Pages arrive pre-rendered, and their buttons do nothing until the app starts. Only the running app knows who is signed in. */
 const appStarted = (page: Page) => expect(page.getByRole('link', { name: 'Signed in as Test' })).toBeVisible();
 
+/**
+ * One question, for tests that use its chips. The feed deals at random, and some questions have no givens, only
+ * masses to look up, so there is no chip to tap.
+ */
+const WITH_GIVENS = '/calc?ids=calc%3Acalc-second-order-half-life';
+
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
 
 test('tab bar reaches every section, and About shows the disclaimer', async ({ page }) => {
@@ -82,7 +88,7 @@ test('Rad’s three Calculations hints follow the first question, hide for good,
       localStorage.removeItem('unofficho.tutorial.calc');
     }
   });
-  await page.goto('/calc');
+  await page.goto(WITH_GIVENS);
   const card = page.getByRole('region', { name: 'Question 1' });
   const tip = card.getByRole('complementary', { name: 'Tip from Rad' });
   await expect(tip).toContainText('1 of 3');
@@ -315,7 +321,7 @@ test('an unknown address shows the not-found page with a way home', async ({ pag
 });
 
 test('a calculation card shows labelled chips and the keyboard moves the feed', async ({ page }) => {
-  await page.goto('/calc');
+  await page.goto(WITH_GIVENS);
   const first = page.getByRole('region', { name: 'Question 1' });
   await expect(first.getByRole('button', { name: /=/ }).first()).toBeVisible();
   await page.keyboard.press('j');
@@ -395,7 +401,7 @@ test.describe('without the offline copy', () => {
 });
 
 test('dragging a chip onto the answer zone submits it, and a tapped chip turns the zone into Submit', async ({ page }) => {
-  await page.goto('/calc');
+  await page.goto(WITH_GIVENS);
   const card = page.getByRole('region', { name: 'Question 1' });
   const chips = card.getByRole('button', { name: /=/ });
   const zone = card.getByText('Answer: drag a chip here, or tap one');

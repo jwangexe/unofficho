@@ -192,7 +192,7 @@ export function GuideView({ g }: { g: Guide }) {
           <ul className="space-y-1">
             {practice.map((t) => (
               <li key={t.id}>
-                <Link to={practicePath(t)} className={link}>
+                <Link to={practicePath(t)} className={`inline-flex min-h-11 items-center ${link}`}>
                   {t.title}
                 </Link>
               </li>
@@ -206,7 +206,7 @@ export function GuideView({ g }: { g: Guide }) {
           <ul className="space-y-1">
             {book.map((p) => (
               <li key={p.id}>
-                <Link to={`/book/${p.id}`} className={link}>
+                <Link to={`/book/${p.id}`} className={`inline-flex min-h-11 items-center ${link}`}>
                   {p.title}
                 </Link>
               </li>
@@ -230,7 +230,7 @@ export function GuideView({ g }: { g: Guide }) {
         <ul className="space-y-1">
           {GUIDE_LIST.filter((o) => o.slug !== g.slug).map((o) => (
             <li key={o.slug}>
-              <Link to={guidePath(o)} className={link}>
+              <Link to={guidePath(o)} className={`inline-flex min-h-11 items-center ${link}`}>
                 {o.title}
               </Link>
             </li>

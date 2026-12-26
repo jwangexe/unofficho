@@ -245,8 +245,8 @@ export const problems: CalcTemplate[] = [
       { key: 'Ka', label: 'Kₐ', from: 'p.Ka' },
       { key: 'V', label: 'V', from: 'p.V' },
     ],
-    // Keep the acid concentrated enough that water's own H⁺ stays negligible.
-    constraint: (v) => v.m! / 0.12212 / v.V! > 1,
+    // Concentrated enough that water's own H⁺ stays negligible, but below the solubility (0.028 mol dm⁻³ at 25 °C).
+    constraint: (v) => v.m! / 0.12212 / v.V! > 1 && v.m! / 0.12212 / v.V! < 25,
     reference: [
       { id: 'n', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.m', M: 'g.M' } },
       { id: 'c', formula: 'concentration', solveFor: 'c', inputs: { n: 'n.n', V: 'g.V' } },

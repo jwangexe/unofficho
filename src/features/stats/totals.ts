@@ -47,7 +47,7 @@ export async function fetchStats(token: string): Promise<{ ok: true; stats: Stat
     if (res.ok) {
       const stats = (await res.json()) as Stats;
       try {
-        localStorage.setItem(TOKEN_KEY, token);
+        if (token) localStorage.setItem(TOKEN_KEY, token);
         localStorage.setItem(LAST_KEY, JSON.stringify(stats));
       } catch {
         // Kept for this visit only.

@@ -33,13 +33,18 @@ export interface PaperTask {
   /** The paper's words leading up to this task, and the task itself, with {key} for each value in `data`. */
   text: string;
   reference: GraphNode[];
-  answer: { node: string; label: string; unit: string };
+  /** `decimals`: the decimal places the task asks for, if it says. */
+  answer: { node: string; label: string; unit: string; decimals?: number };
   /** Relative, 0.02 unless set: the official answers are often rounded along the way. */
   tolerance?: Tolerance;
   misconceptions?: Misconception[];
+  accept?: CalcTemplate['accept'];
   explanation: string;
   reviewed: boolean;
-  /** The answer in the official solution, in `answer.unit`. Ours must agree to within `within` (2% unless set). */
+  /**
+   * The answer in the official solution, in `answer.unit`. Ours must agree to within `within` (2% unless set). Where the
+   * only fault is a misplaced power of ten, this is the corrected value, and `note` says what was printed.
+   */
   official: { value: number; within?: number; note?: string };
 }
 
@@ -177,6 +182,7 @@ export function definePaperProblem(p: PaperProblemDef): PaperProblem {
         answer: t.answer,
         tolerance: t.tolerance ?? 0.02,
         ...(t.misconceptions && { misconceptions: t.misconceptions }),
+        ...(t.accept && { accept: t.accept }),
         wordings: [t.text],
         approachText: `${p.title}: ${t.title}`,
         explanation: t.explanation,

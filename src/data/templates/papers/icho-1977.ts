@@ -67,9 +67,8 @@ const papers: PaperProblem[] = [
           'The glycine used $0.00500 - 0.00240 = 0.00260\\,\\mathrm{mol}$ of perchloric acid, so it gives 0.00260 mol of $\\ce{N2}$, and $V = \\frac{nRT}{p}$ is about $62\\,\\mathrm{cm^3}$. The printed solution gives ten times this, because it goes on with 0.0260 mol by mistake.',
         reviewed: false,
         official: {
-          value: 617,
-          within: 0.95,
-          note: 'The printed solution finds 0.00260 mol, then puts 0.0260 mol into the gas law, so its volume is ten times too big.',
+          value: 61.7,
+          note: 'The printed solution finds 0.00260 mol, then puts 0.0260 mol into the gas law and prints 617 cm³, ten times too much.',
         },
       },
     ],

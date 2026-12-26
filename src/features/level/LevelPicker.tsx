@@ -161,7 +161,9 @@ function PlacementResult({
         </div>
       </div>
       <p className="text-sm text-muted">
-        {tr('That is the hardest level you answered correctly. Keep it, or pick another; you can change it any time in Settings.')}
+        {score === 0
+          ? tr('None were right, so this is the first level. Keep it, or pick another; you can change it any time in Settings.')
+          : tr('That is the hardest level you answered correctly. Keep it, or pick another; you can change it any time in Settings.')}
       </p>
       <LevelCards selected={choice} onSelect={setChoice} />
       <div className="flex gap-2">

@@ -1348,7 +1348,7 @@ export const gcseTemplates: CalcTemplate[] = [
     reference: [{ id: 'n', label: 'n(gas)', formula: 'gas-volume', solveFor: 'n', inputs: { V: 'g.V' } }],
     answer: { node: 'n', label: 'moles of gas', unit: 'mol' },
     wordings: [
-      'A gas syringe collects {V} of hydrogen at room temperature and pressure. How many moles is this? The molar gas volume is {Vm}.',
+      'A reaction gives off {V} of hydrogen, measured at room temperature and pressure. How many moles is this? The molar gas volume is {Vm}.',
       'Calculate the number of moles in {V} of gas at room temperature and pressure (molar gas volume {Vm}).',
     ],
     approachText: 'Volume of a gas in cm³ at room temperature and pressure; find the moles.',
@@ -2110,8 +2110,8 @@ export const gcseTemplates: CalcTemplate[] = [
       { id: 'P', label: '% of water', op: 'div', inputs: ['n.w', 'g.m1'] },
     ],
     answer: { node: 'P', label: '% of water by mass', unit: '%' },
-    // Near half water, dividing the wrong mass gives the right answer.
-    constraint: (v) => Math.abs(v.m2! / v.m1! - 0.5) > 0.02,
+    // Near half water, dividing the wrong mass gives the right answer. Near 0.618, both slips give the same one.
+    constraint: (v) => Math.abs(v.m2! / v.m1! - 0.5) > 0.02 && Math.abs(v.m2! / v.m1! - 0.618) > 0.01,
     misconceptions: [
       {
         reference: [{ id: 'P', op: 'div', inputs: ['g.m2', 'g.m1'] }],

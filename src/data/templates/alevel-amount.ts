@@ -228,6 +228,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       { id: 'P', label: 'Purity', op: 'div', inputs: ['n.mC', 'g.mS'] },
     ],
     answer: { node: 'P', label: 'Percentage purity', unit: '%' },
+    // With twice as much acid left over as reacted, both slips below give the same answer.
+    constraint: (v) => Math.abs((v.cN! * v.VN!) / (v.cH! * v.VH! - v.cN! * v.VN!) / 2 - 1) > 0.05,
     misconceptions: [
       {
         reference: [
@@ -299,7 +301,8 @@ export const alevelAmountTemplates: CalcTemplate[] = [
     title: 'Relative molecular mass of a volatile liquid',
     difficulty: 2,
     params: {
-      V: { unit: 'cm3', min: 60, max: 150, decimals: 1 },
+      // A usual gas syringe holds 100 cm³.
+      V: { unit: 'cm3', min: 50, max: 95, decimals: 1 },
       T: { unit: 'K', min: 350, max: 380, decimals: 0 },
       p: { unit: 'Pa', min: 99000, max: 103000, sig: 3 },
       Mtrue: { unit: 'g/mol', min: 46, max: 150 },

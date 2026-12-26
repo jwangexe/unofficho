@@ -1,7 +1,8 @@
 import type { CheckResult } from '@/engine/check';
 import { mistakeName } from '@/engine/mistakes';
-import { formatAnswer, formatQuantity } from '@/engine/quantity';
+import { formatQuantity } from '@/engine/quantity';
 import type { CalcInstance, CalcTemplate } from '@/engine/template';
+import { answerText } from './answerText';
 import { RouteList } from './RouteList';
 import { MathText } from '@/ui/MathText';
 import { tr } from '@/i18n';
@@ -17,7 +18,7 @@ export function ResultPanel({ result, template, inst }: { result: CheckResult; t
       <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-muted">{tr('Expected')}</dt>
         <dd>
-          {template.answer.label} = {formatAnswer(result.expected)}
+          {template.answer.label} = {answerText(inst)}
         </dd>
         <dt className="text-muted">{tr('Yours')}</dt>
         <dd>{formatQuantity(result.submitted, 4)}</dd>

@@ -13,7 +13,7 @@
     "alsoAccept": [
       "oxidant"
     ],
-    "context": "A strong Brønsted acid; only hot and concentrated does it also act as an oxidant.",
+    "context": "A strong Brønsted acid; when concentrated, it also acts as an oxidant.",
     "strength": {
       "pKa": -3,
       "note": "first dissociation (approximate)"
@@ -27,7 +27,7 @@
       "Dilute H₂SO₄ is just a strong acid: Zn gives H₂, and Cu does not react"
     ],
     "pitfalls": [
-      "Hot and concentrated, it oxidises Cu to CuSO₄ (giving SO₂) and HBr/HI to Br₂/I₂",
+      "It oxidises solid bromides to Br₂ and iodides to I₂ without heating, but Cu (to CuSO₄, giving SO₂) only when hot",
       "Dilution is strongly exothermic: add acid to water"
     ],
     "topic": "acids",

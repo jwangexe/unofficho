@@ -9,6 +9,7 @@ import { db } from '@/storage/db';
 import { exportAll, importAll, type ExportFile } from '@/storage/exportImport';
 import { useOnboarding } from '../calc/onboarding';
 import { usePaperMarks } from '../calc/paperMarks';
+import { resetCalcChoices } from '../calc/resetChoices';
 import { clearLevelMirror, useLevelStore } from '../level/store';
 import { api } from './api';
 import { useAccount } from './store';
@@ -63,6 +64,7 @@ export async function clearLocalProgress() {
   await quietly(() => db.transaction('rw', tables(), () => Promise.all(tables().map((t) => t.clear()))));
   clearLevelMirror();
   clearPlaces();
+  resetCalcChoices();
   reloadStores();
 }
 

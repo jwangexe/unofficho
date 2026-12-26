@@ -10,14 +10,13 @@ import {
   BaseEdge,
   Controls,
   EdgeLabelRenderer,
-  Handle,
   MarkerType,
   Panel,
   NodeChangeset,
-  Position,
   ReactFlow,
   ReactFlowProvider,
   getBezierPath,
+  useNodeId,
   useNodesState,
   useReactFlow,
   useUpdateNodeInternals,
@@ -44,6 +43,7 @@ import { Tex } from '@/ui/Tex';
 import { texToSpeech } from '@/ui/texSpeech';
 import { RichText } from '../../book/QuickChecks';
 import { FullScreenControl, useFitToPane } from '@/features/calc/flow/canvasView';
+import { Dot, DotHint, KeyboardDots } from '@/features/calc/flow/keyboardDots';
 import { UndoControls, useHistory } from '@/features/calc/flow/useHistory';
 import { SaveFlowchart } from '../../flowchart/SaveFlowchart';
 import { usePaneSize } from '../../flowchart/usePaneSize';
@@ -281,6 +281,24 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
   const join = (s: CanvasState, c: { source: string; target: string; targetHandle?: string | null }) =>
     c.targetHandle ? connect(s, { source: c.source, target: c.target, gap: c.targetHandle as Gap }) : s;
 
+  const wiring = {
+    paneRef,
+    last: st.nodes.find((n) => n.block.kind === 'rate')?.id,
+    // Any gap an arrow could be dragged to, whether or not it belongs there: only Check says that.
+    canConnect: (source: string, target: string, gap: string) =>
+      source !== target &&
+      wireEditable(st, { target, gap: gap as Gap }) &&
+      !st.wires.some((w) => w.source === source && w.target === target && w.gap === gap),
+    connect: (source: string, target: string, gap: string) => apply((s) => join(s, { source, target, targetHandle: gap })),
+    disconnect: (target: string, gap: string) => {
+      setSelectedEdges([]);
+      apply((s) => {
+        const w = s.wires.filter((x) => x.target === target && x.gap === gap).at(-1);
+        return w ? removeWire(s, w.id) : s;
+      });
+    },
+  };
+
   const done = st.finalPick !== undefined;
   const solved = done && options[st.finalPick!]!.correct;
   useFitToPane(pane, FIT, !solved);
@@ -299,138 +317,143 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
 
   return (
     <MechCtx.Provider value={ctx}>
-      <div className="flex gap-2">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label={tr('Add a block')} data-tour="mech-blocks">
-          {paletteFor(mech).map((b) => (
-            <button
-              key={b}
-              type="button"
-              disabled={done}
-              onClick={() => {
-                apply((s) => addNode(s, newBlock(b), freeSpot()));
-                watch.current = latest().nodes.at(-1)!.id;
-              }}
-              className="min-h-11 shrink-0 rounded-xl border border-border bg-surface px-2 text-sm font-medium disabled:opacity-40 sm:px-3"
-            >
-              {PALETTE[b]}
-            </button>
-          ))}
+      <KeyboardDots {...wiring}>
+        <div className="flex gap-2">
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label={tr('Add a block')} data-tour="mech-blocks">
+            {paletteFor(mech).map((b) => (
+              <button
+                key={b}
+                type="button"
+                disabled={done}
+                onClick={() => {
+                  apply((s) => addNode(s, newBlock(b), freeSpot()));
+                  watch.current = latest().nodes.at(-1)!.id;
+                }}
+                className="min-h-11 shrink-0 rounded-xl border border-border bg-surface px-2 text-sm font-medium disabled:opacity-40 sm:px-3"
+              >
+                {PALETTE[b]}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={check}
+            data-tour="mech-check"
+            disabled={st.finalPick !== undefined}
+            className="min-h-11 shrink-0 rounded-xl border border-accent px-3 text-sm font-medium sm:px-6 disabled:opacity-40"
+          >
+            {tr('Check')}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={check}
-          data-tour="mech-check"
-          disabled={st.finalPick !== undefined}
-          className="min-h-11 shrink-0 rounded-xl border border-accent px-3 text-sm font-medium sm:px-6 disabled:opacity-40"
+        <div
+          ref={paneRef}
+          data-mech-pane
+          data-tour="mech-canvas"
+          className={`${solved ? 'flow-tidy ' : ''}flow-canvas relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface-2/40`}
         >
-          {tr('Check')}
-        </button>
-      </div>
-      <div
-        ref={paneRef}
-        data-mech-pane
-        data-tour="mech-canvas"
-        className={`${solved ? 'flow-tidy ' : ''}flow-canvas min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface-2/40`}
-      >
-        <ReactFlow<BlockNode, WireEdge>
-          nodes={tidied?.nodes ?? nodes}
-          edges={tidied?.edges ?? edges}
-          nodesDraggable={!solved}
-          elementsSelectable={!solved}
-          nodeTypes={NODE_TYPES}
-          edgeTypes={EDGE_TYPES}
-          // Deletions go through the store (onDelete), so the blocks downstream are reset too.
-          onNodesChange={(changes) => setNodes((ns) => new NodeChangeset(changes.toArray().filter((c) => c.type !== 'remove')).applyTo(ns))}
-          onEdgesChange={(changes) => {
-            const select = changes.getByType('select');
-            if (select.length)
-              setSelectedEdges((sel) => {
-                const next = new Set(sel);
-                for (const c of select) {
-                  if (c.selected) next.add(c.id);
-                  else next.delete(c.id);
-                }
-                return [...next];
+          <ReactFlow<BlockNode, WireEdge>
+            nodes={tidied?.nodes ?? nodes}
+            edges={tidied?.edges ?? edges}
+            nodesDraggable={!solved}
+            elementsSelectable={!solved}
+            nodeTypes={NODE_TYPES}
+            edgeTypes={EDGE_TYPES}
+            // Deletions go through the store (onDelete), so the blocks downstream are reset too.
+            onNodesChange={(changes) =>
+              setNodes((ns) => new NodeChangeset(changes.toArray().filter((c) => c.type !== 'remove')).applyTo(ns))
+            }
+            onEdgesChange={(changes) => {
+              const select = changes.getByType('select');
+              if (select.length)
+                setSelectedEdges((sel) => {
+                  const next = new Set(sel);
+                  for (const c of select) {
+                    if (c.selected) next.add(c.id);
+                    else next.delete(c.id);
+                  }
+                  return [...next];
+                });
+            }}
+            // The student moving the view or a block takes over from keeping the newest block in view.
+            onMoveStart={(e) => {
+              if (e) watch.current = null;
+            }}
+            onNodeDragStart={() => {
+              watch.current = null;
+            }}
+            onNodeDragStop={(_, __, moved) =>
+              apply((s) => ({
+                ...s,
+                nodes: s.nodes.map((n) => {
+                  const m = moved.find((x) => x.id === n.id);
+                  return m ? { ...n, x: m.position.x, y: m.position.y } : n;
+                }),
+              }))
+            }
+            onDelete={({ nodes: gone, edges: cut }) => {
+              // Wire ids can be given again after a delete, so a new arrow must not inherit a selection.
+              setSelectedEdges([]);
+              apply((s) => {
+                let next = s;
+                for (const n of gone) next = deleteNode(next, n.id);
+                for (const e of cut) next = removeWire(next, e.id);
+                return next;
               });
-          }}
-          // The student moving the view or a block takes over from keeping the newest block in view.
-          onMoveStart={(e) => {
-            if (e) watch.current = null;
-          }}
-          onNodeDragStart={() => {
-            watch.current = null;
-          }}
-          onNodeDragStop={(_, __, moved) =>
-            apply((s) => ({
-              ...s,
-              nodes: s.nodes.map((n) => {
-                const m = moved.find((x) => x.id === n.id);
-                return m ? { ...n, x: m.position.x, y: m.position.y } : n;
-              }),
-            }))
-          }
-          onDelete={({ nodes: gone, edges: cut }) => {
-            // Wire ids can be given again after a delete, so a new arrow must not inherit a selection.
-            setSelectedEdges([]);
-            apply((s) => {
-              let next = s;
-              for (const n of gone) next = deleteNode(next, n.id);
-              for (const e of cut) next = removeWire(next, e.id);
-              return next;
-            });
-          }}
-          onConnect={(c) => apply((s) => join(s, c))}
-          onReconnect={(old, c) => apply((s) => join(removeWire(s, old.id), c))}
-          // An arrow end dropped on empty canvas removes the arrow.
-          onReconnectEnd={(_, edge, __, state) => {
-            if (!state.isValid) apply((s) => removeWire(s, edge.id));
-          }}
-          isValidConnection={(c) => !!c.targetHandle && c.source !== c.target}
-          // Far enough out for a phone to show a whole finished flowchart.
-          minZoom={solved ? 0.1 : 0.3}
-          maxZoom={1.6}
-          // The wheel or two fingers move the canvas, never the feed behind it; zoom with the buttons or a pinch.
-          zoomOnScroll={false}
-          panOnScroll
-          zoomOnDoubleClick={false}
-          connectOnClick
-          defaultMarkerColor="var(--muted)"
-          nodesConnectable={!done}
-          // Arrows into a selected block would otherwise rise over the coefficient buttons of other arrows.
-          elevateEdgesOnSelect={false}
-          connectionRadius={28}
-          deleteKeyCode={done ? null : ['Delete', 'Backspace']}
-          proOptions={{ hideAttribution: true }}
-        >
-          <Background gap={20} size={1} />
-          <Controls showInteractive={false} fitViewOptions={FIT} position="bottom-right" orientation="horizontal">
-            {!done && <UndoControls history={history} />}
-            <FullScreenControl />
-          </Controls>
-          {tidied && (
-            <Panel position="top-right">
-              <SaveFlowchart title={mech.title} problem={problem} paneRef={paneRef} width={tidied.width} height={tidied.height} />
-            </Panel>
+            }}
+            onConnect={(c) => apply((s) => join(s, c))}
+            onReconnect={(old, c) => apply((s) => join(removeWire(s, old.id), c))}
+            // An arrow end dropped on empty canvas removes the arrow.
+            onReconnectEnd={(_, edge, __, state) => {
+              if (!state.isValid) apply((s) => removeWire(s, edge.id));
+            }}
+            isValidConnection={(c) => !!c.targetHandle && c.source !== c.target}
+            // Far enough out for a phone to show a whole finished flowchart.
+            minZoom={solved ? 0.1 : 0.3}
+            maxZoom={1.6}
+            // The wheel or two fingers move the canvas, never the feed behind it; zoom with the buttons or a pinch.
+            zoomOnScroll={false}
+            panOnScroll
+            zoomOnDoubleClick={false}
+            connectOnClick
+            defaultMarkerColor="var(--muted)"
+            nodesConnectable={!done}
+            // Arrows into a selected block would otherwise rise over the coefficient buttons of other arrows.
+            elevateEdgesOnSelect={false}
+            connectionRadius={28}
+            deleteKeyCode={done ? null : ['Delete', 'Backspace']}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background gap={20} size={1} />
+            <Controls showInteractive={false} fitViewOptions={FIT} position="bottom-right" orientation="horizontal">
+              {!done && <UndoControls history={history} />}
+              <FullScreenControl />
+            </Controls>
+            {tidied && (
+              <Panel position="top-right">
+                <SaveFlowchart title={mech.title} problem={problem} paneRef={paneRef} width={tidied.width} height={tidied.height} />
+              </Panel>
+            )}
+          </ReactFlow>
+          <DotHint />
+        </div>
+        {st.slips > 0 && <p className="text-sm text-muted">{st.slips === 1 ? tr('1 slip') : tr('{0} slips', st.slips)}</p>}
+        <div ref={statusRef} role="status" className="text-sm">
+          {(arrowNotes.length > 0 || !!st.notes?.length) && (
+            <ul className="list-disc space-y-0.5 pl-5">
+              {arrowNotes.map((n) => (
+                <li key={n.id} className="text-bad">
+                  <RichText>{n.text}</RichText>
+                </li>
+              ))}
+              {st.notes?.map((n) => (
+                <li key={n}>
+                  <RichText>{n}</RichText>
+                </li>
+              ))}
+            </ul>
           )}
-        </ReactFlow>
-      </div>
-      {st.slips > 0 && <p className="text-sm text-muted">{st.slips === 1 ? tr('1 slip') : tr('{0} slips', st.slips)}</p>}
-      <div ref={statusRef} role="status" className="text-sm">
-        {(arrowNotes.length > 0 || !!st.notes?.length) && (
-          <ul className="list-disc space-y-0.5 pl-5">
-            {arrowNotes.map((n) => (
-              <li key={n.id} className="text-bad">
-                <RichText>{n.text}</RichText>
-              </li>
-            ))}
-            {st.notes?.map((n) => (
-              <li key={n}>
-                <RichText>{n}</RichText>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+        </div>
+      </KeyboardDots>
     </MechCtx.Provider>
   );
 }
@@ -606,6 +629,32 @@ function Frame({
   );
 }
 
+const GAP_NAME: Partial<Record<Gap, string>> = {
+  formed: tr('Formed by'),
+  used: tr('Used up by'),
+  forward: tr('Forward'),
+  backward: tr('Backward'),
+  eq: tr('Equation'),
+};
+
+/** The dot of the block it is in: the one arrows leave from, or a gap's. */
+function MechDot({ gap }: { gap?: Gap }) {
+  const { mech, st, tex, done } = useMech();
+  const id = useNodeId()!;
+  const b = st.nodes.find((n) => n.id === id)?.block;
+  const block =
+    b?.kind === 'ss' && b.species
+      ? tr('Steady state on {0}', plain(mech.species[b.species] ?? b.species))
+      : blockName(
+          mech,
+          st.nodes.find((n) => n.id === id),
+        );
+  if (!gap) return <Dot type="source" id="out" name={block} enabled={!done} />;
+  const name = GAP_NAME[gap] ?? texToSpeech(tex(gap.slice('sub:'.length)));
+  const filled = st.wires.some((w) => w.target === id && w.gap === gap && wireEditable(st, w));
+  return <Dot type="target" id={gap} name={`${name}, ${block}`} enabled={!done} filled={filled} />;
+}
+
 /**
  * One gap: a dot that takes arrows, and its name. A gap for rate terms is 48 px tall, so the 44 px coefficient
  * buttons of arrows into neighbouring gaps, drawn level with their gaps, stay apart.
@@ -613,7 +662,7 @@ function Frame({
 function GapRow({ gap, children }: { gap: Gap; children: ReactNode }) {
   return (
     <div className={`relative flex items-center py-1 pr-3 pl-4 ${TERM_GAPS.has(gap) ? 'min-h-12' : 'min-h-11'}`}>
-      <Handle type="target" position={Position.Left} id={gap} className="flow-handle" />
+      <MechDot gap={gap} />
       <span className="text-xs text-muted">{children}</span>
     </div>
   );
@@ -623,11 +672,11 @@ function GapRow({ gap, children }: { gap: Gap; children: ReactNode }) {
 function Out({ children }: { children?: ReactNode }) {
   const { solved } = useMech();
   // Solved, with nothing to say: no empty strip, and the arrow leaves from the middle of the block.
-  if (solved && !children) return <Handle type="source" position={Position.Right} id="out" className="flow-handle" />;
+  if (solved && !children) return <MechDot />;
   return (
     <div className="relative flex min-h-9 items-center justify-end border-t border-border px-4 py-1 text-xs text-muted">
       {children}
-      <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
+      <MechDot />
     </div>
   );
 }
@@ -655,7 +704,7 @@ function TermBlock({ index }: { index: number }) {
       <span className="block whitespace-nowrap">
         <Tex>{term.tex}</Tex>
       </span>
-      <Handle type="source" position={Position.Right} id="out" className="flow-handle" />
+      <MechDot />
     </div>
   );
 }

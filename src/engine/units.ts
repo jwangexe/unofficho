@@ -53,9 +53,13 @@ export const UNITS: readonly Unit[] = [
   u('1/kPa', 'kPa⁻¹', '\\mathrm{kPa^{-1}}', powDim(D.pressure, -1), 1e-3),
   u('kPa2', 'kPa²', '\\mathrm{kPa^{2}}', powDim(D.pressure, 2), 1e6),
   u('1/kPa2', 'kPa⁻²', '\\mathrm{kPa^{-2}}', powDim(D.pressure, -2), 1e-6),
+  u('kPa3', 'kPa³', '\\mathrm{kPa^{3}}', powDim(D.pressure, 3), 1e9),
+  u('1/kPa3', 'kPa⁻³', '\\mathrm{kPa^{-3}}', powDim(D.pressure, -3), 1e-9),
   u('1/Pa', 'Pa⁻¹', '\\mathrm{Pa^{-1}}', powDim(D.pressure, -1), 1),
   u('Pa2', 'Pa²', '\\mathrm{Pa^{2}}', powDim(D.pressure, 2), 1),
   u('1/Pa2', 'Pa⁻²', '\\mathrm{Pa^{-2}}', powDim(D.pressure, -2), 1),
+  u('Pa3', 'Pa³', '\\mathrm{Pa^{3}}', powDim(D.pressure, 3), 1),
+  u('1/Pa3', 'Pa⁻³', '\\mathrm{Pa^{-3}}', powDim(D.pressure, -3), 1),
   // volume
   u('dm3', 'dm³', '\\mathrm{dm^3}', D.volume, 1e-3),
   u('cm3', 'cm³', '\\mathrm{cm^3}', D.volume, 1e-6),

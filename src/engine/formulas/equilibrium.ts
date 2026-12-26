@@ -4,6 +4,7 @@ import { conc, dimensionless, temp } from './vars';
 import { D, powDim } from '../dims';
 import type { Quantity } from '../quantity';
 import type { SpeciesName } from '../species';
+import { powUnit } from '../units';
 import { tr } from '@/i18n';
 
 const ln = Math.log;
@@ -60,13 +61,6 @@ const sumNu = (v: Record<string, Quantity | number>) => {
     n += typeof x === 'number' ? x : x.value;
   }
   return n;
-};
-
-/** Display units for (mol dm⁻³)^n and pressure^n, by power. */
-const CONC_UNITS: Record<number, string> = { [-3]: 'dm9/mol3', [-2]: 'dm6/mol2', [-1]: 'dm3/mol', 0: '1', 1: 'mol/dm3', 2: 'mol2/dm6', 3: 'mol3/dm9' };
-const PRESSURE_UNITS: Record<string, Record<number, string>> = {
-  kPa: { [-2]: '1/kPa2', [-1]: '1/kPa', 0: '1', 1: 'kPa', 2: 'kPa2' },
-  Pa: { [-2]: '1/Pa2', [-1]: '1/Pa', 0: '1', 1: 'Pa', 2: 'Pa2' },
 };
 
 /**
@@ -129,9 +123,9 @@ function kFormula(kind: 'c' | 'p', standard = false): Formula {
     anyDim: (sym: string, others: Record<string, Quantity>) => {
       if (sym !== 'K') return undefined;
       const n = Math.round(sumNu(others));
-      if (c) return { dim: powDim(D.concentration, n), unit: CONC_UNITS[n] ?? 'mol/dm3' };
+      if (c) return { dim: powDim(D.concentration, n), unit: powUnit('mol/dm3', n)! };
       const base = Object.entries(others).find(([k]) => /^X\d+$/.test(k))?.[1]?.unit === 'Pa' ? 'Pa' : 'kPa';
-      return { dim: powDim(D.pressure, n), unit: PRESSURE_UNITS[base]![n] ?? base };
+      return { dim: powDim(D.pressure, n), unit: powUnit(base, n)! };
     },
     }),
     constraint: (v) => {

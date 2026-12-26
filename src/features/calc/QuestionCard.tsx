@@ -36,7 +36,7 @@ import { BlockPalette, paletteKey, paletteName, type PaletteItem } from './Block
 import { FlowWorkspace, type FlowApi } from './flow/FlowWorkspace';
 import type { Quantity } from '@/engine/quantity';
 import { Workspace } from './flow/Workspace';
-import { useCalcView } from './view';
+import { useCalcView, useLearnView } from './view';
 import { rich, tr } from '@/i18n';
 
 /** What can be dragged: a chip (to the answer zone) or a block from the palette (onto the Blocks canvas). */
@@ -49,16 +49,18 @@ const mmss = (ms: number) => {
 };
 
 /** Elapsed time since the card first became active; stops once answered. */
-function useCardTimer(active: boolean, stopped: boolean) {
-  const start = useRef<number | null>(null);
+function useCardTimer(key: string, active: boolean, stopped: boolean) {
+  const startedAt = useCalcStore((s) => s.cards[key]?.startedAt);
   const [now, setNow] = useState(() => Date.now());
-  if (active && start.current === null) start.current = Date.now();
+  useEffect(() => {
+    if (active) useCalcStore.getState().startClock(key);
+  }, [key, active, startedAt]);
   useEffect(() => {
     if (!active || stopped) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [active, stopped]);
-  return start.current === null ? 0 : Math.max(0, now - start.current);
+  return startedAt === undefined ? 0 : Math.max(0, now - startedAt);
 }
 
 /** Height of the pinned chip strip: a 44 px chip, 8 px padding above and below, and a 1 px border. */
@@ -89,7 +91,7 @@ export function QuestionCard({
   active?: boolean;
   /** On /demo: nothing is saved to the student's progress, and Rad's hints stay out of the way. */
   demo?: boolean;
-  /** Learn mode: Rad's guide, under the canvas in place of the general tips. The question is then always in Blocks. */
+  /** Learn mode: Rad's guide, under the canvas in place of the general tips. It has its own choice of view. */
   coach?: ReactNode;
   onCorrect?: () => void;
   onNext: () => void;
@@ -107,21 +109,18 @@ export function QuestionCard({
       ...(standard && { standard }),
     };
   }, [inst, t]);
-  const { addStep, undo, setResult, markRecorded, reveal, restart, setTable, setFlow, toggleElement } = useCalcStore.getState();
+  const { addStep, undo, setResult, markRecorded, stopClock, reveal, restart, setTable, setFlow, toggleElement } = useCalcStore.getState();
   const done = useDone(t.id) && !!t.paper;
   const [selected, setSelected] = useState<string | null>(null);
   const onboarding = useOnboarding();
   // Rad's hints: on the card in view, never while the level picker is up.
   const level = useLevelStore((s) => s.level);
   const levelChosen = level !== null;
-  const chosenView = useCalcView((s) => s.view);
-  const view = coach ? 'blocks' : chosenView;
-  const setView = useCalcView((s) => s.setView);
+  const { view, setView } = (coach ? useLearnView : useCalcView)();
   const blocks = view === 'blocks';
   const showHints = onboarding.hints && active && levelChosen && !exam && !demo && !coach;
   const [sheet, setSheetState] = useState<SheetMode | null>(null);
-  const elapsed = useCardTimer(exam && active, !!card?.result);
-  const elapsedAtSubmit = useRef<number | null>(null);
+  const elapsed = useCardTimer(inst.key, exam && active, !!card?.result);
   const panelRef = useRef<HTMLDivElement>(null);
   const working = sheet !== null && sheet.kind !== 'pick';
   const solutionRef = useRef<HTMLElement>(null);
@@ -253,7 +252,7 @@ export function QuestionCard({
     if (onboarding.hints && !demo) onboarding.finishHints();
     if (t.paper && !demo && result.correct) usePaperMarks.getState().mark(t.id, true);
     if (result.correct) onCorrect?.();
-    elapsedAtSubmit.current ??= elapsed;
+    stopClock(inst.key, elapsed);
     if (!card.recorded && !demo) {
       markRecorded(inst.key);
       void answer({
@@ -410,27 +409,25 @@ export function QuestionCard({
           </span>
         )}
         <span className="flex-1" />
-        {!coach && (
-          <button
-            type="button"
-            aria-pressed={blocks}
-            onClick={() => {
-              // Blocks has no place for an open operation.
-              setSheet(null);
-              setView(blocks ? 'chips' : 'blocks');
-            }}
-            className={`min-h-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
-          >
-            {tr('Blocks')}
-          </button>
-        )}
+        <button
+          type="button"
+          aria-pressed={blocks}
+          onClick={() => {
+            // Blocks has no place for an open operation.
+            setSheet(null);
+            setView(blocks ? 'chips' : 'blocks');
+          }}
+          className={`min-h-11 min-w-11 shrink-0 px-1 text-sm sm:px-2 ${blocks ? 'font-semibold text-accent' : 'text-muted'}`}
+        >
+          {tr('Blocks')}
+        </button>
         {exam ? (
           <span
             className={`shrink-0 whitespace-nowrap tabular-nums text-sm ${examSeconds && elapsed > examSeconds * 1000 && !card.result ? 'text-warn' : 'text-muted'}`}
             aria-label={examSeconds ? tr('Time on this question, target {0}', mmss(examSeconds * 1000)) : tr('Time on this question')}
             role="timer"
           >
-            ⏱ {mmss(card.result ? (elapsedAtSubmit.current ?? elapsed) : elapsed)}
+            ⏱ {mmss(card.result ? (card.answeredAfter ?? elapsed) : elapsed)}
             {examSeconds ? ` / ${mmss(examSeconds * 1000)}` : ''}
           </span>
         ) : done ? null : (
@@ -439,7 +436,7 @@ export function QuestionCard({
             onClick={() => reveal(inst.key)}
             disabled={card.revealed}
             data-tour="explain"
-            className="min-h-11 px-1 text-sm text-muted disabled:opacity-50 sm:px-2"
+            className="min-h-11 min-w-11 px-1 text-sm text-muted disabled:opacity-50 sm:px-2"
           >
             {tr('Explain')}
           </button>

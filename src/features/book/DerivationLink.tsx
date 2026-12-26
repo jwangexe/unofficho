@@ -20,7 +20,7 @@ export function DerivationLink({ formula, className = '' }: { formula: string; c
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`text-left text-sm text-accent underline underline-offset-4 ${className}`}
+        className={`min-h-11 text-left text-sm text-accent underline underline-offset-4 ${className}`}
       >
         {tr('Derivation: {0}', name)}
       </button>

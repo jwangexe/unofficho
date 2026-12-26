@@ -4,7 +4,7 @@
  *   GET    /api/auth/config               which sign-in methods are set up
  *   GET    /api/auth/me                   the signed-in student, or 401
  *   PATCH  /api/auth/me                   { name?, country?, heard? }: change the display name or country
- *   DELETE /api/auth/me                   delete the account, its progress and its usage
+ *   DELETE /api/auth/me                   delete the account and everything saved with it
  *   POST   /api/auth/signup               { email, password, name, country, heard? }: create an account and sign in
  *   POST   /api/auth/login                { email, password }
  *   POST   /api/auth/logout
@@ -20,6 +20,7 @@ import { HEARD_FROM } from '../src/features/account/heard';
 import { randomToken, sha256, hashPassword, verifyPassword, fromBase64 } from './crypto';
 import { ensureSchema, publicUser, type Db, type UserRow } from './db';
 import { sendLinkEmail, type EmailEnv } from './email';
+import { overLimit } from './limit';
 import { body, cookie, json, readCookie, safeNext } from './http';
 
 export interface AuthEnv extends EmailEnv {
@@ -27,6 +28,7 @@ export interface AuthEnv extends EmailEnv {
   /** OAuth client from Google Cloud; Google sign-in is hidden until both are set (see DEPLOY.md). */
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  ADMIN_TOKEN?: string;
 }
 
 const SESSION = '__Host-sid';
@@ -54,6 +56,7 @@ export const cleanCountry = (v: unknown) => {
 const cleanHeard = (v: unknown) => (Array.isArray(v) && HEARD_FROM.filter((s) => v.includes(s)).join(',')) || null;
 
 const err = (message: string, status: number) => json({ error: message }, status);
+const tooMany = () => err('Too many requests from your network. Try again in an hour.', 429);
 
 // ---- Sessions
 
@@ -161,6 +164,7 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     if (!name) return err('Choose a name of 1 to 40 characters.', 400);
     if (!goodPassword(password)) return err('Use a password of at least 8 characters.', 400);
     if (!country) return err('Choose a country from the list.', 400);
+    if (await overLimit(request, env, 'signup')) return tooMany();
     if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first()) {
       return err('There is already an account with this email. Sign in, or reset your password.', 409);
     }
@@ -178,6 +182,8 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
       failed_logins: 0,
       locked_until: 0,
       last_email_at: 0,
+      admin: 0,
+      review_levels: null,
     };
     await env.DB.prepare(
       'INSERT INTO users (id, email, password_hash, name, country, country_asked, heard, created_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)',
@@ -220,6 +226,7 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
 
   if (route === 'POST /api/auth/forgot') {
     const email = cleanEmail((await body(request))?.email);
+    if (await overLimit(request, env, 'forgot')) return tooMany();
     const user = email ? await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first<UserRow>() : null;
     if (user) await emailLink(env, origin, user, 'reset');
     // The same answer either way, so this cannot be used to find out who has an account.
@@ -275,7 +282,7 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
 
   if (route === 'DELETE /api/auth/me') {
     await env.DB.batch(
-      ['sessions', 'email_tokens', 'progress', 'usage']
+      ['sessions', 'email_tokens', 'progress', 'usage', 'reviews']
         .map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(user.id))
         .concat(env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id)),
     );

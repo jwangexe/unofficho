@@ -36,17 +36,15 @@
   },
   {
     "id": "swern",
-    "name": "Swern oxidation",
-    "aliases": [
-      "Swern"
-    ],
+    "name": "DMSO and oxalyl chloride (Swern)",
+    "aliases": [],
     "formula": "DMSO, (COCl)₂, then NEt₃, −78 °C",
     "roles": [
       "oxidant"
     ],
     "primaryRole": "oxidant",
     "typicalUses": [
-      "Primary alcohol → aldehyde; secondary alcohol → ketone under mild, metal-free conditions"
+      "Swern oxidation: primary alcohol → aldehyde; secondary alcohol → ketone under mild, metal-free conditions"
     ],
     "chemoselectivity": [
       "Does not over-oxidise aldehydes to acids",
@@ -263,7 +261,6 @@
     "id": "jones",
     "name": "Jones reagent",
     "aliases": [
-      "Jones oxidation",
       "chromic acid"
     ],
     "formula": "CrO₃, H₂SO₄, acetone",
@@ -275,7 +272,7 @@
       "bronsted-acid"
     ],
     "typicalUses": [
-      "Primary alcohol → carboxylic acid",
+      "Jones oxidation: primary alcohol → carboxylic acid",
       "Secondary alcohol → ketone"
     ],
     "chemoselectivity": [
@@ -298,8 +295,7 @@
     "id": "tempo-bleach",
     "name": "TEMPO with bleach (Anelli)",
     "aliases": [
-      "TEMPO",
-      "Anelli oxidation"
+      "TEMPO"
     ],
     "formula": "TEMPO (cat.), NaOCl, KBr, NaHCO₃",
     "smiles": "CC1(C)CCCC(C)(C)N1[O]",
@@ -308,7 +304,7 @@
     ],
     "primaryRole": "oxidant",
     "typicalUses": [
-      "Selective oxidation of primary alcohols to aldehydes"
+      "Anelli oxidation: primary alcohols selectively to aldehydes"
     ],
     "chemoselectivity": [
       "Primary alcohols react much faster than secondary ones",
@@ -511,9 +507,7 @@
   {
     "id": "seo2",
     "name": "Selenium dioxide",
-    "aliases": [
-      "Riley oxidation"
-    ],
+    "aliases": [],
     "formula": "SeO₂",
     "roles": [
       "oxidant"

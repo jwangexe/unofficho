@@ -149,7 +149,7 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
   for (const v of inst.misconceptionValues) {
     // A wrong route may end in the wrong units too.
     const q = eqDim(v.q.dim, submitted.dim) ? v.q : withStandard(t, v.q, inst.expected);
-    if (!eqDim(q.dim, submitted.dim) || !near(q.value)) continue;
+    if (!eqDim(q.dim, submitted.dim) || !(v.exact ? relClose(q.value, submitted.value, 1e-6) : near(q.value))) continue;
     const m = t.misconceptions?.find((x) => x.message === v.message);
     const labels = m?.type && { type: m.type, ...(m.skill && { skill: m.skill }), ...locateSlip(m, t.reference, t.answer.node, genv) };
     out.set(v.message, { message: v.message, ...labels });
@@ -163,6 +163,8 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
   // From here on the checks only guess from the size of the answer.
   if (solved) return [unsubmitted];
 
+  /** What the size of the answer suggests, nearest first: a slip with one of the givens. */
+  const guesses: { p: Perturbation; label: string; ref: string; off: number }[] = [];
   for (const g of inst.givens) {
     for (const p of PERTURBATIONS) {
       if (!p.applies(g.q)) continue;
@@ -176,12 +178,19 @@ export function diagnose(t: CalcTemplate, inst: CalcInstance, submitted: Quantit
         // Going 1000 times further changes nothing: the value drops out of the sum, so it was more likely left out.
         const further = p.prefix && answerWith(p.apply(p.apply(g.q)));
         if (typeof further === 'number' && near(further)) continue;
-        const message = p.message(g.label);
-        out.set(message, { message, type: p.type, ...locateGiven(ref, t.reference) });
+        guesses.push({ p, label: g.label, ref, off: Math.abs(v - submitted.value) });
       }
     }
   }
-  if (out.size) return found();
+  if (guesses.length) {
+    const { p } = guesses.reduce((a, b) => (b.off < a.off ? b : a));
+    // ΔH 1000 times too big and ΔS 1000 times too small give the same answer: one message, that it is one or the other.
+    const alike = guesses.filter((g) => g.p.message(g.label) === p.message(g.label));
+    const labels = [...new Set(alike.map((g) => g.label))];
+    const last = labels.pop()!;
+    const label = labels.length ? tr('{0} or {1}', labels.join(', '), last) : last;
+    return [{ message: p.message(label), type: p.type, ...(alike.length === 1 && locateGiven(alike[0]!.ref, t.reference)) }];
+  }
 
   if (typeof tol === 'number' && inst.expected.value !== 0) {
     const ratio = submitted.value / inst.expected.value;
@@ -227,11 +236,20 @@ function asRelative(q: Quantity, like: Quantity): Quantity {
 export function checkAnswer(t: CalcTemplate, inst: CalcInstance, given: Quantity, computed: readonly Quantity[]): CheckResult {
   const submitted = asRelative(asPercent(t, inst, withStandard(t, given, inst.expected)), inst.expected);
   const dimOk = eqDim(submitted.dim, inst.expected.dim);
-  const correct = dimOk && withinTolerance(submitted.value, inst.expected.value, t.tolerance);
+  const accepted = (q: Quantity) => inst.acceptedValues.some((a) => eqDim(a.dim, q.dim) && withinTolerance(q.value, a.value, t.tolerance));
+  const isExpected = (q: Quantity) =>
+    eqDim(q.dim, inst.expected.dim) &&
+    withinTolerance(q.value, inst.expected.value, t.tolerance) &&
+    !inst.misconceptionValues.some((m) => m.exact && eqDim(m.q.dim, q.dim) && relClose(m.q.value, q.value, 1e-6));
+  const isRight = (q: Quantity) => isExpected(q) || accepted(q);
+  const correct = isRight(submitted);
   const route = compareRoute(inst, submitted === given ? computed : [...computed, submitted]);
+  if (correct && route.missed.includes(t.answer.node) && accepted(submitted)) {
+    route.missed = route.missed.filter((id) => id !== t.answer.node);
+    route.matched.push(t.answer.node);
+  }
   // The answer step is marked as tightly as the answer: a wrong one may be closer than the route's own 0.1%.
-  const right = (q: Quantity) => eqDim(q.dim, inst.expected.dim) && withinTolerance(q.value, inst.expected.value, t.tolerance);
-  if (!correct && !computed.some((q) => right(asRelativeMass(q, inst.expected.unit)))) {
+  if (!correct && !computed.some((q) => isRight(asRelativeMass(q, inst.expected.unit)))) {
     route.matched = route.matched.filter((id) => id !== t.answer.node);
     if (!route.missed.includes(t.answer.node)) route.missed.push(t.answer.node);
   }

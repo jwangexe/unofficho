@@ -385,7 +385,9 @@ export function checkCanvas(
         const verdict = judgeFeed(mech, choice, seen, w.source, x);
         if (verdict === 'later') notes.add(LATER_NOTE);
         if (verdict !== 'wrong') continue;
-        say(w.id, tr('This needs {0} from its Solve block.', x));
+        // The mass balance gives the free species; there is no Solve block for it.
+        const free = x === massBalanceTarget(mech)?.free;
+        say(w.id, free ? tr('This needs {0} from the Mass balance block.', x) : tr('This needs {0} from its Solve block.', x));
         wrongKeys.push(`wire:${w.id}:${w.source}>${w.target}:${w.gap}`);
       }
     }

@@ -17,7 +17,7 @@ export interface ComputeOutput {
 }
 
 /** Note shown when a chip's unit differs from the slot's natural unit (converted for you). */
-function conversionNote(spec: VarSpec, q: Quantity, form: 'base' | 'flex'): string | undefined {
+export function conversionNote(spec: VarSpec, q: Quantity, form: 'base' | 'flex'): string | undefined {
   if (!Array.isArray(spec.dim)) return undefined;
   const slotUnit = form === 'flex' && spec.flexUnit ? spec.flexUnit : spec.unit;
   if (q.unit === slotUnit) return undefined;

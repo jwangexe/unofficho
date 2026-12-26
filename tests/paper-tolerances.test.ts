@@ -57,8 +57,27 @@ const EXTRA: Record<string, GraphNode[]> = {
   'icho-1994-2-2d': [{ id: 'nE', formula: 'concentration', solveFor: 'n', inputs: { c: 'g.cb', V: 'g.Ve' } }],
 };
 
+/**
+ * Slips no tolerance can catch: right working, rounded as the paper does or by another route the task allows, ends as far
+ * from the answer as the slip or further on the same side. `right` is that answer, in the answer's unit. The slip is
+ * caught by its own exact value instead (`exact` on the misconception).
+ */
+const HIDDEN: Record<string, { slip: Slip; right: number; how: string }> = {
+  'icho-2019-6-5': { slip: drop('Mn', 'g.Mend'), right: 9.159, how: 'signal α in place of β, with the end groups' },
+  'icho-2020-9-4': {
+    slip: () => [{ id: 'Q', op: 'scale', inputs: ['n.c2'], coef: 1 }],
+    right: 0.22,
+    how: 'the official answer, to 2 figures',
+  },
+  'icho-2021-1-5': {
+    slip: () => [{ id: 'k3', op: 'scale', inputs: ['n.r3'], coef: 1 }],
+    right: 0.11 * 1.01,
+    how: 'r₃ rounded to 0.11, as the data are to 2 figures',
+  },
+};
+
 const files = import.meta.glob<{ default: PaperProblem[] }>('../src/data/templates/papers/icho-*.ts');
-const years = new Set(Object.keys(TASKS).map((id) => id.slice(0, 9)));
+const years = new Set([...Object.keys(TASKS), ...Object.keys(HIDDEN)].map((id) => id.slice(0, 9)));
 const loaded = await Promise.all(
   Object.entries(files)
     .filter(([path]) => [...years].some((y) => path.endsWith(`${y}.ts`)))
@@ -110,4 +129,33 @@ describe('past-paper tolerances tell the slip from the answer', () => {
       }
     });
   }
+});
+
+describe('a slip inside the tolerance is caught by its exact value, and right working near it still passes', () => {
+  for (const [id, { slip, right, how }] of Object.entries(HIDDEN))
+    it(`${id}: ${how}`, () => {
+      const { t, inst } = deal(id, 0);
+      const changed = slip((s) => t.reference.find((n) => n.id === s)!);
+      const wrong = follow(
+        t,
+        inst,
+        t.reference.map((n) => changed.find((c) => c.id === n.id) ?? n),
+      );
+      const x = fromSI(wrong.value, t.answer.unit, wrong.kind);
+      const answer = fromSI(inst.expected.value, t.answer.unit, inst.expected.kind);
+      expect(x).toBeGreaterThan(right);
+      expect(x).toBeLessThan(answer);
+      expect(checkAnswer(t, inst, qty(right, t.answer.unit, inst.expected.kind), []).correct).toBe(true);
+
+      const marked = checkAnswer(t, inst, wrong, [wrong]);
+      expect(marked.correct).toBe(false);
+      expect(marked.missed).toContain(t.answer.node);
+      expect(marked.diagnoses).toEqual([t.misconceptions!.find((m) => m.exact)!.message]);
+      for (let seed = 0; seed < 300; seed++) {
+        const r = rng(seed);
+        const round = (v: number) => [roundSig(v, 3), roundSig(v, 4), v][seed ? Math.floor(r() * 3) : 0]!;
+        const q = follow(t, inst, t.reference, round);
+        expect(checkAnswer(t, inst, q, []).correct, `rounded working gives ${fromSI(q.value, t.answer.unit, q.kind)}`).toBe(true);
+      }
+    });
 });

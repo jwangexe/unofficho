@@ -130,7 +130,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             aria-pressed={style === s}
             disabled={picked !== undefined || derived}
             onClick={() => usePicks.getState().setStyle(s)}
-            className={`min-h-10 rounded-lg text-sm font-medium disabled:opacity-60 ${style === s ? 'bg-accent text-accent-ink' : 'text-muted'}`}
+            className={`min-h-11 rounded-lg text-sm font-medium disabled:opacity-60 ${style === s ? 'bg-accent text-accent-ink' : 'text-muted'}`}
           >
             {s === 'derive' ? tr('Derive it') : tr('Pick the rate law')}
           </button>

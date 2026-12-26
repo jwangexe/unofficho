@@ -59,7 +59,7 @@ const useDerive = create<{ cards: Record<string, DeriveState>; set: (key: string
 }));
 
 const seg = (on: boolean, tone = 'accent') =>
-  `min-h-9 min-w-9 rounded-lg border px-2 text-sm ${on ? (tone === 'bad' ? 'border-bad bg-bad/15' : 'border-accent bg-accent text-accent-ink') : 'border-border bg-surface-2'}`;
+  `min-h-11 min-w-11 rounded-lg border px-2 text-sm ${on ? (tone === 'bad' ? 'border-bad bg-bad/15' : 'border-accent bg-accent text-accent-ink') : 'border-border bg-surface-2'}`;
 
 function Maths({ children }: { children: string }) {
   return (
@@ -209,8 +209,8 @@ export function MechanismDerive({
                   const issue = issues.find((x) => x.index === i);
                   return (
                     <li key={i}>
-                      <div className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <span className="min-w-32 flex-1">
                           <span className="block text-xs text-muted">{term.label}</span>
                           <span className="block overflow-x-auto overflow-y-hidden">
                             <Tex>{term.tex}</Tex>

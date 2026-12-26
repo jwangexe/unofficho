@@ -299,7 +299,9 @@ export function solveFormula(f: Formula, unknown: string, assigned: Record<strin
           roundingNotes.push(tr('{0} = {1}, rounded to {2}', target.label, r.toFixed(3), Math.round(r)));
         }
         return Math.round(r);
-      });
+      })
+      // Rounding may bring one down to 0.
+      .filter((r) => sign !== 'positive' || r > 0);
   }
   let violation: string | null = null;
   if (f.constraint) {

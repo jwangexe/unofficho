@@ -20,6 +20,9 @@ const SUP: Record<string, string> = {
   '(': '⁽',
   ')': '⁾',
   n: 'ⁿ',
+  m: 'ᵐ',
+  g: 'ᵍ',
+  '•': '•',
   '°': '°',
   '‡': '‡',
   '†': '†',
@@ -96,6 +99,12 @@ const SYMBOLS: Record<string, string> = {
  */
 function script(s: string, map: Record<string, string>, mark: '^' | '_'): string {
   if (mark === '_' && s === '1/2') return '½';
+  // Two charges: 3+/2+.
+  if (mark === '^' && /^\d*[-+−](?:\/\d*[-+−])+$/.test(s))
+    return s
+      .split('/')
+      .map((c) => script(c, map, mark))
+      .join('/');
   const chars = [...s];
   if (chars.every((c) => map[c])) return chars.map((c) => map[c]).join('');
   if (mark === '_') return s;
@@ -119,13 +128,20 @@ function arg(s: string, i: number): [string, number] {
   return [s.slice(i + 1), s.length];
 }
 
-/** mhchem: "Fe2O3 + 3CO -> 2Fe" → "Fe₂O₃ + 3CO → 2Fe", "Cu^2+" → "Cu²⁺". */
+/** mhchem: "Fe2O3 + 3CO -> 2Fe" → "Fe₂O₃ + 3CO → 2Fe", "Cu^2+" → "Cu²⁺", "Cl-" → "Cl⁻", "^{13}C" → "¹³C". */
 function chem(s: string): string {
-  return s
-    .replace(/<=>/g, '⇌')
-    .replace(/->/g, '→')
-    .replace(/\^\{?([0-9]*[+-])\}?/g, (_, c: string) => script(c, SUP, '^'))
-    .replace(/([A-Za-z)\]])(\d+)/g, (_, a: string, d: string) => a + script(d, SUB, '_'));
+  return (
+    s
+      .replace(/<=>/g, '⇌')
+      .replace(/->/g, '→')
+      .replace(/\^\{([^{}]*)\}/g, (_, c: string) => script(c.replace('.', '•'), SUP, '^'))
+      // A − with a letter after it is a bond: HO-R^2-OH.
+      .replace(/\^([0-9]*(?:\+|-(?![A-Za-z]))|[0-9]+|\*)/g, (_, c: string) => script(c, SUP, '^'))
+      // A sign that ends a formula is its charge.
+      .replace(/(?<=[A-Za-z0-9)\]])(?:\+(?=[A-Z])|[+-](?=$|[\s)\],/]|\((?:aq|s|l|g)\)))/g, (c) => script(c, SUP, '^'))
+      .replace(/([A-Za-z)\]])(\d+)/g, (_, a: string, d: string) => a + script(d, SUB, '_'))
+      .replace(/_\{([^{}]*)\}/g, (_, c: string) => script(c, SUB, '_'))
+  );
 }
 
 /** One piece of maths, LaTeX → Unicode. */

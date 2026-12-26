@@ -48,7 +48,7 @@ export function VerifyPage() {
       </p>
       {state !== 'working' && (
         <p className="mt-4">
-          <Link to="/calc" className={link}>
+          <Link to="/calc" className={`inline-flex min-h-11 items-center ${link}`}>
             {tr('Start practising')}
           </Link>
         </p>

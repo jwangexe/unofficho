@@ -107,7 +107,7 @@ export const kineticsTemplates: CalcTemplate[] = [
     ],
     wordings: [
       'A second-order reaction ($\\text{rate} = k[\\mathrm{A}]^2$) has $k = {k}$. What is the first half-life when $[\\mathrm{A}]_0 = {A0}$?',
-      'For $\\ce{2A} \\to \\text{products}$ with $\\text{rate} = k[\\mathrm{A}]^2$, $k = {k}$ and $[\\mathrm{A}]_0 = {A0}$. Find $t_{1/2}$.',
+      'For $\\ce{2A} \\to \\text{products}$ with $-\\mathrm{d}[\\mathrm{A}]/\\mathrm{d}t = k[\\mathrm{A}]^2$, $k = {k}$ and $[\\mathrm{A}]_0 = {A0}$. Find $t_{1/2}$.',
     ],
     explanation: '$t_{1/2} = 1/(k[\\mathrm{A}]_0)$. Unlike first order, it depends on the starting concentration.',
     levels: ['ukcho1', 'ukcho2', 'icho'],

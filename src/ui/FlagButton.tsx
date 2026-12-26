@@ -55,7 +55,7 @@ export function FlagButton({ itemId, section, context }: { itemId: string; secti
             className="mt-2 w-full rounded-xl border border-border bg-surface-2 p-3 text-base text-text"
           />
         </label>
-        <p className="mt-2 text-xs text-muted">{tr('Saved on this device. Export the flagged list from Progress.')}</p>
+        <p className="mt-2 text-xs text-muted">{tr('Saved with your progress. Export the flagged list from Progress.')}</p>
       </Sheet>
     </>
   );

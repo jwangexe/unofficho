@@ -20,8 +20,11 @@ import { CONSTANTS, NA } from '@/engine/constants';
 import { massLabel, massTableOf } from '@/engine/elements';
 import { formatNumber } from '@/engine/format';
 import { isFormulaNode, nodeLabel, type GraphNode, type Ref } from '@/engine/graph';
-import { displayValue, formatAnswer, formatQuantity } from '@/engine/quantity';
+import { displayValue, formatQuantity } from '@/engine/quantity';
 import { instantiate, rng, type CalcInstance, type CalcTemplate } from '@/engine/template';
+import { answerText } from '../calc/answerText';
+
+export { answerText };
 
 export const COUNTS = [4, 6, 8, 10, 12] as const;
 
@@ -149,22 +152,6 @@ export function parseOptions(q: URLSearchParams): SheetOptions {
   const seed = /^[1-9]\d{0,8}$/.test(q.get('seed') ?? '') ? Number(q.get('seed')) : DEFAULT_OPTIONS.seed;
   return { course, skills, count, seed };
 }
-
-/**
- * Questions whose answer is a number of atoms, molecules or waters. The data are rounded as a balance would read them, so
- * the working comes out near it (8.01); the key gives the number itself.
- */
-const WHOLE_ANSWERS = new Set([
-  'calc-gc-empirical-chloride',
-  'calc-gc-empirical-hydrocarbon',
-  'calc-gc-molecular-formula',
-  'calc-gc-balance-combustion',
-  'calc-gc-water-of-crystallisation',
-]);
-
-/** The answer as the key prints it. */
-export const answerText = (i: CalcInstance) =>
-  WHOLE_ANSWERS.has(i.templateId) ? String(Math.round(i.expected.value)) : formatAnswer(i.expected);
 
 /**
  * A short code for what a sheet says: its questions and answers, in order. A link carries it, so that a sheet which has

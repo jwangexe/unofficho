@@ -12,7 +12,7 @@ import { ChristmasCard } from '../snow/ChristmasCard';
 import { GUIDE_LIST, guidePath } from '../guides/guides';
 import { rich, tr } from '@/i18n';
 
-const pill = 'inline-flex min-h-10 items-center rounded-md bg-surface-2 px-3 text-sm font-medium active:opacity-70';
+const pill = 'inline-flex min-h-11 items-center rounded-md bg-surface-2 px-3 text-sm font-medium active:opacity-70';
 const link = 'font-semibold text-accent underline-offset-4 hover:underline';
 
 export default function Home() {

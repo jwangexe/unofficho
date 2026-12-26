@@ -57,7 +57,7 @@ const papers: PaperProblem[] = [
           { id: 'zF', label: '2F', op: 'scale', inputs: ['c.F'], coef: 2 },
           { id: 'E', label: 'ΔE_th', op: 'div', inputs: ['g.dG', 'n.zF'] },
         ],
-        answer: { node: 'E', label: 'ΔE_th', unit: 'V' },
+        answer: { node: 'E', label: 'ΔE_th', unit: 'V', decimals: 3 },
         misconceptions: [
           {
             reference: [
@@ -748,6 +748,22 @@ const papers: PaperProblem[] = [
         answer: { node: 'Mn', label: 'Mn', unit: 'kg/mol' },
         // Any of the signals may be used; α gives an answer 2.8% lower.
         tolerance: 0.03,
+        misconceptions: [
+          {
+            exact: true,
+            reference: [
+              { id: 'HE', op: 'scale', inputs: ['g.n'], coef: 4 },
+              { id: 'chi', op: 'div', inputs: ['g.Ae', 'n.HE'] },
+              { id: 'Hb', op: 'div', inputs: ['g.Ab', 'n.chi'] },
+              { id: 'm', op: 'scale', inputs: ['n.Hb'], coef: 1 / 5 },
+              { id: 'M1', op: 'mul', inputs: ['g.n', 'g.MEG'] },
+              { id: 'M2', op: 'mul', inputs: ['n.m', 'g.MLys'] },
+              { id: 'Mn', op: 'add', inputs: ['n.M1', 'n.M2'] },
+            ],
+            answer: 'Mn',
+            message: 'You have added the two blocks. The end groups are part of the chain too, so add their mass.',
+          },
+        ],
         explanation:
           'Signal $\\varepsilon$ comes from four hydrogens in each of the 111 units, which gives the area for one hydrogen. Signal $\\beta$ comes from the five aromatic hydrogens in each lysine unit, so it gives $m$, about 17. The molar mass is 111 units of $\\ce{C2H4O}$, 17 units of $\\ce{C14H18N2O3}$ and the end groups, which add up to 75.',
         reviewed: false,

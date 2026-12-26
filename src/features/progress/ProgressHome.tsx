@@ -108,11 +108,15 @@ export default function ProgressHome() {
     const bySection = tallyBy(last, (a) => a.section);
     const byTopic = tallyBy(last, (a) => `${a.section}|${a.topic}`);
     const byItem = tallyBy(last, (a) => a.itemId);
-    const byFormula = tallyBy(last, (a) => {
+    const formulasOf = (a: Attempt) => {
       const p = parseItemId(a.itemId);
       const q = p?.kind === 'calc' ? questionById.get(p.id) : undefined;
       return q ? questionFormulas(q) : undefined;
-    });
+    };
+    const byFormula = tallyBy(last, formulasOf);
+    // The questions each formula was practised on.
+    const questions = new Map<string, Set<string>>();
+    for (const a of last) for (const f of formulasOf(a) ?? []) questions.set(f, (questions.get(f) ?? new Set()).add(a.itemId));
 
     const weak: Weak[] = [
       ...weakSpots(byTopic, { minAttempts: 4 }).map(({ key, tally }) => {
@@ -144,13 +148,11 @@ export default function ProgressHome() {
       })),
     ]
       // A formula used by only one practised question just repeats that question's row.
-      .filter(
-        (w, _, all) =>
-          w.kind !== 'formula' ||
-          !all.some(
-            (o) => o.kind === 'item' && o.tally.n === w.tally.n && o.tally.accuracy === w.tally.accuracy && o.key.startsWith('calc:'),
-          ),
-      )
+      .filter((w, _, all) => {
+        if (w.kind !== 'formula') return true;
+        const [only, ...more] = questions.get(w.key.slice('f|'.length))!;
+        return more.length > 0 || !all.some((o) => o.key === only);
+      })
       .sort((a, b) => a.tally.accuracy - b.tally.accuracy || b.tally.n - a.tally.n)
       .slice(0, 8);
 

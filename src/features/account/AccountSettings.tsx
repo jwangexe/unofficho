@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { api, OFFLINE, type User } from './api';
 import { countryName } from './countries';
 import { COUNTRY_CODES } from './countryCodes';
@@ -54,6 +55,12 @@ export function AccountSettings() {
           )}
         </p>
       </div>
+
+      {(user.admin || !!user.reviewLevels?.length) && (
+        <Link to="/review" className={`${btn} flex items-center justify-center`}>
+          {tr('Review questions')}
+        </Link>
+      )}
 
       <form onSubmit={rename} className="space-y-3">
         <Field label={tr('Your name (only shown to you)')}>
