@@ -63,7 +63,9 @@ export function AccountSettings() {
       )}
 
       <form onSubmit={rename} className="space-y-3">
-        <Field label={tr('Your name (only shown to you)')}>
+        <Field
+          label={user.reviewLevels?.length ? tr('Your name (shown to the author with your reviews)') : tr('Your name (only shown to you)')}
+        >
           {(id) => <input id={id} className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />}
         </Field>
         <Field label={tr('Country (only counted in totals)')}>

@@ -120,6 +120,11 @@ describe('reviewers', () => {
 
     await call('DELETE', `/api/reviews?id=${mine.id}`, cat);
     expect((await call('GET', '/api/reviews', { Authorization })).body.reviews).toHaveLength(2);
+    // Too long a note is refused, not cut, and says why.
+    for (const n of [4001, 17_000]) {
+      const long = await call('POST', '/api/reviews', ben, { ...ok, verdict: 'problem', note: 'x'.repeat(n) });
+      expect(long).toMatchObject({ status: 400, body: { error: 'Keep the note under 4000 characters.' } });
+    }
     // A second verdict on a question replaces the first.
     await call('POST', '/api/reviews', ben, { ...ok, verdict: 'problem', note: 'On reflection' });
     expect((await call('GET', '/api/reviews', ben)).body.reviews).toMatchObject([{ verdict: 'problem' }]);
@@ -154,6 +159,21 @@ describe('hourly limits', () => {
     const all = await Promise.all(Array.from({ length: PER_HOUR.signup + 1 }, (_, n) => join(n)));
     expect(all.filter((r) => r.status === 201)).toHaveLength(PER_HOUR.signup);
     expect(all.filter((r) => r.status === 429)).toHaveLength(1);
+  });
+
+  it('cover asking for the confirmation email again', async () => {
+    const ip = { 'CF-Connecting-IP': '203.0.113.7' };
+    const me = await account('sam', false);
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now');
+    const again = async (n: number) => {
+      await env.DB.prepare('UPDATE users SET last_email_at = 0').run();
+      clock.mockReturnValue(now + n);
+      return (await call('POST', '/api/auth/resend-verification', { ...me, ...ip })).status;
+    };
+    for (let n = 0; n < PER_HOUR.resend; n++) expect(await again(n)).not.toBe(429);
+    expect(await again(PER_HOUR.resend)).toBe(429);
+    clock.mockRestore();
   });
 
   it('take an IPv6 customer as one network, and do nothing without an address', async () => {

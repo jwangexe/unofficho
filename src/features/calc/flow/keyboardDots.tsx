@@ -4,11 +4,23 @@
  * off. Dragging and tapping are React Flow's own, and unchanged.
  */
 import { Handle, Position, useNodeId, useReactFlow } from '@xyflow/react';
-import { createContext, useContext, useState, type FocusEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { flushSync } from 'react-dom';
 import { tr } from '@/i18n';
 
 export interface Wiring {
+  /** Is this block still on the canvas? Undo can take one away. */
+  has: (node: string) => boolean;
   paneRef: RefObject<HTMLElement | null>;
   /** The block that ends the working. Its gap is offered after the other empty ones. */
   last: string | undefined;
@@ -21,19 +33,30 @@ export interface Wiring {
 interface Ctx extends Wiring {
   from: { node: string; name: string } | null;
   setFrom: (from: Ctx['from']) => void;
-  /** A gap just emptied: it stays a tab stop while it has the focus, or the focus would be lost. */
-  emptied: string | null;
-  setEmptied: (key: string | null) => void;
+  /** The dot with the focus: it stays a tab stop whatever happens to its arrow, or the focus would be lost. */
+  focused: string | null;
+  setFocused: (key: string | null) => void;
   hint: string | null;
   setHint: (hint: string | null) => void;
 }
 const DotCtx = createContext<Ctx | null>(null);
 
 export function KeyboardDots({ children, ...wiring }: Wiring & { children: ReactNode }) {
-  const [from, setFrom] = useState<Ctx['from']>(null);
-  const [emptied, setEmptied] = useState<string | null>(null);
+  const [started, setFrom] = useState<Ctx['from']>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
-  return <DotCtx.Provider value={{ ...wiring, from, setFrom, emptied, setEmptied, hint, setHint }}>{children}</DotCtx.Provider>;
+  const from = started && wiring.has(started.node) ? started : null;
+  const gone = !!started && !from;
+  const lost = focused !== null && !wiring.has(focused.slice(0, focused.lastIndexOf('/')));
+  useEffect(() => {
+    // The block an arrow started from, or the one with the focus, was undone: a removed element gets no blur event.
+    if (gone || lost) {
+      setFrom(null);
+      setHint(null);
+    }
+    if (lost) setFocused(null);
+  }, [gone, lost]);
+  return <DotCtx.Provider value={{ ...wiring, from, setFrom, focused, setFocused, hint, setHint }}>{children}</DotCtx.Provider>;
 }
 
 /** What the keys do now, along the top of the canvas; also read out. Empty until a dot is reached from the keyboard. */
@@ -71,12 +94,22 @@ export function Dot({
 }) {
   const node = useNodeId()!;
   const rf = useReactFlow();
-  const { paneRef, last, canConnect, connect, disconnect, from, setFrom, emptied, setEmptied, setHint } = useContext(DotCtx)!;
+  const { paneRef, last, canConnect, connect, disconnect, from, setFrom, focused, setFocused, hint, setHint } = useContext(DotCtx)!;
   const key = `${node}/${id}`;
   const source = type === 'source';
   const started = source && from?.node === node;
   const open = !source && !!from && canConnect(from.node, node, id);
-  const stop = enabled && (source ? !from || started : open || (!from && (filled || emptied === key)));
+  const stop = enabled && (source ? !from || started : open || (!from && (filled || focused === key)));
+
+  const wasFilled = useRef(filled);
+  useEffect(() => {
+    if (wasFilled.current === filled) return;
+    wasFilled.current = filled;
+    // Undo and redo change the arrow under the focus too.
+    if (focused !== key || from) return;
+    if (!filled) setHint(tr('Arrow removed.'));
+    else if (hint === tr('Arrow removed.')) setHint(tr('Press Delete to remove this arrow.'));
+  });
 
   const dots = () => [...(paneRef.current?.querySelectorAll<HTMLElement>('.flow-handle') ?? [])];
   const place = (e: HTMLElement) => [e.dataset.nodeid!, e.dataset.handleid!] as const;
@@ -106,8 +139,6 @@ export function Dot({
     if (press && e.repeat) return;
     if (remove) {
       disconnect(node, id);
-      setEmptied(key);
-      setHint(tr('Arrow removed.'));
     } else if (from && (e.key === 'Escape' || (press && source))) cancel();
     else if (from && press) {
       connect(from.node, node, id);
@@ -130,6 +161,7 @@ export function Dot({
 
   const onFocus = (e: FocusEvent<HTMLElement>) => {
     const dot = e.currentTarget;
+    setFocused(key);
     // Tapped or clicked, not reached from the keyboard.
     if (!dot.matches(':focus-visible')) return;
     if (!from) setHint(source ? tr('Press Enter to connect from here.') : tr('Press Delete to remove this arrow.'));
@@ -152,9 +184,11 @@ export function Dot({
   };
 
   const onBlur = (e: FocusEvent<HTMLElement>) => {
-    setEmptied(null);
+    // The window lost the focus, not the dot: it is still here on coming back.
+    if (document.activeElement === e.currentTarget) return;
     const to = e.relatedTarget;
     if (to instanceof Element && to.matches('.flow-handle') && paneRef.current?.contains(to)) return;
+    setFocused(null);
     setFrom(null);
     setHint(null);
   };

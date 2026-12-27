@@ -69,7 +69,15 @@ test('a GCSE reviewer sees only GCSE questions, and each verdict is sent before 
 
   const mine = page.getByRole('region', { name: 'Your reviews' });
   await expect(mine).toContainText(first);
+  // Taking one back does not disturb the question being answered.
+  const second = (await title.textContent())!;
+  await page.getByRole('button', { name: 'Problem found' }).click();
+  await page.getByLabel('What is wrong?').fill('Half a thought');
   await mine.getByRole('button', { name: /^Remove the review/ }).click();
+  await expect(mine).toContainText('Your reviews: 0');
+  await expect(title).toHaveText(second);
+  await expect(page.getByLabel('What is wrong?')).toHaveValue('Half a thought');
+  await page.getByRole('button', { name: 'Skip →' }).click();
   await expect(title).toHaveText(first);
 });
 

@@ -37,15 +37,19 @@ export default function Privacy() {
           </li>
           <li>Which devices are signed in, so you stay signed in for 60 days or until you sign out.</li>
           <li>
+            To protect your account: how many wrong passwords were just tried, until when sign-in is locked, and when you were last sent an
+            email.
+          </li>
+          <li>
             How long you use the app each day: the minutes it is open, in front and in use while you are signed in. Only the daily total is
             sent, not which pages you opened.
           </li>
           <li>
-            If the author has asked you to review questions: which levels you review, and what you say about each question. The author sees
-            these with your name and email.
+            If the author has asked you to review questions: which levels you review, what you say about each question, and the answer you
+            typed. The author sees these with your name and email.
           </li>
           <li>
-            When an account is made, a password reset is asked for or a suggestion is sent, a scrambled form of your network address, to
+            When an account is made, an account email is asked for or a suggestion is sent, a scrambled form of your network address, to
             stop too many at once. It counts for an hour, and is not linked to your account.
           </li>
         </ul>

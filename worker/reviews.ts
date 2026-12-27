@@ -12,6 +12,7 @@
 import { LEVEL_IDS } from '../src/data/levels/types';
 import { ensureSchema, publicUser, reviewLevels, type Db, type UserRow } from './db';
 import { body, json } from './http';
+import { NOTE_MAX } from './reviewLimits';
 
 const err = (message: string, status: number) => json({ error: message }, status);
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -89,8 +90,9 @@ export async function handleReviews(request: Request, db: Db, user: UserRow | nu
   if (request.method === 'POST') {
     const b = await body(request);
     const key = text(b?.key, 200);
-    const note = text(b?.note, 4000);
+    const note = text(b?.note, Infinity);
     const verdict = b?.verdict;
+    if (!b || note.length > NOTE_MAX) return err(`Keep the note under ${NOTE_MAX} characters.`, 400);
     if (!user || !levels.some((l) => l === b?.level)) return err('This account cannot review questions at that level.', 403);
     if (!/^[a-z]+:\S+$/.test(key) || (verdict !== 'ok' && verdict !== 'problem')) return err('Expected a question and a verdict.', 400);
     if (verdict === 'problem' && !note) return err('Say what is wrong.', 400);

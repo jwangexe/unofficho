@@ -13,14 +13,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { LEVELS } from '@/data/levels';
 import type { LevelId } from '@/data/levels/types';
+import { keepOwnerPassword, readOwnerPassword } from '@/features/account/ownerPassword';
 import { useAccount } from '@/features/account/store';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { CalcReview } from './CalcReview';
 import { ChecklistReview } from './ChecklistReview';
-import { allItems, exportMarkdown, progressBySection, SECTION_LABEL, type ReviewSection, type TeamReview } from './reviewLogic';
+import { allItems, itemsAt, exportMarkdown, progressBySection, SECTION_LABEL, type ReviewSection, type TeamReview } from './reviewLogic';
 import { useReview } from './store';
-import { AsReviewer, readToken, TOKEN_KEY, useTeam } from './team';
+import { AsReviewer, useTeam } from './team';
 import { MyReviews, OwnerTeam } from './TeamPanels';
 
 type Access = 'owner' | 'reviewer' | 'none';
@@ -36,11 +37,7 @@ function useGate(): [Access | null, (token: string) => Promise<string | null>] {
     try {
       const res = await fetch('/api/admin/check', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       if (res.status === 204) {
-        try {
-          if (token) localStorage.setItem(TOKEN_KEY, token);
-        } catch {
-          // Kept for this visit only.
-        }
+        if (token) keepOwnerPassword(token);
         setOwner(true);
         return null;
       }
@@ -54,7 +51,7 @@ function useGate(): [Access | null, (token: string) => Promise<string | null>] {
   const admin = !!user?.admin;
   useEffect(() => {
     if (import.meta.env.DEV) return;
-    const t = readToken();
+    const t = readOwnerPassword();
     if (t || admin) void check(t);
     else setOwner(false);
   }, [admin]);
@@ -215,7 +212,7 @@ export default function Review() {
   const [message, setMessage] = useState('');
   const [skipped, setSkipped] = useState<string[]>([]);
 
-  const items = useMemo(() => allItems().filter((i) => !reviewer || i.levels.some((l) => levels.includes(l))), [reviewer, levels]);
+  const items = useMemo(() => (reviewer ? itemsAt(levels) : allItems()), [reviewer, levels]);
   // The author's own marks are no concern of a reviewer who shares the device.
   const done = useMemo(
     () => new Set(reviewer ? reviews?.map((r) => r.key) : [...marks.map((m) => m.key), ...written]),
@@ -279,7 +276,8 @@ export default function Review() {
   const next = (msg: string, outcome: 'reviewed' | 'noted') => {
     setMessage(msg);
     if (outcome === 'noted' && item) setSkipped((s) => [...s.filter((k) => k !== item.key), item.key]);
-    setCurrent(null);
+    // Unless they opened another while this was being sent.
+    setCurrent((c) => (c === item?.key ? null : c));
     document.querySelector('main')?.scrollTo(0, 0);
   };
 
@@ -415,7 +413,8 @@ export default function Review() {
 
       <div className="mt-6 space-y-4">
         {reviewer ? (
-          <MyReviews onOpen={open} />
+          // Its question goes back in the queue, but not over the one being answered.
+          <MyReviews onOpen={open} onRemove={() => item && setCurrent(item.key)} />
         ) : (
           <>
             {LIVE && <OwnerTeam reviews={team} onOpen={open} />}

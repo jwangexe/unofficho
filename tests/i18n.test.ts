@@ -22,6 +22,7 @@ const ELSEWHERE = [
   'step {0} forward',
   'step {0} backward',
   'Something went wrong.',
+  'Something went wrong on the server.',
   'Please write a little more.',
   ...Object.values(SUGGESTION_KIND_LABEL),
   // These sections have pages in the interface; the others are for reading, in English.

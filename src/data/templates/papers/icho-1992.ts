@@ -354,6 +354,8 @@ const papers: PaperProblem[] = [
         text: 'At {T} the association of $\\ce{NO2(g)}$ to give $\\ce{N2O4(g)}$ is a second-order process with a rate constant of {kf}. The dissociation of $\\ce{N2O4(g)}$ is first order, with a rate constant of {kb}. Calculate the concentration equilibrium constant $K_c$ at {T} for the reaction $\\ce{2 NO2(g) <=> N2O4(g)}$.',
         reference: [{ id: 'K', label: 'Kc', op: 'div', inputs: ['g.kf', 'g.kb'] }],
         answer: { node: 'K', label: 'Kc', unit: 'dm3/mol' },
+        // The data have two figures, and so does the book's answer, 180.
+        tolerance: 0.03,
         explanation:
           'At equilibrium the two rates are equal, $k_\\mathrm{f}[\\ce{NO2}]^2 = k_\\mathrm{b}[\\ce{N2O4}]$, so $K_c = k_\\mathrm{f}/k_\\mathrm{b}$. To two figures that is $1.8\\times10^{2}\\,\\mathrm{mol^{-1}\\,dm^3}$.',
         reviewed: false,

@@ -18,6 +18,7 @@ import { lessonsFor, lessonTemplate, workedQuestion } from '@/features/calc/lear
 import { coachSteps } from '@/features/calc/learn/steps';
 import { usePaperMarks } from '@/features/calc/paperMarks';
 import { QuestionCard } from '@/features/calc/QuestionCard';
+import { useMechStyle } from '@/features/mechanisms/style';
 import { CALC_CHOICE_KEYS, resetCalcChoices } from '@/features/calc/resetChoices';
 import { ResultPanel } from '@/features/calc/ResultPanel';
 import { useCalcStore, type Chip, type FlowState } from '@/features/calc/store';
@@ -91,11 +92,13 @@ describe('what the device remembers', () => {
     useExam.getState().set(true);
     useCalcView.getState().setView('chips');
     useLearnView.getState().setView('chips');
+    useMechStyle.getState().setStyle('pick');
     localStorage.setItem('unofficho.calcMode', 'mechanisms');
     expect(CALC_CHOICE_KEYS.filter((k) => localStorage.getItem(k) === null)).toEqual([]);
     resetCalcChoices();
     expect(CALC_CHOICE_KEYS.filter((k) => localStorage.getItem(k) !== null)).toEqual([]);
     expect([useExam.getState().on, useCalcView.getState().view, useLearnView.getState().view]).toEqual([false, 'blocks', 'blocks']);
+    expect(useMechStyle.getState().style).toBe('derive');
   });
 });
 

@@ -153,3 +153,54 @@ test('Mechanisms: the same keys, and a gap that takes several arrows', async ({ 
   await expect(arrows).toHaveCount(1);
   await expect(formed).toBeFocused();
 });
+
+test('undo and redo while joining blocks: the focus stays, and the hint says what is true', async ({ page }) => {
+  await page.goto('/calc?ids=calc%3Acalc-second-order-half-life');
+  const card = page.getByRole('region', { name: 'Question 1' });
+  const pane = card.locator('[data-flow-pane]');
+  const hint = pane.locator('[data-dot-hint]');
+  const edges = pane.locator('.react-flow__edge:not(.flow-link)');
+  const answer = (state: string) => pane.getByRole('button', { name: `Gap Answer, ${state}` });
+  const from = pane.getByRole('button', { name: /^Connect from/ });
+
+  // Undo straight after connecting.
+  await from.first().focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(answer('filled')).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(edges).toHaveCount(0);
+  await expect(answer('empty')).toBeFocused();
+  await expect(hint).toHaveText('Arrow removed.');
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  await expect(edges).toHaveCount(1);
+  await expect(hint).toHaveText('Press Delete to remove this arrow.');
+  await page.keyboard.press('Delete');
+  await expect(edges).toHaveCount(0);
+
+  // Undo takes away the block an arrow was being drawn from.
+  await card
+    .getByRole('region', { name: 'Blocks' })
+    .getByRole('button', { name: /Multiply/ })
+    .first()
+    .press('Enter');
+  const multiply = pane.getByRole('group', { name: 'Multiply' });
+  await pane.getByRole('button', { name: /^Connect from Multiply/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(answer('empty')).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(multiply).toHaveCount(0);
+  await expect(hint).toBeEmpty();
+  await page.keyboard.press('Enter');
+  await expect(edges).toHaveCount(0);
+  await expect(answer('empty')).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  await expect(multiply).toHaveCount(1);
+
+  // Undo takes away the block with the focus.
+  await pane.getByRole('button', { name: /^Connect from Multiply/ }).focus();
+  await expect(hint).not.toBeEmpty();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(multiply).toHaveCount(0);
+  await expect(hint).toBeEmpty();
+});

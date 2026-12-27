@@ -936,5 +936,7 @@
   "Arrow removed.": "箭頭已刪除。",
   "No gap can take this yet. Add a block first.": "目前沒有可以連接的空格。請先新增方塊。",
   "Review questions": "審核題目",
-  "Too many requests from your network. Try again in an hour.": "你的網路請求過多。請一小時後再試。"
+  "Too many requests from your network. Try again in an hour.": "你的網路請求過多。請一小時後再試。",
+  "Something went wrong on the server.": "伺服器發生錯誤。",
+  "Your name (shown to the author with your reviews)": "你的名字（作者會在你的審核意見中看到）"
 }

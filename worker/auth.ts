@@ -300,6 +300,7 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
     if (user.email_verified) return json({ ok: true });
     if (Date.now() - user.last_email_at < EMAIL_GAP_MS)
       return err('An email was sent less than a minute ago. Check your inbox and spam folder.', 429);
+    if (await overLimit(request, env, 'resend')) return tooMany();
     if (!(await emailLink(env, origin, user, 'verify'))) return err('The email could not be sent. Try again in a few minutes.', 502);
     return json({ ok: true });
   }

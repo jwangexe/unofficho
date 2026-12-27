@@ -3,6 +3,7 @@
  * Book page and the site's totals. No account needed, and nothing done here is saved to anyone's progress. The totals are
  * the owner's (see Privacy.tsx), so that step is there only on a device where /stats has been unlocked.
  */
+import { readOwnerPassword } from '@/features/account/ownerPassword';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { reagentById } from '@/data';
@@ -17,7 +18,7 @@ import { useCalcStore } from '@/features/calc/store';
 import { useCalcView, useFullScreenPage } from '@/features/calc/view';
 import { ClassifyCard } from '@/features/reagents/ClassifyCard';
 import { Tile } from '@/features/stats/Tile';
-import { fetchStats, hours, n, readLast, readToken, type Stats } from '@/features/stats/totals';
+import { fetchStats, hours, n, readLast, type Stats } from '@/features/stats/totals';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 
 /** The question is always this one: 14.0 g of salt in 400 cm³, so 35 g dm⁻³. */
@@ -150,9 +151,9 @@ const NextStep = ({ name, onClick }: { name: string; onClick: () => void }) => (
 
 /** The last totals seen on this device at once, then up-to-date ones. Null unless /stats has been unlocked here. */
 function useTotals(): Stats | null {
-  const [stats, setStats] = useState(() => (readToken() ? readLast() : null));
+  const [stats, setStats] = useState(() => (readOwnerPassword() ? readLast() : null));
   useEffect(() => {
-    const token = readToken();
+    const token = readOwnerPassword();
     if (!token) return;
     let gone = false;
     void fetchStats(token).then((got) => {

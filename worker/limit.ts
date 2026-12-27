@@ -1,12 +1,13 @@
 /**
  * Limits on what one network can do in an hour, so a script cannot use up the email quota or flood the inbox. They are
- * generous, as a whole school can share one address. Addresses are not stored: only a keyed hash, until the hour is over.
+ * generous, as a whole school can share one address. Addresses are not stored: only a keyed hash, which counts for an hour
+ * and is deleted by the next limited request after that.
  */
 import { sha256 } from './crypto';
 import { ensureSchema, type Db } from './db';
 
 const HOUR = 3_600_000;
-export const PER_HOUR = { signup: 60, forgot: 20, suggestion: 30 } as const;
+export const PER_HOUR = { signup: 60, forgot: 20, resend: 30, suggestion: 30 } as const;
 
 /** One IPv6 customer has at least 2^64 addresses, so those count by their first four groups. */
 export function network(ip: string): string {

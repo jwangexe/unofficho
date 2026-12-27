@@ -1,5 +1,6 @@
 import { useContext, useState, type ReactNode } from 'react';
 import type { QueueItem, ReviewNote } from './reviewLogic';
+import { NOTE_MAX } from '../../../worker/reviewLimits';
 import { useReview } from './store';
 import { AsReviewer, useTeam } from './team';
 
@@ -65,17 +66,15 @@ export function ReviewActions({
   };
   const saveNote = () => {
     if (reviewer) return void submit('problem');
-    useReview
-      .getState()
-      .addNote({
-        key: item.key,
-        kind: item.kind,
-        id: item.id,
-        title: item.title,
-        note,
-        createdAt: Date.now(),
-        ...(instance && { instance }),
-      });
+    useReview.getState().addNote({
+      key: item.key,
+      kind: item.kind,
+      id: item.id,
+      title: item.title,
+      note,
+      createdAt: Date.now(),
+      ...(instance && { instance }),
+    });
     setNote('');
     setNoting(false);
     onDone('Problem noted (it is in the export). Moved to the back of the queue.', 'noted');
@@ -116,6 +115,7 @@ export function ReviewActions({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
+              maxLength={reviewer ? NOTE_MAX : undefined}
               className="mt-1 w-full rounded-lg border border-border bg-surface-2 p-2 text-base text-text"
             />
           </label>

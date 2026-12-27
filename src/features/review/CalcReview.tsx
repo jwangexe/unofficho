@@ -7,7 +7,7 @@ import { instantiate } from '@/engine/template';
 import { getUnit } from '@/engine/units';
 import { Tex } from '@/ui/Tex';
 import { ReviewActions } from './ReviewActions';
-import { compareAnswer, parseAnswer, sampleAnswers, spreadDecades, type Comparison, type QueueItem } from './reviewLogic';
+import { compareAnswer, parseAnswer, referenceText, sampleAnswers, spreadDecades, type Comparison, type QueueItem } from './reviewLogic';
 import { MassesUsed } from '@/features/calc/MassesUsed';
 import { MathText } from '@/ui/MathText';
 
@@ -51,7 +51,7 @@ export function CalcReview({ item, onDone }: { item: QueueItem; onDone: (message
     );
   }
   const i = inst.value;
-  const reference = formatQuantity(i.expected, 4);
+  const reference = referenceText(i.expected);
   const unitSym = getUnit(t.answer.unit).symbol;
 
   const check = () => {

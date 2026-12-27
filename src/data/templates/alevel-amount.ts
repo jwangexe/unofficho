@@ -228,8 +228,12 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       { id: 'P', label: 'Purity', op: 'div', inputs: ['n.mC', 'g.mS'] },
     ],
     answer: { node: 'P', label: 'Percentage purity', unit: '%' },
-    // With twice as much acid left over as reacted, both slips below give the same answer.
-    constraint: (v) => Math.abs((v.cN! * v.VN!) / (v.cH! * v.VH! - v.cN! * v.VN!) / 2 - 1) > 0.05,
+    // With twice as much acid left over as reacted, both slips below give the same answer. With the same amount of each, the
+    // second gives the right one.
+    constraint: (v) => {
+      const ratio = (v.cN! * v.VN!) / (v.cH! * v.VH! - v.cN! * v.VN!);
+      return Math.abs(ratio / 2 - 1) > 0.05 && Math.abs(ratio - 1) > 0.05;
+    },
     misconceptions: [
       {
         reference: [

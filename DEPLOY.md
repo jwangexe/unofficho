@@ -119,7 +119,7 @@ The speech-bubble button at the top of every screen lets anyone send a suggestio
 
 **What is stored:** the type, the message, the optional name or contact, the app page it was sent from, and the time. No IP address and no progress data are stored with it.
 
-**Limits:** one network can send 30 suggestions, make 60 accounts and ask for 20 password resets an hour (`worker/limit.ts`). They are high because a school can share one address. The count is kept under a hash of the address until the hour is over.
+**Limits:** one network can send 30 suggestions, make 60 accounts, ask for 20 password resets and ask for 30 new confirmation emails an hour (`worker/limit.ts`). They are high because a school can share one address. The count is kept under a hash of the address. It lasts an hour, and is deleted at the next such request after that.
 
 **Trying it locally:** run `npm run build`, then `npx wrangler dev`. This serves the app and the API at <http://localhost:8787> with a local copy of D1. Put `ADMIN_TOKEN=…` in a `.dev.vars` file, which git ignores.
 

@@ -60,6 +60,23 @@ beforeEach(async () => {
 });
 
 describe('signing out', () => {
+  it('leaves neither the owner’s password nor their totals for the next person', async () => {
+    localStorage.setItem('unofficho.inboxToken', 'the owner');
+    localStorage.setItem('unofficho.stats.3', '{}');
+    await useAccount.getState().signOut();
+    expect(localStorage.getItem('unofficho.inboxToken')).toBeNull();
+    expect(localStorage.getItem('unofficho.stats.3')).toBeNull();
+  });
+
+  it('ends the session even if the device cannot note that it is due', async () => {
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('full');
+    });
+    expect(await useAccount.getState().signOut()).toBe(true);
+    setItem.mockRestore();
+    expect(server.session).toBe(false);
+  });
+
   it('saves the last answers, clears the device and ends the session', async () => {
     await answer('one');
     expect(await useAccount.getState().signOut()).toBe(true);

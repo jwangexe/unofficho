@@ -11,7 +11,7 @@ import { PAPER_TASKS } from '@/data/templates/papers';
 import { withinTolerance } from '@/engine/check';
 import { D, eqDim } from '@/engine/dims';
 import { FORMULAS } from '@/engine/formulas';
-import { displayValue, qty, type Quantity } from '@/engine/quantity';
+import { displayValue, formatQuantity, qty, type Quantity } from '@/engine/quantity';
 import { instantiate, type CalcInstance, type CalcTemplate } from '@/engine/template';
 import { getUnit, UNITS, type Unit } from '@/engine/units';
 import type { LevelId } from '@/data/levels/types';
@@ -86,6 +86,12 @@ export function allItems(): QueueItem[] {
     ...FORMULAS.map((f) => item('formula', f.id, 'formulas', f.name, f.topic, f.reviewed)),
   ];
 }
+
+/** A reference answer as the page shows it: to 4 figures, or as many as it takes to pass its own check. */
+export const referenceText = (q: Quantity) => formatQuantity(q, Math.max(4, q.figures ?? 4));
+
+/** What a reviewer of these levels sees: questions only, as the rest has no level. */
+export const itemsAt = (levels: readonly LevelId[]) => allItems().filter((i) => i.levels.some((l) => levels.includes(l)));
 
 /** Reviewed vs total per section, counting marks made on this device as reviewed. */
 export function progressBySection(items: readonly QueueItem[], marked: ReadonlySet<string>) {
