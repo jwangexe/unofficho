@@ -16,7 +16,8 @@ export const kineticsTemplates: CalcTemplate[] = [
       { key: 't', label: 't', from: 'p.t' },
       { key: 'A0', label: '[A]₀', from: 'p.A0' },
     ],
-    constraint: (v) => v.t! / v.thalf! < 6 && v.t! / v.thalf! > 0.3,
+    // After one half-life, every order leaves half.
+    constraint: (v) => v.t! / v.thalf! < 6 && v.t! / v.thalf! > 0.3 && Math.abs(v.t! / v.thalf! - 1) > 0.08,
     reference: [
       { id: 'k', formula: 'half-life-first', solveFor: 'k', inputs: { thalf: 'g.thalf' } },
       { id: 'A', formula: 'first-order', solveFor: 'A', inputs: { A0: 'g.A0', k: 'n.k', t: 'g.t' } },

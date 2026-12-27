@@ -203,6 +203,8 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       { id: 'dH', label: 'ΔH = broken − made', op: 'sub', inputs: ['n.broken', 'n.made'] },
     ],
     answer: { node: 'dH', label: 'ΔcH', unit: 'kJ/mol' },
+    // Both totals are in the thousands, so rounding them to 3 figures shows in the difference.
+    tolerance: 0.02,
     misconceptions: [
       {
         reference: [
@@ -469,6 +471,8 @@ export const alevelEnergeticsTemplates: CalcTemplate[] = [
       { id: 'dG', formula: 'gibbs', solveFor: 'dG', inputs: { dH: 'n.dH', dS: 'n.dS', T: 'g.T' } },
     ],
     answer: { node: 'dG', label: 'ΔG', unit: 'kJ/mol' },
+    // In J/mol. ΔH to 3 figures is 0.2 kJ/mol out, which is a lot of a small ΔG.
+    tolerance: { abs: 800 },
     misconceptions: [
       {
         reference: [

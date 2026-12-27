@@ -143,3 +143,17 @@ test('the GCSE guide links to the worksheets', async ({ page }) => {
   await page.getByRole('link', { name: 'Teachers: print a worksheet with answers' }).click();
   await expect(page).toHaveURL(/\/worksheets$/);
 });
+
+test('no formula makes the page wider than a 320 px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const seed of [1, 2, 3]) {
+    await page.goto(`/worksheets?seed=${seed}&count=20`);
+    await page.getByRole('button', { name: 'Show answers' }).click();
+    await expect(page.getByRole('region', { name: 'Answers' })).toBeVisible();
+    const extra = await page.locator('main').evaluate(async (main) => {
+      await document.fonts.ready;
+      return main.scrollWidth - main.clientWidth;
+    });
+    expect(extra, `seed ${seed}`).toBeLessThanOrEqual(0);
+  }
+});

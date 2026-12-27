@@ -46,6 +46,10 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       { id: 'P', label: 'O by mass', op: 'div', inputs: ['n.mO', 'g.m'] },
     ],
     answer: { node: 'P', label: 'O by mass', unit: '%' },
+    // The mass of oxygen is a small difference: masses to 3 figures move it by up to 2.5%.
+    tolerance: 0.03,
+    // With little hydrogen beside the oxygen, forgetting that water has two H would hardly show.
+    constraint: (v) => (0.056 * v.mH2O!) / (v.answer! * v.m!) > 0.05,
     misconceptions: [
       {
         reference: [
@@ -212,6 +216,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       { id: 'K', label: 'Ksp = 4s³', formula: 'ksp-solubility', solveFor: 'Ksp', inputs: { s: 'n.s', x: '#1', y: '#2' } },
     ],
     answer: { node: 'K', label: 'Ksp', unit: '1' },
+    // The solubility is cubed, and so is its rounding.
+    tolerance: 0.02,
     misconceptions: [
       {
         reference: [
@@ -366,6 +372,8 @@ export const ukcho1Batch1Templates: CalcTemplate[] = [
       { id: 'K', label: 'K', formula: 'gibbs-k', solveFor: 'K', inputs: { dG0: 'n.dG', T: 'g.T' } },
     ],
     answer: { node: 'K', label: 'K', unit: '1' },
+    // K = exp(−ΔG°/RT) magnifies rounding: a ΔG° to 3 figures moves K by 2%.
+    tolerance: 0.03,
     misconceptions: [
       {
         reference: [

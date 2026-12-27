@@ -77,8 +77,12 @@ describe('answer checking', () => {
   const i = inst('calc-k-from-dh-ds', 3);
 
   it('accepts within 1 % and rejects outside', () => {
-    expect(checkAnswer(t, i, scaled(i.expected, 1.009), []).correct).toBe(true);
-    expect(checkAnswer(t, i, scaled(i.expected, 1.02), []).correct).toBe(false);
+    // A question that sets no tolerance of its own.
+    const usual = calcTemplateById.get('calc-electrolysis-mass')!;
+    expect(usual.tolerance).toBeUndefined();
+    const j = inst(usual.id, 3);
+    expect(checkAnswer(usual, j, scaled(j.expected, 1.009), []).correct).toBe(true);
+    expect(checkAnswer(usual, j, scaled(j.expected, 1.02), []).correct).toBe(false);
   });
 
   it('rejects the right number with the wrong dimension', () => {
