@@ -16,6 +16,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.1',
+    date: '2026-12-27',
+    text: 'Learn opens on a roadmap of the lessons, showing what you’ve done and where to go next.',
+  },
+  {
     version: '1.4',
     date: '2026-12-27',
     title: 'Learn and past papers',
