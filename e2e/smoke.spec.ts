@@ -2302,6 +2302,9 @@ test('GCSE Learn: Rad gives the steps, the student builds the flowchart, and the
   await page.goto('/');
   await tab(page, 'Learn').click();
   await expect(page).toHaveURL(/\/learn$/);
+  const stop = (name: RegExp) => page.getByRole('main').getByRole('listitem').getByRole('link', { name });
+  await expect(stop(/./)).toHaveCount(25);
+  await stop(/Formula mass/).click();
   const picker = page.getByRole('combobox', { name: 'Lesson' });
   await expect(picker.getByRole('option')).toHaveCount(25);
   await expect(page.getByRole('button', { name: 'Exam' })).toHaveCount(0);
@@ -2374,6 +2377,11 @@ test('GCSE Learn: Rad gives the steps, the student builds the flowchart, and the
   await page.reload();
   await expect(picker.locator('option:checked')).toHaveText('5. Number of particles');
   await expect(picker.getByRole('option', { name: '4. Moles and mass' })).toHaveText('1/2 done · 4. Moles and mass');
+
+  // Back on the roadmap, in one step whatever was scrolled through.
+  await page.getByRole('link', { name: 'Roadmap' }).click();
+  await expect(stop(/Moles and mass/)).toContainText('1/2 done');
+  await expect(stop(/Number of particles/)).toHaveAttribute('aria-current', 'step');
 });
 
 test('December: snow settles, moves with the pointer and blocks nothing; the Christmas card closes for good', async ({ page }) => {

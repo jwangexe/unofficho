@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GCSE_LESSONS } from '@/data/learn/gcse';
+import { GCSE_LESSONS, GCSE_SECTIONS } from '@/data/learn/gcse';
 import { ANY_COURSE, BOARD_IDS, courseChoices, GCSE_SKILLS, onCourse } from '@/data/levels/courses';
 import { checkAnswer } from '@/engine/check';
 import { atomsIn } from '@/engine/elements';
 import { isFormulaNode, type GraphNode } from '@/engine/graph';
 import type { CalcInstance, CalcTemplate } from '@/engine/template';
 import { canvasValues, coachSteps, slipOn, stepsDone } from '@/features/calc/learn/steps';
+import { nextStop } from '@/features/calc/learn/place';
 import { exampleFor, lessonsFor, lessonTemplate, ownQuestion, workedQuestion } from '@/features/calc/learn/lessons';
 import { newBlock, type BlockData } from '@/features/calc/flow/model';
 import type { Chip, FlowState } from '@/features/calc/store';
@@ -74,6 +75,27 @@ function student(t: CalcTemplate, inst: CalcInstance) {
   };
   return { add, values: () => canvasValues({ flow, chips: chipsOf(inst) }) };
 }
+
+describe('the roadmap', () => {
+  const marks = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { done: true, at: 1 }]));
+  const lessons = GCSE_LESSONS.slice(0, 3);
+  const [a, b, c] = lessons.map((l) => l.id) as [string, string, string];
+
+  it('has every lesson in one section, in the order of the lessons', () => {
+    expect(GCSE_SECTIONS.flatMap((s) => s.skills)).toEqual(GCSE_LESSONS.map((l) => l.skill));
+  });
+
+  it('goes on from the lesson last opened, past finished ones and round to any left out', () => {
+    expect(nextStop(lessons, {}, null)).toBe(0);
+    expect(nextStop(lessons, {}, 'not on this course')).toBe(0);
+    expect(nextStop(lessons, {}, b)).toBe(1);
+    // One of its two questions is not the whole lesson.
+    expect(nextStop(lessons, marks(b), b)).toBe(1);
+    expect(nextStop(lessons, marks(b, `${b}-own`), b)).toBe(2);
+    expect(nextStop(lessons, marks(b, `${b}-own`, c, `${c}-own`), b)).toBe(0);
+    expect(nextStop(lessons, marks(a, `${a}-own`, b, `${b}-own`, c, `${c}-own`), b)).toBe(-1);
+  });
+});
 
 const examples = GCSE_LESSONS.flatMap((l) => l.examples.map((e) => ({ lesson: l, example: e, t: lessonTemplate(e) })));
 

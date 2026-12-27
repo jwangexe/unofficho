@@ -451,3 +451,6 @@ question and adds the words: `idea` (what this type is about) and `say` (what to
 the question's `reference`; `g.<key>` is an Mr the student adds up). Which blocks to add and what to connect is worked out from the
 `reference`, so do not write it in `say`. Leave out numbers that change with the question. `tests/learn.test.ts` follows each
 lesson's steps and checks that they reach the answer.
+
+The roadmap that Learn opens on groups the lessons into `GCSE_SECTIONS`, in the same file. A new lesson must go in one of them, in
+the lessons' own order.

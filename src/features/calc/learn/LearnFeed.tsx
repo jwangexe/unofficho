@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import type { Lesson } from '@/data/learn/types';
 import { skillName, type Course } from '@/data/levels/courses';
-import { LevelChip } from '@/features/level/LevelChip';
 import { Feed, type FeedHandle } from '@/ui/Feed';
 import type { CalcInstance } from '@/engine/template';
 import { tr } from '@/i18n';
@@ -12,24 +12,15 @@ import { useCalcStore } from '../store';
 import { Coach, OnYourOwn } from './Coach';
 import { keptLessons } from './kept';
 import { exampleFor, lessonTemplate, ownQuestion, workedQuestion } from './lessons';
-
-const LESSON_KEY = 'unofficho.lesson';
+import { markIds, readPlace, savePlace, solvedIn } from './place';
 
 const savedLesson = (lessons: readonly Lesson[]) => {
-  let id: string | null = null;
-  try {
-    id = localStorage.getItem(LESSON_KEY);
-  } catch {
-    // Not persisted in private mode; fine.
-  }
+  const id = readPlace();
   return Math.max(
     0,
     lessons.findIndex((l) => l.id === id),
   );
 };
-
-/** What a lesson's two questions are marked as when solved. */
-const markIds = (l: Lesson) => [l.id, `${l.id}-own`] as const;
 
 interface Item {
   lesson: number;
@@ -66,25 +57,36 @@ function dealLesson(lessons: readonly Lesson[], lesson: number, course: Course, 
   return items;
 }
 
-/** A list of lessons to pick from (hidden at full screen), and a feed that runs on from the one picked. */
-export function LearnFeed({ lessons, course, full }: { lessons: readonly Lesson[]; course: Course; full: boolean }) {
+/** The way back to the roadmap and a list of lessons (hidden at full screen), and a feed that runs on from the one picked. */
+export function LearnFeed({
+  lessons,
+  course,
+  full,
+  open,
+  onLesson,
+}: {
+  lessons: readonly Lesson[];
+  course: Course;
+  full: boolean;
+  /** The lesson to start at; without one, the last one opened. */
+  open?: number;
+  /** Told which lesson is on screen when it changes. */
+  onLesson?: (id: string) => void;
+}) {
   // `at` is the lesson on screen; `start` restarts the feed when one is picked.
-  const [at, setAt] = useState(() => savedLesson(lessons));
+  const [at, setAt] = useState(() => open ?? savedLesson(lessons));
   const [start, setStart] = useState(0);
   const marks = usePaperMarks((s) => s.marks);
   const show = useCallback(
     (index: number) => {
       setAt(index);
-      try {
-        localStorage.setItem(LESSON_KEY, lessons[index]!.id);
-      } catch {
-        // Not persisted in private mode; fine.
-      }
+      savePlace(lessons[index]!.id);
+      onLesson?.(lessons[index]!.id);
     },
-    [lessons],
+    [lessons, onLesson],
   );
   const optionName = (l: Lesson, i: number) => {
-    const done = markIds(l).filter((id) => marks[id]?.done).length;
+    const done = solvedIn(l, marks);
     const name = `${i + 1}. ${skillName(l.skill)}`;
     return done === 0 ? name : done === 2 ? `✓ ${name}` : `${tr('{0}/{1} done', done, 2)} · ${name}`;
   };
@@ -111,8 +113,14 @@ export function LearnFeed({ lessons, course, full }: { lessons: readonly Lesson[
   return (
     <>
       <div className={`mx-auto flex w-full max-w-(--w-app) items-center gap-2 px-4 pt-2 ${full ? 'hidden' : ''}`}>
+        <Link
+          to="/learn"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-sm active:opacity-70"
+        >
+          <span aria-hidden>‹</span>
+          {tr('Roadmap')}
+        </Link>
         {picker}
-        <LevelChip />
       </div>
       <div className="min-h-0 flex-1">
         <Lessons key={start} lessons={lessons} course={course} first={at} onLesson={show} />

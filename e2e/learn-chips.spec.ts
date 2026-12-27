@@ -13,7 +13,7 @@ test('a lesson can be switched to Chips, and fits a 320 px phone', async ({ page
   }, USER);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/learn');
-  await page.getByRole('combobox', { name: 'Lesson' }).selectOption({ label: '4. Moles and mass' });
+  await page.getByRole('link', { name: /Moles and mass/ }).click();
   const card = page.getByRole('region', { name: 'Question 1' });
   const blocks = card.getByRole('button', { name: 'Blocks', exact: true });
   await expect(blocks).toHaveAttribute('aria-pressed', 'true');
