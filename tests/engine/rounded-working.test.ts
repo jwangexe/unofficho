@@ -1,13 +1,21 @@
 /** Right working rounded along the way must pass, and a wrong method must not give the right answer by chance. */
 import { describe, expect, it } from 'vitest';
-import { calcTemplateById } from '@/data/templates';
+import { CALC_TEMPLATES, calcTemplateById, CASE_PARTS, PROBLEMS } from '@/data/templates';
 import { PAPER_TASKS } from '@/data/templates/papers';
 import { checkAnswer } from '@/engine/check';
 import { evaluateGraph, type GraphNode } from '@/engine/graph';
 import { add, weightedSum } from '@/engine/ops';
 import { fromSI, qty, type Quantity } from '@/engine/quantity';
 import { parseAnswer, referenceText } from '@/features/review/reviewLogic';
-import { instantiate, roundSig, startingValues, type CalcInstance, type CalcTemplate } from '@/engine/template';
+import {
+  instantiate,
+  relClose,
+  roundSig,
+  startingValues,
+  type CalcInstance,
+  type CalcTemplate,
+  type Misconception,
+} from '@/engine/template';
 
 const deal = (t: CalcTemplate, seed: number) => {
   const r = instantiate(t, seed);
@@ -25,9 +33,47 @@ function follow(inst: CalcInstance, nodes: GraphNode[], answer: string, round = 
   return env[`n.${answer}`]!;
 }
 const right = (t: CalcTemplate, inst: CalcInstance, q: Quantity) => checkAnswer(t, inst, q, []).correct;
-const SEEDS = Array.from({ length: 400 }, (_, i) => i);
+/** A wrong route that has no answer at all with these numbers cannot pass. */
+const slipPasses = (t: CalcTemplate, inst: CalcInstance, m: Misconception) => {
+  const r = evaluateGraph(m.reference, startingValues(inst));
+  const q = r.ok && r.value[`n.${m.answer}`];
+  // With n = 1, leaving n out is not a slip: the working is the same.
+  return !!q && !relClose(q.value, inst.expected.value, 1e-9) && right(t, inst, q);
+};
+const SEEDS = Array.from({ length: 200 }, (_, i) => i);
 
-it('Kc from an equilibrium amount: every step rounded to 3 figures still passes', () => {
+const TEMPLATES = new Map([...CALC_TEMPLATES, ...PROBLEMS, ...CASE_PARTS].map((t) => [t.id, t]));
+/** Rounding totals of exact data, or a correction of a few kJ in thousands, is the mistake these questions are about. */
+const NEEDS_MORE_FIGURES = new Set(['calc-dh-du', 'calc-gc-bond-ammonia', 'calc-gc-isotopes-two', 'calc-gc-isotopes-three']);
+
+describe('every question, over 40 deals', () => {
+  it('takes right working with every step rounded to 3 figures', () => {
+    const refused: string[] = [];
+    for (const t of TEMPLATES.values()) {
+      if (NEEDS_MORE_FIGURES.has(t.id)) continue;
+      // A pH counts its decimal places: 8.94, not 8.9.
+      const ph = /^p[HKO]/.test(t.answer.label);
+      const round = (x: number) => (ph && x > 1 && x < 14 ? Number(x.toFixed(2)) : roundSig(x, 3));
+      for (const s of SEEDS.slice(0, 40)) {
+        const inst = deal(t, s);
+        if (!right(t, inst, follow(inst, t.reference, t.answer.node, round))) refused.push(`${t.id} ${s}`);
+      }
+    }
+    expect(refused).toEqual([]);
+  }, 60_000);
+
+  it('never lets a wrong method give the right answer by chance', () => {
+    const passed: string[] = [];
+    for (const t of TEMPLATES.values())
+      for (const s of SEEDS.slice(0, 40)) {
+        const inst = deal(t, s);
+        if (t.misconceptions?.some((m) => slipPasses(t, inst, m))) passed.push(`${t.id} ${s}`);
+      }
+    expect(passed).toEqual([]);
+  }, 60_000);
+});
+
+it('Kc from an equilibrium amount: right working rounded to 3 figures passes in every deal', () => {
   const t = calcTemplateById.get('calc-al-kc-from-initial')!;
   const refused = SEEDS.filter((s) => {
     const inst = deal(t, s);
@@ -40,16 +86,32 @@ it('Kc from an equilibrium amount: every step rounded to 3 figures still passes'
   expect(refused).toEqual([]);
 });
 
-describe('a slip never gives the right answer', () => {
-  for (const id of ['calc-al-kc-from-initial', 'calc-al-back-titration', 'calc-gc-yield'])
+describe('the questions where a slip used to give the right answer, over 200 deals', () => {
+  for (const id of [
+    'calc-al-kc-from-initial',
+    'calc-al-back-titration',
+    'calc-gc-yield',
+    'calc-first-order-remaining',
+    'calc-al-empirical-formula',
+    'calc-r2-edta-back-titration',
+    'ms-lindemann-pressure',
+  ])
     it(id, () => {
-      const t = calcTemplateById.get(id)!;
+      const t = TEMPLATES.get(id)!;
       const passed = SEEDS.filter((s) => {
         const inst = deal(t, s);
-        return t.misconceptions!.some((m) => right(t, inst, follow(inst, m.reference, m.answer)));
+        return t.misconceptions!.some((m) => slipPasses(t, inst, m));
       });
       expect(passed).toEqual([]);
     });
+});
+
+it('steady state is only asked for where the intermediate stays scarce', () => {
+  const t = calcTemplateById.get('calc-ssa-keff')!;
+  for (const s of SEEDS) {
+    const v = Object.fromEntries(deal(t, s).givens.map((g) => [g.key, g.q.value]));
+    expect(v.k1! / (v.km1! + v.k2!), `${s}`).toBeLessThan(0.1);
+  }
 });
 
 it('1992 task 5.6 takes the answer to two figures that its explanation gives', () => {

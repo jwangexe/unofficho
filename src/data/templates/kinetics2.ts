@@ -18,8 +18,8 @@ export const kineticsTemplates2: CalcTemplate[] = [
       { key: 'km1', label: 'k₋₁', from: 'p.km1' },
       { key: 'k2', label: 'k₂', from: 'n.k2', sig: 2 },
     ],
-    // With k₂ = k₋₁, both slips below give the same answer.
-    constraint: (v) => Math.abs(v.k2! / v.km1! - 1) > 0.05,
+    // With k₂ = k₋₁, both slips below give the same answer. Steady state needs I to stay scarce: k₁ ≪ k₋₁ + k₂.
+    constraint: (v) => Math.abs(v.k2! / v.km1! - 1) > 0.05 && v.k1! < 0.1 * (v.km1! + v.k2!),
     // Derived, not looked up: steady state on I gives k_eff = k₁k₂/(k₋₁ + k₂).
     reference: [
       { id: 'k12', label: 'k₁k₂', op: 'mul', inputs: ['g.k1', 'g.k2'] },

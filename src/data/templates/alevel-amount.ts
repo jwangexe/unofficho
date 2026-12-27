@@ -488,10 +488,10 @@ export const alevelAmountTemplates: CalcTemplate[] = [
       { key: 'mH', label: 'm(H)', from: 'n.mH', unit: 'g', sig: 3 },
       { key: 'mO', label: 'm(O)', from: 'n.mO', unit: 'g', sig: 3 },
     ],
-    // A plausible compound: at least one H per C (like phenol), and no more than a saturated CxH(2x+2)O.
+    // Not as many H as C, or counting the carbon would pass. A plausible compound: at least one H per C (like phenol), and no more than a saturated CxH(2x+2)O.
     constraint: (v) => {
       const x = v.mC! / 12 / (v.mO! / 16);
-      return v.answer! >= x - 0.2 && v.answer! <= 2 * x + 2.2;
+      return Math.abs(v.answer! - x) > 0.5 && v.answer! >= x - 0.2 && v.answer! <= 2 * x + 2.2;
     },
     reference: [
       { id: 'nC', label: 'n(C)', formula: 'moles-mass', solveFor: 'n', inputs: { m: 'g.mC', M: 'g.MC' } },

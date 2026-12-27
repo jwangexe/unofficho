@@ -109,12 +109,18 @@ export const thermoTemplates: CalcTemplate[] = [
       { key: 'T', label: 'T', from: 'p.T' },
     ],
     // K between 10⁻⁸ and 10⁸: beyond that the numbers stop meaning much (and flagged as outliers in review).
-    constraint: (v) => v.answer! > 1e-8 && v.answer! < 1e8 && Math.abs(Math.log(v.answer!)) > 0.5,
+    // ΔG° under 100 kJ/mol: above that, 3 figures leave out the tenths, and K moves by up to 10%.
+    constraint: (v) => {
+      const lnK = Math.abs(Math.log(v.answer!));
+      return v.answer! > 1e-8 && v.answer! < 1e8 && lnK > 0.5 && lnK * 8.314 * v.T! < 1e5;
+    },
     reference: [
       { id: 'dG', formula: 'gibbs', solveFor: 'dG', inputs: { dH: 'g.dH', dS: 'g.dS', T: 'g.T' } },
       { id: 'K', formula: 'gibbs-k', solveFor: 'K', inputs: { dG0: 'n.dG', T: 'g.T' } },
     ],
     answer: { node: 'K', label: 'K', unit: '1' },
+    // K = exp(−ΔG°/RT) magnifies rounding: a ΔG° to 3 figures moves K by 2%.
+    tolerance: 0.03,
     wordings: [
       'For a reaction, $\\Delta H^\\circ = {dH}$ and $\\Delta S^\\circ = {dS}$. Calculate $K$ at {T}, assuming both are independent of temperature.',
       'Estimate the equilibrium constant at {T} for a reaction with $\\Delta H^\\circ = {dH}$ and $\\Delta S^\\circ = {dS}$.',

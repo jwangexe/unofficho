@@ -219,7 +219,8 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       { id: 'E', label: 'E° overall (3e⁻)', formula: 'gibbs-emf', solveFor: 'E0', inputs: { dG0: 'n.g', n: '#3' } },
     ],
     answer: { node: 'E', label: 'E°(MnO₄⁻/MnO₂)', unit: 'V' },
-    tolerance: { abs: 0.005 },
+    // Gibbs energies to 3 figures move E° by up to 0.008 V.
+    tolerance: { abs: 0.01 },
     misconceptions: [
       {
         reference: [
@@ -272,6 +273,8 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       { id: 'K', label: 'K', formula: 'gibbs-k', solveFor: 'K', inputs: { dG0: 'n.g', T: 'g.T' } },
     ],
     answer: { node: 'K', label: 'K', unit: '1' },
+    // K = exp(−ΔG°/RT) magnifies rounding: a ΔG° to 3 figures moves K by 2%.
+    tolerance: 0.03,
     misconceptions: [
       {
         reference: [
@@ -356,7 +359,8 @@ export const ukcho2Batch1Templates: CalcTemplate[] = [
       { key: 'cZn', label: 'c(Zn²⁺)', from: 'p.cZn' },
       { key: 'VZn', label: 'titre of Zn²⁺', from: 'n.VZn', unit: 'cm3', decimals: 2 },
     ],
-    constraint: (v) => v.VZn! > 5e-6 && v.VZn! < 45e-6,
+    // At 25 cm³ as much EDTA is left over as reacted, and the slip below gives the right answer.
+    constraint: (v) => v.VZn! > 5e-6 && v.VZn! < 45e-6 && Math.abs(v.VZn! / 25e-6 - 1) > 0.05,
     reference: [
       { id: 'nE', label: 'n(EDTA) added', formula: 'concentration', solveFor: 'n', inputs: { c: 'g.cE', V: 'g.VE' } },
       { id: 'nX', label: 'n(EDTA) left = n(Zn²⁺)', formula: 'concentration', solveFor: 'n', inputs: { c: 'g.cZn', V: 'g.VZn' } },

@@ -76,6 +76,8 @@ export const problems: CalcTemplate[] = [
       { key: 'p', label: 'p', from: 'p.p' },
       { key: 'T', label: 'T', from: 'p.T' },
     ],
+    // Near the high-pressure limit, its simpler expression gives the right answer too.
+    constraint: (v) => v.k2! / ((v.km1! * v.p!) / (8.314 * v.T!)) > 0.05,
     reference: [
       { id: 'RT', label: 'RT', op: 'mul', inputs: ['c.R', 'g.T'] },
       { id: 'M', label: '[M]', op: 'div', inputs: ['g.p', 'n.RT'] },
@@ -87,6 +89,8 @@ export const problems: CalcTemplate[] = [
       { id: 'thalf', formula: 'half-life-first', solveFor: 'thalf', inputs: { k: 'n.kuni' } },
     ],
     answer: { node: 'thalf', label: 't½', unit: 's' },
+    // Eight steps: rounding each to 3 figures can add up to just over 1%.
+    tolerance: 0.02,
     misconceptions: [
       {
         reference: [
@@ -136,6 +140,8 @@ export const problems: CalcTemplate[] = [
       { id: 'K', formula: 'gibbs-k', solveFor: 'K', inputs: { dG0: 'n.dG', T: 'g.T' } },
     ],
     answer: { node: 'K', label: 'K', unit: '1' },
+    // K = exp(−ΔG°/RT) magnifies rounding: ΔS° and ΔG° to 3 figures move K by up to 4%.
+    tolerance: 0.05,
     misconceptions: [
       {
         reference: [

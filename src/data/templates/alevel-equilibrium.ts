@@ -293,6 +293,8 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
       { id: 'K', label: 'Kp = p(NO₂)² / p(N₂O₄)', formula: 'kp', solveFor: 'K', inputs: { nu1: '#-1', X1: 'n.p1', nu2: '#2', X2: 'n.p2' } },
     ],
     answer: { node: 'K', label: 'Kp', unit: 'kPa' },
+    // Four rounded steps, one of them squared.
+    tolerance: 0.02,
     misconceptions: [
       {
         reference: [

@@ -23,7 +23,7 @@ export const MECHANISMS: readonly Mechanism[] = [
       { ss: [], pe: [0] },
     ],
     explanation:
-      'Steady state on I gives k₁k₂[A]/(k₋₁ + k₂), with no assumption about which step is faster. Pre-equilibrium is its limit when k₋₁ ≫ k₂; the opposite limit, k₂ ≫ k₋₁, makes step 1 rate-determining.',
+      'Steady state on I gives k₁k₂[A]/(k₋₁ + k₂), whichever of k₋₁ and k₂ is larger. It needs k₁ to be small beside k₋₁ + k₂, so that I stays scarce. Pre-equilibrium is its limit when k₋₁ ≫ k₂; the opposite limit, k₂ ≫ k₋₁, makes step 1 rate-determining.',
     levels: ['ukcho2', 'icho'],
     reviewed: false,
   },
