@@ -16,6 +16,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4',
+    date: '2026-12-27',
+    title: 'Learn and past papers',
+    text: 'Step-by-step lessons for every type of GCSE calculation, and calculations from past IChO papers.',
+    items: [
+      'Past papers are at IChO level: 1968 to 2013, and 2019 to 2023.',
+      'Progress has a GCSE map of what you know and what to work on next.',
+      'A wrong GCSE answer now says what kind of mistake it was.',
+      'Every calculation has a periodic table.',
+      'Conversions, a new Reagents mode for A-Level.',
+      'The app is also in Chinese, French and Spanish.',
+      'Teachers can print GCSE worksheets, with answers.',
+      'Blocks can be joined from the keyboard.',
+      'Fairer marking when you round your working to 3 figures.',
+    ],
+  },
+  {
     version: '1.3',
     date: '2026-12-22',
     title: 'GCSE',
