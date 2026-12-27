@@ -938,5 +938,10 @@
   "Review questions": "Relire des questions",
   "Too many requests from your network. Try again in an hour.": "Trop de demandes depuis ton réseau. Réessaie dans une heure.",
   "Something went wrong on the server.": "Une erreur s’est produite sur le serveur.",
-  "Your name (shown to the author with your reviews)": "Ton nom (montré à l’auteur avec tes relectures)"
+  "Your name (shown to the author with your reviews)": "Ton nom (montré à l’auteur avec tes relectures)",
+  "Later lessons build on earlier ones, but you can start anywhere.": "Les leçons suivantes s’appuient sur les premières, mais tu peux commencer où tu veux.",
+  "{0} of {1} lessons done": "{0} leçons terminées sur {1}",
+  "Start here": "Commence ici",
+  "Continue": "Continuer",
+  "Roadmap": "Parcours"
 }

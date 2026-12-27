@@ -938,5 +938,10 @@
   "Review questions": "審核題目",
   "Too many requests from your network. Try again in an hour.": "你的網路請求過多。請一小時後再試。",
   "Something went wrong on the server.": "伺服器發生錯誤。",
-  "Your name (shown to the author with your reviews)": "你的名字（作者會在你的審核意見中看到）"
+  "Your name (shown to the author with your reviews)": "你的名字（作者會在你的審核意見中看到）",
+  "Later lessons build on earlier ones, but you can start anywhere.": "後面的課程以前面的為基礎，但你可以從任何一課開始。",
+  "{0} of {1} lessons done": "已完成 {0} 課，共 {1} 課",
+  "Start here": "從這裡開始",
+  "Continue": "繼續",
+  "Roadmap": "路線圖"
 }

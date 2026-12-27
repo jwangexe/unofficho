@@ -1,3 +1,4 @@
+import type { GcseSkill } from '../levels/courses';
 import type { Lesson } from './types';
 
 /**
@@ -391,4 +392,17 @@ export const GCSE_LESSONS: readonly Lesson[] = [
     ],
     reviewed: false,
   },
+];
+
+/** The parts of the roadmap, in order. Between them they hold every lesson once, in the lessons' own order. */
+export const GCSE_SECTIONS: readonly { name: string; skills: readonly GcseSkill[] }[] = [
+  {
+    name: 'Formulas and moles',
+    skills: ['formula-mass', 'isotopes', 'percentage-by-mass', 'moles-mass', 'particles', 'empirical', 'molecular'],
+  },
+  { name: 'Reacting amounts', skills: ['reacting-masses', 'limiting', 'balancing'] },
+  { name: 'Solutions and gases', skills: ['conc-mass', 'conc-mol', 'titration', 'gas-volume'] },
+  { name: 'Yield and atom economy', skills: ['yield', 'atom-economy'] },
+  { name: 'Energy and rates', skills: ['bond-energies', 'mean-rate', 'rate-from-time'] },
+  { name: 'Practical calculations', skills: ['rf', 'heat', 'molar-enthalpy', 'water', 'purity', 'solubility'] },
 ];

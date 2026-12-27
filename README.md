@@ -61,6 +61,7 @@ There are 10 classic mechanisms, including Lindemann, Michaelis–Menten, compet
 
 ### Learn
 Lessons for each type of GCSE calculation (`src/features/calc/learn/`): Rad gives the steps while the student builds the answer in Blocks, then they do one like it alone.
+The tab opens on a roadmap of the lessons, in sections, showing what is done and where to go on.
 
 ### Reagents
 - **Conversions** (A-Level): choose the reagents and conditions that turn one organic compound into another.

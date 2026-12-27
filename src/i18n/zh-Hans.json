@@ -938,5 +938,10 @@
   "Review questions": "审核题目",
   "Too many requests from your network. Try again in an hour.": "你的网络请求过多。请一小时后再试。",
   "Something went wrong on the server.": "服务器出了点问题。",
-  "Your name (shown to the author with your reviews)": "你的名字（作者会在你的审核意见中看到）"
+  "Your name (shown to the author with your reviews)": "你的名字（作者会在你的审核意见中看到）",
+  "Later lessons build on earlier ones, but you can start anywhere.": "后面的课程以前面的为基础，但你可以从任何一课开始。",
+  "{0} of {1} lessons done": "已完成 {0} 课，共 {1} 课",
+  "Start here": "从这里开始",
+  "Continue": "继续",
+  "Roadmap": "路线图"
 }
