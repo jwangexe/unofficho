@@ -158,8 +158,14 @@ export const alevelEquilibriumTemplates: CalcTemplate[] = [
       { key: 'x', label: 'n(HI) at equilibrium', from: 'n.x', unit: 'mol', sig: 3 },
       { key: 'V', label: 'V', from: 'p.V' },
     ],
-    // With one reactant nearly used up, rounding n(HI) would change Kc a lot.
-    constraint: (v) => v.x! / 2 < 0.95 * Math.min(v.a!, v.b!) && v.answer! > 30 && v.answer! < 70,
+    // With one reactant nearly used up, rounding n(HI) would change Kc a lot. Nor may taking away all of n(HI) give Kc too.
+    constraint: (v) =>
+      v.x! / 2 < 0.9 * Math.min(v.a!, v.b!) &&
+      v.answer! > 30 &&
+      v.answer! < 70 &&
+      Math.abs(v.x! ** 2 / ((v.a! - v.x!) * (v.b! - v.x!)) / v.answer! - 1) > 0.05,
+    // Halving n(HI) and subtracting loses figures: right working to 3 figures can end 2 to 3% away.
+    tolerance: 0.03,
     reference: [
       { id: 'used', label: 'H₂ (and I₂) used = ½ n(HI)', op: 'scale', inputs: ['g.x'], coef: 0.5 },
       { id: 'nH', label: 'n(H₂) at equilibrium', op: 'sub', inputs: ['g.a', 'n.used'] },

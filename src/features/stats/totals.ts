@@ -1,6 +1,6 @@
 /** The owner's totals: fetched with the owner's password, and the last ones kept on this device. Shared by /stats and /demo. */
 
-const TOKEN_KEY = 'unofficho.inboxToken';
+import { keepOwnerPassword, LAST_STATS_KEY } from '@/features/account/ownerPassword';
 
 export interface Stats {
   generatedAt: number;
@@ -22,19 +22,10 @@ export interface Stats {
 export const n = (v: number) => v.toLocaleString('en-GB');
 export const hours = (minutes: number) => (minutes < 120 ? `${n(minutes)} min` : `${n(Math.round(minutes / 6) / 10)} h`);
 
-export const readToken = () => {
-  try {
-    return localStorage.getItem(TOKEN_KEY) ?? '';
-  } catch {
-    return '';
-  }
-};
-
-/** The last totals seen here. Change the key if `Stats` changes shape, so that old ones are not shown. */
-const LAST_KEY = 'unofficho.stats.3';
+/** The last totals seen here. */
 export const readLast = (): Stats | null => {
   try {
-    return JSON.parse(localStorage.getItem(LAST_KEY) ?? 'null') as Stats | null;
+    return JSON.parse(localStorage.getItem(LAST_STATS_KEY) ?? 'null') as Stats | null;
   } catch {
     return null;
   }
@@ -46,9 +37,9 @@ export async function fetchStats(token: string): Promise<{ ok: true; stats: Stat
     const res = await fetch('/api/admin/stats', { headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) {
       const stats = (await res.json()) as Stats;
+      if (token) keepOwnerPassword(token);
       try {
-        if (token) localStorage.setItem(TOKEN_KEY, token);
-        localStorage.setItem(LAST_KEY, JSON.stringify(stats));
+        localStorage.setItem(LAST_STATS_KEY, JSON.stringify(stats));
       } catch {
         // Kept for this visit only.
       }
@@ -56,7 +47,7 @@ export async function fetchStats(token: string): Promise<{ ok: true; stats: Stat
     }
     if (res.status === 401) {
       try {
-        localStorage.removeItem(LAST_KEY);
+        localStorage.removeItem(LAST_STATS_KEY);
       } catch {
         // Nothing was kept.
       }

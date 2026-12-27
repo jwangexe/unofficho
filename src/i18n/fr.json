@@ -936,5 +936,7 @@
   "Arrow removed.": "Flèche enlevée.",
   "No gap can take this yet. Add a block first.": "Aucune case ne peut encore le recevoir. Ajoute d’abord un bloc.",
   "Review questions": "Relire des questions",
-  "Too many requests from your network. Try again in an hour.": "Trop de demandes depuis ton réseau. Réessaie dans une heure."
+  "Too many requests from your network. Try again in an hour.": "Trop de demandes depuis ton réseau. Réessaie dans une heure.",
+  "Something went wrong on the server.": "Une erreur s’est produite sur le serveur.",
+  "Your name (shown to the author with your reviews)": "Ton nom (montré à l’auteur avec tes relectures)"
 }

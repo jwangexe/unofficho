@@ -283,6 +283,7 @@ function Canvas({ cardKey, mech, choice, seed, onFinish, problem }: Parameters<t
 
   const wiring = {
     paneRef,
+    has: (id: string) => st.nodes.some((n) => n.id === id),
     last: st.nodes.find((n) => n.block.kind === 'rate')?.id,
     // Any gap an arrow could be dragged to, whether or not it belongs there: only Check says that.
     canConnect: (source: string, target: string, gap: string) =>

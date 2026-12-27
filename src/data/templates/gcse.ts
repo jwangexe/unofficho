@@ -1414,6 +1414,8 @@ export const gcseTemplates: CalcTemplate[] = [
     ],
     reference: [{ id: 'Y', formula: 'percentage-yield', solveFor: 'Y', inputs: { act: 'g.act', theo: 'g.theo' } }],
     answer: { node: 'Y', label: 'percentage yield', unit: '%' },
+    // At a yield of 50%, the percentage lost is the same number.
+    constraint: (v) => Math.abs(v.act! / v.theo! - 0.5) > 0.01,
     misconceptions: [
       {
         reference: [

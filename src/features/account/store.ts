@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { api, type User } from './api';
 import { clearLocalProgress, adoptLocalProgress, saveEverything, syncNow } from './sync';
+import { forgetOwner } from './ownerPassword';
 import { clearUsage, flushUsage } from './usage';
 import { tr } from '@/i18n';
 
@@ -44,6 +45,15 @@ export function setSignOutDue(due: boolean) {
   } catch {
     // Private mode: nothing is kept.
   }
+}
+
+/** False if the server could not be told. */
+async function endSession(): Promise<boolean> {
+  const { status } = await api('POST', '/api/auth/logout');
+  // 401: that session had already ended.
+  if (status !== 200 && status !== 401) return false;
+  setSignOutDue(false);
+  return true;
 }
 
 interface AccountState {
@@ -95,25 +105,23 @@ export const useAccount = create<AccountState>((set, get) => ({
     const [saved] = await Promise.all([saveEverything(), flushUsage()]);
     if (!saved && !anyway) return false;
     setSignOutDue(true);
-    await get().finishSignOut();
+    // Sent whether or not the device could note that it is due.
+    await endSession();
     clearUsage();
+    forgetOwner();
     await clearLocalProgress();
     writeCache(null);
     set({ user: null });
     return true;
   },
   finishSignOut: async () => {
-    if (!signOutDue()) return true;
-    const { status } = await api('POST', '/api/auth/logout');
-    // 401: that session had already ended.
-    if (status !== 200 && status !== 401) return false;
-    setSignOutDue(false);
-    return true;
+    return !signOutDue() || endSession();
   },
   deleteAccount: async () => {
     const r = await api('DELETE', '/api/auth/me');
     if (r.status !== 200) return r.error ?? tr('Could not reach UnoffIChO. Check your connection and try again.');
     clearUsage();
+    forgetOwner();
     await clearLocalProgress();
     writeCache(null);
     set({ user: null });

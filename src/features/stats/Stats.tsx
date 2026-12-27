@@ -3,6 +3,7 @@
  * practise. Totals only: the Worker never sends names or emails (worker/stats.ts). For an admin account, or with the same password as /inbox.
  * The last totals are kept on the device, so the page opens at once and updates itself.
  */
+import { readOwnerPassword } from '@/features/account/ownerPassword';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { LEVELS } from '@/data/levels';
 import type { LevelId } from '@/data/levels/types';
@@ -10,7 +11,7 @@ import { useAccount } from '@/features/account/store';
 import { countryName } from '@/features/account/countries';
 import { Page } from '@/ui/Page';
 import { Tile } from './Tile';
-import { fetchStats, hours, n, readLast, readToken, type Stats } from './totals';
+import { fetchStats, hours, n, readLast, type Stats } from './totals';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 
 const SECTION_NAMES: Record<string, string> = { calc: 'Calculations', reagents: 'Reagents', book: 'Book' };
@@ -34,7 +35,7 @@ export default function StatsPage() {
   useDocumentTitle('Stats');
   const admin = useAccount((s) => !!s.user?.admin);
   const [state, setState] = useState<State>(() => {
-    const last = readToken() || admin ? readLast() : null;
+    const last = readOwnerPassword() || admin ? readLast() : null;
     return last ? { kind: 'ready', stats: last, updating: true, error: '' } : { kind: 'loading' };
   });
 
@@ -60,7 +61,7 @@ export default function StatsPage() {
   );
 
   useEffect(() => {
-    void load(readToken());
+    void load(readOwnerPassword());
   }, [load]);
 
   return (
@@ -68,7 +69,7 @@ export default function StatsPage() {
       {state.kind === 'loading' && <p className="text-muted">Counting…</p>}
       {state.kind === 'locked' && <Gate error={state.error} onSubmit={load} />}
       {state.kind === 'ready' && (
-        <Report stats={state.stats} updating={state.updating} error={state.error} onRefresh={() => void load(readToken())} />
+        <Report stats={state.stats} updating={state.updating} error={state.error} onRefresh={() => void load(readOwnerPassword())} />
       )}
     </Page>
   );

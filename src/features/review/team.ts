@@ -3,17 +3,8 @@ import { createContext } from 'react';
 import { create } from 'zustand';
 import type { LevelId } from '@/data/levels/types';
 import { OFFLINE, type User } from '@/features/account/api';
+import { readOwnerPassword } from '@/features/account/ownerPassword';
 import type { QueueItem, ReviewNote, TeamReview } from './reviewLogic';
-
-export const TOKEN_KEY = 'unofficho.inboxToken';
-/** The owner's password, if this device has it. An admin account works without. */
-export const readToken = () => {
-  try {
-    return localStorage.getItem(TOKEN_KEY) ?? '';
-  } catch {
-    return '';
-  }
-};
 
 export interface Person {
   email: string;
@@ -25,7 +16,7 @@ type Result<T> = { data: T; error: null } | { data: null; error: string };
 
 /** With the owner's password if this device has it, and always with the account's cookie. */
 async function send<T>(method: string, path: string, body?: unknown): Promise<Result<T>> {
-  const token = readToken();
+  const token = readOwnerPassword();
   try {
     const res = await fetch(path, {
       method,

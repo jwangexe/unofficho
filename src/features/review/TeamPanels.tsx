@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { LEVELS } from '@/data/levels';
 import { LEVEL_IDS, type LevelId } from '@/data/levels/types';
+import { forgetOwnerPassword } from '@/features/account/ownerPassword';
 import { useAccount } from '@/features/account/store';
 import type { TeamReview } from './reviewLogic';
 import { claimAdmin, loadPeople, setPerson, useTeam, type Person } from './team';
@@ -10,6 +11,7 @@ const btn = 'min-h-11 rounded-xl bg-surface-2 px-3 text-sm disabled:opacity-40';
 const levelNames = (levels: readonly LevelId[]) => levels.map((l) => LEVELS[l]?.name ?? l).join(', ');
 
 function ReviewList({
+  onRemove,
   reviews,
   remove,
   label,
@@ -19,6 +21,7 @@ function ReviewList({
   remove: string;
   label: string;
   onOpen: (key: string) => void;
+  onRemove?: () => void;
 }) {
   return (
     <ul className="mt-2 space-y-1 text-sm" aria-label={label}>
@@ -42,7 +45,10 @@ function ReviewList({
           </div>
           <button
             type="button"
-            onClick={() => void useTeam.getState().remove(r.id)}
+            onClick={() => {
+              onRemove?.();
+              void useTeam.getState().remove(r.id);
+            }}
             aria-label={`${remove} the review of ${r.title}`}
             className="min-h-11 min-w-11 shrink-0 text-muted"
           >
@@ -55,7 +61,7 @@ function ReviewList({
 }
 
 /** A reviewer's own verdicts. Removing one puts its question back in the queue. */
-export function MyReviews({ onOpen }: { onOpen: (key: string) => void }) {
+export function MyReviews({ onOpen, onRemove }: { onOpen: (key: string) => void; onRemove: () => void }) {
   const { reviews, error } = useTeam();
   if (!reviews) return null;
   return (
@@ -67,7 +73,7 @@ export function MyReviews({ onOpen }: { onOpen: (key: string) => void }) {
           {error}
         </p>
       )}
-      <ReviewList reviews={reviews} remove="Remove" label="Your verdicts" onOpen={onOpen} />
+      <ReviewList reviews={reviews} remove="Remove" label="Your verdicts" onOpen={onOpen} onRemove={onRemove} />
     </section>
   );
 }
@@ -91,7 +97,11 @@ export function ClaimAdmin() {
             className="mt-3 min-h-11 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink"
             onClick={async () => {
               const r = await claimAdmin();
-              if (r.data) useAccount.getState().update(r.data.user);
+              if (r.data) {
+                useAccount.getState().update(r.data.user);
+                // The account opens these pages now, and is signed out of; a password left here would not be.
+                forgetOwnerPassword();
+              }
               setError(r.error);
             }}
           >

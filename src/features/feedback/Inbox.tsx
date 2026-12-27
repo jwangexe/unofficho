@@ -4,25 +4,16 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { SUGGESTION_KIND_LABEL, SUGGESTION_KINDS, type SuggestionKind } from '../../../worker/suggestions';
+import { forgetOwnerPassword, keepOwnerPassword, readOwnerPassword } from '@/features/account/ownerPassword';
 import { useAccount } from '@/features/account/store';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { toCsv, type Row } from './csv';
 
-const TOKEN_KEY = 'unofficho.inboxToken';
-
-const readToken = () => {
-  try {
-    return localStorage.getItem(TOKEN_KEY) ?? '';
-  } catch {
-    return '';
-  }
-};
-
 export default function Inbox() {
   useDocumentTitle('Suggestions inbox');
   const admin = useAccount((s) => !!s.user?.admin);
-  const [token, setToken] = useState(readToken);
+  const [token, setToken] = useState(readOwnerPassword);
   const [draft, setDraft] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState('');
@@ -50,19 +41,11 @@ export default function Inbox() {
   }, [token, admin, load]);
 
   const signIn = () => {
-    try {
-      localStorage.setItem(TOKEN_KEY, draft);
-    } catch {
-      // Kept for this visit only.
-    }
+    keepOwnerPassword(draft);
     setToken(draft);
   };
   const signOut = () => {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // Nothing stored.
-    }
+    forgetOwnerPassword();
     setToken('');
     setRows(null);
   };

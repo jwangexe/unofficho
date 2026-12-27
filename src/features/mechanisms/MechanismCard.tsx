@@ -15,40 +15,20 @@ import { canvasSupported } from './canvas/model';
 import { MechanismDerive } from './MechanismDerive';
 import { MechanismExplorer } from './MechanismExplorer';
 import { MechanismScheme } from './MechanismScheme';
+import { useMechStyle } from './style';
 import { rich, tr } from '@/i18n';
 
-type Style = 'pick' | 'derive';
-const STYLE_KEY = 'unofficho.mechStyle';
-const readStyle = (): Style => {
-  try {
-    return localStorage.getItem(STYLE_KEY) === 'pick' ? 'pick' : 'derive';
-  } catch {
-    return 'derive';
-  }
-};
-
-/** Answers per card (kept outside the cards so they survive scrolling off-screen), plus the preferred style. */
+/** Answers per card (kept outside the cards so they survive scrolling off-screen). */
 const usePicks = create<{
   picks: Record<string, number>;
   derived: Record<string, boolean>;
-  style: Style;
   pick: (key: string, i: number) => void;
   finishDerive: (key: string) => void;
-  setStyle: (s: Style) => void;
 }>((set) => ({
   picks: {},
   derived: {},
-  style: readStyle(),
   pick: (key, i) => set((s) => ({ picks: { ...s.picks, [key]: i } })),
   finishDerive: (key) => set((s) => ({ derived: { ...s.derived, [key]: true } })),
-  setStyle: (style) => {
-    try {
-      localStorage.setItem(STYLE_KEY, style);
-    } catch {
-      // Not persisted in private mode; fine.
-    }
-    set({ style });
-  },
 }));
 
 export interface MechanismItem {
@@ -65,7 +45,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
   const options = useMemo(() => challengeOptions(mech, choice, rng(item.seed)) ?? [], [mech, choice, item.seed]);
   const picked = usePicks((s) => s.picks[key]);
   const derived = usePicks((s) => !!s.derived[key]);
-  const style = usePicks((s) => s.style);
+  const style = useMechStyle((s) => s.style);
   const blocks = useCalcView((s) => s.view) === 'blocks';
   const setView = useCalcView((s) => s.setView);
   const done = picked !== undefined || derived;
@@ -129,7 +109,7 @@ export function MechanismCard({ item, onNext }: { item: MechanismItem; onNext: (
             type="button"
             aria-pressed={style === s}
             disabled={picked !== undefined || derived}
-            onClick={() => usePicks.getState().setStyle(s)}
+            onClick={() => useMechStyle.getState().setStyle(s)}
             className={`min-h-11 rounded-lg text-sm font-medium disabled:opacity-60 ${style === s ? 'bg-accent text-accent-ink' : 'text-muted'}`}
           >
             {s === 'derive' ? tr('Derive it') : tr('Pick the rate law')}

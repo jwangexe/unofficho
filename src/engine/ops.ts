@@ -40,7 +40,8 @@ export function add(x: Quantity, y: Quantity): Result<Quantity> {
   if (a.kind === 'abs-temp' && b.kind === 'abs-temp') {
     return fail('kind', tr('Adding two absolute temperatures is meaningless. Did you mean to subtract?'));
   }
-  const kind = a.kind === 'abs-temp' || b.kind === 'abs-temp' ? 'abs-temp' : (a.kind ?? b.kind) && 'delta-temp';
+  // An unknown (ΔH/ΔS, say) plus a change may be either.
+  const kind = a.kind === 'abs-temp' || b.kind === 'abs-temp' ? 'abs-temp' : a.kind && b.kind;
   return make(a.value + b.value, a.dim, addUnit(a), kind);
 }
 
@@ -155,7 +156,8 @@ export function weightedSum(given: readonly { coef: number; q: Quantity }[]): Re
     if (t.q.kind === 'abs-temp') return fail('kind', tr('Absolute temperatures cannot be summed'));
   }
   const value = terms.reduce((s, t) => s + t.coef * t.q.value, 0);
-  return make(value, first.q.dim, addUnit(first.q), terms.find((t) => t.q.kind)?.q.kind);
+  const kind = terms.every((t) => t.q.kind === 'delta-temp') ? 'delta-temp' : undefined;
+  return make(value, first.q.dim, addUnit(first.q), kind);
 }
 
 /** Multiply by a stoichiometric coefficient (or any pure number). */

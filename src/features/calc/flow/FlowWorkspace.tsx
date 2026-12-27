@@ -465,6 +465,7 @@ function Canvas({
   const wire = (c: Connection) => setEdges((es) => addEdge({ ...c, ...EDGE_DEFAULTS }, intoFreeGap(es, c)));
   const wiring = {
     paneRef,
+    has: (id: string) => nodes.some((n) => n.id === id),
     last: ANSWER,
     canConnect: (source: string, target: string, gap: string) =>
       isValidConnection({ source, target, sourceHandle: 'out', targetHandle: gap }) &&
