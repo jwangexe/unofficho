@@ -2511,3 +2511,16 @@ test('no fireworks for a device that asks for less motion, nor after New Year', 
   await expect(page.getByRole('button', { name: /fireworks/ })).toHaveCount(0);
   await expect(page.locator('canvas[data-fireworks]')).toHaveCount(0);
 });
+
+test('fireworks start and stop at midnight on a homepage left open', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-30T23:59:00') });
+  await page.goto('/');
+  await appStarted(page);
+  const fireworks = page.locator('canvas[data-fireworks]');
+  await expect(fireworks).toHaveCount(0);
+  await page.clock.fastForward('02:00');
+  await expect(fireworks).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'New Year message' })).toBeVisible();
+  await page.clock.fastForward(3 * 86_400_000);
+  await expect(fireworks).toHaveCount(0);
+});

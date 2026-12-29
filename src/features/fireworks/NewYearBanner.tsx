@@ -1,6 +1,7 @@
 import { tr } from '@/i18n';
 import { newYear, yearComing } from './season';
 import { useFireworks } from './store';
+import { useToday } from './useToday';
 
 const TILES = [
   ['10', 'Ne', 'Neon', '-rotate-6'],
@@ -10,6 +11,7 @@ const TILES = [
 /** On the homepage at New Year: "NeW", in neon and tungsten. Slim, to leave room for the fireworks. */
 export function NewYearBanner() {
   const { bannerClosed, closeBanner } = useFireworks();
+  useToday();
   // Never in the pre-rendered homepage, which would keep it until the next build.
   if (typeof document === 'undefined' || !newYear() || bannerClosed === String(yearComing())) return null;
   return (

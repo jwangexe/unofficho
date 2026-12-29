@@ -86,6 +86,33 @@ describe('the banner', () => {
   });
 });
 
+describe('a page left open past midnight', () => {
+  const open = (date: string) => {
+    vi.useFakeTimers({ now: new Date(date), toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    useFireworks.setState({ on: true, bannerClosed: null });
+    const host = document.createElement('div');
+    act(() => createRoot(host).render([createElement(NewYearBanner, { key: 1 }), createElement(FireworksSwitch, { key: 2, path: '/' })]));
+    return host;
+  };
+
+  it('gains the banner and the switch on New Year’s Eve, and loses them on 3 January', () => {
+    const host = open('2026-12-30T23:59:00');
+    expect(host.textContent).toBe('');
+    act(() => void vi.advanceTimersByTime(61_000));
+    expect(host.textContent).toContain('Happy New Year!');
+    expect(host.textContent).toContain('Turn the fireworks off');
+    act(() => void vi.advanceTimersByTime(3 * 86_400_000));
+    expect(host.textContent).toBe('');
+  });
+
+  it('catches up when it is next seen, if the device slept through midnight', () => {
+    const host = open('2026-12-30T22:00:00');
+    vi.setSystemTime(new Date('2026-12-31T09:00:00'));
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(host.textContent).toContain('Happy New Year!');
+  });
+});
+
 describe('starting state', () => {
   const start = async (reduced: boolean) => {
     vi.resetModules();

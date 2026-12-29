@@ -15,6 +15,7 @@ import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
 import { FireworksSwitch } from '@/features/fireworks/FireworksSwitch';
 import { fireworksAt } from '@/features/fireworks/season';
 import { useFireworks } from '@/features/fireworks/store';
+import { useToday } from '@/features/fireworks/useToday';
 import { PublicSnowSwitch } from '@/features/snow/PublicSnowSwitch';
 import { snowSeason } from '@/features/snow/season';
 import { useSnow } from '@/features/snow/store';
@@ -41,6 +42,8 @@ export function Layout() {
   const signedOut = useAccount((s) => s.user === null);
   const picker = loaded && level === null && PICKER.test(pathname) && !(signedOut && ACCOUNT_ROUTE.test(pathname));
   const full = useFullScreen((s) => s.on);
+  // The fireworks and the snow start and stop at midnight.
+  useToday();
   const fireworks = useFireworks((s) => s.on) && fireworksAt(pathname);
   // One effect at a time: two full screens of it are a lot to look at, and for a phone to draw.
   const snow = useSnow((s) => s.on) && snowSeason() && !fireworks;
