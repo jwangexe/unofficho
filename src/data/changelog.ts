@@ -16,6 +16,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.2',
+    date: '2026-12-29',
+    text: 'Happy New Year! The homepage has fireworks until 4 January. You can turn them off at the bottom of the page.',
+  },
+  {
     version: '1.4.1',
     date: '2026-12-27',
     text: 'Learn opens on a roadmap of the lessons, showing what you’ve done and where to go next.',
