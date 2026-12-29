@@ -12,6 +12,10 @@ import { useFullScreen } from '@/features/calc/view';
 import { AccountButton } from '@/features/account/AccountButton';
 import { CountryPrompt } from '@/features/account/CountryPrompt';
 import { SuggestButton, SuggestSheet } from '@/features/feedback/Suggest';
+import { FireworksSwitch } from '@/features/fireworks/FireworksSwitch';
+import { fireworksAt } from '@/features/fireworks/season';
+import { useFireworks } from '@/features/fireworks/store';
+import { useToday } from '@/features/fireworks/useToday';
 import { PublicSnowSwitch } from '@/features/snow/PublicSnowSwitch';
 import { snowSeason } from '@/features/snow/season';
 import { useSnow } from '@/features/snow/store';
@@ -22,6 +26,7 @@ import { useTheme } from './theme';
 import { tr } from '@/i18n';
 
 const Snow = lazy(() => import('@/features/snow/Snow'));
+const Fireworks = lazy(() => import('@/features/fireworks/Fireworks'));
 
 /** Pages whose content depends on the level: the picker covers them until one is chosen. Others (About, guides, a 404) read fine without. */
 const PICKER = /^\/($|learn|calc|reagents|book|progress)/;
@@ -37,7 +42,11 @@ export function Layout() {
   const signedOut = useAccount((s) => s.user === null);
   const picker = loaded && level === null && PICKER.test(pathname) && !(signedOut && ACCOUNT_ROUTE.test(pathname));
   const full = useFullScreen((s) => s.on);
-  const snow = useSnow((s) => s.on) && snowSeason();
+  // The fireworks and the snow start and stop at midnight.
+  useToday();
+  const fireworks = useFireworks((s) => s.on) && fireworksAt(pathname);
+  // One effect at a time: two full screens of it are a lot to look at, and for a phone to draw.
+  const snow = useSnow((s) => s.on) && snowSeason() && !fireworks;
   // The pages share one scroller: start each new page at its top, not where the last one was left.
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -92,7 +101,8 @@ export function Layout() {
         <main ref={mainRef} id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
           {/* Hold the screen until the level is known (one IndexedDB read), so feeds start at the right level. */}
           <Suspense fallback={null}>{loaded && <Outlet />}</Suspense>
-          {loaded && <PublicSnowSwitch path={pathname} />}
+          {loaded && <FireworksSwitch path={pathname} />}
+          {loaded && !fireworks && <PublicSnowSwitch path={pathname} />}
         </main>
         {!full && <TabBar />}
         <SuggestSheet />
@@ -102,6 +112,9 @@ export function Layout() {
       {picker && <LevelPicker />}
       <Optional>
         <Suspense fallback={null}>{snow && <Snow />}</Suspense>
+      </Optional>
+      <Optional>
+        <Suspense fallback={null}>{fireworks && <Fireworks />}</Suspense>
       </Optional>
     </>
   );

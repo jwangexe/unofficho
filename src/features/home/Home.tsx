@@ -8,6 +8,7 @@ import { TITLES } from '@/app/seo';
 import { LEVELS } from '@/data/levels';
 import { useLevelPrefs } from '../level/store';
 import { SocialLinks } from './SocialLinks';
+import { NewYearBanner } from '../fireworks/NewYearBanner';
 import { ChristmasCard } from '../snow/ChristmasCard';
 import { GUIDE_LIST, guidePath } from '../guides/guides';
 import { rich, tr } from '@/i18n';
@@ -24,6 +25,7 @@ export default function Home() {
     <>
       <div className="mx-auto w-full max-w-3xl px-4 pt-6">
         <ChristmasCard />
+        <NewYearBanner />
         <section
           aria-labelledby="home-title"
           className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left"

@@ -46,16 +46,10 @@ export interface Flake {
 }
 
 export interface Surface {
-  /** Left edge and width; `y` is the top edge, or the top of the circle if it is round. */
+  /** Left edge and width; `y` is the top edge. */
   x: number;
   y: number;
   w: number;
-  /** The radius of a round surface (Rad's head), whose top `w` wide holds snow. */
-  radius?: number;
-  /** Or its outline, if it is neither flat nor round (Rad's hat): points from left to right, each [across, down] from the corner. */
-  outline?: readonly (readonly [number, number])[];
-  /** A stretch that holds no snow, from and to in px across. */
-  bare?: readonly [number, number];
   /** The deepest the snow gets. */
   cap: number;
   /** The ground runs the width of the screen, so its snow does not fall off the ends. */
@@ -64,20 +58,6 @@ export interface Surface {
 }
 
 export const columns = (w: number) => Math.max(1, Math.ceil(w / COL));
-
-/** The bare top of a surface at a strip. */
-export function topAt(s: Surface, i: number): number {
-  if (s.outline) {
-    const x = (i + 0.5) * COL;
-    const k = s.outline.findIndex(([at]) => at >= x);
-    if (k <= 0) return s.y + s.outline.at(k)![1];
-    const [[x0, y0], [x1, y1]] = [s.outline[k - 1]!, s.outline[k]!];
-    return s.y + y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
-  }
-  if (!s.radius) return s.y;
-  const dx = Math.min(s.radius, Math.abs((i + 0.5) * COL - s.w / 2));
-  return s.y + s.radius - Math.sqrt(s.radius ** 2 - dx ** 2);
-}
 
 export function newFlake(width: number, y: number, rand = Math.random): Flake {
   const r = 1 + rand() * 1.8;
@@ -100,14 +80,10 @@ function add(s: Surface, i: number, amount: number) {
 export function settle(s: Surface) {
   const { h } = s;
   // The depth may have just been turned down.
-  for (let i = 0; i < h.length; i++) {
-    const x = (i + 0.5) * COL;
-    h[i] = s.bare && x > s.bare[0] && x < s.bare[1] ? 0 : Math.min(h[i]!, s.cap * 1.5);
-  }
-  // Snow holds on Rad's round head, and more so on the hat, better than physics would allow.
-  const steepest = COL * (s.outline ? 1.35 : s.radius ? 0.9 : 0.45);
+  for (let i = 0; i < h.length; i++) h[i] = Math.min(h[i]!, s.cap * 1.5);
+  const steepest = COL * 0.45;
   const pass = (i: number, j: number) => {
-    const drop = h[i]! - topAt(s, i) - (h[j]! - topAt(s, j)) - steepest;
+    const drop = h[i]! - h[j]! - steepest;
     if (drop > 0) {
       const moved = Math.min(h[i]!, drop / 2);
       h[i]! -= moved;
@@ -147,7 +123,7 @@ export function step(
       for (const s of surfaces) {
         if (f.x < s.x || f.x >= s.x + s.w) continue;
         const i = Math.min(s.h.length - 1, Math.floor((f.x - s.x) / COL));
-        const top = topAt(s, i) - s.h[i]!;
+        const top = s.y - s.h[i]!;
         // A little slack, for a pile that has grown over the flake.
         if (before <= top + 3 && f.y >= top) {
           add(s, i, f.r * DEPTH * tuning.size);
@@ -195,7 +171,7 @@ export function push(
       const h = s.h[i]!;
       if (h < 0.2) continue;
       const cx = s.x + (i + 0.5) * COL;
-      const near = 1 - Math.hypot(cx - x, topAt(s, i) - h / 2 - y) / REACH;
+      const near = 1 - Math.hypot(cx - x, s.y - h / 2 - y) / REACH;
       if (near <= 0) continue;
       const moved = h * Math.min(1, near * 1.4) * force;
       s.h[i] = h - moved;
