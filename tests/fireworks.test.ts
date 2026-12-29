@@ -13,11 +13,11 @@ afterEach(() => vi.useRealTimers());
 
 describe('when and where', () => {
   it.each([
-    ['2026-12-30T23:59:59', false],
-    ['2026-12-31T00:00:00', true],
+    ['2026-12-25T23:59:59', false],
+    ['2026-12-26T00:00:00', true],
     ['2027-01-01T12:00:00', true],
-    ['2027-01-02T23:59:59', true],
-    ['2027-01-03T00:00:00', false],
+    ['2027-01-04T23:59:59', true],
+    ['2027-01-05T00:00:00', false],
     ['2027-07-01T12:00:00', false],
     ['2027-12-01T12:00:00', false],
     ['2027-12-31T12:00:00', true],
@@ -55,7 +55,7 @@ describe('the switch', () => {
 
   it('is there only when there could be fireworks', () => {
     expect(draw('/about', '2026-12-31T12:00:00')).toBeNull();
-    expect(draw('/', '2026-12-29T12:00:00')).toBeNull();
+    expect(draw('/', '2026-12-25T12:00:00')).toBeNull();
   });
 });
 
@@ -69,10 +69,10 @@ describe('the banner', () => {
 
   it('wishes a happy new year on the days of the fireworks, even with them off', () => {
     useFireworks.setState({ on: false, bannerClosed: null });
-    expect(draw('2026-12-30T12:00:00').textContent).toBe('');
-    expect(draw('2026-12-31T12:00:00').textContent).toContain('Happy New Year!');
-    expect(draw('2027-01-02T12:00:00').textContent).toContain('Happy New Year!');
-    expect(draw('2027-01-03T12:00:00').textContent).toBe('');
+    expect(draw('2026-12-25T12:00:00').textContent).toBe('');
+    expect(draw('2026-12-26T12:00:00').textContent).toContain('Happy New Year!');
+    expect(draw('2027-01-04T12:00:00').textContent).toContain('Happy New Year!');
+    expect(draw('2027-01-05T12:00:00').textContent).toBe('');
   });
 
   it('once closed on New Year’s Eve stays closed on New Year’s Day, and is back a year later', () => {
@@ -95,19 +95,19 @@ describe('a page left open past midnight', () => {
     return host;
   };
 
-  it('gains the banner and the switch on New Year’s Eve, and loses them on 3 January', () => {
-    const host = open('2026-12-30T23:59:00');
+  it('gains the banner and the switch on 26 December, and loses them on 5 January', () => {
+    const host = open('2026-12-25T23:59:00');
     expect(host.textContent).toBe('');
     act(() => void vi.advanceTimersByTime(61_000));
     expect(host.textContent).toContain('Happy New Year!');
     expect(host.textContent).toContain('Turn the fireworks off');
-    act(() => void vi.advanceTimersByTime(3 * 86_400_000));
+    act(() => void vi.advanceTimersByTime(10 * 86_400_000));
     expect(host.textContent).toBe('');
   });
 
   it('catches up when it is next seen, if the device slept through midnight', () => {
-    const host = open('2026-12-30T22:00:00');
-    vi.setSystemTime(new Date('2026-12-31T09:00:00'));
+    const host = open('2026-12-25T22:00:00');
+    vi.setSystemTime(new Date('2026-12-26T09:00:00'));
     act(() => void document.dispatchEvent(new Event('visibilitychange')));
     expect(host.textContent).toContain('Happy New Year!');
   });
