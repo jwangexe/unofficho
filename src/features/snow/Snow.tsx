@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { COL, columns, newFlake, push, settle, step, topAt, type Flake, type Surface } from './physics';
+import { COL, columns, newFlake, push, settle, step, type Flake, type Surface } from './physics';
 import { useSnow } from './store';
 
-/** What snow settles on, besides the tab bar. Only those with a background or a border: plain text has no top to hold it. */
-const LEDGES = 'button, select, a[class*="rounded"], svg.rad';
+/** What snow settles on, besides the tab bar: not Rad, nor his hat. Only those with a background or a border: plain text has no top to hold it. */
+const LEDGES = 'button, select, a[class*="rounded"]';
 const MAX_LEDGES = 60;
 /** How often to look for what is on the page, in ms. */
 const SCAN = 250;
@@ -26,37 +26,12 @@ function hasBox(el: Element) {
   return yes;
 }
 
-/** Rad's body, which bobs up and down inside the drawing. */
-const radBody = (svg: Element) => svg.querySelector('circle.rad-fill[r="46"]') ?? svg;
-
-/**
- * The top edge of Rad's hat (src/ui/Rad.tsx), as [across, down] from the corner of the box around Rad's body, where the body
- * is 92 wide. The electron at the tip holds no snow.
- */
-const HAT = [
-  [9, 8],
-  [15, 4.5],
-  [20, 2],
-  [24, -3],
-  [27, -11.5],
-  [30, -17],
-  [38, -26],
-  [46, -31],
-  [55, -25],
-  [63, -15.5],
-  [69, -5],
-  [72, 2],
-  [77, 4.5],
-  [83, 8],
-] as const;
-
 /** The ledges in view and not covered by something else, such as the header they have scrolled under. */
 function findLedges(): Element[] {
   const found: Element[] = [];
   for (const el of document.querySelectorAll(LEDGES)) {
     if (found.length >= MAX_LEDGES) break;
     const box = el.getBoundingClientRect();
-    const round = el.tagName === 'svg';
     if (
       box.width < 36 ||
       box.height < 20 ||
@@ -67,8 +42,8 @@ function findLedges(): Element[] {
       box.left > innerWidth
     )
       continue;
-    if (!round && !hasBox(el)) continue;
-    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + (round ? box.height / 2 : 3));
+    if (!hasBox(el)) continue;
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 3);
     if (hit && el.contains(hit)) found.push(el);
   }
   return found;
@@ -133,29 +108,10 @@ export default function Snow() {
         if (!el.isConnected) continue;
         let s = piles.get(el);
         if (!s) piles.set(el, (s = { x: 0, y: 0, w: 0, cap: 6, h: new Float32Array(1) }));
-        if (el.tagName === 'svg') {
-          const box = radBody(el).getBoundingClientRect();
-          const hat = el.querySelector('[data-hat]');
-          if (hat) {
-            const unit = box.width / 92;
-            const lean = Number(hat.getAttribute('data-hat'));
-            const from = HAT[0][0];
-            // Leaning moves the tip and leaves the brim.
-            s.outline = HAT.map(([x, y]) => [(x - from + (y < -20 ? lean : 0)) * unit, y * unit]);
-            s.bare = [(38 + lean - 1.5 - from) * unit, (54 + lean + 1.5 - from) * unit];
-            s.cap = Math.max(2, 6 * unit) * depth;
-            fit(s, box.left + from * unit, box.top, (HAT.at(-1)![0] - from) * unit);
-          } else {
-            s.radius = box.width / 2;
-            s.cap = Math.max(3, box.width * 0.13) * depth;
-            fit(s, box.left + box.width * 0.1, box.top, box.width * 0.8);
-          }
-        } else {
-          const box = el.getBoundingClientRect();
-          s.cap = 6 * depth;
-          // In from the rounded corners.
-          fit(s, box.left + 3, box.top, box.width - 6);
-        }
+        const box = el.getBoundingClientRect();
+        s.cap = 6 * depth;
+        // In from the rounded corners.
+        fit(s, box.left + 3, box.top, box.width - 6);
         surfaces.push(s);
       }
     };
@@ -174,11 +130,11 @@ export default function Snow() {
           const at = (k: number) => Math.min(s.x + s.w, s.x + (k + 0.5) * COL);
           const deep = (k: number) => ((s.h[k - 1] ?? s.h[k]!) + 2 * s.h[k]! + (s.h[k + 1] ?? s.h[k]!)) / 4;
           const edge = new Path2D();
-          edge.moveTo(s.x + start * COL, topAt(s, start));
-          for (let k = start; k < i; k++) edge.lineTo(at(k), topAt(s, k) - deep(k));
-          edge.lineTo(Math.min(s.x + s.w, s.x + i * COL), topAt(s, i - 1));
+          edge.moveTo(s.x + start * COL, s.y);
+          for (let k = start; k < i; k++) edge.lineTo(at(k), s.y - deep(k));
+          edge.lineTo(Math.min(s.x + s.w, s.x + i * COL), s.y);
           const shape = new Path2D(edge);
-          for (let k = i - 1; k >= start; k--) shape.lineTo(at(k), topAt(s, k) + 0.5);
+          for (let k = i - 1; k >= start; k--) shape.lineTo(at(k), s.y + 0.5);
           ctx.fillStyle = colour.pile;
           ctx.fill(shape);
           ctx.strokeStyle = colour.edge;

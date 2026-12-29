@@ -121,10 +121,7 @@ function star(cx: number, cy: number, s: number) {
   return `M${cx} ${cy - s} Q${cx} ${cy} ${cx + s} ${cy} Q${cx} ${cy} ${cx} ${cy + s} Q${cx} ${cy} ${cx - s} ${cy} Q${cx} ${cy} ${cx} ${cy - s}Z`;
 }
 
-/**
- * The Santa hat. `lean` moves the tip to where the electron is. Snow settles along its outline: if its shape changes,
- * change HAT in src/features/snow/Snow.tsx too.
- */
+/** The Santa hat. `lean` moves the tip to where the electron is. */
 function Hat({ lean, bobble }: { lean: number; bobble: boolean }) {
   const x = 80 + lean;
   return (

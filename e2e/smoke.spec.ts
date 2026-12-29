@@ -2391,7 +2391,13 @@ test('December: snow settles, moves with the pointer and blocks nothing; the Chr
   const snow = page.locator('canvas[data-snow]');
   const settled = async (where: 'ground' | 'ledges') => Number(await snow.getAttribute(`data-${where}`));
   await expect.poll(() => settled('ground'), { timeout: 15_000 }).toBeGreaterThan(120);
+  // The Christmas card pushes the first button it can lie on below the screen.
+  const start = page.getByRole('link', { name: 'Start practising' });
+  await start.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await expect.poll(() => settled('ledges'), { timeout: 15_000 }).toBeGreaterThan(5);
+  await page.locator('#main').evaluate((el) => {
+    el.scrollTop = 0;
+  });
   const bar = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
   const before = await settled('ground');
   await page.mouse.move(0, bar.y - 3);
@@ -2402,6 +2408,15 @@ test('December: snow settles, moves with the pointer and blocks nothing; the Chr
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
   await expect(page.locator('svg.rad [data-hat]').first()).toBeVisible();
+  // None lies on the hat, given time to. Flakes falling past it are see-through; only settled snow is solid.
+  await page.waitForTimeout(3000);
+  const onRad = await snow.evaluate((el: HTMLCanvasElement) => {
+    const box = document.querySelector('svg.rad')!.getBoundingClientRect();
+    const scale = el.width / innerWidth;
+    const { data } = el.getContext('2d')!.getImageData(box.x * scale, box.y * scale, box.width * scale, box.height * scale);
+    return data.filter((v, i) => i % 4 === 3 && v === 255).length;
+  });
+  expect(onRad).toBe(0);
 
   // The sliders: no more flakes and no depth clears what is there. They are kept, and Settings has them too.
   await card.getByRole('button', { name: 'Snow settings' }).click();
@@ -2436,4 +2451,63 @@ test('no snow for a device that asks for less motion, nor outside the season', a
   await page.reload();
   await expect(page.getByRole('switch', { name: 'Snow' })).not.toBeChecked();
   await expect(page.locator('canvas[data-snow]')).toHaveCount(0);
+});
+
+test('New Year: fireworks on the homepage only, in place of the snow, blocking nothing', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('unofficho.snow', '1'));
+  await page.clock.setFixedTime(new Date('2026-12-31T12:00:00'));
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto('/');
+  await appStarted(page);
+  const fireworks = page.locator('canvas[data-fireworks]');
+  const snow = page.locator('canvas[data-snow]');
+  await expect(fireworks).toHaveCount(1);
+  await expect(fireworks).toHaveAttribute('aria-hidden', 'true');
+  await expect(snow).toHaveCount(0);
+  // Something is drawn.
+  await expect
+    .poll(() =>
+      fireworks.evaluate((el: HTMLCanvasElement) =>
+        el
+          .getContext('2d')!
+          .getImageData(0, 0, el.width, el.height)
+          .data.some((v) => v > 0),
+      ),
+    )
+    .toBe(true);
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+
+  const banner = page.getByRole('region', { name: 'New Year message' });
+  await expect(banner).toContainText('Happy New Year!');
+  await banner.getByRole('button', { name: 'Close the New Year message' }).click();
+  await expect(banner).toHaveCount(0);
+
+  // Taps go through to the page; leaving it ends the fireworks, and the snow is back.
+  await tab(page, 'Book').click();
+  await expect(page.getByRole('heading', { name: 'Book', level: 1 })).toBeVisible();
+  await expect(fireworks).toHaveCount(0);
+  await expect(snow).toHaveCount(1);
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Turn the fireworks off' }).click();
+  await expect(fireworks).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Set off fireworks' })).toBeVisible();
+  await expect(fireworks).toHaveCount(0);
+  await expect(banner).toHaveCount(0);
+});
+
+test('no fireworks for a device that asks for less motion, nor after New Year', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00'));
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Set off fireworks' })).toBeVisible();
+  await expect(page.locator('canvas[data-fireworks]')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.setFixedTime(new Date('2027-01-03T12:00:00'));
+  await page.reload();
+  await appStarted(page);
+  await expect(page.getByRole('button', { name: /fireworks/ })).toHaveCount(0);
+  await expect(page.locator('canvas[data-fireworks]')).toHaveCount(0);
 });

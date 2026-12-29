@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { columns, newFlake, NORMAL, push, settle, step, topAt, type Flake, type Surface } from '@/features/snow/physics';
+import { columns, newFlake, NORMAL, push, settle, step, type Flake, type Surface } from '@/features/snow/physics';
 import { christmas, snowSeason } from '@/features/snow/season';
 
 const surface = (over: Partial<Surface> = {}): Surface => ({ x: 0, y: 100, w: 90, cap: 6, h: new Float32Array(columns(90)), ...over });
@@ -23,14 +23,6 @@ describe('snow', () => {
     const [f] = step([flakeAt(45, 409)], [s], 90, 400, 0, 0.05);
     expect(total(s)).toBe(0);
     expect(f!.y).toBeLessThan(0);
-  });
-
-  it('slides off the steep sides of a round head but stays on top', () => {
-    const w = 90;
-    const s = surface({ radius: 56, w, cap: 14, h: new Float32Array(columns(w)).fill(6) });
-    for (let i = 0; i < 300; i++) settle(s);
-    expect(s.h[15]).toBeGreaterThan(3);
-    expect(s.h[0]).toBeLessThanOrEqual(1);
   });
 
   it('is ploughed the way the pointer moves, and thrown up as loose flakes that land once', () => {
@@ -75,24 +67,6 @@ describe('snow', () => {
     expect(after({ wind: 10 }).x).toBeGreaterThan(after({}).x + 30);
     const [f] = step([{ ...flakeAt(1019, 0), vx: 200 }], [], 1000, 4000, 0, 0.05);
     expect(f!.x).toBeLessThan(0);
-  });
-
-  it('lies along the outline of the hat, but not on its bobble', () => {
-    const s = surface({
-      y: 30,
-      outline: [
-        [0, 30],
-        [45, 0],
-        [90, 30],
-      ],
-      bare: [38, 52],
-      h: new Float32Array(columns(90)).fill(4),
-    });
-    settle(s);
-    expect(topAt(s, 0)).toBeCloseTo(59);
-    expect(topAt(s, 14)).toBeLessThan(topAt(s, 5));
-    expect(s.h[14]).toBe(0);
-    expect(s.h[8]).toBeGreaterThan(2);
   });
 
   it('falls from 1 December to 6 January, with the card from 18 to 26 December', () => {
