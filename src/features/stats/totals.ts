@@ -31,6 +31,14 @@ export const readLast = (): Stats | null => {
   }
 };
 
+export function forgetLast() {
+  try {
+    localStorage.removeItem(LAST_STATS_KEY);
+  } catch {
+    // Nothing was kept.
+  }
+}
+
 /** The totals, or why not: the server's status, or null if it could not be reached. A wrong password forgets the last ones. */
 export async function fetchStats(token: string): Promise<{ ok: true; stats: Stats } | { ok: false; status: number | null }> {
   try {
@@ -45,13 +53,7 @@ export async function fetchStats(token: string): Promise<{ ok: true; stats: Stat
       }
       return { ok: true, stats };
     }
-    if (res.status === 401) {
-      try {
-        localStorage.removeItem(LAST_STATS_KEY);
-      } catch {
-        // Nothing was kept.
-      }
-    }
+    if (res.status === 401) forgetLast();
     return { ok: false, status: res.status };
   } catch {
     return { ok: false, status: null };

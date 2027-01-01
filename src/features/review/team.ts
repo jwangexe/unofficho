@@ -4,12 +4,15 @@ import { create } from 'zustand';
 import type { LevelId } from '@/data/levels/types';
 import { OFFLINE, type User } from '@/features/account/api';
 import { readOwnerPassword } from '@/features/account/ownerPassword';
+import type { Privilege } from '../../../worker/privileges';
 import type { QueueItem, ReviewNote, TeamReview } from './reviewLogic';
 
 export interface Person {
   email: string;
   name: string;
   levels: LevelId[];
+  privileges: Privilege[];
+  superAdmin: boolean;
 }
 
 type Result<T> = { data: T; error: null } | { data: null; error: string };
@@ -32,7 +35,8 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<Re
 
 export const claimAdmin = () => send<{ user: User }>('POST', '/api/admin/claim', {});
 export const loadPeople = () => send<{ people: Person[] }>('GET', '/api/admin/people');
-export const setPerson = (email: string, levels: LevelId[]) => send<{ people: Person[] }>('PUT', '/api/admin/people', { email, levels });
+export const setPerson = (email: string, levels: LevelId[], privileges: Privilege[]) =>
+  send<{ people: Person[] }>('PUT', '/api/admin/people', { email, levels, privileges });
 
 /** Whether /review is open as a reviewer: verdicts are sent, not kept in this browser. */
 export const AsReviewer = createContext<{ levels: readonly LevelId[] } | null>(null);

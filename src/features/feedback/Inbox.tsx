@@ -1,18 +1,20 @@
 /**
- * Private suggestion inbox at /inbox (not linked anywhere). Reads from the Worker with the
- * owner's password (the ADMIN_TOKEN secret), kept on this device only, or for an admin account without it.
+ * Private suggestion inbox at /inbox (from the Admin tab). Reads from the Worker with the
+ * owner's password (the ADMIN_TOKEN secret), kept on this device only, or without it for an account with the 'suggestions' privilege.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { SUGGESTION_KIND_LABEL, SUGGESTION_KINDS, type SuggestionKind } from '../../../worker/suggestions';
 import { forgetOwnerPassword, keepOwnerPassword, readOwnerPassword } from '@/features/account/ownerPassword';
 import { useAccount } from '@/features/account/store';
+import { can } from '@/features/admin/access';
+import { BackToAdmin } from '@/features/admin/BackToAdmin';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { toCsv, type Row } from './csv';
 
 export default function Inbox() {
   useDocumentTitle('Suggestions inbox');
-  const admin = useAccount((s) => !!s.user?.admin);
+  const admin = useAccount((s) => can(s.user, 'suggestions'));
   const [token, setToken] = useState(readOwnerPassword);
   const [draft, setDraft] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -26,6 +28,8 @@ export default function Inbox() {
     try {
       const res = await fetch('/api/suggestions', { headers: { Authorization: `Bearer ${t}` } });
       const body = (await res.json().catch(() => null)) as { suggestions?: Row[]; error?: string } | null;
+      // No password was tried: the account has lost the privilege since this device last asked.
+      if (res.status === 401 && !t) throw new Error('This account can no longer read suggestions.');
       if (!res.ok || !body?.suggestions) throw new Error(body?.error ?? `The server said ${res.status}.`);
       setRows(body.suggestions);
     } catch (e) {
@@ -63,7 +67,9 @@ export default function Inbox() {
   const shown = (rows ?? []).filter((r) => filter === 'all' || r.kind === filter);
 
   return (
-    <Page title="Suggestions">
+    <Page>
+      <BackToAdmin />
+      <h1 className="mb-4 text-2xl font-semibold">Suggestions</h1>
       {(!token && !admin) || (error && !rows) ? (
         <div className="space-y-3">
           {error && (

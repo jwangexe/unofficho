@@ -1,8 +1,8 @@
 /**
- * Review mode (/review, not linked anywhere): check every item still marked `reviewed: false`.
+ * Review mode (/review, from the Admin tab): check every item still marked `reviewed: false`.
  *
  * - On the dev server it opens directly, and "Correct, mark reviewed" edits the source file.
- * - On the live site it opens for an admin account or the owner's password (ADMIN_TOKEN, checked by the Worker),
+ * - On the live site it opens for a super admin or the owner's password (ADMIN_TOKEN, checked by the Worker),
  *   and marks are kept on this device and included in the export.
  * - A reviewer the owner has let in sees only questions at their levels, and their verdicts are sent to the owner (team.ts).
  *
@@ -15,6 +15,7 @@ import { LEVELS } from '@/data/levels';
 import type { LevelId } from '@/data/levels/types';
 import { keepOwnerPassword, readOwnerPassword } from '@/features/account/ownerPassword';
 import { useAccount } from '@/features/account/store';
+import { BackToAdmin } from '@/features/admin/BackToAdmin';
 import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { CalcReview } from './CalcReview';
@@ -283,6 +284,7 @@ export default function Review() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-10">
+      <BackToAdmin />
       <h1 className="text-2xl font-semibold">Review mode</h1>
       <p className="mt-1 text-sm text-muted">
         {reviewer

@@ -1,6 +1,6 @@
 /**
- * The owner's stats (/stats, not linked anywhere): how many students, where from, how long they use the app, and what they
- * practise. Totals only: the Worker never sends names or emails (worker/stats.ts). For an admin account, or with the same password as /inbox.
+ * The owner's stats (/stats, from the Admin tab): how many students, where from, how long they use the app, and what they
+ * practise. Totals only: the Worker never sends names or emails (worker/stats.ts). For an account with the 'stats' privilege, or with the same password as /inbox.
  * The last totals are kept on the device, so the page opens at once and updates itself.
  */
 import { readOwnerPassword } from '@/features/account/ownerPassword';
@@ -8,10 +8,12 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { LEVELS } from '@/data/levels';
 import type { LevelId } from '@/data/levels/types';
 import { useAccount } from '@/features/account/store';
+import { can } from '@/features/admin/access';
+import { BackToAdmin } from '@/features/admin/BackToAdmin';
 import { countryName } from '@/features/account/countries';
 import { Page } from '@/ui/Page';
 import { Tile } from './Tile';
-import { fetchStats, hours, n, readLast, type Stats } from './totals';
+import { fetchStats, forgetLast, hours, n, readLast, type Stats } from './totals';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 
 const SECTION_NAMES: Record<string, string> = { calc: 'Calculations', reagents: 'Reagents', book: 'Book' };
@@ -33,7 +35,7 @@ type State = { kind: 'loading' } | { kind: 'locked'; error: string } | { kind: '
 
 export default function StatsPage() {
   useDocumentTitle('Stats');
-  const admin = useAccount((s) => !!s.user?.admin);
+  const admin = useAccount((s) => can(s.user, 'stats'));
   const [state, setState] = useState<State>(() => {
     const last = readOwnerPassword() || admin ? readLast() : null;
     return last ? { kind: 'ready', stats: last, updating: true, error: '' } : { kind: 'loading' };
@@ -41,14 +43,19 @@ export default function StatsPage() {
 
   const load = useCallback(
     async (token: string) => {
-      if (!token && !admin) return setState({ kind: 'locked', error: '' });
+      if (!token && !admin) {
+        forgetLast();
+        // Keep the reason, if the server gave one before this device heard that the account had changed.
+        return setState((s) => (s.kind === 'locked' ? s : { kind: 'locked', error: '' }));
+      }
       setState((s) => (s.kind === 'ready' ? { ...s, updating: true, error: '' } : s));
       // Totals already on screen stay there if the server cannot be reached.
       const failed = (error: string) =>
         setState((s) => (s.kind === 'ready' ? { ...s, updating: false, error } : { kind: 'locked', error }));
       const got = await fetchStats(token);
       if (got.ok) return setState({ kind: 'ready', stats: got.stats, updating: false, error: '' });
-      if (got.status === 401) return setState({ kind: 'locked', error: 'Wrong password.' });
+      if (got.status === 401)
+        return setState({ kind: 'locked', error: token ? 'Wrong password.' : 'This account can no longer see stats.' });
       failed(
         got.status === null
           ? 'Could not reach the server.'
@@ -65,7 +72,9 @@ export default function StatsPage() {
   }, [load]);
 
   return (
-    <Page title="Stats">
+    <Page>
+      <BackToAdmin />
+      <h1 className="mb-4 text-2xl font-semibold">Stats</h1>
       {state.kind === 'loading' && <p className="text-muted">Counting…</p>}
       {state.kind === 'locked' && <Gate error={state.error} onSubmit={load} />}
       {state.kind === 'ready' && (

@@ -5,10 +5,9 @@ import { expect, test, type Page } from '@playwright/test';
 const USER = { id: 'test', email: 'test@example.com', name: 'Test', country: null, emailVerified: true, hasPassword: true, google: false };
 const json = (body: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
-/** Signed in as this account, with a small server that keeps reviews and people. */
+/** Signed in as this account, with a small server that keeps reviews. */
 async function open(page: Page, extra: object, reviews: Record<string, unknown>[] = []) {
   const user = { ...USER, ...extra };
-  let people: unknown[] = [];
   const state = { down: false };
   await page.addInitScript((u) => {
     localStorage.setItem('unofficho.account', JSON.stringify(u));
@@ -20,10 +19,6 @@ async function open(page: Page, extra: object, reviews: Record<string, unknown>[
     const { pathname, searchParams } = new URL(r.url());
     if (pathname === '/api/auth/me') return route.fulfill(json({ user }));
     if (pathname === '/api/admin/check') return route.fulfill('admin' in extra ? { status: 204 } : json({ error: 'Wrong password.' }, 401));
-    if (pathname === '/api/admin/people') {
-      if (r.method() === 'PUT') people = [{ ...r.postDataJSON(), name: 'Ben' }];
-      return route.fulfill(json({ people }));
-    }
     if (pathname === '/api/reviews' && !state.down) {
       if (r.method() === 'POST') reviews.unshift({ id: reviews.length + 1, at: 0, note: '', ...r.postDataJSON() });
       if (r.method() === 'DELETE')
@@ -48,7 +43,7 @@ test('a GCSE reviewer sees only GCSE questions, and each verdict is sent before 
   const { reviews, state } = await open(page, { reviewLevels: ['gcse'] });
   await expect(page.getByText('You are reviewing GCSE questions.')).toBeVisible();
   await expect(page.getByRole('list', { name: 'Progress' })).not.toContainText('Past papers');
-  await expect(page.getByRole('region', { name: 'Reviewers' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Choose who can review' })).toHaveCount(0);
   await fits(page);
 
   const title = page.getByRole('region', { name: 'Current item' }).getByRole('heading', { level: 2 });
@@ -81,18 +76,12 @@ test('a GCSE reviewer sees only GCSE questions, and each verdict is sent before 
   await expect(title).toHaveText(first);
 });
 
-test('the admin needs no password, lets a reviewer in, and exports what they found', async ({ page }) => {
+test('a super admin needs no password, and exports what reviewers found', async ({ page }) => {
   const found = { id: 9, key: 'template:gone', title: 'Moles of water', verdict: 'problem', note: 'Wrong Mr', instance: null, at: 0 };
   await open(page, { admin: true }, [{ ...found, by: 'Ben', email: 'ben@example.com' }]);
   await expect(page.getByRole('region', { name: 'From reviewers' })).toContainText('Wrong Mr');
-  const people = page.getByRole('region', { name: 'Reviewers', exact: true });
-  await people.getByLabel('Email of their account').fill('ben@example.com');
-  await expect(people.getByRole('checkbox', { name: 'GCSE' })).toBeChecked();
-  await people.getByRole('button', { name: 'Save reviewer' }).click();
-  await expect(people.getByRole('status')).toHaveText('ben@example.com can now review GCSE. Send them to /review.');
-  await expect(people.getByRole('listitem')).toContainText('Ben (ben@example.com): GCSE');
+  await expect(page.getByRole('link', { name: 'Choose who can review' })).toHaveAttribute('href', '/admin/people');
   await fits(page);
-  if (process.env.SHOTS) await people.screenshot({ path: `${process.env.SHOTS}/people.png` });
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download .md' }).click();
