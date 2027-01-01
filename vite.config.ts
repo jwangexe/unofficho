@@ -53,7 +53,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
         // Not needed offline: the link-preview image, the author's own pages, and KaTeX fonts that no formula here uses.
         // Files are saved one at a time, so each one left out makes the offline copy ready sooner.
-        globIgnores: ['og.png', 'assets/{Stats,Inbox,Review}-*.js', 'assets/KaTeX_{Caligraphic,Fraktur,SansSerif,Script,Typewriter}-*'],
+        globIgnores: ['og.png', 'assets/{Admin,Stats,Inbox,Review}-*.js', 'assets/KaTeX_{Caligraphic,Fraktur,SansSerif,Script,Typewriter}-*'],
         // A page comes from the network, so a returning student sees the newest version. The saved one is for when they are
         // offline, the server fails or it takes over 3 seconds. The precache must not answer for "/" first, hence `directoryIndex`.
         navigateFallback: null,

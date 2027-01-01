@@ -3,15 +3,15 @@
  * assets layer; every other request reaches this code (see run_worker_first in wrangler.jsonc).
  *
  *   POST /api/suggestions   anyone: store a suggestion in D1
- *   GET  /api/suggestions   owner only: list them
+ *   GET  /api/suggestions   the owner, or an account with the 'suggestions' privilege: list them
  *   GET  /api/admin/check   owner only: 204 (used by /review)
- *   /api/admin/claim, /api/admin/people, /api/reviews   the admin account and reviewers: see reviews.ts
+ *   /api/admin/claim, /api/admin/people, /api/reviews   super admins, privileges and reviewers: see reviews.ts
  *   /api/auth/*             accounts: see auth.ts
  *   GET/PUT /api/progress   the signed-in student's progress: see progress.ts
  *   POST /api/usage         the signed-in student's time in the app: see stats.ts
- *   GET  /api/admin/stats   owner only: user, country and usage totals for /stats
+ *   GET  /api/admin/stats   the owner, or an account with the 'stats' privilege: user, country and usage totals for /stats
  *
- * The owner sends the password (Authorization: Bearer <ADMIN_TOKEN>) or is signed in as an admin.
+ * The owner sends the password (Authorization: Bearer <ADMIN_TOKEN>) or is signed in as a super admin.
  *
  * Anything else is a file from dist/ if there is one (pre-rendered pages included); else the app
  * shell for a client-only route; else dist/404.html with status 404.
@@ -20,6 +20,8 @@ import { currentUser, handleAuth } from './auth';
 import { crossOrigin } from './http';
 import { overLimit } from './limit';
 import { page } from './pages';
+import { privileges } from './db';
+import type { Privilege } from './privileges';
 import { handleClaim, handlePeople, handleReviews } from './reviews';
 import { handleStats, handleUsage } from './stats';
 import { handleProgress } from './progress';
@@ -90,7 +92,7 @@ async function suggestions(request: Request, env: Env): Promise<Response> {
   }
 
   if (request.method === 'GET') {
-    const denied = await requireOwner(request, env);
+    const denied = await requireOwner(request, env, 'suggestions');
     if (denied) return denied;
     const { results } = await env.DB.prepare(
       'SELECT id, created_at, kind, message, name, page FROM suggestions ORDER BY id DESC LIMIT 500',
@@ -101,10 +103,15 @@ async function suggestions(request: Request, env: Env): Promise<Response> {
   return json({ error: 'Method not allowed.' }, 405);
 }
 
-/** null if the request comes from the owner, with the password or signed in as an admin; else the error response to send. */
-async function requireOwner(request: Request, env: Env): Promise<Response | null> {
+/**
+ * null if the request comes from the owner, with the password or signed in as a super admin, or from an account given
+ * `privilege`; else the error response to send. Read from the database each time, so a privilege taken away stops at once.
+ */
+async function requireOwner(request: Request, env: Env, privilege?: Privilege): Promise<Response | null> {
   const denied = requirePassword(request, env);
-  return denied && (await currentUser(request, env))?.admin === 1 ? null : denied;
+  if (!denied) return null;
+  const user = await currentUser(request, env);
+  return user && (user.admin === 1 || (privilege && privileges(user).includes(privilege))) ? null : denied;
 }
 
 /** null if the request carries the owner's password, else the error response to send. */
@@ -122,9 +129,9 @@ export default {
       if (account && crossOrigin(request)) return json({ error: 'Cross-site request refused.' }, 403);
       if (pathname === '/api/admin/check') return (await requireOwner(request, env)) ?? new Response(null, { status: 204 });
       if (pathname === '/api/suggestions') return await suggestions(request, env);
-      if (pathname === '/api/admin/stats') return (await requireOwner(request, env)) ?? (await handleStats(env.DB));
+      if (pathname === '/api/admin/stats') return (await requireOwner(request, env, 'stats')) ?? (await handleStats(env.DB));
       if (pathname === '/api/admin/people') return (await requireOwner(request, env)) ?? (await handlePeople(request, env.DB));
-      // Only the password makes an admin: being one already is not enough to add another.
+      // Only the password makes a super admin: being one already is not enough to add another.
       if (pathname === '/api/admin/claim')
         return requirePassword(request, env) ?? (await handleClaim(request, env.DB, await currentUser(request, env)));
       if (pathname === '/api/reviews')

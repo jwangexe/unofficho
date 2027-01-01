@@ -2,7 +2,7 @@
  * Time in the app, and the owner's totals.
  *
  *   POST /api/usage         signed in: { days: { "2026-12-12": 95 } } seconds in front, added to that day
- *   GET  /api/admin/stats   owner only: totals for /stats (no emails or names)
+ *   GET  /api/admin/stats   the owner, or an account with the 'stats' privilege: totals for /stats (no emails or names)
  */
 import { ensureSchema, type Db } from './db';
 import { body, json } from './http';

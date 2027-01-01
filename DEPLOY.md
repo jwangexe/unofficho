@@ -106,16 +106,22 @@ The speech-bubble button at the top of every screen lets anyone send a suggestio
 
 **Reading suggestions:**
 
-- **In the app:** open `https://<your site>/inbox` and enter that password. It is remembered on that device. You can filter by type and download a CSV. The page is not linked anywhere, and without the password the server returns nothing.
+- **In the app:** open `https://<your site>/inbox` and enter that password. It is remembered on that device. You can filter by type and download a CSV. Without the password, or an account given access (below), the server returns nothing.
 - **In the dashboard:** **Storage & Databases → D1 → unofficho-feedback → Explore data → suggestions**. You can also run SQL in the console, e.g. `SELECT * FROM suggestions ORDER BY id DESC`.
 
 **Stats:** the same password opens `https://<your site>/stats`: students, countries, active students and time in the app.
 
 **Review mode:** the same password opens `https://<your site>/review`, for checking content accuracy on your phone. See CONTENT.md.
 
-**An admin account:** sign in to your own account, open `/review`, enter the password, and press **Make this account an admin**. `/review`, `/inbox` and `/stats` then open without the password wherever that account is signed in. To take it back, run `UPDATE users SET admin = 0 WHERE email = '…'` in the D1 console.
+**A super admin:** opens every tool from the **Admin** tab without the password, and chooses who else may use them. Sign in to your own account, open `/review`, enter the password, and press **Make this account a super admin**. Or, once the account exists and its email is confirmed, run this in the D1 console:
 
-**Reviewers:** on `/review`, under **Reviewers**, enter the email of someone's account and tick the levels they may review. They need to have signed up and confirmed the email first. What they find appears under **From reviewers** and in the export.
+```sql
+UPDATE users SET admin = 1 WHERE email = '…' AND email_verified = 1
+```
+
+Use `admin = 0` to take it back. A super admin cannot make another from the app.
+
+**Giving other people access:** in **Admin → People**, enter the email of someone's account and tick what they can open (**Suggestions**, **Stats**) and which levels they may review. They need to have signed up and confirmed the email first. Taking it away works from their next request. What reviewers find appears on `/review` under **From reviewers** and in the export.
 
 **What is stored:** the type, the message, the optional name or contact, the app page it was sent from, and the time. No IP address and no progress data are stored with it.
 

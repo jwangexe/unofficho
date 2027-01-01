@@ -3,6 +3,8 @@
  * used, so tests can run the same code against Node's built-in SQLite.
  */
 
+import { PRIVILEGES } from './privileges';
+
 export interface Stmt {
   bind(...values: unknown[]): Stmt;
   first<T = Record<string, unknown>>(): Promise<T | null>;
@@ -29,8 +31,9 @@ const SCHEMA = [
     failed_logins INTEGER NOT NULL DEFAULT 0,
     locked_until INTEGER NOT NULL DEFAULT 0,
     last_email_at INTEGER NOT NULL DEFAULT 0,
-    admin INTEGER NOT NULL DEFAULT 0, -- 1 for the site's owner (worker/reviews.ts)
-    review_levels TEXT -- levels this account may review questions at, with commas, or null
+    admin INTEGER NOT NULL DEFAULT 0, -- 1 for a super admin, who has every tool and gives them to others (worker/reviews.ts)
+    review_levels TEXT, -- levels this account may review questions at, with commas, or null
+    privileges TEXT -- the owner's tools this account may use, from worker/privileges.ts, with commas, or null
   )`,
   `CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
@@ -82,6 +85,7 @@ const MIGRATIONS = [
   'ALTER TABLE users ADD COLUMN heard TEXT',
   'ALTER TABLE users ADD COLUMN admin INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE users ADD COLUMN review_levels TEXT',
+  'ALTER TABLE users ADD COLUMN privileges TEXT',
 ];
 
 const ready = new WeakMap<Db, Promise<unknown>>();
@@ -126,9 +130,14 @@ export interface UserRow {
   last_email_at: number;
   admin: number;
   review_levels: string | null;
+  privileges: string | null;
 }
 
 export const reviewLevels = (u: UserRow) => u.review_levels?.split(',') ?? [];
+export const privileges = (u: UserRow) => {
+  const has = u.privileges?.split(',') ?? [];
+  return PRIVILEGES.filter((p) => has.includes(p));
+};
 
 /** What the app is told about the signed-in student. */
 export const publicUser = (u: UserRow) => ({
@@ -143,5 +152,6 @@ export const publicUser = (u: UserRow) => ({
   google: u.google_sub !== null,
   admin: u.admin === 1,
   reviewLevels: reviewLevels(u),
+  privileges: privileges(u),
 });
 export type PublicUser = ReturnType<typeof publicUser>;

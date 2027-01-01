@@ -22,7 +22,18 @@ describe('Worker page routing', () => {
   });
 
   it('serves the app shell for client-only routes', async () => {
-    for (const p of ['/learn', '/calc', '/calc/anything', '/reagents/react', '/progress', '/settings', '/review', '/demo'])
+    for (const p of [
+      '/learn',
+      '/calc',
+      '/calc/anything',
+      '/reagents/react',
+      '/progress',
+      '/settings',
+      '/review',
+      '/demo',
+      '/admin',
+      '/admin/people',
+    ])
       expect(await get(p)).toEqual([200, 'home']);
   });
 

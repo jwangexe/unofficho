@@ -184,6 +184,7 @@ export async function handleAuth(request: Request, env: AuthEnv, pathname: strin
       last_email_at: 0,
       admin: 0,
       review_levels: null,
+      privileges: null,
     };
     await env.DB.prepare(
       'INSERT INTO users (id, email, password_hash, name, country, country_asked, heard, created_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)',

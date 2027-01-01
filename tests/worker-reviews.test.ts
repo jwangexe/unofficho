@@ -82,7 +82,7 @@ describe('reviewers', () => {
     const ben = await account('ben');
     expect((await call('POST', '/api/reviews', ben, ok)).status).toBe(403);
     const r = await people({ Authorization }, ' Ben@Example.com ', ['gcse']);
-    expect(r.body.people).toEqual([{ email: 'ben@example.com', name: 'ben', levels: ['gcse'] }]);
+    expect(r.body.people).toEqual([{ email: 'ben@example.com', name: 'ben', levels: ['gcse'], privileges: [], superAdmin: false }]);
     expect((await call('GET', '/api/auth/me', ben)).body.user).toMatchObject({ admin: false, reviewLevels: ['gcse'] });
     expect((await call('POST', '/api/reviews', ben, ok)).status).toBe(201);
     expect((await call('POST', '/api/reviews', ben, { ...ok, level: 'icho' })).status).toBe(403);
@@ -131,6 +131,75 @@ describe('reviewers', () => {
     // Their reviews go with their account.
     await call('DELETE', '/api/auth/me', cat);
     expect((await call('GET', '/api/reviews', { Authorization })).body.reviews).toHaveLength(1);
+  });
+});
+
+describe('privileges', () => {
+  const grant = (headers: Record<string, string>, email: string, privileges: unknown, levels: unknown = []) =>
+    call('PUT', '/api/admin/people', headers, { email, levels, privileges });
+  const ROUTES = { suggestions: '/api/suggestions', stats: '/api/admin/stats' };
+  const statuses = async (headers: Record<string, string>) => ({
+    suggestions: (await call('GET', ROUTES.suggestions, headers)).status,
+    stats: (await call('GET', ROUTES.stats, headers)).status,
+  });
+
+  it('each open one tool and nothing else, until taken away', async () => {
+    const ben = await account('ben');
+    expect(await statuses(ben)).toEqual({ suggestions: 401, stats: 401 });
+
+    await grant({ Authorization }, 'ben@example.com', ['stats']);
+    expect((await call('GET', '/api/auth/me', ben)).body.user).toMatchObject({ admin: false, privileges: ['stats'] });
+    expect(await statuses(ben)).toEqual({ suggestions: 401, stats: 200 });
+
+    await grant({ Authorization }, 'ben@example.com', ['suggestions']);
+    expect(await statuses(ben)).toEqual({ suggestions: 200, stats: 401 });
+
+    // Every tool there is still does not make a super admin.
+    await grant({ Authorization }, 'ben@example.com', ['suggestions', 'stats'], ['gcse']);
+    expect((await call('GET', '/api/admin/check', ben)).status).toBe(401);
+    expect((await call('GET', '/api/admin/people', ben)).status).toBe(401);
+    expect((await grant(ben, 'ben@example.com', ['stats'])).status).toBe(401);
+    expect((await call('POST', '/api/admin/claim', ben)).status).toBe(401);
+
+    expect((await grant({ Authorization }, 'ben@example.com', [])).body.people).toEqual([]);
+    expect(await statuses(ben)).toEqual({ suggestions: 401, stats: 401 });
+  });
+
+  it('are given by a super admin, who is listed and cannot be changed here', async () => {
+    const me = await account('ana');
+    await call('POST', '/api/admin/claim', { ...me, Authorization });
+    await account('ben');
+    const r = await grant(me, 'ben@example.com', ['stats']);
+    expect(r.body.people).toMatchObject([
+      { email: 'ana@example.com', superAdmin: true },
+      { email: 'ben@example.com', superAdmin: false, privileges: ['stats'], levels: [] },
+    ]);
+    expect((await grant(me, 'ana@example.com', [])).status).toBe(409);
+  });
+
+  it('must be real, need a confirmed email, and are kept by a request that does not mention them', async () => {
+    await account('cat', false);
+    await account('ben');
+    expect((await grant({ Authorization }, 'cat@example.com', ['stats'])).status).toBe(409);
+    for (const bad of [['admin'], 'stats', ['stats', 'stats,admin']])
+      expect((await grant({ Authorization }, 'ben@example.com', bad)).status).toBe(400);
+    await grant({ Authorization }, 'ben@example.com', ['stats']);
+    // A copy of the app from before there were privileges.
+    const r = await people({ Authorization }, 'ben@example.com', ['gcse']);
+    expect(r.body.people).toMatchObject([{ privileges: ['stats'], levels: ['gcse'] }]);
+  });
+
+  it('cannot be had by asking', async () => {
+    const extra = { privileges: ['stats'], admin: 1 };
+    const r = await call(
+      'POST',
+      '/api/auth/signup',
+      {},
+      { email: 'eve@example.com', password: 'correct horse', name: 'Eve', country: 'GB', ...extra },
+    );
+    const me = { Cookie: r.cookie };
+    expect((await call('PATCH', '/api/auth/me', me, { name: 'Eve', ...extra })).body.user).toMatchObject({ admin: false, privileges: [] });
+    expect(await statuses(me)).toEqual({ suggestions: 401, stats: 401 });
   });
 });
 

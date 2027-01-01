@@ -50,6 +50,13 @@ export const ChartIcon = (p: P) => (
     <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
   </svg>
 );
+/** Shield with a tick: the owner's tools. */
+export const ShieldIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 2.5 4 5.5v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10v-6z" />
+    <path d="m8.5 12 2.5 2.5 4.5-5" />
+  </svg>
+);
 export const SunIcon = (p: P) => (
   <svg {...base} {...p}>
     <circle cx="12" cy="12" r="4" />

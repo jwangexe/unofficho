@@ -58,4 +58,7 @@ Before saying a change is done, run `npm test`, `npm run typecheck`, and `npm ru
   Progress still lives in IndexedDB and syncs as a whole through `src/features/account/sync.ts`, which reuses the
   export format: a new Dexie table must be added to the export, or it will not sync. Anything new stored about a
   student must be added to the /privacy page (`src/features/about/Privacy.tsx`).
+- **Admin tab:** `/admin` and its tools show by `src/features/admin/access.ts`, but only the Worker's checks protect anything
+  (`requireOwner` in `worker/index.ts`). A new tool needs a name in `worker/privileges.ts` and its own check there. Never put a
+  person's email in the code.
 - **Fonts** are self-hosted subsets in `src/fonts/` (see its README); a new symbol in headings or chip values may need re-subsetting.

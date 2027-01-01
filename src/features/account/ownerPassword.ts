@@ -1,4 +1,4 @@
-/** The owner's password (ADMIN_TOKEN) for /review, /inbox and /stats, if this device has it. An admin account works without. */
+/** The owner's password (ADMIN_TOKEN) for /review, /inbox and /stats, if this device has it. An account given the tool works without. */
 export const OWNER_KEY = 'unofficho.inboxToken';
 /** The last totals /stats showed. Change the key if `Stats` changes shape, so that old ones are not shown. */
 export const LAST_STATS_KEY = 'unofficho.stats.3';

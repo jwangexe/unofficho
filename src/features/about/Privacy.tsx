@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <Page title="Privacy">
       <div className="space-y-3 text-sm leading-relaxed text-muted">
-        <p>Last updated 27 December 2026.</p>
+        <p>Last updated 30 December 2026.</p>
         <p>
           UnoffIChO needs an account for practice, so your progress follows you between your phone and your computer. This page lists
           everything that account stores.
@@ -21,8 +21,8 @@ export default function Privacy() {
         <h2 className={h2}>What is stored</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Your email address, the name you chose and when you made the account. The name is only shown to you, unless you review questions
-            (below).
+            Your email address, the name you chose and when you made the account. The name is only shown to you, unless you help run the
+            site (below).
           </li>
           <li>The country you chose, and whether we have asked. You can change it in Settings.</li>
           <li>How you found UnoffIChO, if you told us. It is only counted in totals.</li>
@@ -49,21 +49,26 @@ export default function Privacy() {
             typed. The author sees these with your name and email.
           </li>
           <li>
+            If the author has given you admin tools, such as reading suggestions or seeing totals: which ones. The author sees these with
+            your name and email.
+          </li>
+          <li>
             When an account is made, an account email is asked for or a suggestion is sent, a scrambled form of your network address, to
             stop too many at once. It counts for an hour, and is not linked to your account.
           </li>
         </ul>
         <p>
           A suggestion is stored apart from your account: its type, your message, the name or contact you add if you want a reply, the page
-          you sent it from and the time. Deleting your account does not delete it; send another to ask for that.
+          you sent it from and the time. The author reads it, and so can people the author has chosen to help. Deleting your account does
+          not delete it; send another to ask for that.
         </p>
 
         <h2 className={h2}>What it is used for</h2>
         <p>
           To sign you in, to keep your progress in step across devices, and to email you a link to confirm your address or reset your
           password. Countries, daily minutes and progress are also added up into totals (how many students, from where, for how long) that
-          only the site's author sees; the totals never include names or emails. There are no adverts or third-party analytics, and nothing
-          is sold or shared. The one cookie is the one that keeps you signed in.
+          only the site's author, and people the author has chosen to help, can see; the totals never include names or emails. There are no
+          adverts or third-party analytics, and nothing is sold or shared. The one cookie is the one that keeps you signed in.
         </p>
 
         <h2 className={h2}>Who handles it</h2>
