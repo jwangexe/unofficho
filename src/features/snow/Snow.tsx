@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { ballAt, canScoop, crumble, hold, MAX_BALLS, MIN_R, scoop, stack, stepBalls, type Ball } from './balls';
+import { drawBalls } from './drawBalls';
 import { COL, columns, newFlake, push, settle, step, type Flake, type Surface } from './physics';
 import { useSnow } from './store';
 
@@ -10,8 +12,8 @@ const SCAN = 250;
 
 const COLOURS = {
   // White would not show on the paper-white theme. Flakes are faint, so one is never taken for a decimal point.
-  light: { flake: 'rgb(140 173 203 / 0.5)', pile: '#dfeaf4', edge: '#9dbbd5' },
-  dark: { flake: 'rgb(255 255 255 / 0.5)', pile: '#eef4f8', edge: '#ffffff' },
+  light: { flake: 'rgb(140 173 203 / 0.5)', pile: '#dfeaf4', edge: '#9dbbd5', shade: '#b9cfe2' },
+  dark: { flake: 'rgb(255 255 255 / 0.5)', pile: '#eef4f8', edge: '#ffffff', shade: '#bccddb' },
 };
 
 const solid = new WeakMap<Element, boolean>();
@@ -49,7 +51,22 @@ function findLedges(): Element[] {
   return found;
 }
 
-/** Snow over the whole app. It is only drawn: every tap and click goes through to what is under it. */
+/** What a press is for, before the snow: anything that does something itself, and the canvases that can be dragged. */
+const CONTROLS =
+  'a, button, input, select, textarea, label, summary, [role="button"], [role="slider"], [role="dialog"], [contenteditable="true"], .react-flow';
+
+/** Whether a press here would do nothing on the page, so the snow can have it. */
+function isFree(e: MouseEvent) {
+  const el = e.target;
+  if (!(el instanceof Element) || el.closest(CONTROLS) || getComputedStyle(el).cursor === 'pointer') return false;
+  // Nor on a scrollbar.
+  return e.clientX < el.getBoundingClientRect().left + el.clientLeft + (el.clientWidth || Infinity);
+}
+
+/**
+ * Snow over the whole app. It is only drawn, so every tap and click goes through to what is under it, except that a mouse
+ * can roll the snow on the ground into balls and stack them, where there is no button or the like under the pointer.
+ */
 export default function Snow() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -85,6 +102,13 @@ export default function Snow() {
     const piles = new Map<Element, Surface>();
     let ledges: Element[] = [];
     let surfaces: Surface[] = [ground];
+    const balls: Ball[] = [];
+    /** The ball in the mouse's hand, and where on it the mouse took hold. */
+    let held: { ball: Ball; dx: number; dy: number } | null = null;
+    /** Where the mouse pressed on the snow: a ball starts once it moves, so a plain click leaves nothing behind. */
+    let pressed: { x: number; y: number } | null = null;
+    /** The press was for the snow, so its click is not for the page. */
+    let swallow = false;
 
     const fit = (s: Surface, x: number, y: number, w: number) => {
       s.x = x;
@@ -120,6 +144,10 @@ export default function Snow() {
       const colour = COLOURS[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'];
       ctx.clearRect(0, 0, width, height);
       ctx.lineJoin = 'round';
+      // Before the drift, so that they sit in it.
+      drawBalls(ctx, balls, colour);
+      ctx.lineCap = 'butt';
+      ctx.lineWidth = 1;
       for (const s of surfaces) {
         const n = s.h.length;
         // Each run of strips with snow on them is one shape.
@@ -165,17 +193,80 @@ export default function Snow() {
         // For the tests: roughly how much snow has settled.
         canvas.dataset.ground = String(Math.round(ground.h.reduce((a, b) => a + b, 0)));
         canvas.dataset.ledges = String(Math.round(surfaces.reduce((a, s) => a + (s.ground ? 0 : s.h.reduce((x, y) => x + y, 0)), 0)));
+        canvas.dataset.balls = balls.map((b) => [b.x, b.y, b.r].map(Math.round).join()).join(' ');
+        canvas.dataset.snowmen = String(balls.filter((b) => !b.on && stack(balls, b).length > 1).length);
       }
       place();
       stock(height);
       flakes = step(flakes, surfaces, width, height, now / 1000, dt, useSnow.getState().tuning);
       for (const s of surfaces) settle(s);
+      stepBalls(balls, held?.ball ?? null, ground, width, dt);
       draw();
     };
     frame = requestAnimationFrame(tick);
 
     let from: { x: number; y: number; id: number } | null = null;
+    const root = document.documentElement;
+    const release = () => {
+      const ball = held?.ball;
+      held = null;
+      pressed = null;
+      root.style.cursor = '';
+      root.style.userSelect = '';
+      if (ball && ball.r < MIN_R) crumble(balls, ball, flakes);
+    };
+    const onDown = (e: PointerEvent) => {
+      swallow = false;
+      // Lifted outside the window.
+      if (held || pressed) release();
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !isFree(e)) return;
+      const ball = ballAt(balls, e.clientX, e.clientY);
+      if (ball) held = { ball, dx: ball.x - e.clientX, dy: ball.y - e.clientY };
+      else if (balls.length < MAX_BALLS && canScoop(ground, e.clientX, e.clientY)) pressed = { x: e.clientX, y: e.clientY };
+      else return;
+      e.stopPropagation();
+      // A mouse drag would otherwise select the text it passes over.
+      root.style.userSelect = 'none';
+      root.style.cursor = 'grabbing';
+    };
+    /** True while the mouse has snow in its hand. */
+    const drag = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return false;
+      if (held || pressed) {
+        if (!(e.buttons & 1)) release();
+        else if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 4) {
+          const ball = scoop(ground, pressed.x);
+          balls.push(ball);
+          held = { ball, dx: 0, dy: 0 };
+          pressed = null;
+        }
+      }
+      if (held) {
+        swallow = true;
+        hold(balls, held.ball, e.clientX + held.dx, e.clientY + held.dy, ground, width);
+      }
+      if (held || pressed) return true;
+      const grab =
+        isFree(e) && (ballAt(balls, e.clientX, e.clientY) || (balls.length < MAX_BALLS && canScoop(ground, e.clientX, e.clientY)));
+      root.style.cursor = grab ? 'grab' : '';
+      return false;
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (held || pressed) e.preventDefault();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (swallow) e.stopPropagation();
+      swallow = false;
+    };
+    const onDoubleClick = (e: MouseEvent) => {
+      const ball = isFree(e) && ballAt(balls, e.clientX, e.clientY);
+      if (ball) crumble(balls, ball, flakes);
+    };
     const onMove = (e: PointerEvent) => {
+      if (drag(e)) {
+        from = null;
+        return;
+      }
       if (from?.id === e.pointerId)
         push(flakes, surfaces, e.clientX, e.clientY, e.clientX - from.x, e.clientY - from.y, useSnow.getState().tuning.touch);
       from = { x: e.clientX, y: e.clientY, id: e.pointerId };
@@ -183,11 +274,17 @@ export default function Snow() {
     // A finger lifted and put down elsewhere has not swept across the gap.
     const onEnd = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') from = null;
+      else if (held || pressed) release();
     };
     const onScroll = () => {
       scanned = Math.min(scanned, performance.now() - SCAN + 60);
     };
     window.addEventListener('resize', resize);
+    window.addEventListener('pointerdown', onDown, { capture: true });
+    window.addEventListener('mousedown', onMouseDown, { capture: true });
+    window.addEventListener('click', onClick, { capture: true });
+    window.addEventListener('dblclick', onDoubleClick, { capture: true });
+    window.addEventListener('blur', release);
     window.addEventListener('pointermove', onMove, { passive: true, capture: true });
     window.addEventListener('pointerup', onEnd, { passive: true, capture: true });
     window.addEventListener('pointercancel', onEnd, { passive: true, capture: true });
@@ -195,6 +292,12 @@ export default function Snow() {
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
+      release();
+      window.removeEventListener('pointerdown', onDown, { capture: true });
+      window.removeEventListener('mousedown', onMouseDown, { capture: true });
+      window.removeEventListener('click', onClick, { capture: true });
+      window.removeEventListener('dblclick', onDoubleClick, { capture: true });
+      window.removeEventListener('blur', release);
       window.removeEventListener('pointermove', onMove, { capture: true });
       window.removeEventListener('pointerup', onEnd, { capture: true });
       window.removeEventListener('pointercancel', onEnd, { capture: true });

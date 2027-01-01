@@ -2439,6 +2439,62 @@ test('December: snow settles, moves with the pointer and blocks nothing; the Chr
   await expect(card).toHaveCount(0);
 });
 
+test('a mouse rolls the snow into balls and stacks a snowman, which never blocks a button', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await page.addInitScript(() => localStorage.setItem('unofficho.snow', '1'));
+  await page.clock.setFixedTime(new Date('2026-12-10T12:00:00'));
+  await page.goto('/about');
+  const snow = page.locator('canvas[data-snow]');
+  await expect.poll(async () => Number(await snow.getAttribute('data-ground')), { timeout: 20_000 }).toBeGreaterThan(500);
+  const { y } = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+  const balls = async () =>
+    ((await snow.getAttribute('data-balls')) ?? '')
+      .split(' ')
+      .filter(Boolean)
+      .map((b) => b.split(',').map(Number) as [number, number, number]);
+  const drag = async (from: [number, number], to: [number, number]) => {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move(...to, { steps: 25 });
+    await page.mouse.up();
+  };
+
+  await drag([30, y - 5], [330, y - 5]);
+  // The canvas says where they are a few times a second, so wait until it has caught up.
+  await expect.poll(async () => (await balls()).map(([x]) => x)).toEqual([330]);
+  await drag([970, y - 5], [700, y - 5]);
+  await expect.poll(async () => (await balls()).map(([x]) => x)).toEqual([330, 700]);
+  const [small, big] = (await balls()).sort((a, b) => a[2] - b[2]) as [[number, number, number], [number, number, number]];
+  await drag([small[0], small[1]], [big[0] + 4, big[1] - 110]);
+  await expect(snow).toHaveAttribute('data-snowmen', '1');
+  expect(await page.evaluate(() => getSelection()!.toString())).toBe('');
+
+  const head = (await balls()).sort((a, b) => a[1] - b[1])[0]!;
+  await page.mouse.dblclick(head[0], head[1]);
+  await expect(snow).toHaveAttribute('data-snowmen', '0');
+  await expect.poll(async () => (await balls()).length).toBe(1);
+
+  // With a ball lying right over a link, the link still takes the click.
+  const link = page.locator('#main a[href="/changelog"]').first();
+  await page.locator('#main').evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  // A shorter window brings the ground up to the link, and the ball with it.
+  const box = (await link.boundingBox())!;
+  const ground = Math.round(box.y + box.height + 4);
+  await page.setViewportSize({ width: 1000, height: ground + 700 - Math.round(y) });
+  await expect.poll(async () => (await balls()).every((b) => b[1] < ground)).toBe(true);
+  const x = Math.round(box.x + box.width / 2);
+  const [ball] = await balls();
+  await drag([ball![0], ball![1]], [x, ground - 150]);
+  await expect.poll(async () => (await balls()).map((b) => Math.abs(b[0] - x) < 2 && b[1] > ground - 60)).toEqual([true]);
+  const [over] = await balls();
+  const middle = box.y + box.height / 2;
+  expect(Math.hypot(over![0] - x, over![1] - middle)).toBeLessThan(over![2]);
+  await page.mouse.click(x, middle);
+  await expect(page).toHaveURL(/\/changelog$/);
+});
+
 test('no snow for a device that asks for less motion, nor outside the season', async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem('unofficho.snow'));
   await page.clock.setFixedTime(new Date('2027-03-01T12:00:00'));

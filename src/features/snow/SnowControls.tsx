@@ -16,6 +16,11 @@ export function SnowControls() {
   const { tuning, tune, reset } = useSnow();
   return (
     <div role="group" aria-label={tr('Snow settings')} className="grid gap-x-6 sm:grid-cols-2">
+      <p className="hidden py-2 text-sm text-muted sm:col-span-2 pointer-fine:block">
+        {tr(
+          'With a mouse, roll the snow at the bottom of the page into balls, and stack them to build a snowman. Double-click a ball to break it up.',
+        )}
+      </p>
       {SLIDERS.map(({ key, label }) => {
         const percent = `${Math.round(tuning[key] * 100)}%`;
         return (
