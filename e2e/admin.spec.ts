@@ -176,11 +176,11 @@ test('a super admin filters the users, and emails only the ones ticked on the sc
   const all = table.getByRole('checkbox', { name: 'Select everyone shown who can be emailed' });
   await expect(page.getByText('32 of 32 shown, 0 selected')).toBeVisible();
   await expect(table.getByRole('row').nth(1)).toContainText('student31@example.com');
-  await expect(table.getByRole('checkbox', { name: 'Select student1@example.com' })).toBeDisabled();
+  await expect(table.getByRole('checkbox', { name: 'Select student1@example.com' })).toBeEnabled();
   await expect(table.getByRole('checkbox', { name: 'Select student2@example.com' })).toBeDisabled();
 
   await all.check();
-  await expect(page.getByText('32 of 32 shown, 30 selected')).toBeVisible();
+  await expect(page.getByText('32 of 32 shown, 31 selected')).toBeVisible();
   await fits(page);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-users.png` });
   // A tick hidden by a filter does not count.
@@ -197,19 +197,25 @@ test('a super admin filters the users, and emails only the ones ticked on the sc
   expect(posts[0]!.ids).toBeUndefined();
 
   let answer = false;
-  page.on('dialog', (d) => void (answer ? d.accept() : d.dismiss()));
-  await form.getByRole('button', { name: 'Email 30 people' }).click();
+  const asked: string[] = [];
+  page.on('dialog', (d) => {
+    asked.push(d.message());
+    void (answer ? d.accept() : d.dismiss());
+  });
+  await form.getByRole('button', { name: 'Email 31 people' }).click();
   expect(posts).toHaveLength(1);
-  // Thirty go in two requests; the second is refused, so those five stay ticked.
+  // They go in two requests, confirmed addresses first; the second is refused, so those six stay ticked.
   answer = true;
   refuse = true;
-  await form.getByRole('button', { name: 'Email 30 people' }).click();
-  await expect(form.getByRole('alert')).toContainText('The 5 not sent are still selected.');
+  await form.getByRole('button', { name: 'Email 31 people' }).click();
+  await expect(form.getByRole('alert')).toContainText('The 6 not sent are still selected.');
   await expect(form.getByText('Sent to 25 people.')).toBeVisible();
   refuse = false;
-  await form.getByRole('button', { name: 'Email 5 people' }).click();
-  await expect(form.getByText('Sent to 5 people.')).toBeVisible();
-  expect(new Set(posts.flatMap((p) => p.ids ?? [])).size).toBe(30);
+  await form.getByRole('button', { name: 'Email 6 people' }).click();
+  await expect(form.getByText('Sent to 6 people.')).toBeVisible();
+  expect(new Set(posts.flatMap((p) => p.ids ?? [])).size).toBe(31);
+  expect(posts.at(-1)!.ids).toContain('u1');
+  expect(asked.at(-1)).toContain('1 of them never confirmed');
   await fits(page);
   if (process.env.SHOTS) {
     await form.scrollIntoViewIfNeeded();

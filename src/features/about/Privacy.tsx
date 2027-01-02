@@ -64,12 +64,12 @@ export default function Privacy() {
         <h2 className={h2}>What it is used for</h2>
         <p>
           To sign you in, to keep your progress in step across devices, and to email you a link to confirm your address or reset your
-          password. The author may also email you about chemistry events and news from UnoffIChO, if you have confirmed your address; each
-          of those emails has an unsubscribe link. To choose who to send one to, the author can see a list of accounts: name, email,
-          country, level, when you joined and the last day you used the app. Nobody else can see that list. Countries, daily minutes and
-          progress are also added up into totals (how many students, from where, for how long) that only the site's author, and people the
-          author has chosen to help, can see; the totals never include names or emails. There are no adverts or third-party analytics, and
-          nothing is sold or shared. The one cookie is the one that keeps you signed in.
+          password. The author may also email you about chemistry events and news from UnoffIChO; each of those emails has an unsubscribe
+          link. To choose who to send one to, the author can see a list of accounts: name, email, country, level, when you joined and the
+          last day you used the app. Nobody else can see that list. Countries, daily minutes and progress are also added up into totals (how
+          many students, from where, for how long) that only the site's author, and people the author has chosen to help, can see; the
+          totals never include names or emails. There are no adverts or third-party analytics, and nothing is sold or shared. The one cookie
+          is the one that keeps you signed in.
         </p>
 
         <h2 className={h2}>Who handles it</h2>

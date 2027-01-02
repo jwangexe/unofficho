@@ -2,8 +2,8 @@
  * Every account, for super admins, and emailing some of them (the Admin tab's Users page).
  *
  *   GET  /api/admin/users          owner: { users }
- *   POST /api/admin/email          owner: { subject, message, ids }: email those who confirmed their address and have not
- *                                  unsubscribed; or { subject, message, test: true }: only to the signed-in super admin
+ *   POST /api/admin/email          owner: { subject, message, ids }: email those who have not unsubscribed, whether or not
+ *                                  they confirmed their address; or { subject, message, test: true }: only to the signed-in super admin
  *   GET  /api/unsubscribe?t=…      a page with a button, as some mail apps open every link in an email to check it
  *   POST /api/unsubscribe?t=…      no more of these emails, from that button or the mail app's own
  */
@@ -72,9 +72,9 @@ export async function handleEmail(request: Request, env: EmailEnv & { DB: Db }, 
   if (!Array.isArray(ids) || !ids.length || ids.length > PER_SEND || ids.some((id) => typeof id !== 'string'))
     return err(`Expected 1 to ${PER_SEND} people.`, 400);
 
-  // Checked here too, as the list in the browser may be old. An unconfirmed address may belong to someone else.
+  // Checked here too, as the list in the browser may be old.
   const chosen = JSON.stringify(ids);
-  const canEmail = `id IN (SELECT value FROM json_each(?)) AND email_verified = 1${test ? '' : ' AND news_off = 0'}`;
+  const canEmail = `id IN (SELECT value FROM json_each(?)) ${test ? '' : 'AND news_off = 0'}`;
   const before = await env.DB.prepare(`SELECT id FROM users WHERE ${canEmail} AND news_token IS NULL`).bind(chosen).all<{ id: string }>();
   if (before.results.length)
     await env.DB.batch(
@@ -83,7 +83,7 @@ export async function handleEmail(request: Request, env: EmailEnv & { DB: Db }, 
       ),
     );
   const { results: to } = await env.DB.prepare(`SELECT * FROM users WHERE ${canEmail} ORDER BY id`).bind(chosen).all<UserRow>();
-  if (!to.length) return test ? err('Confirm your own email address first.', 409) : json({ sent: [] });
+  if (!to.length) return json({ sent: [] });
 
   const { origin } = new URL(request.url);
   const problem = await sendNews(

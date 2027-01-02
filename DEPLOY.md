@@ -155,7 +155,8 @@ sent, so a student who forgets their password is stuck.
 
    **Emailing users:** Admin → Users (super admins only) sends through the same key. Resend's free plan allows 100 emails a
    day and 3,000 a month, sign-up and password emails included, so a large send can stop new students confirming their
-   address that day. People who unsubscribe (`news_off` in `users`) and unconfirmed addresses are never sent one.
+   address that day. People who unsubscribe (`news_off` in `users`) are never sent one. Unconfirmed addresses can be, but wrong
+   ones bounce, and many bounces can make Resend pause all sending, password resets included.
 
 **2. Google sign-in (optional).** The "Continue with Google" button only appears once both secrets below are set.
 

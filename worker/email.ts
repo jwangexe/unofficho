@@ -56,7 +56,7 @@ export function newsEmail(env: EmailEnv, { to, name, subject, message, unsubscri
     .split(LINK)
     .map((s, i) => (i % 2 ? `<a href="${esc(s)}" style="color:#0b6e5d">${esc(s)}</a>` : esc(named(s, name))))
     .join('');
-  const why = 'You are getting this because you have an UnoffIChO account.';
+  const why = 'You are getting this because this address was used to make an UnoffIChO account.';
   return {
     from: env.EMAIL_FROM ?? FROM,
     to: [to],

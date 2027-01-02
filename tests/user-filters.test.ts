@@ -35,12 +35,13 @@ it('each filter narrows the list, and they combine', () => {
   expect(names({ joined: '7' })).toEqual(['ana']);
   expect(names({ used: '7' })).toEqual(['ana', 'dan', 'eve']);
   expect(names({ used: '-30' })).toEqual(['ben', 'cat']);
-  expect(names({ email: 'can' })).toEqual(['ana', 'ben', 'eve']);
-  expect(names({ email: 'never' })).toEqual(['ana', 'ben']);
+  expect(names({ email: 'can' })).toEqual(['ana', 'ben', 'cat', 'eve']);
+  expect(names({ email: 'never' })).toEqual(['ana', 'ben', 'cat']);
   expect(names({ email: 'emailed' })).toEqual(['dan', 'eve']);
-  expect(names({ email: 'unconfirmed' })).toEqual(['cat']);
+  expect(names({ confirmed: 'unconfirmed' })).toEqual(['cat']);
+  expect(names({ email: 'never', confirmed: 'confirmed' })).toEqual(['ana', 'ben']);
   expect(names({ email: 'unsubscribed' })).toEqual(['dan']);
-  expect(names({ email: 'can', country: 'GB' })).toEqual(['ana']);
+  expect(names({ email: 'can', country: 'GB' })).toEqual(['ana', 'cat']);
 });
 
 it('sorts either way, with missing values last', () => {
