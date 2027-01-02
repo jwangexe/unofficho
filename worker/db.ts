@@ -33,7 +33,10 @@ const SCHEMA = [
     last_email_at INTEGER NOT NULL DEFAULT 0,
     admin INTEGER NOT NULL DEFAULT 0, -- 1 for a super admin, who has every tool and gives them to others (worker/reviews.ts)
     review_levels TEXT, -- levels this account may review questions at, with commas, or null
-    privileges TEXT -- the owner's tools this account may use, from worker/privileges.ts, with commas, or null
+    privileges TEXT, -- the owner's tools this account may use, from worker/privileges.ts, with commas, or null
+    news_off INTEGER NOT NULL DEFAULT 0, -- 1 once they have unsubscribed from emails sent in the Admin tab (worker/users.ts)
+    news_token TEXT, -- for the unsubscribe link, made when the first of those emails is sent
+    news_sent_at INTEGER NOT NULL DEFAULT 0 -- when the last of those emails was sent
   )`,
   `CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
@@ -86,6 +89,9 @@ const MIGRATIONS = [
   'ALTER TABLE users ADD COLUMN admin INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE users ADD COLUMN review_levels TEXT',
   'ALTER TABLE users ADD COLUMN privileges TEXT',
+  'ALTER TABLE users ADD COLUMN news_off INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE users ADD COLUMN news_token TEXT',
+  'ALTER TABLE users ADD COLUMN news_sent_at INTEGER NOT NULL DEFAULT 0',
 ];
 
 const ready = new WeakMap<Db, Promise<unknown>>();
@@ -131,6 +137,9 @@ export interface UserRow {
   admin: number;
   review_levels: string | null;
   privileges: string | null;
+  news_off: number;
+  news_token: string | null;
+  news_sent_at: number;
 }
 
 export const reviewLevels = (u: UserRow) => u.review_levels?.split(',') ?? [];

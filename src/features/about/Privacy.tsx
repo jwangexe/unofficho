@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <Page title="Privacy">
       <div className="space-y-3 text-sm leading-relaxed text-muted">
-        <p>Last updated 30 December 2026.</p>
+        <p>Last updated 2 January 2027.</p>
         <p>
           UnoffIChO needs an account for practice, so your progress follows you between your phone and your computer. This page lists
           everything that account stores.
@@ -20,10 +20,7 @@ export default function Privacy() {
 
         <h2 className={h2}>What is stored</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>
-            Your email address, the name you chose and when you made the account. The name is only shown to you, unless you help run the
-            site (below).
-          </li>
+          <li>Your email address, the name you chose and when you made the account. The site's author can see these.</li>
           <li>The country you chose, and whether we have asked. You can change it in Settings.</li>
           <li>How you found UnoffIChO, if you told us. It is only counted in totals.</li>
           <li>
@@ -40,6 +37,7 @@ export default function Privacy() {
             To protect your account: how many wrong passwords were just tried, until when sign-in is locked, and when you were last sent an
             email.
           </li>
+          <li>Whether you have unsubscribed from emails about events and news, and when you were last sent one.</li>
           <li>
             How long you use the app each day: the minutes it is open, in front and in use while you are signed in. Only the daily total is
             sent, not which pages you opened.
@@ -66,15 +64,18 @@ export default function Privacy() {
         <h2 className={h2}>What it is used for</h2>
         <p>
           To sign you in, to keep your progress in step across devices, and to email you a link to confirm your address or reset your
-          password. Countries, daily minutes and progress are also added up into totals (how many students, from where, for how long) that
-          only the site's author, and people the author has chosen to help, can see; the totals never include names or emails. There are no
-          adverts or third-party analytics, and nothing is sold or shared. The one cookie is the one that keeps you signed in.
+          password. The author may also email you about chemistry events and news from UnoffIChO, if you have confirmed your address; each
+          of those emails has an unsubscribe link. To choose who to send one to, the author can see a list of accounts: name, email,
+          country, level, when you joined and the last day you used the app. Nobody else can see that list. Countries, daily minutes and
+          progress are also added up into totals (how many students, from where, for how long) that only the site's author, and people the
+          author has chosen to help, can see; the totals never include names or emails. There are no adverts or third-party analytics, and
+          nothing is sold or shared. The one cookie is the one that keeps you signed in.
         </p>
 
         <h2 className={h2}>Who handles it</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Cloudflare runs the website and the database it is stored in.</li>
-          <li>Resend sends the account emails.</li>
+          <li>Resend sends the emails.</li>
           <li>Google, only if you choose "Continue with Google".</li>
         </ul>
 

@@ -18,7 +18,7 @@ export interface Person {
 type Result<T> = { data: T; error: null } | { data: null; error: string };
 
 /** With the owner's password if this device has it, and always with the account's cookie. */
-async function send<T>(method: string, path: string, body?: unknown): Promise<Result<T>> {
+export async function send<T>(method: string, path: string, body?: unknown): Promise<Result<T>> {
   const token = readOwnerPassword();
   try {
     const res = await fetch(path, {

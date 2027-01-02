@@ -11,6 +11,7 @@ import { Page } from '@/ui/Page';
 import { useDocumentTitle } from '@/ui/useDocumentTitle';
 import { can, canReview, hasTools } from './access';
 import { People } from './People';
+import { Users } from './Users';
 
 function Tool({ to, name, children }: { to: string; name: string; children: ReactNode }) {
   return (
@@ -57,6 +58,11 @@ function Tools() {
             </Tool>
           )}
           {user.admin && (
+            <Tool to="/admin/users" name="Users">
+              Everyone with an account: filter them, and send an email
+            </Tool>
+          )}
+          {user.admin && (
             <Tool to="/admin/people" name="People">
               Choose who can use these tools
             </Tool>
@@ -76,6 +82,7 @@ export default function Admin() {
   return (
     <Routes>
       {superAdmin && <Route path="people" element={<People />} />}
+      {superAdmin && <Route path="users" element={<Users />} />}
       <Route path="*" element={<Tools />} />
     </Routes>
   );
