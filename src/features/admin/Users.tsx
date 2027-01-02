@@ -20,6 +20,7 @@ const people = (n: number) => (n === 1 ? '1 person' : `${n} people`);
 const COLUMNS: { name: string; value: (u: ListedUser) => string | number | null; show: (u: ListedUser) => ReactNode; down?: boolean }[] = [
   { name: 'Name', value: (u) => u.name, show: (u) => u.name },
   { name: 'Email', value: (u) => u.email, show: (u) => u.email },
+  { name: 'Confirmed', value: (u) => (u.confirmed ? 'Yes' : 'No'), show: (u) => (u.confirmed ? 'Yes' : 'No') },
   { name: 'Country', value: country, show: (u) => country(u) || '–' },
   // In the order of the levels, not the alphabet.
   { name: 'Level', value: (u) => LEVEL_IDS.indexOf(u.level as LevelId) + 1, show: (u) => levelName(u.level) || '–' },
@@ -28,7 +29,7 @@ const COLUMNS: { name: string; value: (u: ListedUser) => string | number | null;
   {
     name: 'Last emailed',
     value: (u) => u.emailedAt,
-    show: (u) => (!u.confirmed ? 'Not confirmed' : u.unsubscribed ? 'Unsubscribed' : date(u.emailedAt)),
+    show: (u) => (u.unsubscribed ? 'Unsubscribed' : date(u.emailedAt)),
     down: true,
   },
 ];
@@ -66,7 +67,7 @@ export function Users() {
   const [users, setUsers] = useState<ListedUser[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const [sort, setSort] = useState({ column: 4, down: true });
+  const [sort, setSort] = useState({ column: COLUMNS.findIndex((c) => c.name === 'Joined'), down: true });
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
@@ -150,10 +151,18 @@ export function Users() {
                 ['can', 'Can be emailed'],
                 ['never', 'Not emailed yet'],
                 ['emailed', 'Emailed before'],
-                ['unconfirmed', 'Address not confirmed'],
                 ['unsubscribed', 'Unsubscribed'],
               ]}
               onChange={set('email')}
+            />
+            <Choice
+              label="Address"
+              value={filters.confirmed}
+              options={[
+                ['confirmed', 'Confirmed'],
+                ['unconfirmed', 'Not confirmed'],
+              ]}
+              onChange={set('confirmed')}
             />
           </div>
           <div className="my-2 flex flex-wrap items-center gap-x-4 text-sm">
@@ -267,8 +276,11 @@ function Compose({ to, onSent }: { to: ListedUser[]; onSent: (ids: string[]) => 
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!window.confirm(`Email “${subject.trim()}” to ${people(to.length)}? This cannot be undone.`)) return;
-    const ids = to.map((u) => u.id);
+    const unconfirmed = to.filter((u) => !u.confirmed).length;
+    const warning = unconfirmed ? ` ${unconfirmed} of them never confirmed their address, so it may be wrong or someone else’s.` : '';
+    if (!window.confirm(`Email “${subject.trim()}” to ${people(to.length)}?${warning} This cannot be undone.`)) return;
+    // Confirmed addresses first, in case the daily limit is reached.
+    const ids = [...to].sort((a, b) => Number(b.confirmed) - Number(a.confirmed)).map((u) => u.id);
     void run(async () => {
       let sent = 0;
       for (let i = 0; i < ids.length; i += PER_SEND) {

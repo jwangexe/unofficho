@@ -11,18 +11,20 @@ export interface Filters {
   joined: string;
   used: string;
   email: string;
+  confirmed: string;
 }
-export const NO_FILTERS: Filters = { search: '', country: '', level: '', joined: '', used: '', email: '' };
+export const NO_FILTERS: Filters = { search: '', country: '', level: '', joined: '', used: '', email: '', confirmed: '' };
 /** For a missing country or level, which are never this. */
 export const NONE = '-';
 
-/** An unconfirmed address may be someone else's, so it is never emailed (worker/users.ts). */
-export const canEmail = (u: ListedUser) => u.confirmed && !u.unsubscribed;
+/** The Worker checks this too (worker/users.ts). */
+export const canEmail = (u: ListedUser) => !u.unsubscribed;
 
 const EMAIL: Record<string, (u: ListedUser) => boolean> = {
   can: canEmail,
   never: (u) => canEmail(u) && !u.emailedAt,
   emailed: (u) => u.emailedAt > 0,
+  confirmed: (u) => u.confirmed,
   unconfirmed: (u) => !u.confirmed,
   unsubscribed: (u) => u.unsubscribed,
 };
@@ -40,7 +42,8 @@ export function filterUsers(users: ListedUser[], f: Filters, now = Date.now()): 
       (!f.level || (u.level ?? NONE) === f.level) &&
       (!f.joined || u.createdAt >= now - Number(f.joined) * DAY) &&
       (!f.used || usedLately === days > 0) &&
-      (!f.email || EMAIL[f.email]!(u))
+      (!f.email || EMAIL[f.email]!(u)) &&
+      (!f.confirmed || EMAIL[f.confirmed]!(u))
     );
   });
 }

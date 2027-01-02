@@ -92,12 +92,12 @@ describe('an email', () => {
     return all.map((a) => a.id);
   };
 
-  it('goes to each person alone, never to an unconfirmed address', async () => {
+  it('goes to each person alone, whether or not they confirmed their address', async () => {
     const ids = await setUp();
     const r = await email({ ids });
-    expect(r.body.sent.sort()).toEqual(ids.slice(0, 2).sort());
+    expect(r.body.sent.sort()).toEqual([...ids].sort());
     const ana = sent().find((e) => e.to[0] === 'anab@example.com')!;
-    expect(sent().map((e) => e.to.length)).toEqual([1, 1]);
+    expect(sent().map((e) => e.to.length)).toEqual([1, 1, 1]);
     expect(ana.text).toContain('Hi Ana <b>, see');
     expect(ana.html).toContain('Hi Ana &lt;b&gt;, see <a href="https://unofficho.org/a?b=1&amp;c=2"');
     const users = await list();
@@ -106,7 +106,7 @@ describe('an email', () => {
         .filter((u) => u.emailedAt > 0)
         .map((u) => u.name)
         .sort(),
-    ).toEqual(['Ana <b>', 'Ben']);
+    ).toEqual(['Ana <b>', 'Ben', 'Cat']);
   });
 
   it('is not marked as sent when Resend refuses it, and a second try has the same key', async () => {
@@ -157,7 +157,7 @@ describe('an email', () => {
     expect((await list()).filter((u) => u.unsubscribed).map((u) => u.email)).toEqual(['anab@example.com']);
 
     resend.mockClear();
-    expect((await email({ ids })).body.sent).toEqual([ids[1]]);
+    expect((await email({ ids })).body.sent.sort()).toEqual(ids.slice(1).sort());
     for (const bad of ['', '?t=', '?t=wrong']) expect((await fetchIt('POST', `/api/unsubscribe${bad}`)).status).toBe(404);
   });
 });
