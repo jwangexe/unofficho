@@ -153,6 +153,10 @@ sent, so a student who forgets their password is stuck.
    Emails come from `UnoffIChO <accounts@unofficho.org>`. To change that, set a plain variable `EMAIL_FROM`
    (dashboard → Settings → Variables and Secrets).
 
+   **Emailing users:** Admin → Users (super admins only) sends through the same key. Resend's free plan allows 100 emails a
+   day and 3,000 a month, sign-up and password emails included, so a large send can stop new students confirming their
+   address that day. People who unsubscribe (`news_off` in `users`) and unconfirmed addresses are never sent one.
+
 **2. Google sign-in (optional).** The "Continue with Google" button only appears once both secrets below are set.
 
 1. In console.cloud.google.com, create a project and open **Google Auth Platform** (search for it). On first use it asks

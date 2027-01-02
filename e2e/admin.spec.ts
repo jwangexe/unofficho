@@ -108,7 +108,7 @@ test('stats taken away: the totals kept on the device go too', async ({ page }) 
 test('a super admin gives, changes and removes access', async ({ page }) => {
   await start(page, { admin: true });
   await page.goto('/admin');
-  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(4);
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(5);
   await fits(page);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin.png` });
   await page
@@ -146,6 +146,77 @@ test('a super admin gives, changes and removes access', async ({ page }) => {
   page.on('dialog', (d) => void d.accept());
   await list.getByRole('button', { name: 'Remove ben@example.com' }).click();
   await expect(list.getByRole('listitem')).toHaveCount(1);
+});
+
+test('a super admin filters the users, and emails only the ones ticked on the screen', async ({ page }) => {
+  await start(page, { admin: true });
+  const users = Array.from({ length: 32 }, (_, i) => ({
+    id: `u${i}`,
+    email: `student${i}@example.com`,
+    name: `Student ${i}`,
+    country: i < 30 ? 'GB' : 'FR',
+    level: i % 2 ? 'gcse' : 'icho',
+    createdAt: Date.parse('2026-12-01') + i * 86_400_000,
+    lastUsed: i ? '2026-12-30' : null,
+    confirmed: i !== 1,
+    unsubscribed: i === 2,
+    emailedAt: 0,
+  }));
+  const posts: { ids?: string[]; test?: boolean; subject: string }[] = [];
+  let refuse = false;
+  await page.route('**/api/admin/users', (route) => route.fulfill(json({ users })));
+  await page.route('**/api/admin/email', (route) => {
+    const b = route.request().postDataJSON() as (typeof posts)[0];
+    posts.push(b);
+    return route.fulfill(refuse && posts.length > 2 ? json({ error: 'Limit used up.' }, 502) : json({ sent: b.ids ?? ['test'] }));
+  });
+  await page.goto('/admin/users');
+  const table = page.getByRole('region', { name: 'Accounts' });
+  const form = page.getByRole('form', { name: 'Email' });
+  const all = table.getByRole('checkbox', { name: 'Select everyone shown who can be emailed' });
+  await expect(page.getByText('32 of 32 shown, 0 selected')).toBeVisible();
+  await expect(table.getByRole('row').nth(1)).toContainText('student31@example.com');
+  await expect(table.getByRole('checkbox', { name: 'Select student1@example.com' })).toBeDisabled();
+  await expect(table.getByRole('checkbox', { name: 'Select student2@example.com' })).toBeDisabled();
+
+  await all.check();
+  await expect(page.getByText('32 of 32 shown, 30 selected')).toBeVisible();
+  await fits(page);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-users.png` });
+  // A tick hidden by a filter does not count.
+  await page.getByLabel('Country').selectOption('FR');
+  await expect(page.getByText('2 of 32 shown, 2 selected')).toBeVisible();
+  await expect(form.getByRole('button', { name: 'Email 2 people' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+
+  await form.getByLabel('Subject').fill('A session');
+  await form.getByLabel('Message').fill('Hi {name}');
+  await form.getByRole('button', { name: 'Send me a test' }).click();
+  await expect(form.getByText('Test sent to you.')).toBeVisible();
+  expect(posts[0]).toMatchObject({ test: true });
+  expect(posts[0]!.ids).toBeUndefined();
+
+  let answer = false;
+  page.on('dialog', (d) => void (answer ? d.accept() : d.dismiss()));
+  await form.getByRole('button', { name: 'Email 30 people' }).click();
+  expect(posts).toHaveLength(1);
+  // Thirty go in two requests; the second is refused, so those five stay ticked.
+  answer = true;
+  refuse = true;
+  await form.getByRole('button', { name: 'Email 30 people' }).click();
+  await expect(form.getByRole('alert')).toContainText('The 5 not sent are still selected.');
+  await expect(form.getByText('Sent to 25 people.')).toBeVisible();
+  refuse = false;
+  await form.getByRole('button', { name: 'Email 5 people' }).click();
+  await expect(form.getByText('Sent to 5 people.')).toBeVisible();
+  expect(new Set(posts.flatMap((p) => p.ids ?? [])).size).toBe(30);
+  await fits(page);
+  if (process.env.SHOTS) {
+    await form.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOTS}/admin-email.png` });
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.screenshot({ path: `${process.env.SHOTS}/admin-users-wide.png` });
+  }
 });
 
 for (const language of ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr']) {

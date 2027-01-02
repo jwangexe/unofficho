@@ -9,6 +9,8 @@
  *   /api/auth/*             accounts: see auth.ts
  *   GET/PUT /api/progress   the signed-in student's progress: see progress.ts
  *   POST /api/usage         the signed-in student's time in the app: see stats.ts
+ *   /api/admin/users, /api/admin/email   owner only: every account, and emailing some of them: see users.ts
+ *   /api/unsubscribe        anyone with the link from one of those emails
  *   GET  /api/admin/stats   the owner, or an account with the 'stats' privilege: user, country and usage totals for /stats
  *
  * The owner sends the password (Authorization: Bearer <ADMIN_TOKEN>) or is signed in as a super admin.
@@ -26,6 +28,7 @@ import { handleClaim, handlePeople, handleReviews } from './reviews';
 import { handleStats, handleUsage } from './stats';
 import { handleProgress } from './progress';
 import { parseSuggestion } from './suggestions';
+import { handleEmail, handleUnsubscribe, handleUsers } from './users';
 
 export interface Env {
   DB: D1Database;
@@ -131,6 +134,10 @@ export default {
       if (pathname === '/api/suggestions') return await suggestions(request, env);
       if (pathname === '/api/admin/stats') return (await requireOwner(request, env, 'stats')) ?? (await handleStats(env.DB));
       if (pathname === '/api/admin/people') return (await requireOwner(request, env)) ?? (await handlePeople(request, env.DB));
+      if (pathname === '/api/admin/users') return (await requireOwner(request, env)) ?? (await handleUsers(request, env.DB));
+      if (pathname === '/api/admin/email')
+        return (await requireOwner(request, env)) ?? (await handleEmail(request, env, await currentUser(request, env)));
+      if (pathname === '/api/unsubscribe') return await handleUnsubscribe(request, env.DB);
       // Only the password makes a super admin: being one already is not enough to add another.
       if (pathname === '/api/admin/claim')
         return requirePassword(request, env) ?? (await handleClaim(request, env.DB, await currentUser(request, env)));
